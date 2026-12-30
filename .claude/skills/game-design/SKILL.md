@@ -1,0 +1,50 @@
+---
+name: game-design
+description: Verbindliche Design-Richtlinien von z4kids, einem 2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6. Regelt Auflösung, Tilesets, Lesbarkeit, Texte, Steuerung, Schwierigkeit und Kindgerechtes. Immer laden, bevor du etwas entwirfst, formulierst, vorschlägst oder baust, das Spieler sehen, hören, lesen oder spielen - Karte, Dungeon, Gegner, Figur, Item, Rätsel, Dialog, Menü und jeder Text im Spiel, HUD, Effekt, Sound, Balancing, Grafik, Asset-Suche. Auch bei kurzen Fragen, Ideen und Konzepten ohne Code.
+---
+
+# Design
+
+Ein Top-down-Abenteuer nach Art von "A Link to the Past": Oberwelt, Dungeons, Schwert, Rätsel. Gespielt wird es von Kindern ab 6, die noch nicht sicher lesen und Rückschläge schneller persönlich nehmen.
+
+Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik und Musik sind eigene oder frei lizenzierte. Material von Nintendo kommt nicht ins Projekt.
+
+## Bild
+
+- **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird nur ganzzahlig.
+- **Sprites** werden nicht skaliert oder frei gedreht und stehen auf ganzen Pixeln. Sonst mischen sich Pixelgrößen.
+- **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu.
+- **Kontrast**: Figuren, Gegner und Gegenstände heben sich vom Boden ab. Dekoration bleibt ruhig und sieht nie wie ein Gegenstand aus.
+- **Bedeutung** hängt nie nur an der Farbe, sondern auch an Form, Bewegung oder Ton.
+
+## Verständlichkeit
+
+- Ohne Lesen spielbar: Ziele, Tasten und Hinweise als Symbol oder vorgemacht. Text ergänzt nur.
+- Text ist deutsch, höchstens zwei Zeilen mit kurzen, bekannten Wörtern. Er bleibt stehen, bis das Kind weiterdrückt.
+- HUD: Herzen und höchstens zwei weitere Angaben, am Rand, mit Symbolen.
+- Gleiches sieht gleich aus und verhält sich gleich. Neues wird zuerst gefahrlos gezeigt, dann geübt, dann kombiniert.
+
+## Steuerung und Schwierigkeit
+
+- Laufen plus höchstens zwei Aktionstasten. Keine Kombinationen, kein schnelles Hämmern, kein langes Halten.
+- Trefferflächen sind großzügig: beim Angriff größer als das Bild, bei der Figur kleiner.
+- Gegner kündigen Angriffe sichtbar an. Nach einem Treffer ist die Figur kurz unverwundbar.
+- Scheitern kostet wenig: Neustart am Eingang des Raums, Gesammeltes und gelöste Rätsel bleiben. Kein Game over, kein Zeitdruck, keine Sackgassen.
+- Gespeichert wird automatisch.
+
+## Kindgerecht
+
+- Besiegte Gegner verpuffen, schlafen ein oder laufen weg. Kein Blut, keine Leichen. Schädel und Knochen aus dem Tileset bleiben ungenutzt.
+- Spannung ja, Schreck nein: keine plötzlichen lauten Töne, dunkle Räume bleiben überschaubar.
+- Höchstens drei Lichtblitze pro Sekunde, nie bildfüllend.
+- Keine Werbung, Käufe, Datenabfragen, Links nach außen oder Belohnungen fürs tägliche Wiederkommen.
+
+## Vor dem Abschluss
+
+Sieh dir das Ergebnis im Spiel in Originalgröße an. Leitfrage: Versteht ein Kind, das nicht lesen kann, in fünf Sekunden, was hier zu tun ist?
+
+Widerspricht ein Auftrag einer Richtlinie, benenne das und schlage eine passende Variante vor.
+
+## Bei Bedarf lesen
+
+Kacheln auswählen, Karten bauen, Grafik oder Schrift ergänzen: [references/tilesets.md](references/tilesets.md)

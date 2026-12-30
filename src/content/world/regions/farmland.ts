@@ -1,0 +1,104 @@
+import { fence, PROPS } from '../../tilesets/armm1998/props';
+import { at, type SceneContent } from '../assemble';
+import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
+import type { Tile } from '../terrain';
+
+/** Beet in Reihen, die Pflanzen wechseln je zwei Zeilen. */
+function crops(column: number, row: number, columns: number): readonly Tile[][] {
+  return [0, 2, 4].map((offset) =>
+    [0, 1].flatMap((line) =>
+      Array.from({ length: columns }, (_, index): Tile => [column + index, row + offset + line]),
+    ),
+  );
+}
+
+function field(column: number, row: number, columns: number): SceneContent['props'] {
+  const [first = [], second = [], third = []] = crops(column, row, columns);
+  return [
+    ...at(PROPS.cabbages, ...first),
+    ...at(PROPS.corn, ...second),
+    ...at(PROPS.tomatoes, ...third),
+  ];
+}
+
+/** Bauernland im Osten: flache Felder am Fluss, nach Süden steinige Hügel mit Bergwerk. */
+export const FARMLAND: readonly SceneContent[] = [
+  {
+    // Ein Hof mit Scheune, zwei Feldern und Marktstand an der Straße. Landmarke: der Marktstand.
+    id: 'farm',
+    area: { column: 76, row: 28, columns: 36, rows: 32 },
+    paths: [
+      { column: 19, row: 12, columns: 12, rows: 5 },
+      { column: 22, row: 11, columns: 3, rows: 1 },
+      { column: 4, row: 21, columns: 8, rows: 6 },
+      { column: 22, row: 21, columns: 8, rows: 6 },
+    ],
+    meadows: [{ center: [5, 4], radiusX: 5, radiusY: 3 }],
+    woods: [
+      { column: 32, row: 0, columns: 4, rows: 32, density: 1 },
+      { column: 20, row: 0, columns: 12, rows: 4, density: 0.8 },
+      { column: 0, row: 0, columns: 14, rows: 2, density: 0.8 },
+      { column: 0, row: 29, columns: 14, rows: 3, density: 0.6 },
+    ],
+    props: [
+      ...at(PROPS.house, [21, 6]),
+      ...at(PROPS.closedHouse, [27, 7]),
+      ...at(PROPS.stall, [6, 7]),
+      ...at(PROPS.cabbageCrate, [4, 11]),
+      ...at(PROPS.tomatoCrate, [11, 11]),
+      ...at(PROPS.cornCrate, [12, 11]),
+      ...at(PROPS.barrels, [29, 13]),
+      ...at(PROPS.sack, [28, 12], [28, 13]),
+      ...flowerRow([19, 10]),
+      ...field(4, 21, 8),
+      ...field(22, 21, 8),
+      ...at(fence(10), [3, 19], [21, 19], [3, 28], [21, 28]),
+      ...at(PROPS.tree, [1, 9], [1, 23], [30, 23]),
+      ...flowerField([4, 3]),
+      ...bushGroup([9, 4]),
+      ...flowerPatch([12, 23], [13, 9], [20, 18]),
+      ...at(PROPS.crates, [12, 25]),
+    ],
+    figures: [
+      { kind: 'villager', look: 2, facing: 'down', column: 8, row: 13 },
+      { kind: 'villager', look: 0, facing: 'left', column: 27, row: 14 },
+    ],
+    coins: [[8, 24], [26, 24], [2, 5], [30, 18]],
+  },
+  {
+    // Obstgarten am Weg, dahinter steigt der Boden zum Bergwerk an. Landmarke: der Stollen im Hügel.
+    id: 'hills',
+    area: { column: 76, row: 60, columns: 36, rows: 28 },
+    paths: [{ column: 25, row: 11, columns: 6, rows: 3 }],
+    meadows: [
+      { center: [7, 6], radiusX: 6, radiusY: 5 },
+      { center: [25, 21], radiusX: 4, radiusY: 3 },
+    ],
+    woods: [
+      { column: 20, row: 0, columns: 14, rows: 10, density: 0.6, plateau: true },
+      { column: 32, row: 0, columns: 4, rows: 28, density: 1 },
+      { column: 20, row: 0, columns: 12, rows: 2, density: 1 },
+      { column: 20, row: 24, columns: 12, rows: 4, density: 0.7 },
+      { column: 0, row: 24, columns: 14, rows: 4, density: 0.7 },
+    ],
+    props: [
+      ...at(PROPS.caveEntrance, [27, 8]),
+      ...at(PROPS.coal, [30, 10]),
+      ...at(PROPS.coalSmall, [29, 10], [24, 10]),
+      ...at(PROPS.crates, [31, 12]),
+      ...at(PROPS.rocks, [20, 6]),
+      ...rockGroup([28, 16], [5, 19]),
+      ...at(PROPS.boulder, [22, 17], [10, 20]),
+      ...at(PROPS.stones, [25, 18]),
+      // Obstgarten: Hier hat jemand in Reihen gepflanzt.
+      ...at(PROPS.tree, [2, 3], [6, 3], [10, 3], [2, 7], [6, 7], [10, 7]),
+      ...at(fence(12), [1, 11]),
+      ...at(PROPS.cornCrate, [12, 5]),
+      ...flowerPatch([4, 5], [8, 9]),
+      ...flowerField([23, 20]),
+      ...bushGroup([1, 21], [10, 17]),
+    ],
+    figures: [{ kind: 'villager', look: 1, facing: 'left', column: 29, row: 13 }],
+    coins: [[4, 9], [8, 5], [30, 19], [21, 8], [12, 22]],
+  },
+];

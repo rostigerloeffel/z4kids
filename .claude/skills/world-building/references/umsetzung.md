@@ -1,0 +1,53 @@
+# Umsetzung
+
+Alles liegt in `src/content/world/`. Beispiele stehen in den vorhandenen Dateien, zuerst dort nachsehen.
+
+| Ebene | Datei | Inhalt |
+| --- | --- | --- |
+| 1 Welt | `overworld.ts` | Höhen, Küste, Fluss, Seen, Straßen in Weltkoordinaten. Der Kommentar oben beschreibt die Welt in Worten. |
+| 2 Region | `regions/<region>.ts` | Eine Datei je Region, Liste ihrer Szenen mit `area` (Lage in der Welt) und Themensatz |
+| 3 Szene | dort: `paths`, `props`, `woods`, `clearings`, `figures` | Kacheln zählen ab der Ecke der Szene |
+| 4 Dekoration | dort: `meadows`, Gruppen aus `groups.ts` | `flowerPatch`, `flowerField`, `flowerRow`, `rockGroup`, `bushGroup` |
+| Innenräume | `interiors.ts` | Räume als Rechtecke, Wände entstehen von selbst |
+| Türen | `index.ts`, `PASSAGES` | Türkachel außen und Ausgang innen |
+
+Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen.
+
+## Ansehen
+
+```bash
+npm run render -- <scratchpad>/bild.png                            # ganze Außenwelt
+npm run render -- <scratchpad>/bild.png village --grid --scale 2   # eine Szene mit Kachelnummern
+npm run render -- <scratchpad>/bild.png mine --solid               # Hindernisse rot
+```
+
+Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localhost:5173/?scene=village` eine Szene direkt.
+
+## Was von selbst passiert
+
+- Übergänge zwischen Gras, Weg, Wasser, Sand und dunklem Gras. Stellen ohne passende Kachel werden aufgefüllt.
+- Klippenwände: Unter jeder Kante liegen zwei Reihen Wand.
+- `woods` hält eine Kachel Abstand zu Wegen und Wasser und weicht Gegenständen aus. Dichte 1 ist undurchdringlich, 0,5 ein lichter Hain. `plateau: true` bewaldet Hochflächen.
+- `meadows` hält zwei Kacheln Abstand zu anderem Boden. Bleibt ein Fleck aus, fehlt der Platz.
+
+## Was man wissen muss
+
+- Fluss und Wege mit `band(...)` über mehrere leicht versetzte Punkte führen. Eine lange Gerade wirkt wie ein Kanal.
+- Wasser gibt es nur in `overworld.ts`, auch ein Teich für eine einzelne Szene. Buchten und Landzungen mindestens drei Kacheln breit anlegen, schmalere füllt die Glättung auf. Inseln deshalb aus zwei überlappenden Rechtecken (`fill`) statt aus einer kleinen `ellipse` bauen.
+- Ein Wasserfall beginnt auf der letzten Reihe der Hochfläche, der Fluss läuft darüber weiter. Eine Schlucht ist die Lücke zwischen zwei `raise`.
+- Zwischen zwei Böden, etwa Weg und Beet oder Weg und Ufer, mindestens zwei Kacheln Gras lassen. Eine einzelne wird aufgefüllt.
+- An Brücken muss der Fluss gerade sein. `stoneBridge` überspannt drei Kacheln Wasser von West nach Ost: Prop eine Spalte vor dem Ufer und eine Zeile über dem Weg. `woodenBridge(n)` führt von Nord nach Süd und beginnt und endet auf dem Ufer. Als Steg endet sie im Wasser. Die letzte Reihe ist nur halb gezeichnet, Figuren und Münzen gehören eine Reihe höher.
+- Klippenkanten alle 5 bis 12 Kacheln um 1 bis 3 Reihen versetzen, darüber eine zweite Stufe und Bäume.
+- `house` hat eine offene Tür und braucht einen Innenraum in `PASSAGES`. `closedHouse` ist Kulisse.
+- Ein Waldstreifen von nur vier Reihen sieht aus wie eine Hecke. Tiefer pflanzen oder mit `clearings` Lücken lassen.
+- Kein Gegenstand ragt über den Szenenrand. Szenen decken die Welt lückenlos ab. Wächst die Welt, wachsen Größe in `overworld.ts` und Szenen gemeinsam. Füllen die neuen Szenen nicht die ganze Höhe oder Breite, die Nachbarszenen in den Rest verlängern und dort unbegehbares Gebirge, Wald oder Meer anlegen. Nur dann darf eine Szene größer sein als vorgesehen.
+- Schädel und Grabsteine aus dem Tileset bleiben ungenutzt.
+
+## Wenn ein Test scheitert
+
+`world.test.ts` nennt Kacheln in Weltkoordinaten. Ecke der Szene abziehen, dann im Bild mit `--grid` suchen.
+
+- **Rand offen**: Wald, Klippe oder Wasser bis an den Rand ziehen.
+- **Münze oder Szene nicht erreichbar**: mit `--solid` ansehen, meist versperrt ein Baum oder eine Einzelkachel zwischen Hindernissen.
+- **Straße versperrt**: Gegenstand verschieben, nicht die Straße.
+- **Dekoration auf falschem Boden**: Blumen liegen im Wasser oder Seerosen auf Land.

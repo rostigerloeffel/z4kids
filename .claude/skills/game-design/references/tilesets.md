@@ -1,0 +1,39 @@
+# Tilesets
+
+Das Paket `armm1998` (CC0) liegt in `src/content/tilesets/armm1998/`. Rastermaße und geprüfte Framenummern stehen dort in `index.ts` (Raster, Figuren), `terrain.ts` (Bodenübergänge) und `props.ts` (Gegenstände) und werden von da importiert. Zahlen gehören nicht verstreut in den Code.
+
+## Inhalt nach Bild
+
+Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim Suchen. Vor der Verwendung das Bild ansehen und den Frame dort benennen.
+
+- `overworld.png` (40 Spalten)
+  - Gras 0, Blumen 320, Busch 562, Weg 1201 mit Rand rundherum (1160 bis 1242)
+  - Wasser 283 mit Ufer (242 bis 324), Holzhaus 6 bis 170, Zaun 680 bis 762
+  - Klippen 404 bis 606, Höhleneingang 487, Burg und Türme ab 840
+- `cave.png` (40 Spalten): Boden 0, 40, 127, Wand 121 bis 203, Abgrund 171 bis 253, Wasser 280 bis 362
+- `interior.png` (40 Spalten): Holzboden 40, Wände 121 bis 203, Betten 56 bis 141, Teppich 280 bis 362, Regale 480 bis 565
+- `objects.png` (33 Spalten)
+  - Herzen von voll bis leer 4 bis 8, Truhe zu 0 und offen 1, Topf 13, Münze 132 bis 135
+  - Feuer 103 bis 109, Rauch 137 bis 181, Schalter 297 und 298, Hebel 299 und 300
+  - Sprechblasen 200 und 201, Ausrufezeichen 266, Fragezeichen 267, Ziffern 467 bis 534
+- `character.png`: Held. Gehen, aufheben und tragen im Raster 16 x 32 (`hero`), Schwerthieb im Raster 32 x 32 (`heroSword`)
+- `npc.png`: ungefärbter Rohling, gleiche Richtungsfolge wie der Held
+- `villagers.png`: vier umgefärbte Dorfbewohner, stehend, je Zeile eine Person
+- `log.png` (6 Spalten): Baumstamm-Gegner. Gehen 0 bis 3, 6 bis 9, 12 bis 15 und 18 bis 21, schlafen 4, 10, 16 und 22
+- `font.png`: Dialograhmen ab y = 96 und eine Schrift ohne Umlaute, Buchstaben 8 x 16
+
+## Lücken
+
+- **Schrift**: Für deutsche Texte fehlt eine Pixelschrift mit ä, ö, ü und ß. Vor dem ersten Dialog eine frei lizenzierte auswählen, statt Umlaute zu umschreiben.
+- **Gegner**: Es gibt nur den Baumstamm.
+- **Ton**: Das Paket enthält keinen.
+
+## Karten
+
+Aufbau und Werkzeuge stehen im Skill `world-building`. Wege sind mindestens zwei Kacheln breit, damit Kinder nicht an Ecken hängen bleiben. Was begehbar aussieht, ist begehbar.
+
+## Neue Grafik aufnehmen
+
+1. Lizenz an der Originalquelle prüfen. Das Repository ist öffentlich, die Lizenz muss Weitergabe und kommerzielle Nutzung erlauben. CC0 bevorzugen, "free" allein reicht nicht.
+2. Raster 16 x 16, Umriss und Palette neben `armm1998` vergleichen.
+3. Unter `src/content/tilesets/<paket>/` ablegen, mit `QUELLE.md` (Urheber, Link, Lizenz, Abrufdatum) und `index.ts` nach dem Muster von `armm1998`.

@@ -1,0 +1,94 @@
+import { fence, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
+import { at, type SceneContent } from '../assemble';
+import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
+
+/** Küste im Süden: ein Strand über die ganze Breite, gerahmt von zwei Klippen. */
+export const COAST: readonly SceneContent[] = [
+  {
+    // Hütte zwischen Wald und Meer. Landmarke: der Steg.
+    id: 'fishing-bay',
+    area: { column: 0, row: 88, columns: 32, rows: 28 },
+    meadows: [{ center: [25, 5], radiusX: 5, radiusY: 2.5 }],
+    woods: [
+      { column: 0, row: 2, columns: 6, rows: 16, density: 0.6, plateau: true },
+      { column: 0, row: 0, columns: 8, rows: 4, density: 1 },
+      { column: 10, row: 0, columns: 22, rows: 4, density: 0.9 },
+      { column: 26, row: 4, columns: 6, rows: 4, density: 0.6 },
+    ],
+    clearings: [{ column: 11, row: 0, columns: 11, rows: 9 }],
+    props: [
+      ...at(PROPS.house, [12, 1]),
+      ...at(woodenBridge(8), [19, 16]),
+      ...at(PROPS.barrels, [17, 4]),
+      ...at(PROPS.crates, [20, 12]),
+      ...at(PROPS.sack, [22, 13]),
+      ...flowerRow([17, 6]),
+      ...at(fence(4), [18, 2]),
+      ...at(PROPS.waterRocks, [10, 20]),
+      ...at(PROPS.waterStone, [13, 22], [26, 21]),
+      ...at(PROPS.waterPebbles, [12, 20], [27, 22]),
+      ...at(PROPS.stone, [6, 15]),
+      ...at(PROPS.pebbles, [7, 16], [28, 14]),
+      ...at(PROPS.trunk, [24, 14]),
+      ...flowerPatch([23, 6]),
+    ],
+    figures: [{ kind: 'villager', look: 3, facing: 'down', column: 18, row: 14 }],
+    coins: [[20, 21], [5, 12], [30, 12], [26, 16]],
+  },
+  {
+    // Der Fluss erreicht das Meer. Landmarke: die breite Mündung, hinüber kommt man nur weiter oben.
+    id: 'river-mouth',
+    area: { column: 32, row: 88, columns: 44, rows: 28 },
+    meadows: [
+      { center: [15, 4], radiusX: 4, radiusY: 3 },
+      { center: [36, 5], radiusX: 6, radiusY: 3 },
+    ],
+    woods: [
+      { column: 0, row: 0, columns: 7, rows: 6, density: 0.8 },
+      { column: 28, row: 0, columns: 16, rows: 4, density: 0.6 },
+    ],
+    props: [
+      ...flowerField([13, 3], [35, 5]),
+      ...bushGroup([12, 7], [30, 5]),
+      ...rockGroup([30, 12]),
+      ...at(PROPS.boulder, [39, 12]),
+      ...at(PROPS.stones, [41, 13]),
+      ...at(PROPS.trunk, [10, 13]),
+      ...at(PROPS.pebbles, [13, 14], [35, 14], [4, 12]),
+      ...at(PROPS.stone, [3, 14]),
+      ...at(PROPS.waterRocks, [23, 18]),
+      ...at(PROPS.waterStone, [26, 21], [8, 20]),
+      ...at(PROPS.waterPebbles, [25, 19], [9, 21]),
+      ...at(PROPS.lily, [24, 5]),
+      ...at(PROPS.lilies, [23, 9]),
+      ...at(PROPS.bench, [15, 7]),
+    ],
+    coins: [[6, 15], [31, 15], [42, 11], [17, 13]],
+  },
+  {
+    // Ende der Oststraße. Landmarke: die Klippe mit der Strandhöhle.
+    id: 'cliff-beach',
+    area: { column: 76, row: 88, columns: 36, rows: 28 },
+    meadows: [{ center: [6, 5], radiusX: 6, radiusY: 3 }],
+    woods: [
+      { column: 0, row: 0, columns: 14, rows: 4, density: 0.7 },
+      { column: 20, row: 0, columns: 16, rows: 18, density: 0.6, plateau: true },
+    ],
+    props: [
+      ...at(PROPS.caveEntrance, [28, 7]),
+      ...rockGroup([24, 9], [3, 11]),
+      ...at(PROPS.boulder, [22, 11]),
+      ...at(PROPS.stones, [30, 10]),
+      ...at(PROPS.pebbles, [26, 13], [12, 14]),
+      ...flowerField([6, 4]),
+      ...bushGroup([11, 6]),
+      ...at(PROPS.trunk, [14, 13]),
+      ...at(PROPS.waterRocks, [27, 19]),
+      ...at(PROPS.waterStone, [30, 21], [8, 21]),
+      ...at(PROPS.waterPebbles, [26, 21], [10, 22]),
+      ...at(PROPS.crates, [8, 11]),
+    ],
+    figures: [{ kind: 'log', column: 18, row: 14 }],
+    coins: [[30, 14], [29, 14], [5, 15], [20, 7]],
+  },
+];

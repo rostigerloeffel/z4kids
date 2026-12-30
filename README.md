@@ -1,0 +1,45 @@
+# z4kids
+
+2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Bisher gibt es eine Testwelt zum Erkunden: ein Flusstal mit 12 Außenszenen und 9 Innenräumen und Höhlen. Der Held läuft mit WASD oder den Pfeiltasten und sammelt Münzen ein.
+
+Spielen: <https://rostigerloeffel.github.io/z4kids/>
+
+## Einrichtung
+
+Voraussetzung ist Node.js 24.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm install` richtet auch den pre-push-Hook ein.
+
+## Befehle
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm run dev` | Entwicklungsserver mit automatischem Neuladen |
+| `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
+| `npm run preview` | Produktions-Build lokal ansehen |
+| `npm run render -- bild.png village` | Karte oder Szene als Bild ausgeben |
+| `npm run check` | alle Prüfungen: Typen, ESLint, Architektur, Tests |
+
+Einzeln laufen die Prüfungen mit `npm run typecheck`, `lint`, `arch` und `test`.
+
+## Architektur
+
+Die Spielregeln liegen in `src/core/` und kennen Phaser nicht. `src/game/` liest Eingaben und zeichnet den Zustand. Balancing, Karten und Tilesets stehen in `src/content/`, Browser-Dienste in `src/platform/`.
+
+- [Architektur und Regeln](.claude/skills/game-architecture/SKILL.md)
+- [Verzeichnisse im Detail](.claude/skills/game-architecture/references/verzeichnisse.md)
+- [Design-Richtlinien](.claude/skills/game-design/SKILL.md)
+- [Weltbau](.claude/skills/world-building/SKILL.md)
+
+## Prüfung vor dem Push
+
+Der pre-push-Hook führt `npm run check` für den letzten Commit jedes übertragenen Branches aus und bricht den Push bei einem Verstoß ab. Er prüft den Commit, nicht den Arbeitsstand. Dieselbe Prüfung läuft auf GitHub, weil sich ein lokaler Hook mit `--no-verify` überspringen lässt. Ist sie auf `main` grün, wird das Spiel auf GitHub Pages veröffentlicht.
+
+## Grafik
+
+Die Tilesets stammen von ArMM1998 und stehen unter CC0. Herkunft und Lizenz: [QUELLE.md](src/content/tilesets/armm1998/QUELLE.md).

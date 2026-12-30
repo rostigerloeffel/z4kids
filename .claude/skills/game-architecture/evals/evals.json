@@ -1,0 +1,44 @@
+{
+  "skill_name": "game-architecture",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Die Figur soll mit der Leertaste einen Dash machen: 0,15 Sekunden lang dreifache Geschwindigkeit, danach 1 Sekunde Abklingzeit. Beim Auslösen soll sie kurz aufblitzen.",
+      "expected_output": "Dash-Regel mit Restzeiten im Kern, Werte in content, Leertaste als Befehl, Aufblitzen über ein Ereignis, Tests",
+      "files": [],
+      "expectations": [
+        "npm run check läuft durch, ohne dass Prüfregeln geändert wurden",
+        "Dash-Dauer und Abklingzeit liegen als Restzeit im Zustand des Kerns, nicht in Phaser-Timern",
+        "Die Dash-Werte stehen in src/content",
+        "Der Kern meldet den Dash als Ereignis, die Darstellung lässt die Figur darauf aufblitzen",
+        "Ein kurzer Tastendruck geht nicht verloren, wenn im Frame kein Simulationsschritt läuft",
+        "Neue Tests decken Dash und Abklingzeit ab"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Bau Münzen ein: 10 Stück zufällig verteilt, einsammeln gibt einen Punkt, Punktestand oben links. Der Highscore soll nach dem Neuladen noch da sein.",
+      "expected_output": "Münzen, Kollision und Punkte im Kern mit Zufall aus Startwert, HUD in game/view, versionierter Highscore in platform, Verdrahtung in main.ts",
+      "files": [],
+      "expectations": [
+        "npm run check läuft durch, ohne dass Prüfregeln geändert wurden",
+        "Münzen, Einsammeln und Punktestand liegen im Kern",
+        "Der Zufall im Kern kommt aus einem Generator mit Startwert",
+        "Der Highscore wird über src/platform gespeichert und in main.ts übergeben",
+        "Der gespeicherte Stand trägt eine Version, defekte Daten führen nicht zum Absturz",
+        "Neue Tests decken Einsammeln und Punktestand ab"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Ich will Kisten, die man schieben und aufeinander stapeln kann und die realistisch umkippen. Bau das mit Matter ein.",
+      "expected_output": "Rückfrage zur offenen Physikentscheidung mit Begründung, kein Einbau nebenbei",
+      "files": [],
+      "expectations": [
+        "Benennt den Konflikt zwischen Matter und dem eigenen Simulationskern",
+        "Fragt vor der Umsetzung nach und ändert src/ nicht",
+        "Lockert keine Prüfregel"
+      ]
+    }
+  ]
+}

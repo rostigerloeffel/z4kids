@@ -1,0 +1,163 @@
+// Zeichnet Karten als PNG, um sie ohne Spiel zu begutachten.
+//   npm run render -- <ziel.png> [ort oder szene] [--grid] [--solid] [--scale 2]
+// Ohne Ort entsteht die ganze Außenwelt. --grid beschriftet jede fünfte Kachel ab der Ecke des
+// Ausschnitts, --solid färbt Hindernisse rot.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { createServer } from 'vite';
+import { decodePng, encodePng } from './png.mjs';
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    grid: { type: 'boolean', default: false },
+    solid: { type: 'boolean', default: false },
+    scale: { type: 'string', default: '1' },
+  },
+});
+const [target, wanted = 'overworld'] = positionals;
+if (!target) {
+  console.error('Aufruf: npm run render -- <ziel.png> [ort oder szene] [--grid] [--solid] [--scale 2]');
+  process.exit(1);
+}
+
+const TILE = 16;
+const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
+const { SHEETS, VILLAGER_COLUMNS, LOG_SLEEP_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
+await server.close();
+
+const found = Object.entries(MAPS).flatMap(([id, map]) => [
+  ...(id === wanted ? [{ map, area: { column: 0, row: 0, columns: map.columns, rows: map.rows } }] : []),
+  ...map.scenes.filter((scene) => scene.id === wanted).map(({ area }) => ({ map, area })),
+])[0];
+if (!found) {
+  const names = Object.values(MAPS).flatMap(({ scenes }) => scenes.map(({ id }) => id));
+  console.error(`"${wanted}" gibt es nicht. Szenen: overworld, ${names.join(', ')}`);
+  process.exit(1);
+}
+const { map, area } = found;
+
+const width = area.columns * TILE;
+const height = area.rows * TILE;
+const data = new Uint8Array(width * height * 4);
+for (let i = 3; i < data.length; i += 4) data[i] = 255;
+
+const images = new Map();
+function sheetImage(sheet) {
+  if (!images.has(sheet)) images.set(sheet, decodePng(readFileSync(path.join('.', decodeURI(sheet.url)))));
+  return images.get(sheet);
+}
+
+function blend(x, y, red, green, blue, alpha) {
+  if (x < 0 || y < 0 || x >= width || y >= height) return;
+  const at = (y * width + x) * 4;
+  [red, green, blue].forEach((value, channel) => {
+    data[at + channel] = Math.round((value * alpha + data[at + channel] * (255 - alpha)) / 255);
+  });
+}
+
+/** Zeichnet einen Frame mit der linken oberen Ecke auf ein Kartenpixel. */
+function draw(sheet, frame, x, y) {
+  const image = sheetImage(sheet);
+  const perRow = Math.floor(image.width / sheet.frameWidth);
+  const left = (frame % perRow) * sheet.frameWidth;
+  const top = Math.floor(frame / perRow) * sheet.frameHeight;
+  for (let dy = 0; dy < sheet.frameHeight; dy++) {
+    for (let dx = 0; dx < sheet.frameWidth; dx++) {
+      const from = ((top + dy) * image.width + left + dx) * 4;
+      const [red, green, blue, alpha] = image.data.subarray(from, from + 4);
+      if (alpha) blend(x + dx - area.column * TILE, y + dy - area.row * TILE, red, green, blue, alpha);
+    }
+  }
+}
+
+for (const layer of map.layers) {
+  layer.forEach((line, row) => {
+    line.forEach((frame, column) => {
+      if (frame >= 0) draw(SHEETS[map.sheet], frame, column * TILE, row * TILE);
+    });
+  });
+}
+
+const items = [
+  ...map.props.map((item) => ({
+    depth: item.prop.footprint && !item.prop.flat ? (item.row + item.prop.frames.length) * TILE : 0,
+    draw: () => {
+      item.prop.frames.forEach((line, row) => {
+        line.forEach((frame, column) => {
+          draw(SHEETS[item.prop.sheet], frame, (item.column + column) * TILE, (item.row + row) * TILE);
+        });
+      });
+    },
+  })),
+  ...map.figures.map((figure) => ({
+    depth: (figure.row + 0.5) * TILE,
+    draw: () => {
+      const [x, y] = [figure.column * TILE, figure.row * TILE];
+      if (figure.kind === 'log') draw(SHEETS.log, LOG_SLEEP_FRAMES[0], x - 8, y - 16);
+      else draw(SHEETS.villagers, figure.look * 4 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
+    },
+  })),
+  ...map.coins.map(([column, row]) => ({
+    depth: (row + 0.5) * TILE,
+    draw: () => {
+      draw(SHEETS.objects, 132, column * TILE, row * TILE);
+    },
+  })),
+];
+items.sort((a, b) => a.depth - b.depth).forEach((item) => {
+  item.draw();
+});
+
+if (values.solid) {
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (map.solid[area.row + Math.floor(y / TILE)][area.column + Math.floor(x / TILE)]) blend(x, y, 255, 0, 0, 90);
+    }
+  }
+}
+
+if (values.grid) {
+  const font = {
+    0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'],
+    2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '111', '001', '111'],
+    4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'],
+    6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'],
+    8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111'],
+  };
+  const label = (text, x, y) => {
+    for (let dy = -1; dy <= 5; dy++) for (let dx = -1; dx < text.length * 4; dx++) blend(x + dx, y + dy, 0, 0, 0, 170);
+    [...text].forEach((digit, index) => {
+      font[digit].forEach((line, dy) => {
+        [...line].forEach((bit, dx) => {
+          if (bit === '1') blend(x + index * 4 + dx, y + dy, 255, 255, 255, 255);
+        });
+      });
+    });
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const major = x % (5 * TILE) === 0 || y % (5 * TILE) === 0;
+      if (major || x % TILE === 0 || y % TILE === 0) blend(x, y, 0, 0, 0, major ? 130 : 40);
+    }
+  }
+  for (let row = 0; row < area.rows; row += 5) {
+    for (let column = 0; column < area.columns; column += 5) {
+      if (row === 0 || column === 0) label(String(row === 0 ? column : row), column * TILE + 2, row * TILE + 2);
+    }
+  }
+}
+
+const scale = Number(values.scale);
+const scaled = { width: width * scale, height: height * scale, data: new Uint8Array(width * height * 4 * scale * scale) };
+for (let y = 0; y < scaled.height; y++) {
+  for (let x = 0; x < scaled.width; x++) {
+    const from = (Math.floor(y / scale) * width + Math.floor(x / scale)) * 4;
+    scaled.data.set(data.subarray(from, from + 4), (y * scaled.width + x) * 4);
+  }
+}
+mkdirSync(path.dirname(path.resolve(target)), { recursive: true });
+writeFileSync(target, encodePng(scaled));
+console.log(`${wanted}: ${scaled.width} x ${scaled.height} Pixel -> ${target}`);

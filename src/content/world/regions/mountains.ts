@@ -1,0 +1,109 @@
+import { castleWall, PROPS } from '../../tilesets/armm1998/props';
+import { at, type SceneContent } from '../assemble';
+import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
+
+/** Bergland im Norden: karg an den Wänden, grün am Wasser. Vom See über die Quelle zur Burg. */
+export const MOUNTAINS: readonly SceneContent[] = [
+  {
+    // Stiller See im Talkessel, daneben der Eingang zur Kristallhöhle.
+    id: 'mountain-lake',
+    area: { column: 0, row: 0, columns: 32, rows: 28 },
+    meadows: [
+      { center: [23, 15], radiusX: 5, radiusY: 2.5 },
+      { center: [21, 24], radiusX: 7, radiusY: 2.6 },
+    ],
+    woods: [
+      { column: 0, row: 0, columns: 32, rows: 24, density: 0.45, plateau: true },
+      { column: 0, row: 22, columns: 12, rows: 6, density: 1 },
+      { column: 14, row: 24, columns: 18, rows: 4, density: 0.75 },
+      { column: 26, row: 11, columns: 6, rows: 6, density: 0.5 },
+    ],
+    clearings: [{ column: 16, row: 22, columns: 5, rows: 4 }],
+    props: [
+      ...at(PROPS.caveEntrance, [16, 6]),
+      ...rockGroup([19, 8], [12, 11]),
+      ...at(PROPS.boulder, [20, 11]),
+      ...at(PROPS.stones, [14, 9]),
+      ...at(PROPS.lilies, [6, 14]),
+      ...at(PROPS.lily, [8, 16]),
+      ...at(PROPS.waterStone, [9, 14]),
+      ...flowerPatch([4, 19], [21, 14]),
+      ...flowerField([22, 22]),
+      ...at(PROPS.bush, [4, 12], [11, 17]),
+      ...at(PROPS.bench, [6, 18]),
+    ],
+    coins: [[4, 13], [18, 24], [28, 18]],
+  },
+  {
+    // Der Fluss stürzt ins Tal. Landmarke: Wasserfall mit Becken.
+    id: 'waterfall',
+    area: { column: 32, row: 0, columns: 44, rows: 28 },
+    meadows: [
+      { center: [18, 13], radiusX: 5, radiusY: 3 },
+      { center: [9, 24], radiusX: 6, radiusY: 2.4 },
+      { center: [38, 24], radiusX: 5, radiusY: 2.4 },
+    ],
+    woods: [
+      { column: 0, row: 0, columns: 44, rows: 10, density: 0.45, plateau: true },
+      { column: 0, row: 24, columns: 16, rows: 4, density: 0.8 },
+      { column: 21, row: 24, columns: 8, rows: 4, density: 0.6 },
+      { column: 34, row: 24, columns: 10, rows: 4, density: 0.8 },
+      { column: 0, row: 12, columns: 7, rows: 6, density: 0.55 },
+      { column: 38, row: 12, columns: 6, rows: 5, density: 0.5 },
+    ],
+    props: [
+      ...at(PROPS.waterfall, [30, 7]),
+      ...at(PROPS.caveEntrance, [9, 7]),
+      ...at(PROPS.stoneBridge, [29, 18]),
+      ...rockGroup([12, 10], [36, 11]),
+      ...at(PROPS.boulder, [22, 10]),
+      ...at(PROPS.stones, [24, 11]),
+      ...at(PROPS.waterRocks, [27, 12]),
+      ...at(PROPS.waterStone, [34, 14]),
+      ...at(PROPS.waterPebbles, [33, 11]),
+      ...at(PROPS.bench, [23, 16]),
+      ...flowerField([17, 12]),
+      ...flowerPatch([25, 22], [35, 16], [13, 16]),
+      ...bushGroup([21, 22], [4, 9]),
+      ...at(PROPS.bush, [27, 17]),
+    ],
+    figures: [{ kind: 'villager', look: 3, facing: 'right', column: 25, row: 14 }],
+    coins: [[38, 10], [6, 11], [15, 20], [41, 22]],
+  },
+  {
+    // Burg mit Vorplatz und Garten. Landmarke: zwei Türme mit Tor in der Mitte.
+    id: 'castle',
+    area: { column: 76, row: 0, columns: 36, rows: 28 },
+    paths: [{ column: 12, row: 13, columns: 10, rows: 4 }],
+    meadows: [
+      { center: [6, 15], radiusX: 4, radiusY: 2.5 },
+      { center: [24, 24], radiusX: 5, radiusY: 2.3 },
+    ],
+    woods: [
+      { column: 0, row: 0, columns: 36, rows: 28, density: 0.5, plateau: true },
+      { column: 0, row: 24, columns: 14, rows: 4, density: 0.85 },
+      { column: 20, row: 25, columns: 9, rows: 3, density: 0.6 },
+      { column: 0, row: 9, columns: 5, rows: 9, density: 0.5 },
+    ],
+    props: [
+      ...at(castleWall(12), [11, 5]),
+      ...at(PROPS.tower, [8, 5], [23, 5]),
+      ...at(PROPS.castleGate, [15, 9]),
+      ...at(PROPS.castleSteps, [15, 12]),
+      ...at(PROPS.banner, [13, 8], [20, 8]),
+      ...at(PROPS.statue, [9, 13], [23, 13]),
+      ...at(PROPS.hedge, [23, 18], [25, 18], [23, 22], [25, 22]),
+      ...flowerField([24, 19]),
+      ...flowerRow([8, 17], [26, 15]),
+      ...at(PROPS.flowerPot, [14, 13], [19, 13]),
+      ...rockGroup([26, 11]),
+      ...bushGroup([5, 21]),
+      ...flowerPatch([10, 22], [2, 16]),
+    ],
+    figures: [
+      { kind: 'villager', look: 1, facing: 'down', column: 13, row: 14 },
+      { kind: 'villager', look: 1, facing: 'down', column: 20, row: 14 },
+    ],
+    coins: [[27, 20], [27, 8], [4, 18]],
+  },
+];

@@ -1,0 +1,40 @@
+# Verzeichnisse
+
+## `src/`
+
+- `core/`: reines TypeScript. Funktionen bekommen alles als Parameter und geben einen neuen Zustand zurück. Tests liegen daneben.
+  - `simulation.ts`: Typen für Zustand, Befehl und Ereignisse sowie `step()`
+  - `place.ts`: Ort mit Szenen, Türen und festen Kacheln, Bewegung mit Kollision
+  - `fixed-step.ts`: gleich lange Zeitschritte, lange Frames werden gekürzt
+- `content/`: Daten ohne Abläufe. Die Typen für Spielwerte stehen in `core`.
+  - `balancing.ts`: Geschwindigkeiten, Größen, Dauern
+  - `world/`: Außenwelt, Regionen, Innenräume und ihre Prüfung, Aufbau im Skill `world-building`
+  - `tilesets/<paket>/`: Bilder, `QUELLE.md` mit Lizenz, `index.ts` mit Rastermaßen, `terrain.ts` mit Bodenübergängen, `props.ts` mit Gegenständen
+- `game/`: neben `main.ts` die einzige Schicht mit Phaser
+  - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder.
+  - `input/`: übersetzt Geräte in `PlayerCommand`
+  - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`
+  - `audio/`: Klänge zu Ereignissen (entsteht mit dem ersten Ton)
+- `platform/`: Browser-Dienste, je Dienst ein Interface und eine Umsetzung (entsteht mit dem ersten Dienst)
+
+## Außerhalb von `src/`
+
+- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder
+- `.husky/`: Git-Hooks, eingerichtet durch `npm install`
+- `.github/workflows/`: Prüfung auf dem Server
+- `.claude/`: Skills und Hooks für Claude Code
+
+## Grenzfälle
+
+| Was | Wohin |
+| --- | --- |
+| Leben, Punktestand, Abklingzeit | `core` |
+| Dauer einer Abklingzeit | `content` |
+| Herzleiste | `game/view` |
+| Farbe, Dauer eines Aufblitzens | `game/view` |
+| Gegnerverhalten, Wegfindung | `core` |
+| Welche Kacheln begehbar sind | `content`, ausgewertet in `core` |
+| Kamera, Wackeln | `game` |
+| Pause | `game`: Die Szene ruft `step()` nicht auf |
+| Typ des Spielstands | `core` |
+| Lesen, Schreiben, Migrieren | `platform` |

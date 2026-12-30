@@ -1,0 +1,11 @@
+{
+  // Der Kern wird zusätzlich ohne DOM- und Node-Typen geprüft.
+  // Zugriffe auf window, localStorage, setTimeout usw. scheitern dadurch am Compiler.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/core"],
+  "exclude": ["src/**/*.test.ts"]
+}

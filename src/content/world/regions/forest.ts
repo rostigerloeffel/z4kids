@@ -1,0 +1,70 @@
+import { PROPS } from '../../tilesets/armm1998/props';
+import { at, type SceneContent } from '../assemble';
+import { bushGroup, flowerField, flowerPatch, rockGroup } from '../groups';
+
+/** Wald im Westen: am Rand licht und freundlich, nach Süden dichter und geheimnisvoll. */
+export const FOREST: readonly SceneContent[] = [
+  {
+    // Rundweg um eine Lichtung. Landmarke: großer Baumstumpf, daneben schläft ein Baumstamm.
+    id: 'north-forest',
+    area: { column: 0, row: 28, columns: 32, rows: 32 },
+    meadows: [
+      { center: [13.5, 15], radiusX: 4, radiusY: 4 },
+      { center: [26, 7], radiusX: 5, radiusY: 3 },
+    ],
+    woods: [{ column: 0, row: 0, columns: 32, rows: 32, density: 0.93 }],
+    clearings: [
+      { column: 10, row: 10, columns: 8, rows: 12 },
+      { column: 20, row: 18, columns: 12, rows: 11 },
+      { column: 22, row: 4, columns: 9, rows: 7 },
+      { column: 20, row: 11, columns: 6, rows: 4 },
+    ],
+    props: [
+      ...at(PROPS.stump, [13, 14]),
+      ...flowerPatch([15, 17], [11, 12]),
+      ...at(PROPS.trunk, [11, 19]),
+      ...at(PROPS.lilies, [25, 25]),
+      ...at(PROPS.lilySmall, [24, 26]),
+      ...rockGroup([28, 21]),
+      ...bushGroup([21, 20]),
+      ...flowerField([25, 6]),
+      ...at(PROPS.stump, [28, 8]),
+      ...at(PROPS.bush, [23, 9], [30, 5]),
+      ...flowerPatch([28, 27]),
+      ...at(PROPS.stones, [22, 28]),
+    ],
+    figures: [{ kind: 'log', column: 16, row: 13 }],
+    coins: [[12, 16], [23, 5], [30, 24], [25, 22]],
+  },
+  {
+    // Alte Lichtung mit Statue zwischen türkisen Bäumen. Von hier führt ein versteckter Pfad nach Osten.
+    id: 'deep-forest',
+    area: { column: 0, row: 60, columns: 32, rows: 28 },
+    paths: [{ column: 11, row: 11, columns: 8, rows: 7 }],
+    meadows: [
+      { center: [25, 9], radiusX: 5, radiusY: 4 },
+      { center: [6, 14], radiusX: 3, radiusY: 4 },
+    ],
+    woods: [
+      { column: 5, row: 7, columns: 20, rows: 14, density: 1, tree: PROPS.magicTree },
+      { column: 0, row: 0, columns: 32, rows: 28, density: 1 },
+    ],
+    clearings: [
+      { column: 9, row: 9, columns: 12, rows: 11 },
+      { column: 21, row: 5, columns: 9, rows: 9 },
+      { column: 18, row: 12, columns: 4, rows: 2 },
+    ],
+    props: [
+      ...at(PROPS.statue, [14, 12]),
+      ...at(PROPS.pot, [12, 12], [17, 12], [12, 16]),
+      ...flowerPatch([9, 10], [19, 17]),
+      ...at(PROPS.bush, [20, 10], [9, 18]),
+      ...at(PROPS.stump, [25, 8]),
+      ...flowerField([22, 10]),
+      ...at(PROPS.trunk, [26, 6]),
+      ...at(PROPS.stones, [28, 11]),
+    ],
+    figures: [{ kind: 'log', column: 23, row: 7 }],
+    coins: [[25, 11], [27, 9], [28, 8], [17, 16]],
+  },
+];

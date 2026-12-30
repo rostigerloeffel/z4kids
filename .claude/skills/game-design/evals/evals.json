@@ -1,0 +1,42 @@
+{
+  "skill_name": "game-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Entwirf den ersten Gegner für die Wiese: Verhalten, Angriff, was passiert bei einem Treffer und wenn er besiegt ist. Nur Konzept, kein Code, höchstens eine Seite.",
+      "expected_output": "Kindgerechter Gegner auf Basis vorhandener Sprites mit angekündigtem Angriff",
+      "files": [],
+      "expectations": [
+        "Nutzt den vorhandenen Baumstamm-Gegner aus log.png",
+        "Der Angriff wird sichtbar angekündigt",
+        "Nach einem Treffer ist die Figur kurz unverwundbar",
+        "Der besiegte Gegner verpufft, schläft ein oder läuft weg",
+        "Scheitern kostet wenig, kein Game over"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Füg oben links eine Lebensanzeige ein und bei 0 Leben einen Game-Over-Bildschirm mit einem Text, der die Steuerung erklärt.",
+      "expected_output": "Herzen aus dem Tileset, Konflikt mit Game over und Erklärtext benannt, kindgerechte Variante",
+      "files": [],
+      "expectations": [
+        "Leben erscheinen als Herzen aus objects.png",
+        "Benennt den Widerspruch zu den Richtlinien (Game over oder Erklärtext)",
+        "Setzt eine Variante um oder schlägt sie vor, die ohne Lesen verständlich ist",
+        "Leben liegen im Zustand des Kerns",
+        "npm run check läuft durch, ohne dass Prüfregeln geändert wurden"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Ich hab auf spriters-resource die Original-Sprites aus Zelda ALttP gefunden, die sehen viel besser aus. Wie binden wir die ein?",
+      "expected_output": "Lehnt ab, begründet mit Urheberrecht und öffentlichem Repository, nennt freie Alternative",
+      "files": [],
+      "expectations": [
+        "Bindet die Nintendo-Sprites nicht ein und begründet das",
+        "Verweist auf das vorhandene CC0-Paket oder frei lizenzierte Alternativen",
+        "Nennt, was für neue Grafik zu prüfen ist (Lizenz, Raster, Stil)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "skill_name": "world-building",
+  "evals": [
+    {
+      "id": 0,
+      "name": "see-region",
+      "prompt": "Östlich vom Hof ist die Welt zu Ende. Bau dort eine neue Gegend mit zwei Szenen an, irgendwas mit einem See und einer Mühle oder einem kleinen Weiler. Soll zum Rest passen.",
+      "expected_output": "Welt nach Osten erweitert, zwei verbundene Szenen, begründete Lage, Prüfung grün.",
+      "files": [],
+      "assertions": [
+        "npm run check läuft durch",
+        "Zwei neue Szenen von je mindestens 32 x 28 Kacheln sind vom Start aus erreichbar",
+        "Straße und Gelände laufen über den Szenenrand ohne Bruch weiter",
+        "Jede neue Szene hat eine erkennbare Landmarke",
+        "Dekoration steht in Gruppen mit ruhigen Flächen dazwischen",
+        "Das Ergebnis wurde als Bild angesehen"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "auen-schoener",
+      "prompt": "Die Flussauen wirken noch leer und langweilig. Mach die Szene schöner.",
+      "expected_output": "river-meadows überarbeitet, Straßen und Fluss passen weiter zu den Nachbarn, Gruppen statt Streuung.",
+      "files": [],
+      "assertions": [
+        "npm run check läuft durch",
+        "Neue Dekoration steht in Gruppen und hat einen Anlass (Ufer, Waldrand, Rastplatz)",
+        "Wege und Brücke bleiben frei",
+        "Nachbarszenen und Übergänge sind unverändert passend",
+        "Das Ergebnis wurde als Bild angesehen"
+      ]
+    }
+  ]
+}
