@@ -22,6 +22,7 @@ export class HudView {
   private readonly hearts: Phaser.GameObjects.Image[] = [];
   private readonly digits: Phaser.GameObjects.Image[];
   private readonly hints: Readonly<Record<Weapon, readonly Phaser.GameObjects.Image[]>>;
+  private readonly used = new Set<Weapon>();
   private readonly keys: Phaser.GameObjects.Image[] = [];
   private readonly muted: Phaser.GameObjects.Image;
 
@@ -49,8 +50,14 @@ export class HudView {
     };
   }
 
-  render({ player, score, keys, place }: GameState, isMuted: boolean): void {
-    this.muted.setVisible(isMuted);
+  render({ player, score, keys, place }: GameState, isMuted: boolean, isTouch: boolean): void {
+    // The touch buttons already show the weapons and the speaker.
+    this.muted.setVisible(isMuted && !isTouch);
+    if (player.action) this.used.add(player.action.weapon);
+    for (const weapon of ['sword', 'bow'] as const) {
+      const isVisible = !isTouch && !this.used.has(weapon);
+      this.hints[weapon].forEach((image) => image.setVisible(isVisible));
+    }
     const { hearts: frames } = OBJECT_FRAMES;
     for (let index = 0; index < player.maxHealth / 2; index++) {
       const heart = (this.hearts[index] ??= this.object(
@@ -66,10 +73,6 @@ export class HudView {
     this.digits.forEach((digit, index) => {
       digit.setFrame(DIGIT_FRAMES[Number(text[index])] ?? DIGIT_FRAMES[0]);
     });
-
-    if (player.action) {
-      this.hints[player.action.weapon].forEach((image) => image.setVisible(false));
-    }
 
     const count = keys[place] ?? 0;
     while (this.keys.length < count) {

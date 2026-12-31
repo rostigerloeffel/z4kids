@@ -1,0 +1,44 @@
+import type Phaser from 'phaser';
+import type { PlayerCommand, Weapon } from '../../core/state';
+import { KeyboardInput } from './KeyboardInput';
+import { TouchInput } from './TouchInput';
+
+/** Keyboard and touch buttons together. Both work at any time. */
+export class Controls {
+  private readonly keyboard: KeyboardInput;
+  private readonly touch: TouchInput;
+
+  constructor(scene: Phaser.Scene) {
+    this.keyboard = new KeyboardInput(scene);
+    this.touch = new TouchInput(scene.game.canvas);
+    scene.events.once('shutdown', () => {
+      this.touch.destroy();
+    });
+  }
+
+  /** Decides which buttons the hints in the picture show. */
+  get isTouch(): boolean {
+    return this.touch.isVisible;
+  }
+
+  /** Returns a press exactly once. */
+  takeAttack(): Weapon | undefined {
+    const touched = this.touch.takeAttack();
+    return this.keyboard.takeAttack() ?? touched;
+  }
+
+  /** True if the sound should be toggled. */
+  takeMute(): boolean {
+    const touched = this.touch.takeMute();
+    return this.keyboard.takeMute() !== touched;
+  }
+
+  readCommand(): PlayerCommand {
+    const keys = this.keyboard.readCommand();
+    return keys.moveX === 0 && keys.moveY === 0 ? this.touch.readCommand() : keys;
+  }
+
+  showMuted(isMuted: boolean): void {
+    this.touch.showMuted(isMuted);
+  }
+}

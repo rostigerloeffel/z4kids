@@ -37,6 +37,11 @@ export function showEffect(
   play(sprite, sheet, frames, EFFECT_FPS, 0);
 }
 
+/** The key for talking as the child sees it: on the keyboard or on the touch screen. */
+export function talkKeyFrame(isTouch: boolean): number {
+  return isTouch ? ITEM_FRAMES.swordKey : ITEM_FRAMES.spaceKey;
+}
+
 export function addItem(
   scene: Phaser.Scene,
   { x, y }: Point,

@@ -2,12 +2,14 @@
 
 2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Testwelt hat 75 Szenen in vier Ländern: Flusstal, Frosttal, Wüste und Herbsthöhen. Höhlen und Dungeons mit Hebeln, Blöcken, Schlüsseln, Brücken und Fallgruben verbinden sie. 23 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen oder Herzen.
 
-| Taste | Wirkung |
-| --- | --- |
-| WASD oder Pfeiltasten | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
-| Leertaste | reden, wenn jemand vor einem steht, sonst Schwert, legt auch Hebel um |
-| X | Bogen, trifft Hebel auch über Wasser |
-| M | Ton aus und an |
+| Taste | Auf Telefon und Tablet | Wirkung |
+| --- | --- | --- |
+| WASD oder Pfeiltasten | Steuerkreuz | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
+| Leertaste | Schwert oder ins Bild tippen | reden, wenn jemand vor einem steht, sonst Schwert, legt auch Hebel um |
+| X | Bogen | Bogen, trifft Hebel auch über Wasser |
+| M | Lautsprecher | Ton aus und an |
+
+Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unter dem Bild, quer daneben.
 
 Spielen: <https://rostigerloeffel.github.io/z4kids/>
 

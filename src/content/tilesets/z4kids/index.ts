@@ -17,6 +17,11 @@ import natureUrl from './nature.png';
 import rootsUrl from './roots.png';
 import sandstoneUrl from './sandstone.png';
 import snowUrl from './snow.png';
+import touchBowUrl from './touch-bow.png';
+import touchMutedUrl from './touch-muted.png';
+import touchPadUrl from './touch-pad.png';
+import touchSoundUrl from './touch-sound.png';
+import touchSwordUrl from './touch-sword.png';
 
 export const SHEETS = {
   /** Recolored versions of `overworld` with the same frame numbers. */
@@ -89,6 +94,15 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readon
   scorpion: [10, 11],
 };
 
+/** Buttons on the touch screen, outside the picture of the game. */
+export const TOUCH_IMAGES = {
+  pad: touchPadUrl,
+  sword: touchSwordUrl,
+  bow: touchBowUrl,
+  sound: touchSoundUrl,
+  muted: touchMutedUrl,
+} as const;
+
 /** Frames from `items`. Arrow and bow point to the right. */
 export const ITEM_FRAMES = {
   arrow: 0,
@@ -104,4 +118,5 @@ export const ITEM_FRAMES = {
   spaceKey: 12,
   xKey: 13,
   muted: 14,
+  swordKey: 15,
 } as const;

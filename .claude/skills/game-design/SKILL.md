@@ -11,7 +11,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 ## Bild
 
-- **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird nur ganzzahlig.
+- **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird ganzzahlig in Bildschirmpixeln. Nur auf dichten Telefonbildschirmen darf das Bild dazwischen liegen, wenn sonst viel Platz leer bliebe (`game/view/zoom.ts`).
 - **Sprites** werden nicht skaliert oder frei gedreht und stehen auf ganzen Pixeln. Sonst mischen sich Pixelgrößen.
 - **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu.
 - **Kontrast**: Figuren, Gegner und Gegenstände heben sich vom Boden ab. Dekoration bleibt ruhig und sieht nie wie ein Gegenstand aus.
@@ -27,6 +27,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 ## Steuerung und Schwierigkeit
 
+- Alles geht mit Tastatur und mit den Knöpfen auf dem Touchscreen. Hinweise im Bild zeigen die Taste, die das Kind gerade vor sich hat (`talkKeyFrame`).
 - Laufen plus höchstens zwei Aktionstasten. Keine Kombinationen, kein schnelles Hämmern, kein langes Halten.
 - Trefferflächen sind großzügig: beim Angriff größer als das Bild, bei der Figur kleiner.
 - Gegner kündigen Angriffe sichtbar an. Nach einem Treffer ist die Figur kurz unverwundbar.

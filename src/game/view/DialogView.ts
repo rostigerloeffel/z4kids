@@ -5,7 +5,7 @@ import { SHEETS } from '../../content/tilesets';
 import { PANEL } from '../../content/tilesets/armm1998';
 import { CHECK_FRAME } from '../../content/tilesets/z4kids';
 import type { GameState, SimulationConfig } from '../../core/state';
-import { addItem } from './sprites';
+import { addItem, talkKeyFrame } from './sprites';
 import { layoutText, LINE_HEIGHT, textOf, type PlacedGlyph } from './text-layout';
 
 /** Lies above the HUD. */
@@ -33,7 +33,7 @@ export class DialogView {
     }
   }
 
-  render(state: GameState, { places }: SimulationConfig): void {
+  render(state: GameState, { places }: SimulationConfig, isTouch: boolean): void {
     const { talk } = state;
     const villager = talk && places[state.place]?.villagers[talk.villager];
     const key = villager && `${villager.id} ${talk.part}`;
@@ -42,7 +42,7 @@ export class DialogView {
       this.shown = key;
       if (villager) this.open(state, villager.id, villager.position.y);
     }
-    this.next?.setVisible(talk?.remaining === 0);
+    this.next?.setFrame(talkKeyFrame(isTouch)).setVisible(talk?.remaining === 0);
   }
 
   private open(state: GameState, id: string, villagerY: number): void {

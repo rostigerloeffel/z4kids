@@ -38,7 +38,7 @@ export class WorldView {
     this.items = new ItemsView(scene);
   }
 
-  render(previous: GameState, state: GameState, alpha: number): void {
+  render(previous: GameState, state: GameState, alpha: number, isTouch: boolean): void {
     const place = this.config.places[state.place];
     const map = this.maps[state.place];
     if (!place || !map) return;
@@ -57,7 +57,7 @@ export class WorldView {
     this.cracks?.render(state);
     this.puzzle?.render(state);
     this.goods?.render(state);
-    this.villagers?.render(state, this.config);
+    this.villagers?.render(state, this.config, isTouch);
     this.monsters.render(previous.monsters, state.monsters, alpha);
     this.items.render(previous, state, alpha);
 

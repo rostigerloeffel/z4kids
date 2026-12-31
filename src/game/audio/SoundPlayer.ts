@@ -26,7 +26,11 @@ export class SoundPlayer {
     for (const name of this.waiting) {
       const variants = VARIANTS[name] ?? [name];
       const variant = variants[this.turn++ % variants.length] ?? name;
-      this.sound.play(soundKey(variant), { volume: SOUNDS[variant].volume });
+      const key = soundKey(variant);
+      // Older iPhones cannot decode Ogg. The game goes on without those sounds.
+      if (this.sound.game.cache.audio.exists(key)) {
+        this.sound.play(key, { volume: SOUNDS[variant].volume });
+      }
     }
     this.waiting.clear();
   }

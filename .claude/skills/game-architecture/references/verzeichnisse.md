@@ -20,7 +20,7 @@
   - `tilesets/<paket>/`: Bilder, `QUELLE.md` mit Lizenz, `index.ts` mit Rastermaßen, `terrain.ts` mit Bodenübergängen, `props.ts` mit Gegenständen
 - `game/`: neben `main.ts` die einzige Schicht mit Phaser
   - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder und Klänge.
-  - `input/`: übersetzt Geräte in `PlayerCommand`
+  - `input/`: übersetzt Geräte in `PlayerCommand`. `Controls` fasst Tastatur und Touch zusammen, die Touch-Knöpfe sind HTML neben dem Bild
   - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`
   - `audio/`: Musik und Klänge, Regeln im Skill `game-audio`
 - `platform/`: Browser-Dienste, je Dienst ein Interface und eine Umsetzung (entsteht mit dem ersten Dienst)

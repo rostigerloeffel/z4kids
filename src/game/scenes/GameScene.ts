@@ -12,7 +12,7 @@ import {
 } from '../../core/simulation';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
-import { KeyboardInput } from '../input/KeyboardInput';
+import { Controls } from '../input/Controls';
 import { DialogView } from '../view/DialogView';
 import { HudView } from '../view/HudView';
 import { CameraView } from '../view/CameraView';
@@ -28,7 +28,7 @@ export class GameScene extends Phaser.Scene {
   private clock!: FixedStepClock;
   private previous!: GameState;
   private current!: GameState;
-  private controls!: KeyboardInput;
+  private controls!: Controls;
   private worldView!: WorldView;
   private playerView!: PlayerView;
   private cameraView!: CameraView;
@@ -49,7 +49,7 @@ export class GameScene extends Phaser.Scene {
     this.clock = new FixedStepClock();
     this.current = createInitialState(this.config);
     this.previous = this.current;
-    this.controls = new KeyboardInput(this);
+    this.controls = new Controls(this);
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, combat.swordSeconds);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
@@ -84,11 +84,13 @@ export class GameScene extends Phaser.Scene {
         this.sounds.present(event);
       });
     });
-    this.worldView.render(this.previous, this.current, alpha);
+    const { isTouch } = this.controls;
+    this.controls.showMuted(this.sound.mute);
+    this.worldView.render(this.previous, this.current, alpha, isTouch);
     this.playerView.render(this.previous.player, this.current.player, alpha, this.fallProgress());
     this.cameraView.render(this.current, this.playerView.sprite);
-    this.hudView.render(this.current, this.sound.mute);
-    this.dialogView.render(this.current, this.config);
+    this.hudView.render(this.current, this.sound.mute, isTouch);
+    this.dialogView.render(this.current, this.config, isTouch);
     this.sounds.render();
     this.music.render(this.current, deltaMs / 1000);
   }
