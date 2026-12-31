@@ -300,7 +300,7 @@ export const DUNGEONS = {
         chests: [{ at: [7, 3], content: gear('fire') }],
         torches: { 'forge-west': [4, 9], 'forge-east': [11, 9] },
       },
-      // Dried up long ago: thickets block the hollow and the two niches beside it.
+      // One comes in from above. Beyond the thickets two embers guard a shield that does not burn.
       'mine-ember': {
         cell: [4, 1],
         plan: `
@@ -325,9 +325,10 @@ export const DUNGEONS = {
           ...at(PROPS.thicketWide, [6, 6], [9, 6], [2, 8], [13, 8]),
           ...at(PROPS.coalSmall, [4, 12]),
         ],
-        monsters: [{ kind: 'bat', tiles: [[5, 10], [10, 10]] }],
+        monsters: [{ kind: 'ember', tiles: [[4, 9], [11, 9]] }],
         coins: [[2, 10], [13, 10]],
         chests: [
+          { at: [7, 10], content: gear('metal') },
           { at: [2, 6], content: HEART },
           { at: [13, 6], content: coins(15) },
         ],
