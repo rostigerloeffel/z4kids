@@ -1,7 +1,7 @@
 import { shatter } from './breakables';
 import { hitMonsters } from './combat';
 import { contains, DIRECTIONS, touches, type Place } from './place';
-import { currentSolid, pullLevers } from './puzzle';
+import { isBlockedInAir, pullLevers } from './puzzle';
 import type { GameEvent, GameState, SimulationConfig, StepResult } from './state';
 
 /** Throws the carried pot in the direction the player is facing. */
@@ -27,7 +27,6 @@ export function flyPot(
   const { thrown } = state;
   if (!thrown) return { state, events: [] };
   const { throwSpeed, throwSize } = config.breaking;
-  const { tileSize, low, scenes } = place;
   const direction = DIRECTIONS[thrown.direction];
   const distance = throwSpeed * stepSeconds;
   const moved = {
@@ -53,10 +52,8 @@ export function flyPot(
   next = levers.state;
   events.push(...levers.events);
 
-  const [column, row] = [Math.floor(moved.x / tileSize), Math.floor(moved.y / tileSize)];
-  const isBlocked =
-    (currentSolid(place, state)[row]?.[column] ?? true) && !(low[row]?.[column] ?? false);
-  const scene = scenes[state.scene];
+  const isBlocked = isBlockedInAir(state, place, moved);
+  const scene = place.scenes[state.scene];
   const isInside = scene !== undefined && contains(scene, moved);
   if (!target && levers.events.length === 0 && !isBlocked && isInside && moved.range > 0) {
     return { state: { ...next, thrown: moved }, events };

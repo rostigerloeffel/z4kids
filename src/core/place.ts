@@ -65,7 +65,7 @@ export interface Chest {
 
 export type WeaponKind = 'sword';
 /** What the item key can use. */
-export type ItemKind = StaffKind | 'bow' | 'bombs';
+export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang';
 export type ShieldKind = 'wood' | 'metal';
 export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
@@ -104,9 +104,12 @@ export type GoodsKind =
   | 'fish' | 'apple' | 'flower' | 'mushroom' | 'shell'
   | 'egg' | 'date' | 'herb' | 'ball' | 'crown';
 
+/** A key lies around where only the boomerang gets to it. */
+export type LooseKind = GoodsKind | 'key';
+
 /** Lies in the world and goes into the bag when touched. */
 export interface Goods {
-  readonly kind: GoodsKind;
+  readonly kind: LooseKind;
   readonly position: Point;
 }
 

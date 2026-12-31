@@ -109,7 +109,7 @@ export function createConfig(
       vineRadius: 20,
       maxBushes: 3,
     },
-    items: { handSeconds: 0.2, bombSeconds: 1, bombRadius: 18, bombDamage: 2 },
+    items: { handSeconds: 0.2, bombSeconds: 1, bombRadius: 18, bombDamage: 2, boomerangSpeed: 100, boomerangRange: 50, boomerangSize: 6, stunSeconds: 1 },
     breaking: { throwSpeed: 100, throwRange: 40, throwSize: 6, lootChance: { bush: 0, grass: 0, pot: 0, withered: 0, icicle: 0 } },
     fall: { fallSeconds: 0.5, crackSeconds: 0.3 },
     roaming: { speed: 20, radius: 2, restSeconds: 0.5 },

@@ -12,6 +12,7 @@ import { isShield, own } from './gear';
 import { currentSolid, pullLevers } from './puzzle';
 import { nextRandom } from './random';
 import { dropsShield, holdOff, isGuarded } from './shield';
+import { isWithin } from './reach';
 import type {
   Arrow,
   GameEvent,
@@ -247,7 +248,7 @@ export function collectLoot(
   if (state.loot.length === 0) return { state, events: [] };
   const { player, gear } = state;
   const isTaken = (item: Loot): boolean =>
-    Math.hypot(item.x - player.x, item.y - player.y) <= config.coinReach &&
+    isWithin(config.coinReach, state, item) &&
     // Whoever has found a better one meanwhile keeps that.
     !(item.kind === 'shield' && gear.owned.some(isShield));
   const taken = state.loot.filter(isTaken);

@@ -26,6 +26,12 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['heart'];
     case 'object-broken':
       return [event.kind === 'pot' || event.kind === 'icicle' ? 'shatter' : 'rustle'];
+    case 'boomerang-thrown':
+      return ['bow'];
+    case 'boomerang-bounced':
+      return ['arrowStopped'];
+    case 'boomerang-caught':
+      return ['lift'];
     case 'bomb-placed':
       return ['lift'];
     case 'bomb-burst':
@@ -81,7 +87,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       // A room further down is a discovery, not a mistake.
       return event.from === 'water' ? [] : [event.from === 'above' ? 'block' : 'playerHurt'];
     case 'goods-collected':
-      return ['goods'];
+      return [event.kind === 'key' ? 'key' : 'goods'];
     case 'talk-started':
       return ['talk'];
     case 'quest-solved':

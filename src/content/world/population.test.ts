@@ -124,7 +124,9 @@ describe('Dungeons', () => {
   });
 
   it.each(dungeons)('$id has as many keys as key doors', ({ place }) => {
-    const keys = place.chests.filter(({ content }) => content.kind === 'key').length;
+    const keys =
+      place.chests.filter(({ content }) => content.kind === 'key').length +
+      place.goods.filter(({ kind }) => kind === 'key').length;
     expect(keys).toBe(place.gates.filter(({ opens }) => opens.by === 'key').length);
   });
 

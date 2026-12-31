@@ -8,6 +8,7 @@ import { addItem, play, showEffect, syncSprites } from './sprites';
 
 const LOOT_FPS = 6;
 const GLOW_MS = 110;
+const SPIN_MS = 55;
 /** The bomb swells up and glows shortly before it bursts. */
 const HOT_SECONDS = 0.6;
 /** Puffs around the middle of a blast. */
@@ -23,15 +24,17 @@ export class ItemsView {
   private readonly shots = new Map<number, Phaser.GameObjects.Image>();
   private readonly loot = new Map<number, Phaser.GameObjects.Sprite>();
   private readonly bomb: Phaser.GameObjects.Image;
+  private readonly boomerang: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.boomerang = scene.add.image(0, 0, SHEETS.gear.key).setVisible(false);
     this.bomb = scene.add.image(0, 0, SHEETS.gear.key).setVisible(false);
   }
 
   render(
     previous: Pick<GameState, 'arrows' | 'shots'>,
-    current: Pick<GameState, 'arrows' | 'shots' | 'loot' | 'bomb'>,
+    current: Pick<GameState, 'arrows' | 'shots' | 'loot' | 'bomb' | 'boomerang'>,
     alpha: number,
   ): void {
     const before = new Map(previous.arrows.map((arrow) => [arrow.id, arrow]));
@@ -78,6 +81,7 @@ export class ItemsView {
       () => undefined,
     );
     this.renderBomb(current.bomb);
+    this.renderBoomerang(current.boomerang);
   }
 
   /** Smoke all around, the flame only in the middle: no flash that fills the picture. */
@@ -88,6 +92,16 @@ export class ItemsView {
       const [dx, dy] = [Math.cos(angle), Math.sin(angle)].map((part) => Math.round(part * radius * 0.7));
       showEffect(this.scene, { x: x + (dx ?? 0), y: y + (dy ?? 0) }, 'items', ITEM_FRAMES.poof);
     }
+  }
+
+  private renderBoomerang(boomerang: GameState['boomerang']): void {
+    this.boomerang.setVisible(boomerang !== undefined);
+    if (!boomerang) return;
+    const { spinning } = GEAR_FRAMES;
+    this.boomerang
+      .setPosition(Math.round(boomerang.x), Math.round(boomerang.y))
+      .setFrame(spinning[Math.floor(this.scene.time.now / SPIN_MS) % spinning.length] ?? spinning[0])
+      .setDepth(boomerang.y + 12);
   }
 
   private renderBomb(bomb: GameState['bomb']): void {

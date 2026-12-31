@@ -73,6 +73,13 @@ const DEMOS: Readonly<Record<GearKind, Demo>> = {
     burst: pictures('magic', burst.fire),
     fuse: ['gear', GEAR_FRAMES.bombs],
   },
+  boomerang: {
+    before: ['objects', OBJECT_FRAMES.coin[0]],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    flying: ['gear', GEAR_FRAMES.boomerang],
+    held: ['gear', GEAR_FRAMES.boomerang],
+    ground: 'river',
+  },
   fire: {
     before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],
     burst: pictures('magic', burst.fire),

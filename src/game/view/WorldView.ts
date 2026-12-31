@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { PlaceMap } from '../../content/world/assemble';
 import { SHEETS } from '../../content/tilesets';
-import { sceneAt, type BreakableKind, type Place, type GoodsKind, type Point, type Treasure } from '../../core/place';
+import { sceneAt, type BreakableKind, type Place, type LooseKind, type Point, type Treasure } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
@@ -123,7 +123,7 @@ export class WorldView {
     this.puzzle?.showTreasure(at, content);
   }
 
-  showGoods(at: Point, kind: GoodsKind): void {
+  showGoods(at: Point, kind: LooseKind): void {
     this.goods?.showFound(at, kind);
   }
 

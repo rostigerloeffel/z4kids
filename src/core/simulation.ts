@@ -1,4 +1,5 @@
 import { burnFuse, placeBomb } from './bombs';
+import { flyBoomerang, throwBoomerang } from './boomerang';
 import { liftPot, potAhead } from './breakables';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
 import { breakFloor, isOverHole, landing } from './falling';
@@ -19,6 +20,7 @@ import {
 } from './place';
 import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates, walkSolid } from './puzzle';
 import { moveVillagers, spawnVillagers } from './roaming';
+import { isWithin } from './reach';
 import { flyShots } from './shots';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
@@ -142,6 +144,7 @@ function act(
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(flySpells(next, config, place, stepSeconds));
   next = apply(flyPot(next, config, place, stepSeconds));
+  next = apply(flyBoomerang(next, config, place, stepSeconds));
   next = apply(burnFuse(next, config, place, stepSeconds));
   next = apply(flyShots(next, config, place, stepSeconds));
   next = apply(hurtPlayer(next, config));
@@ -224,6 +227,7 @@ function movePlayer(
     const { weapon, item } = state.gear;
     const tool = command.use === 'item' ? item : weapon;
     if (isStaff(tool)) return castSpell(turned, tool, config);
+    if (tool === 'boomerang') return throwBoomerang(turned, config);
     if (tool === 'bombs') return placeBomb(turned, config, place);
     if (tool) return startAttack(turned, tool, config);
   }
@@ -243,8 +247,7 @@ function movePlayer(
 }
 
 function collectCoins(state: GameState, config: SimulationConfig): StepResult {
-  const isReached = (coin: Point): boolean =>
-    Math.hypot(coin.x - state.player.x, coin.y - state.player.y) <= config.coinReach;
+  const isReached = (coin: Point): boolean => isWithin(config.coinReach, state, coin);
   const coins = state.coins[state.place] ?? [];
   const collected = coins.filter(isReached);
   if (collected.length === 0) return { state, events: [] };
@@ -281,6 +284,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     spells: [],
     loot: [],
     thrown: undefined,
+    boomerang: undefined,
     bomb: undefined,
     breaking: [],
     transition: {
@@ -358,7 +362,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'bomb'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'bomb'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -389,6 +393,7 @@ function appearAt(
     breaking: [],
     broken: [],
     thrown: undefined,
+    boomerang: undefined,
     bomb: undefined,
   };
 }

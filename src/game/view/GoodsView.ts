@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
-import { GOODS_FRAMES } from '../../content/tilesets/z4kids';
-import type { GoodsKind, Place, Point } from '../../core/place';
+import { GOODS_FRAMES, ITEM_FRAMES } from '../../content/tilesets/z4kids';
+import type { LooseKind, Place, Point } from '../../core/place';
 import type { GameState } from '../../core/state';
 
 const BOB_MS = 700;
@@ -38,7 +38,7 @@ export class GoodsView {
   }
 
   /** The find rises like the content of a chest. */
-  showFound(at: Point, kind: GoodsKind): void {
+  showFound(at: Point, kind: LooseKind): void {
     const image = this.add(at, kind).setDepth(at.y + 100);
     this.scene.tweens.add({
       targets: image,
@@ -58,7 +58,9 @@ export class GoodsView {
     });
   }
 
-  private add({ x, y }: Point, kind: GoodsKind): Phaser.GameObjects.Image {
-    return this.scene.add.image(x, y, SHEETS.goods.key, GOODS_FRAMES[kind]);
+  private add({ x, y }: Point, kind: LooseKind): Phaser.GameObjects.Image {
+    return kind === 'key'
+      ? this.scene.add.image(x, y, SHEETS.items.key, ITEM_FRAMES.key)
+      : this.scene.add.image(x, y, SHEETS.goods.key, GOODS_FRAMES[kind]);
   }
 }

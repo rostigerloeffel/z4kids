@@ -213,7 +213,17 @@ export function solve(
       return touches(tile) || (gear.has('bow') && canShoot(place, tile, reached));
     };
 
-    let keys = chests.filter(({ content, tiles }) => content.kind === 'key' && tiles.some(touches)).length;
+    /** On foot or with the boomerang. */
+    const isPickedUp = (at: Point): boolean => {
+      const tile = tileOf(place, at);
+      return (
+        reached.has(key(tile)) ||
+        (gear.has('boomerang') && canShoot(place, tile, reached, BALANCING.items.boomerangRange))
+      );
+    };
+    let keys =
+      chests.filter(({ content, tiles }) => content.kind === 'key' && tiles.some(touches)).length +
+      place.goods.filter(({ kind, position }) => kind === 'key' && isPickedUp(position)).length;
     const free: number[] = [];
     const locked: number[] = [];
     place.gates.forEach(({ opens }, index) => {
@@ -256,14 +266,10 @@ export function solve(
     const lost = [
       ...place.gates.flatMap((_, index) => (opened.has(index) ? [] : [`Gate ${String(index)}`])),
       ...chests.filter(({ tiles }) => !tiles.some(touches)).map(({ tiles }) => `Chest ${tiles.map(key).join(' ')}`),
-      ...place.coins
-        .map((coin) => tileOf(place, coin))
-        .filter((tile) => !reached.has(key(tile)))
-        .map((tile) => `Coin ${key(tile)}`),
+      ...place.coins.filter((coin) => !isPickedUp(coin)).map((coin) => `Coin ${key(tileOf(place, coin))}`),
       ...place.goods
-        .map(({ position }) => tileOf(place, position))
-        .filter((tile) => !reached.has(key(tile)))
-        .map((tile) => `Goods ${key(tile)}`),
+        .filter(({ position }) => !isPickedUp(position))
+        .map(({ position }) => `Goods ${key(tileOf(place, position))}`),
     ];
     return [{ lost, gear, reached }];
   };

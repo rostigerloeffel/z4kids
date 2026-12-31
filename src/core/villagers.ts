@@ -1,5 +1,6 @@
 import { DIRECTIONS, touches, type Place, type Quest } from './place';
 import { receive } from './puzzle';
+import { collectors } from './reach';
 import { headingTo } from './roaming';
 import type { GameState, PlayerCommand, SimulationConfig, StepResult, Talk } from './state';
 
@@ -79,16 +80,22 @@ function canSolve({ bag }: Pick<GameState, 'bag'>, { kind, amount }: Quest): boo
 export function collectGoods(state: GameState, config: SimulationConfig, place: Place): StepResult {
   const taken = state.taken[state.place] ?? [];
   const found = place.goods.flatMap(({ kind, position }, index) =>
-    !taken.includes(index) && touches(state.player, config.playerSize, position, place.tileSize)
+    !taken.includes(index) &&
+    collectors(state).some((hand) => touches(hand, config.playerSize, position, place.tileSize))
       ? [{ kind, position, index }]
       : [],
   );
   if (found.length === 0) return { state, events: [] };
   const bag = { ...state.bag };
-  for (const { kind } of found) bag[kind] = (bag[kind] ?? 0) + 1;
+  let next = state;
+  for (const { kind } of found) {
+    // A key is for the doors of this place, nobody asks for it.
+    if (kind === 'key') next = receive(next, { kind });
+    else bag[kind] = (bag[kind] ?? 0) + 1;
+  }
   return {
     state: {
-      ...state,
+      ...next,
       bag,
       taken: { ...state.taken, [state.place]: [...taken, ...found.map(({ index }) => index)] },
     },

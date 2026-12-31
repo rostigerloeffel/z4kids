@@ -5,6 +5,7 @@ import type {
   Gate,
   GoodsKind,
   ItemKind,
+  LooseKind,
   MonsterKind,
   ObstacleKind,
   Place,
@@ -18,7 +19,7 @@ import type {
 } from './place';
 
 /** What the hero is doing with the hands. */
-export type Tool = 'sword' | 'bow' | 'staff' | 'bombs';
+export type Tool = 'sword' | 'bow' | 'staff' | 'bombs' | 'boomerang';
 
 /** What the player has found and what is at hand. */
 export interface Gear {
@@ -121,6 +122,11 @@ export interface ItemsConfig {
   readonly bombSeconds: number;
   readonly bombRadius: number;
   readonly bombDamage: number;
+  readonly boomerangSpeed: number;
+  /** Furthest distance before it turns around. */
+  readonly boomerangRange: number;
+  readonly boomerangSize: number;
+  readonly stunSeconds: number;
 }
 
 export interface PuzzleConfig {
@@ -242,7 +248,7 @@ export interface MonsterState extends Point {
     readonly isUnharmed?: boolean;
   };
   /** Frozen or held by vines. It neither moves nor hurts anybody meanwhile. */
-  readonly bound?: { readonly by: 'ice' | 'earth'; readonly remaining: number };
+  readonly bound?: { readonly by: BondKind; readonly remaining: number };
 }
 
 export interface Arrow extends Point {
@@ -287,6 +293,15 @@ export interface Loot extends Point {
   readonly kind: 'heart' | 'coin' | 'shield';
   /** Without it, it stays as long as the player does. */
   readonly remaining?: number;
+}
+
+/** What holds a monster in place for a while: ice, vines or a blow on the head. */
+export type BondKind = 'ice' | 'earth' | 'stun';
+
+/** Flies straight until `range` is used up, then back to the player. */
+export interface Boomerang extends Point {
+  readonly direction: Direction;
+  readonly range: number;
 }
 
 /** Center of a frozen water tile and the time until it melts. */
@@ -376,6 +391,7 @@ export interface GameState {
   /** Indices of the breakables that are cut, lifted or broken. After a door they are back. */
   readonly broken: readonly number[];
   readonly thrown?: Thrown | undefined;
+  readonly boomerang?: Boomerang | undefined;
   /** Lies on the ground until its fuse has burnt down. */
   readonly bomb?: (Point & { readonly remaining: number }) | undefined;
   /** Running number for arrows, spells and loot. */
@@ -395,6 +411,9 @@ export type GameEvent =
   | { readonly type: 'monster-defeated'; readonly at: Point }
   | { readonly type: 'object-broken'; readonly at: Point; readonly kind: BreakableKind }
   | { readonly type: 'obstacle-cleared'; readonly at: Point; readonly kind: ObstacleKind }
+  | { readonly type: 'boomerang-thrown' }
+  | { readonly type: 'boomerang-bounced'; readonly at: Point }
+  | { readonly type: 'boomerang-caught' }
   | { readonly type: 'bomb-placed'; readonly at: Point }
   | { readonly type: 'bomb-burst'; readonly at: Point }
   | { readonly type: 'pot-lifted'; readonly at: Point }
@@ -411,14 +430,14 @@ export type GameEvent =
   | { readonly type: 'gear-equipped'; readonly kind: GearKind }
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
-  | { readonly type: 'monster-bound'; readonly at: Point; readonly by: 'ice' | 'earth' }
+  | { readonly type: 'monster-bound'; readonly at: Point; readonly by: BondKind }
   | { readonly type: 'player-splashed'; readonly at: Point }
   | { readonly type: 'water-frozen'; readonly at: Point }
   | { readonly type: 'bush-grown'; readonly at: Point }
   | { readonly type: 'block-pushed'; readonly at: Point }
   | { readonly type: 'gate-opened'; readonly at: Point; readonly by: Gate['opens']['by'] }
   | { readonly type: 'chest-opened'; readonly at: Point; readonly content: Treasure }
-  | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: GoodsKind }
+  | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: LooseKind }
   | { readonly type: 'talk-started'; readonly part: Talk['part'] }
   | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Quest['reward'] }
   | { readonly type: 'floor-cracked'; readonly at: Point }

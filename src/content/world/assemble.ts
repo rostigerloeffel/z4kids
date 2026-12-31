@@ -1,4 +1,4 @@
-import type { BreakableKind, Direction, GoodsKind, MonsterKind, ObstacleKind, Point, Switch, Treasure } from '../../core/place';
+import type { BreakableKind, Direction, LooseKind, MonsterKind, ObstacleKind, Point, Switch, Treasure } from '../../core/place';
 import type { PersonId } from '../people';
 import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
@@ -94,7 +94,7 @@ export interface SceneContent {
   readonly coins?: readonly Tile[];
   readonly monsters?: readonly Pack[];
   /** What villagers wish for. */
-  readonly goods?: readonly { readonly kind: GoodsKind; readonly tiles: readonly Tile[] }[];
+  readonly goods?: readonly { readonly kind: LooseKind; readonly tiles: readonly Tile[] }[];
   /** Landing spot on the map for holes in this scene. Without it one is back at the entrance. */
   readonly landing?: Tile;
   /** Switch names are valid for the whole map. */
@@ -133,7 +133,7 @@ export interface PlaceMap {
   readonly drops: readonly { readonly scene: number; readonly landing: Tile }[];
   readonly coins: readonly Tile[];
   readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile }[];
-  readonly goods: readonly { readonly kind: GoodsKind; readonly tile: Tile }[];
+  readonly goods: readonly { readonly kind: LooseKind; readonly tile: Tile }[];
   readonly switches: readonly {
     readonly id: string;
     readonly kind: Switch['kind'];

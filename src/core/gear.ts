@@ -11,7 +11,7 @@ export function isStaff(item: GearKind | undefined): item is StaffKind {
 
 /** Also tells apart what a damaged saved game claims. */
 export function isGear(kind: unknown): kind is GearKind {
-  return [...WEAPONS, ...SHIELDS, ...STAFFS, 'bow', 'bombs'].some((known) => known === kind);
+  return [...WEAPONS, ...SHIELDS, ...STAFFS, 'bow', 'bombs', 'boomerang'].some((known) => known === kind);
 }
 
 export function isShield(kind: GearKind): kind is ShieldKind {

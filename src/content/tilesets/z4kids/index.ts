@@ -25,6 +25,7 @@ import sandstoneUrl from './sandstone.png';
 import snowUrl from './snow.png';
 import touchBagUrl from './touch-bag.png';
 import touchBombsUrl from './touch-bombs.png';
+import touchBoomerangUrl from './touch-boomerang.png';
 import touchBowUrl from './touch-bow.png';
 import touchMutedUrl from './touch-muted.png';
 import touchPadUrl from './touch-pad.png';
@@ -33,6 +34,7 @@ import touchEarthUrl from './touch-staff-earth.png';
 import touchFireUrl from './touch-staff-fire.png';
 import touchIceUrl from './touch-staff-ice.png';
 import swapBombsUrl from './touch-swap-bombs.png';
+import swapBoomerangUrl from './touch-swap-boomerang.png';
 import swapBowUrl from './touch-swap-bow.png';
 import swapEarthUrl from './touch-swap-earth.png';
 import swapFireUrl from './touch-swap-fire.png';
@@ -150,6 +152,7 @@ export const TOUCH_IMAGES = {
   items: {
     bow: touchBowUrl,
     bombs: touchBombsUrl,
+    boomerang: touchBoomerangUrl,
     fire: touchFireUrl,
     ice: touchIceUrl,
     earth: touchEarthUrl,
@@ -157,6 +160,7 @@ export const TOUCH_IMAGES = {
   swaps: {
     bow: swapBowUrl,
     bombs: swapBombsUrl,
+    boomerang: swapBoomerangUrl,
     fire: swapFireUrl,
     ice: swapIceUrl,
     earth: swapEarthUrl,
@@ -177,7 +181,7 @@ export const MAGIC_FRAMES = {
   spell: { fire: [16, 17], ice: [22, 23], earth: [27, 28] },
   burst: { fire: [18, 19, 20, 21], ice: [24, 25, 26], earth: [29, 30, 31] },
   floes: [32, 33, 34],
-  bound: { ice: 35, earth: 36 },
+  bound: { ice: 35, earth: 36, stun: 40 },
 } as const;
 
 /** Frames from `items`. Arrow and bow point to the right. */
@@ -213,6 +217,9 @@ export const GEAR_FRAMES = {
   fuse: [16, 17],
   /** Right before it bursts. */
   hotBomb: 18,
+  boomerang: 1,
+  /** One turn. */
+  spinning: [19, 20, 21, 22],
 } as const;
 
 /** Frames from `obstacles` in the order of the tiles of an obstacle. */
@@ -239,6 +246,7 @@ export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | '
   metal: { sheet: 'items', frame: ITEM_FRAMES.metalShield },
   bow: { sheet: 'items', frame: ITEM_FRAMES.bowIcon },
   bombs: { sheet: 'gear', frame: GEAR_FRAMES.bombs },
+  boomerang: { sheet: 'gear', frame: GEAR_FRAMES.boomerang },
   fire: { sheet: 'magic', frame: MAGIC_FRAMES.staff.fire },
   ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },
   earth: { sheet: 'magic', frame: MAGIC_FRAMES.staff.earth },

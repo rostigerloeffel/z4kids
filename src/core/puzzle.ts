@@ -68,6 +68,12 @@ function isNearBorder(place: Place, from: Point, target: Point): boolean {
   );
 }
 
+/** Whatever flies passes over water, chasms and other low things. */
+export function isBlockedInAir(state: GameState, place: Place, { x, y }: Point): boolean {
+  const [column, row] = [Math.floor(x / place.tileSize), Math.floor(y / place.tileSize)];
+  return (currentSolid(place, state)[row]?.[column] ?? true) && !(place.low[row]?.[column] ?? false);
+}
+
 /** Obstacles of the map including blocks and closed gates. Frozen water carries the player. */
 export function currentSolid(place: Place, state: GameState): Grid {
   const gates = place.gates.filter((_, index) => !isGateOpen(place, state, index));

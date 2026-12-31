@@ -257,6 +257,11 @@ export class GameScene extends Phaser.Scene {
       case 'player-landed':
         this.cameraView.fadeIn();
         break;
+      case 'boomerang-bounced':
+        showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
+        break;
+      case 'boomerang-thrown':
+      case 'boomerang-caught':
       case 'bomb-placed':
       case 'gear-equipped':
       case 'shot-thrown':

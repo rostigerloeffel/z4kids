@@ -134,7 +134,8 @@ const items = [
   ...map.goods.map(({ kind, tile: [column, row] }) => ({
     depth: (row + 0.5) * TILE,
     draw: () => {
-      draw(SHEETS.goods, GOODS_FRAMES[kind], column * TILE, row * TILE);
+      if (kind === 'key') draw(SHEETS.items, ITEM_FRAMES.key, column * TILE, row * TILE);
+      else draw(SHEETS.goods, GOODS_FRAMES[kind], column * TILE, row * TILE);
     },
   })),
   ...map.monsters.map(({ kind, tile: [column, row] }) => ({

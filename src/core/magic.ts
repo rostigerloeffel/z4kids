@@ -1,8 +1,8 @@
 import { burnPlants } from './breakables';
 import { hitMonsters } from './combat';
 import { contains, DIRECTIONS, isSameTile, sceneAt, touches, type Area, type Place, type Point, type StaffKind } from './place';
-import { currentSolid, lightTorches } from './puzzle';
-import type { GameEvent, GameState, MonsterState, SimulationConfig, Spell, StepResult } from './state';
+import { currentSolid, isBlockedInAir, lightTorches } from './puzzle';
+import type { BondKind, GameEvent, GameState, MonsterState, SimulationConfig, Spell, StepResult } from './state';
 import { villagerTiles } from './villager-tiles';
 
 export const STAFFS: readonly StaffKind[] = ['fire', 'ice', 'earth'];
@@ -169,7 +169,7 @@ function touched(state: GameState, spell: Spell, config: SimulationConfig): Mons
   );
 }
 
-function bind(state: GameState, caught: readonly MonsterState[], by: 'ice' | 'earth', seconds: number): StepResult {
+export function bind(state: GameState, caught: readonly MonsterState[], by: BondKind, seconds: number): StepResult {
   const fresh = caught.filter(({ bound }) => bound?.by !== by);
   if (fresh.length === 0) return { state, events: [] };
   return {
@@ -184,10 +184,8 @@ function bind(state: GameState, caught: readonly MonsterState[], by: 'ice' | 'ea
 }
 
 function isFlying(state: GameState, spell: Spell, place: Place): boolean {
-  const [column, row] = [Math.floor(spell.x / place.tileSize), Math.floor(spell.y / place.tileSize)];
   const area = place.scenes[state.scene];
-  const isBlocked = (currentSolid(place, state)[row]?.[column] ?? true) && !(place.low[row]?.[column] ?? false);
-  return spell.range > 0 && !isBlocked && area !== undefined && contains(area, spell);
+  return spell.range > 0 && !isBlockedInAir(state, place, spell) && area !== undefined && contains(area, spell);
 }
 
 function fly(state: GameState, spell: Spell, events: readonly GameEvent[]): StepResult {
