@@ -27,6 +27,8 @@ Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim S
 Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 
 - `snow.png`, `desert.png`, `autumn.png`: `overworld.png` in anderen Farben, gleiche Framenummern. Wer `overworld.png` ändert, muss sie nachziehen.
+- `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
+- `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
 - `nature.png`: Tanne und Kakteen

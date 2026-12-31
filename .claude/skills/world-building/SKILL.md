@@ -1,6 +1,6 @@
 ---
 name: world-building
-description: Verbindliches Vorgehen für Welt, Regionen und Karten von z4kids - immer von oben nach unten, erst Gelände und Lage, dann Region und Szenen, dann Gebäude und Wege, zuletzt Dekoration in Gruppen. Immer laden, wenn eine Karte, Szene, Region, Siedlung, ein Dorf, Wald, Fluss, Gebirge, Dungeon, eine Höhle oder ein Innenraum geplant, gebaut, erweitert, umgebaut oder verschönert wird, auch wenn nur ein Haus, Weg, Baum oder ein paar Blumen dazukommen oder eine Szene leer, eng oder unnatürlich wirkt. Ergänzt game-design (Regeln für Bild und Zielgruppe) um den Weg zur fertigen Karte.
+description: Verbindliches Vorgehen für Welt, Regionen und Karten von z4kids - immer von oben nach unten, erst Gelände und Lage, dann Region und Szenen, dann Gebäude und Wege, zuletzt Dekoration in Gruppen. Immer laden, wenn eine Karte, Szene, Region, Siedlung, ein Dorf, Wald, Fluss, Gebirge oder ein Haus von innen geplant, gebaut, erweitert, umgebaut oder verschönert wird, auch wenn nur ein Haus, Weg, Baum oder ein paar Blumen dazukommen oder eine Szene leer, eng oder unnatürlich wirkt. Ergänzt game-design (Regeln für Bild und Zielgruppe) um den Weg zur fertigen Karte. Für Räume in Dungeons und Höhlen gilt dungeon-design.
 ---
 
 # Weltbau
@@ -49,9 +49,11 @@ Erst aufschreiben, dann platzieren:
 - **Ungerade und versetzt**, höchstens drei Arten je Gruppe.
 - **Frei halten**: Wege, Türen und eine Kachel um Dinge, die man benutzen kann.
 
-## Monster und Dungeons
+## Monster und Höhlen
 
-Monster gehören zum Ort wie Bäume: Krabben an den Strand, Steinlinge an den Fels. Siedlungen bleiben sicher. Ein Dungeon stellt eine Idee vor, übt sie und verbindet sie dann mit bekannten. Vor dem Platzieren von Monstern, Rätseln oder Truhen [references/dungeons.md](references/dungeons.md) lesen.
+Monster gehören zum Ort wie Bäume: Krabben an den Strand, Steinlinge an den Fels. Siedlungen bleiben sicher. Vor dem Platzieren [references/monster.md](references/monster.md) lesen.
+
+Für Dungeons und Höhlen gilt der Skill `dungeon-design`. Hier entscheidet sich nur, wo sie liegen und was ihr Eingang verspricht.
 
 ## Umsetzen
 

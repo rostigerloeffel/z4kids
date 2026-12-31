@@ -9,12 +9,13 @@
   - `puzzle.ts`: Schalter, Tore, Blöcke, Schlüssel, Truhen
   - `villagers.ts`: Gespräche, Aufgaben, Mitbringsel
   - `fixtures.ts`: kleine Orte und Startwerte für Tests
+  - `falling.ts`: Abgründe, brechender Boden, Landung
   - `place.ts`: Ort mit Szenen, Türen und festen Kacheln, Bewegung mit Kollision
   - `fixed-step.ts`: gleich lange Zeitschritte, lange Frames werden gekürzt
 - `content/`: Daten ohne Abläufe. Die Typen für Spielwerte stehen in `core`.
   - `balancing.ts`: Geschwindigkeiten, Größen, Dauern
   - `people.ts`: Bewohner mit Namen, Texten und Aufgaben
-  - `world/`: Außenwelt, Regionen, Innenräume und ihre Prüfung, Aufbau im Skill `world-building`
+  - `world/`: Außenwelt, Regionen, Innenräume und ihre Prüfung, Aufbau in den Skills `world-building` und `dungeon-design`
   - `audio/`: Tondateien, `QUELLE.md` mit Lizenz, `index.ts` mit Zuordnung und Lautstärke
   - `tilesets/<paket>/`: Bilder, `QUELLE.md` mit Lizenz, `index.ts` mit Rastermaßen, `terrain.ts` mit Bodenübergängen, `props.ts` mit Gegenständen
 - `game/`: neben `main.ts` die einzige Schicht mit Phaser

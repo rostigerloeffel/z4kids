@@ -8,10 +8,10 @@ Alles liegt in `src/content/world/`. Beispiele stehen in den vorhandenen Dateien
 | 2 Region | `regions/<region>.ts` | Eine Datei je Region, Liste ihrer Szenen mit `area` (Lage in der Welt) und Themensatz |
 | 3 Szene | dort: `paths`, `props`, `woods`, `clearings`, `figures`, `goods` | Kacheln zählen ab der Ecke der Szene |
 | 4 Dekoration | dort: `meadows`, Gruppen aus `groups.ts` | `flowerPatch`, `flowerField`, `flowerRow`, `rockGroup`, `bushGroup` |
-| Monster | dort: `monsters` | Gruppen je Art, Regeln in [dungeons.md](dungeons.md) |
+| Monster | dort: `monsters` | Gruppen je Art, Regeln in [monster.md](monster.md) |
 | Andere Länder | `regions/snow.ts`, `desert.ts`, `autumn.ts` | Eigene Karten mit Gelände und Szenen, eingetragen in `LANDS` in `index.ts` |
 | Häuser | `interiors.ts` | Räume als Rechtecke, Wände entstehen von selbst |
-| Dungeons | `dungeons.ts` | Räume im Raster mit Verbindungen, siehe [dungeons.md](dungeons.md) |
+| Dungeons | `dungeons.ts` | Räume im Raster mit Verbindungen, Regeln im Skill `dungeon-design` |
 | Türen | `index.ts`, `PASSAGES` | Türkachel außen und Ausgang innen |
 
 Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen.
@@ -40,7 +40,7 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 - Ein Wasserfall beginnt auf der letzten Reihe der Hochfläche, der Fluss läuft darüber weiter. Eine Schlucht ist die Lücke zwischen zwei `raise`.
 - Zwischen zwei Böden, etwa Weg und Beet oder Weg und Ufer, mindestens zwei Kacheln Gras lassen. Eine einzelne wird aufgefüllt.
 - `figures` nennt eine Person aus `content/people.ts`, jede steht genau einmal in der Welt. Wünscht sie sich etwas, liegt es als `goods` an einem Ort, an dem es wächst oder verloren ging und den ihr Text nennt. Die Tests prüfen Menge und Erreichbarkeit.
-- An Brücken muss der Fluss gerade sein. `stoneBridge` überspannt drei Kacheln Wasser von West nach Ost: Prop eine Spalte vor dem Ufer und eine Zeile über dem Weg. `woodenBridge(n)` führt von Nord nach Süd und beginnt und endet auf dem Ufer. Als Steg endet sie im Wasser. Die letzte Reihe ist nur halb gezeichnet, Figuren und Münzen gehören eine Reihe höher.
+- An Brücken muss der Fluss gerade sein. Beide Enden liegen auf dem Ufer und schließen an den Weg an, sonst scheint die Brücke zu schweben. `stoneBridge` überspannt drei Kacheln Wasser von West nach Ost: Prop eine Spalte vor dem Ufer und eine Zeile über dem Weg, danach `stoneRampWest` eine Spalte links und `stoneRampEast` vier Spalten rechts davon, beide eine Zeile tiefer. `woodenBridge(n)` führt von Nord nach Süd und beginnt und endet auf dem Ufer. `jetty(n)` ist ein Steg, der im Wasser auf Pfosten endet. Seine letzte Reihe ist nur halb gezeichnet, Figuren und Münzen gehören eine Reihe höher.
 - Klippenkanten alle 5 bis 12 Kacheln um 1 bis 3 Reihen versetzen, darüber eine zweite Stufe und Bäume.
 - `house` hat eine offene Tür und braucht einen Innenraum in `PASSAGES`. `closedHouse` ist Kulisse.
 - Ein Waldstreifen von nur vier Reihen sieht aus wie eine Hecke. Tiefer pflanzen oder mit `clearings` Lücken lassen.

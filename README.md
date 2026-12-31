@@ -1,6 +1,6 @@
 # z4kids
 
-2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Testwelt hat 72 Szenen in vier Ländern: Flusstal, Frosttal, Wüste und Herbsthöhen. Höhlen und Dungeons mit Hebeln, Blöcken und Schlüsseln verbinden sie. 23 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen oder Herzen.
+2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Testwelt hat 75 Szenen in vier Ländern: Flusstal, Frosttal, Wüste und Herbsthöhen. Höhlen und Dungeons mit Hebeln, Blöcken, Schlüsseln, Brücken und Fallgruben verbinden sie. 23 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen oder Herzen.
 
 | Taste | Wirkung |
 | --- | --- |
@@ -42,6 +42,7 @@ Die Spielregeln liegen in `src/core/` und kennen Phaser nicht. `src/game/` liest
 - [Verzeichnisse im Detail](.claude/skills/game-architecture/references/verzeichnisse.md)
 - [Design-Richtlinien](.claude/skills/game-design/SKILL.md)
 - [Weltbau](.claude/skills/world-building/SKILL.md)
+- [Dungeons und Höhlen](.claude/skills/dungeon-design/SKILL.md)
 - [Musik und Klänge](.claude/skills/game-audio/SKILL.md)
 
 ## Prüfung vor dem Push
