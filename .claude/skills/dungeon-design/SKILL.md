@@ -47,7 +47,7 @@ Jeder Dungeon hat mindestens einen Raum mit Höhe oder Tiefe, ab sechs Räumen m
 
 Neue Teile entstehen aus Pixeln der Kacheln in `armm1998`: ausschneiden, umfärben, zusammensetzen. Selbst gefüllte Flächen fallen sofort auf, weil den Kacheln drei Dinge gemeinsam sind, die ihnen fehlen: vier bis fünf Töne je Material mit gestreuter Körnung, ein dunkler farbiger Umriss statt Schwarz, ein Schatten nach rechts unten. Neben Originalkacheln in Originalgröße vergleichen, bevor das Teil in einen Raum kommt.
 
-Eine Wand ist zwei Kacheln hoch und braucht oben den Abschluss und unten den Sockel der Vorlage. Schnee, Moos oder Erz darauf läuft zu beiden Seiten aus, sonst sieht man die Kachelgrenze. Neben einem Podest liegt normaler Boden mit schmalem Schatten.
+Eine Wand ist zwei Kacheln hoch und braucht oben den Abschluss und unten den Sockel der Vorlage. Schnee, Moos oder Erz darauf läuft zu beiden Seiten aus, sonst sieht man die Kachelgrenze. Ein Podest hat rundum einen dunklen Umriss, der oben, an der Stirnwand und am Fuß in einer Flucht liegt, und eine Treppe mit Wange auf beiden Seiten. Kein Teil endet in einer Schnittkante: Auch Kronen, Stämme und Felsen laufen in Umriss und Schatten aus.
 
 ## Prüfen
 
