@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createConfig, createPlace, EMPTY_GRID } from './fixtures';
 import { STAFFS } from './magic';
 import type { Place, StaffKind } from './place';
+import { isGateOpen } from './puzzle';
 import { createInitialState, step, type GameEvent, type GameState, type PlayerCommand } from './simulation';
 
 const STEP = 1 / 60;
@@ -212,15 +213,16 @@ describe('Earth', () => {
   });
 
   it('a bush on a plate keeps the gate open', () => {
-    const { start, run } = setup(
-      {
-        soil: grid((column, row) => row === 4 && column === 8),
-        switches: [{ kind: 'plate', position: { x: 85, y: 45 } }],
-        gates: [{ tiles: [{ x: 125, y: 45 }], opens: { by: 'switches', switches: [0] } }],
-      },
-      'earth',
-    );
-    expect(run(start, cast, 0.6).types).toContain('gate-opened');
+    const place = createPlace({
+      soil: grid((column, row) => row === 4 && column === 8),
+      switches: [{ kind: 'plate', position: { x: 85, y: 45 } }],
+      gates: [{ tiles: [{ x: 125, y: 45 }], opens: { by: 'switches', switches: [0] } }],
+    });
+    const { start, run } = setup(place, 'earth');
+    const solved = run(start, cast, 0.6);
+    expect(solved.types).toContain('gate-opened');
+    // Fire, sword or a fall may take the bush away, nobody gets locked in.
+    expect(isGateOpen(place, { ...solved.state, grown: [] }, 0)).toBe(true);
   });
 
   it('holds all monsters close by without hurting them', () => {

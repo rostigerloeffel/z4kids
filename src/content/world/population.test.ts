@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MAGIC_MARGIN, STAFFS } from '../../core/magic';
+import { STAFFS } from '../../core/magic';
+import { magicGround } from './magic-ground';
 import { chestTiles, isSameTile, sceneAt, type MonsterKind, type Place, type Point, type StaffKind } from '../../core/place';
 import { BALANCING } from '../balancing';
 import { isCave } from '../tilesets';
@@ -122,26 +123,6 @@ function canShoot(
     }
     return false;
   });
-}
-
-/** Tiles that only burn, and water that can be frozen, with the same rules as the core. */
-function magicGround(place: Place): { readonly burnable: ReadonlySet<string>; readonly freezable: ReadonlySet<string> } {
-  const { tileSize, scenes, water } = place;
-  const burnable = place.breakables
-    .filter(({ kind }) => kind === 'withered' || kind === 'icicle')
-    .map(({ position }) => key(tileOf(place, position)));
-  const freezable = scenes.flatMap(({ x, y, width, height }) => {
-    const [left, top] = [x / tileSize + MAGIC_MARGIN, y / tileSize + MAGIC_MARGIN];
-    const [right, bottom] = [(x + width) / tileSize - MAGIC_MARGIN, (y + height) / tileSize - MAGIC_MARGIN];
-    const tiles: string[] = [];
-    for (let row = top; row < bottom; row++) {
-      for (let column = left; column < right; column++) {
-        if (water[row]?.[column]) tiles.push(key([column, row]));
-      }
-    }
-    return tiles;
-  });
-  return { burnable: new Set(burnable), freezable: new Set(freezable) };
 }
 
 interface Ending {

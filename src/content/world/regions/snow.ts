@@ -117,7 +117,7 @@ export const SNOW: readonly SceneContent[] = [
     coins: [[30, 14], [16, 10], [3, 21], [31, 23]],
     monsters: [
       { kind: 'stoneling', tiles: [[26, 13], [29, 15], [22, 21]] },
-      { kind: 'stoneling', tiles: [[11, 20], [12, 24]] },
+      { kind: 'stoneling', tiles: [[15, 22], [12, 24]] },
     ],
   },
   {

@@ -46,7 +46,7 @@ export const PEOPLE = {
   ben: {
     name: 'Ben',
     look: 1,
-    greeting: 'Im tiefen Wald steht dürres Holz. Das brennt bestimmt!',
+    greeting: 'Was ist dürr und hat Angst vor Feuer? Der Busch im Wald!',
   },
   rosa: {
     name: 'Rosa',
@@ -118,12 +118,12 @@ export const PEOPLE = {
   emil: {
     name: 'Bergmann Emil',
     look: 1,
-    greeting: 'In der alten Schmiede schläft ein Stab aus Feuer!',
+    greeting: 'Zwei Hebel, ein Tor! Einer links, einer rechts.',
   },
   bruno: {
     name: 'Bruno',
     look: 1,
-    greeting: 'Im Stollen ist es dunkel. Ich warte lieber hier.',
+    greeting: 'Im Stollen schläft ein Feuerstab. Ich warte lieber hier.',
   },
   gerda: {
     name: 'Gerda',
@@ -167,7 +167,7 @@ export const PEOPLE = {
   ida: {
     name: 'Ida',
     look: 0,
-    greeting: 'Der Eisstab macht aus Wasser einen Weg. Brr!',
+    greeting: 'Mein Schneemann Egon läuft mit dem Eisstab übers Wasser!',
   },
   nils: {
     name: 'Nils',
@@ -189,7 +189,7 @@ export const PEOPLE = {
   tarik: {
     name: 'Tarik',
     look: 0,
-    greeting: 'Eine Truhe mitten im Wasser! Mein Kamel schwimmt nicht.',
+    greeting: 'Eine Truhe im See! Doch mein Kamel macht Pause.',
   },
   amira: {
     name: 'Amira',
@@ -206,7 +206,7 @@ export const PEOPLE = {
   knut: {
     name: 'Opa Knut',
     look: 3,
-    greeting: 'Aus Erde wächst mit dem grünen Stab ein Busch!',
+    greeting: 'Eins, zwei ... Der grüne Stab macht noch mehr Blätter!',
   },
   mila: {
     name: 'Mila',

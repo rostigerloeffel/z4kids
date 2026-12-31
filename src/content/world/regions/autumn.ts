@@ -24,6 +24,8 @@ export function createAutumn(): Terrain {
   terrain.raise({ column: 60, row: 5, columns: 8, rows: 3 });
   terrain.raise({ column: 60, row: 5, columns: 3, rows: 8 });
   terrain.raise({ column: 65, row: 5, columns: 3, rows: 8 });
+  terrain.raise({ column: 59, row: 7, columns: 1, rows: 3 });
+  terrain.raise({ column: 68, row: 6, columns: 1, rows: 5 });
   terrain.ellipse([53, 43], 5.5, 3.6, '~');
   terrain.road(2, [10, 40], [10, 46], [22, 47], [34, 50], [48, 51], [60, 49], [64, 42], [63, 30], [62, 22], [50, 20], [38, 21], [24, 18], [21, 28], [23, 38], [22, 47]);
   terrain.road(2, [50, 17], [50, 20]);
