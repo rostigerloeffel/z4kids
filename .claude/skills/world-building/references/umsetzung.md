@@ -29,6 +29,7 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 ## Was von selbst passiert
 
 - Übergänge zwischen Gras, Weg, Wasser, Sand und dunklem Gras. Stellen ohne passende Kachel werden aufgefüllt.
+- Berge plant `raise(...)` als Rechteck, `hills.ts` rundet die Ecken und frisst Buchten in die Kanten. Sie werden dabei nur kleiner. Wo ein Gegenstand an der Wand lehnt, etwa ein Höhleneingang, bleibt sie stehen. Hügel ab 8 x 6 Kacheln planen, kleinere bleiben kastig.
 - Klippenwände: Unter jeder Kante liegen zwei Reihen Wand.
 - `woods` hält eine Kachel Abstand zu Wegen und Wasser und weicht Gegenständen aus. Dichte 1 ist undurchdringlich, 0,5 ein lichter Hain. `plateau: true` bewaldet Hochflächen.
 - Am Kartenrand steht auf jeder Hochfläche eine Reihe Bäume oder Felsen, denn von hinten ist eine Klippe nur eine dünne Linie. An Szenengrenzen bekommt jedes Hindernis ein Gegenstück auf der sichtbaren Seite (`borders.ts`, letztes Argument von `assemble`).

@@ -1,4 +1,4 @@
-import { scatter, type Road, type Terrain, type Tile } from './terrain';
+import { noise, scatter, type Road, type Terrain, type Tile } from './terrain';
 
 /** What the trails need to know about the map. All tiles count from the corner of the map. */
 export interface TrailSurroundings {
@@ -172,14 +172,6 @@ function around([column, row]: Tile, reach: number): Tile[] {
 
 function distance([x, y]: Tile, targets: readonly Tile[]): number {
   return targets.reduce((least, [tx, ty]) => Math.min(least, Math.hypot(tx - x, ty - y)), Infinity);
-}
-
-/** Smooth value from 0 to 1 along a line. */
-function noise(position: number, seed: number): number {
-  const start = Math.floor(position);
-  const share = position - start;
-  const eased = share * share * (3 - 2 * share);
-  return scatter(start, seed + 0.1) * (1 - eased) + scatter(start + 1, seed + 0.1) * eased;
 }
 
 const SIDES: readonly Tile[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];

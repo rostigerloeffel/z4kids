@@ -6,6 +6,7 @@ import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
 import { closeGaps, plantRim, type Ground, type Rim } from './borders';
 import { scatter, type Terrain, type Tile, type TileArea } from './terrain';
+import { carveHills } from './hills';
 import { layTrails, type TrailSurroundings } from './trails';
 
 export type { PlacedProp };
@@ -149,12 +150,14 @@ export function assemble(
   scenes: readonly SceneContent[],
   rim?: Rim,
 ): PlaceMap {
+  const surroundings = surroundingsOf(scenes);
+  carveHills(terrain, surroundings.isOccupied);
   for (const { area, fields = [] } of scenes) {
     fields.forEach((field) => {
       terrain.fill(shift(field, area), 'p');
     });
   }
-  layTrails(terrain, surroundingsOf(scenes));
+  layTrails(terrain, surroundings);
   terrain.smooth(rules);
   layMeadows(terrain, rules, scenes);
   terrain.smooth(rules);

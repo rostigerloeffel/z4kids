@@ -84,8 +84,8 @@ function canCoverPlates(place: Place, plates: readonly Tile[], entry: Tile): boo
 
   const seen = new Set<string>();
   const open: { blocks: readonly Tile[]; from: Tile }[] = [{ blocks: first, from: entry }];
-  for (let state = open.pop(); state; state = open.pop()) {
-    const { blocks, from } = state;
+  // The shortest solution first: `open` grows while the loop runs.
+  for (const { blocks, from } of open) {
     const taken = new Set(blocks.map(key));
     if (plates.every((plate) => taken.has(key(plate)))) return true;
     const isFree = (tile: Tile): boolean => inside(tile, 0) && isFloor(tile) && !taken.has(key(tile));
@@ -124,6 +124,15 @@ function canShoot(place: Place, lever: Tile, reached: ReadonlySet<string>): bool
 function solve(place: Place, entry: Tile): string[][] {
   const gateTiles = place.gates.map(({ tiles }) => tiles.map((tile) => tileOf(place, tile)));
   const chests = place.chests.map(({ position, content }) => ({ tile: tileOf(place, position), content }));
+
+  // The same riddle comes up in every order of the doors.
+  const covered = new Map<string, boolean>();
+  const canCover = (plates: readonly Tile[], from: Tile): boolean => {
+    const id = [...plates, from].map(key).join(' ');
+    const known = covered.get(id) ?? canCoverPlates(place, plates, from);
+    covered.set(id, known);
+    return known;
+  };
 
   const play = (opened: ReadonlySet<number>): string[][] => {
     const closed = new Set(gateTiles.flatMap((tiles, index) => (opened.has(index) ? [] : tiles.map(key))));
@@ -171,7 +180,7 @@ function solve(place: Place, entry: Tile): string[][] {
             return target ? [tileOf(place, target.position)] : [];
           });
         const from = plates.flatMap((plate) => near(plate)).find((tile) => reached.has(key(tile)));
-        const isCovered = plates.length === 0 || (from && canCoverPlates(place, plates, from));
+        const isCovered = plates.length === 0 || (from && canCover(plates, from));
         if (isCovered && opens.switches.every(isPulled)) free.push(index);
       }
     });

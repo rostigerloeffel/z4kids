@@ -16,6 +16,8 @@ Ein neuer Ort braucht außerdem Musik (Skill `game-audio`) und einen Eingang: `P
 },
 ```
 
+**Felswände**: In natürlichen Höhlen schrägt `rock.ts` Ecken ab und lässt den Fels hineinwachsen, in Tempeln (`TEMPLES` in `rooms.ts`) bleiben die Wände gerade. Um alles Benutzbare bleibt eine Kachel frei. Soll eine Ecke frei bleiben, etwas hineinstellen.
+
 ## Plan
 
 | Zeichen | Bedeutung |

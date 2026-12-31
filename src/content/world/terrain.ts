@@ -22,6 +22,10 @@ export interface Road {
   readonly points: readonly Tile[];
 }
 
+export interface Hill extends TileArea {
+  readonly height: number;
+}
+
 export type Tile = readonly [column: number, row: number];
 type Contact = 'none' | 'broken' | Side | Diagonal | `corner-${Diagonal}`;
 
@@ -34,6 +38,7 @@ export class Terrain {
   readonly rows: number;
   private readonly ground: string[][];
   private readonly heights: number[][];
+  private readonly raised: Hill[] = [];
   private readonly planned: Road[] = [];
   private readonly roadTiles = new Set<string>();
 
@@ -127,13 +132,29 @@ export class Terrain {
     });
   }
 
-  raise({ column, row, columns, rows }: TileArea, height = 1): void {
+  /** Plans a hill as a rectangle. `hills.ts` gives it its natural outline. */
+  raise(area: TileArea, height = 1): void {
+    const { column, row, columns, rows } = area;
+    this.raised.push({ ...area, height });
     for (let r = row; r < row + rows; r++) {
-      const line = this.heights[r];
-      for (let c = column; line && c < column + columns; c++) {
-        line[c] = Math.max(line[c] ?? 0, height);
-      }
+      for (let c = column; c < column + columns; c++) this.lift(c, r, height);
     }
+  }
+
+  get hills(): readonly Hill[] {
+    return this.raised;
+  }
+
+  /** At least this high. */
+  lift(column: number, row: number, height: number): void {
+    const line = this.heights[row];
+    if (line && column >= 0 && column < this.columns) {
+      line[column] = Math.max(line[column] ?? 0, height);
+    }
+  }
+
+  flatten(): void {
+    this.heights.forEach((line) => line.fill(0));
   }
 
   each(visit: (column: number, row: number, symbol: string) => void): void {
@@ -284,6 +305,14 @@ export class Terrain {
 export function scatter(column: number, row: number): number {
   const value = Math.sin(column * 12.9898 + row * 78.233) * 43758.5453;
   return value - Math.floor(value);
+}
+
+/** Smooth value from 0 to 1 along a line. */
+export function noise(position: number, seed: number): number {
+  const start = Math.floor(position);
+  const share = position - start;
+  const eased = share * share * (3 - 2 * share);
+  return scatter(start, seed + 0.1) * (1 - eased) + scatter(start + 1, seed + 0.1) * eased;
 }
 
 function end(left: boolean, right: boolean): 0 | 1 | 2 {

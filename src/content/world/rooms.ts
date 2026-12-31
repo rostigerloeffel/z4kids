@@ -2,6 +2,7 @@ import { CAVE_SOLID, CAVE_TERRAIN, type TerrainRules } from '../tilesets/armm199
 import type { CaveSheet } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
 import { assemble, type Lock, type PlaceMap, type SceneContent } from './assemble';
+import { roughenRock } from './rock';
 import { drawPlan, layBridges, planRows, raiseWalls, shapeLevels } from './floor-plan';
 import { Terrain, type Tile, type TileArea } from './terrain';
 
@@ -42,6 +43,9 @@ export function build({ rules, size, rooms, exits, scenes }: HousePlan): Interio
   return finish('interior', terrain, rules, '#wv', exits, scenes);
 }
 
+/** Colors of what people have built. */
+const TEMPLES: ReadonlySet<CaveSheet> = new Set(['icetemple', 'sandstone']);
+
 interface CavePlan {
   readonly sheet: CaveSheet;
   /** Ground as text, see `drawPlan`. */
@@ -58,6 +62,41 @@ export function cave({ sheet, plan, exits, scenes }: CavePlan): Interior {
   return finishCave(sheet, terrain, exits, scenes);
 }
 
+/** Everything one uses with the tiles around it, and the bare tiles of the decoration. */
+function protect(exits: readonly Exit[], scenes: readonly SceneContent[]): (tile: Tile) => boolean {
+  const kept = new Set<string>();
+  const keep = (column: number, row: number, columns = 1, rows = 1, margin = 1): void => {
+    for (let r = row - margin; r < row + rows + margin; r++) {
+      for (let c = column - margin; c < column + columns + margin; c++) kept.add(`${String(c)},${String(r)}`);
+    }
+  };
+  exits.forEach(({ column, row, columns }) => {
+    keep(column, row - 1, columns, 2);
+  });
+  for (const scene of scenes) {
+    const { column, row } = scene.area;
+    const tiles = [
+      ...(scene.coins ?? []),
+      ...(scene.blocks ?? []),
+      ...Object.values(scene.levers ?? {}),
+      ...Object.values(scene.plates ?? {}),
+      ...(scene.monsters ?? []).flatMap((pack) => pack.tiles),
+      ...(scene.goods ?? []).flatMap((goods) => goods.tiles),
+      ...(scene.gates ?? []).flatMap((gate) => gate.tiles),
+      ...(scene.chests ?? []).map((chest) => chest.at),
+      ...(scene.figures ?? []).map((figure): Tile => [figure.column, figure.row]),
+    ];
+    tiles.forEach(([c, r]) => {
+      keep(column + c, row + r);
+    });
+    scene.props.forEach(({ prop, column: c, row: r }) => {
+      keep(column + c, row + r, prop.frames[0]?.length ?? 1, prop.frames.length, 0);
+    });
+    if (scene.landing) keep(...scene.landing);
+  }
+  return ([column, row]) => kept.has(`${String(column)},${String(row)}`);
+}
+
 function finishCave(
   sheet: CaveSheet,
   terrain: Terrain,
@@ -65,6 +104,8 @@ function finishCave(
   scenes: readonly SceneContent[],
 ): Interior {
   const bridges = layBridges(terrain);
+  // Temples are built by people, their walls stay straight.
+  if (!TEMPLES.has(sheet)) roughenRock(terrain, protect(exits, scenes));
   // Rock that is too thin disappears before the walls are placed below it.
   terrain.smooth({
     fill: {},
