@@ -38,7 +38,8 @@ export class WorldView {
     this.items = new ItemsView(scene);
   }
 
-  render(previous: GameState, state: GameState, alpha: number, isTouch: boolean): void {
+  /** `below` is the height of the strip under the scene that is visible behind the bar of the browser. */
+  render(previous: GameState, state: GameState, alpha: number, isTouch: boolean, below: number): void {
     const place = this.config.places[state.place];
     const map = this.maps[state.place];
     if (!place || !map) return;
@@ -64,6 +65,17 @@ export class WorldView {
     const visible = new Set([state.scene]);
     if (state.transition?.kind === 'scroll') visible.add(state.transition.fromScene);
     if (state.transition?.kind === 'reveal') visible.add(sceneAt(place, state.transition.at));
+    if (below > 0) {
+      for (const index of [...visible]) {
+        const area = place.scenes[index];
+        if (!area) continue;
+        const bottom = area.y + area.height;
+        place.scenes.forEach((other, neighbor) => {
+          const isBeside = other.x < area.x + area.width && other.x + other.width > area.x;
+          if (isBeside && other.y >= bottom && other.y < bottom + below) visible.add(neighbor);
+        });
+      }
+    }
     for (const [index, view] of this.sceneViews) {
       if (!visible.has(index)) {
         view.destroy();

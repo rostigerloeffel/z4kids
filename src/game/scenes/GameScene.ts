@@ -99,7 +99,7 @@ export class GameScene extends Phaser.Scene {
     const { isTouch } = this.controls;
     this.controls.showMuted(this.sound.mute);
     this.fitScreen(isTouch);
-    this.worldView.render(this.previous, this.current, alpha, isTouch);
+    this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
     this.playerView.render(this.previous.player, this.current.player, alpha, this.fallProgress());
     this.cameraView.render(this.current, this.playerView.sprite);
     this.hudView.render(this.current, this.sound.mute, isTouch);
@@ -116,6 +116,11 @@ export class GameScene extends Phaser.Scene {
     this.overlay.setFrame(frame);
     this.hudView.setFrame(frame);
     this.dialogView.setFrame(frame);
+  }
+
+  /** World pixels behind the bar of the browser. */
+  private hiddenHeight(): number {
+    return this.frame ? this.frame.coveredBottom / this.frame.worldZoom : 0;
   }
 
   /** From 0 at the edge to 1 at the bottom. */

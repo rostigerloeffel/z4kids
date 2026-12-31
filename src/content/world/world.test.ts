@@ -5,7 +5,7 @@ import { contains, type Area, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
 import { isCave } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
-import { CAVE_TERRAIN, OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
+import { CAVE_TERRAIN, CLIFF_FRAMES, OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { DUNGEONS } from './dungeons';
 import { MAPS, OVERWORLD, PLACES, spotInScene, START } from './index';
 import { createOverworld } from './overworld';
@@ -83,6 +83,46 @@ describe('Maps', () => {
     });
     expect(open).toEqual([]);
   });
+
+  it.each(places)('$id: no invisible wall right behind the border of a scene', ({ id, place }) => {
+    const { scenes, solid, tileSize } = place;
+    const sceneOf = ([column, row]: Tile): number =>
+      scenes.findIndex((scene) => contains(scene, { x: column * tileSize, y: row * tileSize }));
+    const walls = [...(reached.get(id) ?? [])].filter((tile) => {
+      const [column = 0, row = 0] = tile.split(',').map(Number);
+      const around: Tile[] = [[column + 1, row], [column - 1, row], [column, row + 1], [column, row - 1]];
+      return around.some((far) => solid[far[1]]?.[far[0]] !== false && sceneOf(far) !== sceneOf([column, row]));
+    });
+    expect(walls).toEqual([]);
+  });
+
+  it.each(maps.filter(({ map }) => !isCave(map.sheet) && map.sheet !== 'interior'))(
+    '$id: the edge of the world is visible in the west, east and south',
+    ({ map }) => {
+      const covered = new Set(
+        map.props.flatMap(({ prop, column, row }) =>
+          prop.frames.flatMap((line, dy) => line.map((_, dx) => name([column + dx, row + dy]))),
+        ),
+      );
+      const { columns, rows } = map;
+      // Water and the face of a cliff are visible by themselves.
+      const isVisible = ([column, row]: Tile): boolean =>
+        covered.has(name([column, row])) ||
+        map.low[row]?.[column] === true ||
+        CLIFF_FRAMES.wall.flat().some((frame) => frame === map.layers[0]?.[row]?.[column]);
+      const north = 12;
+      const edges: Tile[][] = [
+        Array.from({ length: rows - north }, (_, index) => [0, north + index]),
+        Array.from({ length: rows - north }, (_, index) => [columns - 1, north + index]),
+        Array.from({ length: columns }, (_, column) => [column, rows - 1]),
+      ];
+      // The trees of a forest are staggered, so two tiles in a row may stay free.
+      const holes = edges.flatMap((edge) =>
+        edge.filter((_, index) => index >= 2 && !edge.slice(index - 2, index + 1).some(isVisible)).map(name),
+      );
+      expect(holes).toEqual([]);
+    },
+  );
 
   it.each(places)('$id: all coins are reachable', ({ id, place }) => {
     const lost = place.coins.map((coin) => tileAt(place, coin)).filter((tile) => !isReached(id, tile));

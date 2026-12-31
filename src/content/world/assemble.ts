@@ -1,17 +1,14 @@
 import type { Direction, GoodsKind, MonsterKind, Point, Treasure } from '../../core/place';
 import type { PersonId } from '../people';
 import type { SheetName } from '../tilesets';
-import { PROPS, type Prop } from '../tilesets/armm1998/props';
+import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
+import { closeGaps, plantRim, type Ground, type Rim } from './borders';
 import { scatter, type Terrain, type Tile, type TileArea } from './terrain';
 
-export const TILE_SIZE = 16;
+export type { PlacedProp };
 
-export interface PlacedProp {
-  readonly prop: Prop;
-  readonly column: number;
-  readonly row: number;
-}
+export const TILE_SIZE = 16;
 
 /** Villager who stands at a fixed spot. */
 export interface Figure {
@@ -112,13 +109,17 @@ export function tileCenter(column: number, row: number): Point {
   return { x: (column + 0.5) * TILE_SIZE, y: (row + 0.5) * TILE_SIZE };
 }
 
-/** Combines terrain and scenes. `solidGround` names the ground characters that are solid. */
+/**
+ * Combines terrain and scenes. `solidGround` names the ground characters that are solid.
+ * Outdoors, `rim` marks the edge of the world and closes gaps at the borders of the scenes.
+ */
 export function assemble(
   sheet: PlaceMap['sheet'],
   terrain: Terrain,
   rules: TerrainRules,
   solidGround: string,
   scenes: readonly SceneContent[],
+  rim?: Rim,
 ): PlaceMap {
   for (const { area, paths = [] } of scenes) {
     paths.forEach((path) => {
@@ -195,8 +196,18 @@ export function assemble(
     if (kind === 'lever') block(tile);
   });
 
-  const trees = scenes.flatMap((scene) => plant(scene, terrain, occupied));
-  trees.forEach(occupy);
+  const trees: PlacedProp[] = [];
+  const grow = (placed: readonly PlacedProp[]): void => {
+    placed.forEach(occupy);
+    trees.push(...placed);
+  };
+  const ground: Ground = { terrain, scenes, solid, isOccupied: (tile) => occupied.has(key(...tile)) };
+  if (rim) grow(plantRim(ground, rim));
+  grow(scenes.flatMap((scene) => plant(scene, terrain, occupied)));
+  // Closing a gap can open another one around the corner.
+  for (let added = rim ? closeGaps(ground, rim) : []; rim && added.length > 0; added = closeGaps(ground, rim)) {
+    grow(added);
+  }
 
   return {
     sheet,

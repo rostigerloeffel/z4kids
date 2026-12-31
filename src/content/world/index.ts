@@ -1,5 +1,6 @@
 import type { Door, Place, Point, Spot } from '../../core/place';
 import { personOf } from '../people';
+import { PROPS } from '../tilesets/armm1998/props';
 import { OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { assemble, TILE_SIZE, tileCenter, type PlaceMap } from './assemble';
 import { DUNGEONS } from './dungeons';
@@ -63,10 +64,10 @@ const LANDS: Readonly<Record<string, PlaceMap>> = {
     ...VALLEY,
     ...FARMLAND,
     ...COAST,
-  ]),
-  snow: assemble('snow', createSnow(), OVERWORLD_TERRAIN, '~', SNOW),
-  desert: assemble('desert', createDesert(), OVERWORLD_TERRAIN, '~', DESERT),
-  autumn: assemble('autumn', createAutumn(), OVERWORLD_TERRAIN, '~', AUTUMN),
+  ], [PROPS.forestTree]),
+  snow: assemble('snow', createSnow(), OVERWORLD_TERRAIN, '~', SNOW, [PROPS.pine]),
+  desert: assemble('desert', createDesert(), OVERWORLD_TERRAIN, '~', DESERT, [PROPS.boulder, PROPS.boulder, PROPS.cactus]),
+  autumn: assemble('autumn', createAutumn(), OVERWORLD_TERRAIN, '~', AUTUMN, [PROPS.forestTree]),
 };
 
 export const MAPS: Readonly<Partial<Record<string, PlaceMap>>> = {

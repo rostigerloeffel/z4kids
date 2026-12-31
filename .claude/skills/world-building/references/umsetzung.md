@@ -31,6 +31,7 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 - Übergänge zwischen Gras, Weg, Wasser, Sand und dunklem Gras. Stellen ohne passende Kachel werden aufgefüllt.
 - Klippenwände: Unter jeder Kante liegen zwei Reihen Wand.
 - `woods` hält eine Kachel Abstand zu Wegen und Wasser und weicht Gegenständen aus. Dichte 1 ist undurchdringlich, 0,5 ein lichter Hain. `plateau: true` bewaldet Hochflächen.
+- Am Kartenrand steht auf jeder Hochfläche eine Reihe Bäume oder Felsen, denn von hinten ist eine Klippe nur eine dünne Linie. An Szenengrenzen bekommt jedes Hindernis ein Gegenstück auf der sichtbaren Seite (`borders.ts`, letztes Argument von `assemble`).
 - `meadows` hält zwei Kacheln Abstand zu anderem Boden. Bleibt ein Fleck aus, fehlt der Platz.
 
 ## Was man wissen muss
@@ -51,6 +52,7 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 
 `world.test.ts` nennt Kacheln in Weltkoordinaten. Ecke der Szene abziehen, dann im Bild mit `--grid` suchen.
 
+- **Unsichtbare Wand**: Hinter der Szenengrenze steht ein Hindernis, davor sperrt etwas Belegtes (Münze, Figur, Weg) die Lücke. Den Gegenstand verschieben.
 - **Rand offen**: Wald, Klippe oder Wasser bis an den Rand ziehen.
 - **Münze oder Szene nicht erreichbar**: mit `--solid` ansehen, meist versperrt ein Baum oder eine Einzelkachel zwischen Hindernissen.
 - **Straße versperrt**: Gegenstand verschieben, nicht die Straße.

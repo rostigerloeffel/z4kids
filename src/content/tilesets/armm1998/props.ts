@@ -16,6 +16,13 @@ export interface Prop {
   readonly animation?: readonly number[];
 }
 
+/** Position on a map: the tile of the top left corner. */
+export interface PlacedProp {
+  readonly prop: Prop;
+  readonly column: number;
+  readonly row: number;
+}
+
 const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
