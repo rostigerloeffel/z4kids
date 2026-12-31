@@ -38,10 +38,9 @@ describe('fullFrame', () => {
     expect(overlayZoom * PANEL.width).toBeLessThanOrEqual(screen.width);
   });
 
-  it('shows more of the world outdoors than in a room', () => {
-    const phone = { width: 750, height: 1266 };
-    expect(fullFrame(phone, FIELD, covered, insets).worldZoom).toBeLessThan(
-      fullFrame(phone, ROOM, covered, insets).worldZoom,
+  it.each(screens)('is as close outdoors as in a room on $width x $height', (screen) => {
+    expect(fullFrame(screen, FIELD, covered, insets).worldZoom).toBe(
+      fullFrame(screen, ROOM, covered, insets).worldZoom,
     );
   });
 });

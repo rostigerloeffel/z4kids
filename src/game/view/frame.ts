@@ -55,7 +55,8 @@ export function fixedFrame({ width, height }: Size): Frame {
 
 /**
  * On a touch screen: the world fills everything. `smallest` is the smallest scene of the place,
- * the zoom is large enough that nothing beside it becomes visible.
+ * the zoom is large enough that nothing beside it becomes visible. A room of a dungeon is as large
+ * as `SCREEN` and sets the zoom everywhere, so the world looks equally close outdoors.
  */
 export function fullFrame(
   { width, height }: Size,
@@ -64,7 +65,12 @@ export function fullFrame(
   insets: Insets,
 ): Frame {
   const comfortable = Math.floor(Math.min(width, height) / MIN_VISIBLE);
-  const filling = Math.ceil(Math.max(width / smallest.width, height / smallest.height));
+  const filling = Math.ceil(
+    Math.max(
+      width / Math.min(smallest.width, SCREEN.width),
+      height / Math.min(smallest.height, SCREEN.height),
+    ),
+  );
   const free = width - 2 * covered.buttonsSide - insets.left - insets.right;
   const overlay = Math.floor(Math.min(free / (PANEL.width + 4), height / SCREEN.height));
   return {
