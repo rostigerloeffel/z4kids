@@ -10,12 +10,13 @@ import {
   type GameState,
   type SimulationConfig,
 } from '../../core/simulation';
-import { nextStaff } from '../../core/magic';
+import { equip } from '../../core/gear';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
 import { DialogView } from '../view/DialogView';
 import { HudView } from '../view/HudView';
+import { InventoryView } from '../view/InventoryView';
 import { CameraView } from '../view/CameraView';
 import { PlayerView } from '../view/PlayerView';
 import { showEffect } from '../view/sprites';
@@ -38,8 +39,10 @@ export class GameScene extends Phaser.Scene {
   private cameraView!: CameraView;
   private screenView!: ScreenView;
   private overlay!: OverlayScene;
+  private menu!: OverlayScene;
   private frame?: Frame;
   private hudView!: HudView;
+  private inventoryView!: InventoryView;
   private dialogView!: DialogView;
   private sounds!: SoundPlayer;
   private music!: MusicPlayer;
@@ -68,6 +71,8 @@ export class GameScene extends Phaser.Scene {
     this.overlay = this.scene.get<OverlayScene>(SCENE_KEYS.overlay);
     this.hudView = new HudView(this.overlay);
     this.dialogView = new DialogView(this.overlay);
+    this.menu = this.scene.get<OverlayScene>(SCENE_KEYS.menu);
+    this.inventoryView = new InventoryView(this.menu);
     this.sounds = new SoundPlayer(this.sound);
     this.music = new MusicPlayer(
       this,
@@ -76,14 +81,27 @@ export class GameScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
+    const { isTouch } = this.controls;
     if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
+    if (this.controls.takeMenu()) this.toggleInventory();
+    this.controls.showMuted(this.sound.mute);
+    this.controls.showGear(this.current.gear);
+    this.fitScreen(isTouch);
+    if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
+    else this.play(isTouch, deltaMs);
+    this.hudView.render(this.current, this.sound.mute, isTouch);
+    this.sounds.render();
+    this.music.render(this.current, deltaMs / 1000);
+  }
+
+  private play(isTouch: boolean, deltaMs: number): void {
     const command = this.controls.readCommand();
     const alpha = this.clock.advance(deltaMs / 1000, (stepSeconds) => {
-      const attack = this.controls.takeAttack(this.current.talk !== undefined);
+      const use = this.controls.takeUse(this.current.talk !== undefined);
       const swap = this.controls.takeSwap();
       const { state, events } = step(
         this.current,
-        { ...command, swap, ...(attack && { attack }) },
+        { ...command, swap, ...(use && { use }) },
         this.config,
         stepSeconds,
       );
@@ -98,18 +116,52 @@ export class GameScene extends Phaser.Scene {
         this.sounds.present(event);
       });
     });
-    const { isTouch } = this.controls;
-    this.controls.showMuted(this.sound.mute);
-    this.controls.showStaffs(this.current.staff, nextStaff(this.current));
-    this.fitScreen(isTouch);
     this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
     this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress());
     this.worldView.renderPot(this.current, this.playerView.sprite);
     this.cameraView.render(this.current, this.playerView.sprite);
-    this.hudView.render(this.current, this.sound.mute, isTouch);
     this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
-    this.sounds.render();
-    this.music.render(this.current, deltaMs / 1000);
+  }
+
+  /** While someone is talking or the picture is moving, the inventory stays closed. */
+  private toggleInventory(): void {
+    const { gear, talk, transition } = this.current;
+    if (this.inventoryView.isOpen) this.closeInventory();
+    else if (!talk && !transition && gear.owned.length > 1) {
+      this.controls.forget();
+      this.controls.showMenu(true);
+      this.anims.pauseAll();
+      this.inventoryView.open(gear);
+      this.hudView.forgetBagHint();
+    }
+  }
+
+  private closeInventory(): void {
+    this.controls.forget();
+    this.controls.showMenu(false);
+    this.anims.resumeAll();
+    this.inventoryView.close();
+  }
+
+  /** The world stands still, only the choice of the player counts. */
+  private useInventory(isTouch: boolean, seconds: number): void {
+    const { step: direction, isConfirmed, tap } = this.controls.takeChoice();
+    if (direction) this.inventoryView.move(direction);
+    const tapped = tap && this.inventoryView.tap(tap);
+    if (tapped === 'close') {
+      this.closeInventory();
+      return;
+    }
+    const chosen = tapped ?? (isConfirmed ? this.inventoryView.choice : undefined);
+    if (chosen) {
+      const { state, events } = equip(this.current, chosen);
+      this.current = state;
+      events.forEach((event) => {
+        this.sounds.present(event);
+      });
+    }
+    this.cameraView.render(this.current, this.playerView.sprite);
+    this.inventoryView.render(this.current.gear, isTouch, seconds);
   }
 
   private fitScreen(isTouch: boolean): void {
@@ -117,7 +169,9 @@ export class GameScene extends Phaser.Scene {
     if (frame === this.frame) return;
     this.frame = frame;
     this.cameraView.setFrame(frame);
-    this.overlay.setFrame(frame);
+    this.overlay.setFrame(frame, frame.overlayZoom);
+    this.menu.setFrame(frame, frame.menuZoom);
+    this.inventoryView.setFrame(frame);
     this.hudView.setFrame(frame);
     this.dialogView.setFrame(frame);
   }
@@ -170,7 +224,7 @@ export class GameScene extends Phaser.Scene {
       case 'player-landed':
         this.cameraView.fadeIn();
         break;
-      case 'staff-swapped':
+      case 'gear-equipped':
       case 'spell-cast':
       case 'monster-bound':
       case 'water-frozen':

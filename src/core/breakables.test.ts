@@ -6,7 +6,7 @@ import { createInitialState, step, type GameState, type PlayerCommand } from './
 const STEP = 1 / 60;
 const idle = { moveX: 0, moveY: 0 };
 const down = { moveX: 0, moveY: 1 };
-const sword = { ...idle, attack: 'sword' } as const;
+const sword = { ...idle, use: 'weapon' } as const;
 
 /** The player stands at 100, 50 and faces down. */
 function setup(place: Partial<Place>, lootChance = 0) {

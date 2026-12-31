@@ -1,4 +1,5 @@
-import type { GoodsKind, MonsterKind, StaffKind } from '../../../core/place';
+import type { GoodsKind, MonsterKind } from '../../../core/place';
+import type { GearKind, ItemKind } from '../../../core/state';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
@@ -14,12 +15,14 @@ import iceTempleUrl from './icetemple.png';
 import itemsUrl from './items.png';
 import lettersUrl from './letters.png';
 import magicUrl from './magic.png';
+import menuUrl from './menu.png';
 import mineUrl from './mine.png';
 import monstersUrl from './monsters.png';
 import natureUrl from './nature.png';
 import rootsUrl from './roots.png';
 import sandstoneUrl from './sandstone.png';
 import snowUrl from './snow.png';
+import touchBagUrl from './touch-bag.png';
 import touchBowUrl from './touch-bow.png';
 import touchMutedUrl from './touch-muted.png';
 import touchPadUrl from './touch-pad.png';
@@ -27,6 +30,7 @@ import touchSoundUrl from './touch-sound.png';
 import touchEarthUrl from './touch-staff-earth.png';
 import touchFireUrl from './touch-staff-fire.png';
 import touchIceUrl from './touch-staff-ice.png';
+import swapBowUrl from './touch-swap-bow.png';
 import swapEarthUrl from './touch-swap-earth.png';
 import swapFireUrl from './touch-swap-fire.png';
 import swapIceUrl from './touch-swap-ice.png';
@@ -63,6 +67,8 @@ export const SHEETS = {
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
   /** Empty speech bubble with room for one of the goods. */
   bubble: { key: 'bubble', url: bubbleUrl, frameWidth: 24, frameHeight: 24 },
+  /** Places and panels of the inventory. */
+  menu: { key: 'menu', url: menuUrl, frameWidth: 24, frameHeight: 24 },
   /** White font with umlauts for tinting, left-aligned. 16 columns, see `LETTERS`. */
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;
@@ -132,9 +138,9 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readon
 export const TOUCH_IMAGES = {
   pad: touchPadUrl,
   sword: touchSwordUrl,
-  bow: touchBowUrl,
-  staffs: { fire: touchFireUrl, ice: touchIceUrl, earth: touchEarthUrl } satisfies Record<StaffKind, string>,
-  swaps: { fire: swapFireUrl, ice: swapIceUrl, earth: swapEarthUrl } satisfies Record<StaffKind, string>,
+  bag: touchBagUrl,
+  items: { bow: touchBowUrl, fire: touchFireUrl, ice: touchIceUrl, earth: touchEarthUrl } satisfies Record<ItemKind, string>,
+  swaps: { bow: swapBowUrl, fire: swapFireUrl, ice: swapIceUrl, earth: swapEarthUrl } satisfies Record<ItemKind, string>,
   sound: touchSoundUrl,
   muted: touchMutedUrl,
 } as const;
@@ -145,7 +151,6 @@ export const MAGIC_FRAMES = {
   staff: { fire: 0, ice: 1, earth: 2 },
   /** Upright in the hand. */
   held: { fire: 3, ice: 4, earth: 5 },
-  castKey: 6,
   swapKey: 7,
   /** Bowl of a torch that does not burn. The burning one is `PROPS.brazier`. */
   coldBowl: 8,
@@ -171,4 +176,20 @@ export const ITEM_FRAMES = {
   xKey: 13,
   muted: 14,
   swordKey: 15,
+  bag: 16,
+  enterKey: 17,
+  /** Visible on white as well. */
+  bowIcon: 18,
 } as const;
+
+/** Frames from `menu`. */
+export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
+
+/** What stands for a thing in the inventory and beside the hearts. */
+export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | 'magic'; readonly frame: number }>> = {
+  sword: { sheet: 'items', frame: ITEM_FRAMES.sword },
+  bow: { sheet: 'items', frame: ITEM_FRAMES.bowIcon },
+  fire: { sheet: 'magic', frame: MAGIC_FRAMES.staff.fire },
+  ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },
+  earth: { sheet: 'magic', frame: MAGIC_FRAMES.staff.earth },
+};

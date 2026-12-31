@@ -5,7 +5,7 @@ import { fixedFrame, fullFrame } from './frame';
 const ROOM = { width: 256, height: 224 };
 const FIELD = { width: 512, height: 448 };
 const insets = { top: 0, right: 0, bottom: 0, left: 0 };
-const covered = { bottom: 0, buttonsBottom: 0, buttonsSide: 0 };
+const covered = { bottom: 0, buttonsBottom: 0, buttonsSide: 0, buttonZoom: 3 };
 const screens = [
   { width: 750, height: 1266 },
   { width: 1334, height: 662 },

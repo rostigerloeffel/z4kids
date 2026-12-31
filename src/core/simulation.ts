@@ -1,7 +1,8 @@
 import { liftPot, potAhead } from './breakables';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
 import { breakFloor, isOverHole, landing } from './falling';
-import { castSpell, flySpells, swapStaff } from './magic';
+import { isStaff, swapItem } from './gear';
+import { castSpell, flySpells } from './magic';
 import { moveMonsters, spawnMonsters } from './monsters';
 import {
   contains,
@@ -46,7 +47,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     bag: {},
     taken: {},
     helped: [],
-    staffs: [],
+    gear: { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' },
     nextId: 0,
     seed: FIRST_SEED,
   };
@@ -64,21 +65,21 @@ export function step(
   }
   const place = findPlace(config, state.place);
   if (state.talk) return continueTalk(state, state.talk, command, config, place, stepSeconds);
-  const swapped = command.swap ? swapStaff(state) : { state, events: [] };
+  const swapped = command.swap ? swapItem(state) : { state, events: [] };
   const { state: next, events } = act(swapped.state, command, config, place, stepSeconds);
   return { state: next, events: [...swapped.events, ...events] };
 }
 
 function act(
   state: GameState,
-  { attack, ...rest }: PlayerCommand,
+  { use, ...rest }: PlayerCommand,
   config: SimulationConfig,
   place: Place,
   stepSeconds: number,
 ): StepResult {
-  // Without a staff its key does nothing, unless there is a pot to throw.
-  const isIdle = attack === 'staff' && !state.staff && state.player.carrying === undefined;
-  const command: PlayerCommand = { ...rest, ...(attack && !isIdle && { attack }) };
+  // Without an item its key does nothing, unless there is a pot to throw.
+  const isIdle = use === 'item' && !state.gear.item && state.player.carrying === undefined;
+  const command: PlayerCommand = { ...rest, ...(use && !isIdle && { use }) };
   const rested = tickPlayer(state, stepSeconds);
   const { action, knock } = rested.player;
 
@@ -99,7 +100,7 @@ function act(
     };
   }
 
-  if (command.attack === 'sword' && !action && !knock) {
+  if (command.use === 'weapon' && !action && !knock) {
     // Whoever stands in front of someone talks instead of striking.
     const facing = turn(state.player.facing, command);
     const turned = { ...rested, player: { ...rested.player, facing } };
@@ -107,7 +108,7 @@ function act(
     if (villager >= 0) return startTalk(turned, villager, config, place);
   }
 
-  if (command.attack && !action && !knock) {
+  if (command.use && !action && !knock) {
     const hands = useHands(rested, command, config, place);
     if (hands) return hands;
   }
@@ -163,7 +164,7 @@ function useHands(
   const turned = { ...state, player: { ...state.player, facing } };
   const { carrying } = state.player;
   if (carrying !== undefined) return throwPot(turned, carrying, config);
-  const pot = command.attack === 'sword' ? potAhead(turned, config, place) : -1;
+  const pot = command.use === 'weapon' ? potAhead(turned, config, place) : -1;
   return pot >= 0 ? liftPot(turned, pot) : undefined;
 }
 
@@ -206,11 +207,12 @@ function movePlayer(
   if (player.action) return { state, events: [] };
 
   const facing = turn(player.facing, command);
-  if (command.attack) {
+  if (command.use) {
     const turned = { ...state, player: { ...player, facing } };
-    return command.attack === 'staff'
-      ? castSpell(turned, config)
-      : startAttack(turned, command.attack, config);
+    const { weapon, item } = state.gear;
+    const tool = command.use === 'item' ? item : weapon;
+    if (isStaff(tool)) return castSpell(turned, tool, config);
+    if (tool) return startAttack(turned, tool, config);
   }
 
   // Diagonal movement must not be faster than straight movement.

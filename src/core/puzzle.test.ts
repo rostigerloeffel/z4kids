@@ -40,10 +40,10 @@ describe('Puzzles', () => {
       ],
       gates: [{ tiles: GATE, opens: { by: 'switches', switches: [0, 1] } }],
     });
-    const first = run(start, { ...idle, attack: 'sword' }, 1).state;
+    const first = run(start, { ...idle, use: 'weapon' }, 1).state;
     expect(isGateOpen(field, first, 0)).toBe(false);
     const facingUp = { ...first, player: { ...first.player, facing: 'up' } } as const;
-    const second = run(facingUp, { ...idle, attack: 'sword' }, 1).state;
+    const second = run(facingUp, { ...idle, use: 'weapon' }, 1).state;
     expect(isGateOpen(field, second, 0)).toBe(true);
   });
 
@@ -54,8 +54,8 @@ describe('Puzzles', () => {
       low: water,
       switches: [{ kind: 'lever', position: { x: 105, y: 95 } }],
     });
-    expect(run(start, { ...idle, attack: 'sword' }, 0.5).events).toEqual(['sword-swung']);
-    expect(run(start, { ...idle, attack: 'bow' }, 0.5).events).toContain('lever-pulled');
+    expect(run(start, { ...idle, use: 'weapon' }, 0.5).events).toEqual(['sword-swung']);
+    expect(run(start, { ...idle, use: 'item' }, 0.5).events).toContain('lever-pulled');
   });
 
   it('pushes a block onto the plate and leaves the gate open afterwards', () => {
@@ -137,7 +137,7 @@ describe('Puzzles', () => {
       gates: [{ tiles: GATE, opens: { by: 'monsters' } }],
     });
     expect(isGateOpen(field, start, 0)).toBe(false);
-    const { state } = run(start, { ...idle, attack: 'sword' }, 0.3);
+    const { state } = run(start, { ...idle, use: 'weapon' }, 0.3);
     expect(isGateOpen(field, state, 0)).toBe(true);
   });
 });

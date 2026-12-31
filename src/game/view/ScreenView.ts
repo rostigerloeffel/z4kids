@@ -78,6 +78,7 @@ export class ScreenView {
         bottom: Math.max(0, size.height - Math.round(body.bottom * density)),
         buttonsBottom: isPortrait ? BUTTON_ROW * pixel + insets.bottom : 0,
         buttonsSide: isPortrait ? 0 : BUTTON_COLUMN * pixel,
+        buttonZoom: pixel,
       },
       insets,
     );

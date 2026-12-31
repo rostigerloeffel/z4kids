@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
+import { isStaff } from '../../core/gear';
 import { DIRECTIONS, type Direction } from '../../core/place';
 import type { GameState, PlayerState } from '../../core/state';
 import { MAGIC_FRAMES } from '../../content/tilesets/z4kids';
@@ -42,7 +43,7 @@ export class PlayerView {
     }
   }
 
-  render(previous: PlayerState, { player: current, staff }: Pick<GameState, 'player' | 'staff'>, alpha: number, fall: number): void {
+  render(previous: PlayerState, { player: current, gear }: Pick<GameState, 'player' | 'gear'>, alpha: number, fall: number): void {
     this.sprite.setPosition(
       Math.round(Phaser.Math.Linear(previous.x, current.x, alpha)),
       Math.round(Phaser.Math.Linear(previous.y, current.y, alpha)),
@@ -53,12 +54,13 @@ export class PlayerView {
     const { action, facing } = current;
     const ahead = DIRECTIONS[facing];
     this.bow
-      .setVisible(action?.weapon === 'bow')
+      .setVisible(action?.tool === 'bow')
       .setPosition(this.sprite.x + ahead.x * BOW_DISTANCE, this.sprite.y + ahead.y * BOW_DISTANCE - 2)
       .setAngle(ANGLES[facing])
       .setDepth(current.y + (facing === 'up' ? -1 : 1));
     // The staff is held up straight, whatever the direction.
-    this.staff.setVisible(action?.weapon === 'staff' && staff !== undefined);
+    const staff = isStaff(gear.item) ? gear.item : undefined;
+    this.staff.setVisible(action?.tool === 'staff' && staff !== undefined);
     if (staff) {
       this.staff
         .setFrame(MAGIC_FRAMES.held[staff])
@@ -76,7 +78,7 @@ export class PlayerView {
       this.sprite.y += sunk;
       return;
     }
-    if (action?.weapon === 'sword') {
+    if (action?.tool === 'sword') {
       const frames = HERO_SWORD_FRAMES[facing];
       const progress = 1 - action.remaining / this.swordSeconds;
       const frame = frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))];

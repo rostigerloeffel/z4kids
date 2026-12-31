@@ -30,21 +30,21 @@ const slime = (x: number, y: number) => ({ kind: 'slime', position: { x, y } }) 
 describe('Combat', () => {
   it('defeats with the sword what stands in front of the player, but nothing behind', () => {
     const { start, run } = setup({ monsters: [slime(100, 66), slime(100, 30)] });
-    const { state, events } = run(start, { ...idle, attack: 'sword' }, 0.2);
+    const { state, events } = run(start, { ...idle, use: 'weapon' }, 0.2);
     expect(events).toEqual(['sword-swung', 'monster-defeated']);
     expect(state.monsters.map(({ id }) => id)).toEqual([1]);
   });
 
   it('counts a swing only once', () => {
     const { start, run } = setup({ monsters: [{ kind: 'stoneling', position: { x: 100, y: 66 } }] });
-    const { state, events } = run(start, { ...idle, attack: 'sword' }, 0.19);
+    const { state, events } = run(start, { ...idle, use: 'weapon' }, 0.19);
     expect(events).toEqual(['sword-swung', 'monster-hit']);
     expect(state.monsters[0]?.health).toBe(2);
   });
 
   it('hits with the arrow from a distance', () => {
     const { start, run } = setup({ monsters: [{ kind: 'log', position: { x: 100, y: 95 } }] });
-    const { events } = run(start, { ...idle, attack: 'bow' }, 0.3);
+    const { events } = run(start, { ...idle, use: 'item' }, 0.3);
     expect(events).toEqual(['arrow-shot', 'monster-alerted', 'monster-hit']);
   });
 
@@ -87,7 +87,7 @@ describe('Combat', () => {
   it('drops hearts that heal when picked up', () => {
     const { start, run } = setup({ monsters: [slime(100, 60)] }, { heartChance: 1 });
     const hurt = { ...start, player: { ...start.player, health: 2 } };
-    const { state, events } = run(hurt, { ...idle, attack: 'sword' }, 0.1);
+    const { state, events } = run(hurt, { ...idle, use: 'weapon' }, 0.1);
     expect(events).toEqual(['sword-swung', 'monster-defeated', 'heart-collected']);
     expect(state.player.health).toBe(4);
   });

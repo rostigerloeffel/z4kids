@@ -49,7 +49,7 @@ export function continueTalk(
   place: Place,
   stepSeconds: number,
 ): StepResult {
-  if (talk.remaining > 0 || !command.attack) {
+  if (talk.remaining > 0 || !command.use) {
     const remaining = Math.max(0, talk.remaining - stepSeconds);
     return { state: { ...state, talk: { ...talk, remaining } }, events: [] };
   }

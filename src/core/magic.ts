@@ -5,31 +5,16 @@ import { currentSolid, lightTorches } from './puzzle';
 import type { GameEvent, GameState, MonsterState, SimulationConfig, Spell, StepResult } from './state';
 import { villagerTiles } from './villager-tiles';
 
-/** The order in which the staffs take turns. */
 export const STAFFS: readonly StaffKind[] = ['fire', 'ice', 'earth'];
 
 /** Ice and bushes keep this distance in tiles from the edge of the scene, so that every way into it stays open. */
 export const MAGIC_MARGIN = 2;
 
-/** The staff that comes next, or none if there is nothing to swap. */
-export function nextStaff({ staff, staffs }: Pick<GameState, 'staff' | 'staffs'>): StaffKind | undefined {
-  const owned = STAFFS.filter((kind) => staffs.includes(kind));
-  const next = staff && owned[(owned.indexOf(staff) + 1) % owned.length];
-  return next === staff ? undefined : next;
-}
-
-export function swapStaff(state: GameState): StepResult {
-  const staff = nextStaff(state);
-  if (!staff) return { state, events: [] };
-  return { state: { ...state, staff }, events: [{ type: 'staff-swapped', staff }] };
-}
-
-/** Sends the spell of the equipped staff on its way. */
-export function castSpell(state: GameState, config: SimulationConfig): StepResult {
-  const { player, staff, nextId } = state;
-  if (!staff) return { state, events: [] };
+/** Sends the spell of a staff on its way. */
+export function castSpell(state: GameState, staff: StaffKind, config: SimulationConfig): StepResult {
+  const { player, nextId } = state;
   const { x, y, facing } = player;
-  const action = { weapon: 'staff', remaining: config.magic.staffSeconds } as const;
+  const action = { tool: 'staff', remaining: config.magic.staffSeconds } as const;
   const spell: Spell = { id: nextId, staff, x, y, direction: facing, range: config.magic.spellRange, grown: 0 };
   return {
     state: {

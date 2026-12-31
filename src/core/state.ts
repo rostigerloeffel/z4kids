@@ -12,7 +12,22 @@ import type {
   Treasure,
 } from './place';
 
-export type Weapon = 'sword' | 'bow' | 'staff';
+export type WeaponKind = 'sword';
+/** What the item key can use. */
+export type ItemKind = StaffKind | 'bow';
+export type GearKind = WeaponKind | ItemKind;
+
+/** What the hero is doing with the hands. */
+export type Tool = 'sword' | 'bow' | 'staff';
+
+/** What the player has found and what is at hand. */
+export interface Gear {
+  readonly owned: readonly GearKind[];
+  readonly weapon: WeaponKind;
+  readonly item?: ItemKind;
+  /** The swap key brings it back. */
+  readonly previousItem?: ItemKind;
+}
 
 /** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
 export interface MonsterTraits {
@@ -157,8 +172,8 @@ export interface PlayerCommand {
   readonly moveX: number;
   readonly moveY: number;
   /** Valid for exactly one step. */
-  readonly attack?: Weapon;
-  /** Equips the next staff. Valid for exactly one step. */
+  readonly use?: 'weapon' | 'item';
+  /** Brings back the previous item. Valid for exactly one step. */
   readonly swap?: boolean;
 }
 
@@ -169,7 +184,7 @@ export interface PlayerState extends Point {
   readonly maxHealth: number;
   /** Time left after a hit in which nothing hurts. */
   readonly invulnerable: number;
-  readonly action?: { readonly weapon: Weapon; readonly remaining: number };
+  readonly action?: { readonly tool: Tool; readonly remaining: number };
   /** Knockback after a hit. */
   readonly knock?: { readonly direction: Point; readonly remaining: number };
   /** How long the player has been pushing against a block. */
@@ -295,10 +310,7 @@ export interface GameState {
   /** Indices of the defeated monsters. After a door they are back. */
   readonly defeated: readonly number[];
   readonly arrows: readonly Arrow[];
-  /** Staffs the player has found. */
-  readonly staffs: readonly StaffKind[];
-  /** The equipped one. */
-  readonly staff?: StaffKind;
+  readonly gear: Gear;
   readonly spells: readonly Spell[];
   /** Centers of the frozen water tiles. After a door the ice is gone. */
   readonly frozen: readonly Point[];
@@ -329,7 +341,7 @@ export type GameEvent =
   | { readonly type: 'arrow-stopped'; readonly at: Point }
   | { readonly type: 'lever-pulled'; readonly at: Point }
   | { readonly type: 'torch-lit'; readonly at: Point }
-  | { readonly type: 'staff-swapped'; readonly staff: StaffKind }
+  | { readonly type: 'gear-equipped'; readonly kind: GearKind }
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
   | { readonly type: 'monster-bound'; readonly at: Point; readonly by: 'ice' | 'earth' }

@@ -4,7 +4,7 @@ import type { Place, Villager } from './place';
 import { createInitialState, step, type GameState, type PlayerCommand } from './simulation';
 
 const idle = { moveX: 0, moveY: 0 };
-const press = { ...idle, attack: 'sword' } as const;
+const press = { ...idle, use: 'weapon' } as const;
 const STEP = 1 / 60;
 
 const jonas: Villager = {

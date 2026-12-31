@@ -1,5 +1,6 @@
 import { villagerTiles } from './villager-tiles';
 import { standingObstacles } from './breakables';
+import { own } from './gear';
 import {
   chestTiles,
   DIRECTIONS,
@@ -275,8 +276,7 @@ export function receive(state: GameState, content: Treasure): GameState {
     case 'heart':
       return { ...state, player: { ...state.player, health: state.player.maxHealth } };
     case 'staff':
-      // Whoever finds a staff wants to try it right away.
-      return { ...state, staff: content.staff, staffs: [...state.staffs, content.staff] };
+      return { ...state, gear: own(state.gear, content.staff) };
   }
 }
 

@@ -1,13 +1,16 @@
 import type Phaser from 'phaser';
-import type { PlayerCommand, Weapon } from '../../core/state';
+import type { Direction } from '../../core/place';
+import type { PlayerCommand } from '../../core/state';
 
 type MoveKeys = Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
 
-/** Turns keys into commands: WASD or arrows walk, space strikes or talks, X shoots, C casts, V swaps the staff, M toggles the sound. */
+/** Turns keys into commands: WASD or arrows walk, space uses the weapon or talks, X uses the item, V swaps it, enter opens the inventory, M toggles the sound. */
 export class KeyboardInput {
   private readonly keySets: readonly MoveKeys[];
   /** Remembered until a simulation step uses it up. */
-  private pendingAttack?: Weapon;
+  private pendingUse?: PlayerCommand['use'];
+  private pendingStep?: Direction | undefined;
+  private pendingMenu = false;
   private pendingSwap = false;
   private pendingMute = false;
 
@@ -21,14 +24,23 @@ export class KeyboardInput {
       keyboard.addKeys({ up: 'W', down: 'S', left: 'A', right: 'D' }) as MoveKeys,
     ];
     keyboard.addKey('SPACE').on('down', () => {
-      this.pendingAttack = 'sword';
+      this.pendingUse = 'weapon';
     });
     keyboard.addKey('X').on('down', () => {
-      this.pendingAttack = 'bow';
+      this.pendingUse = 'item';
     });
-    keyboard.addKey('C').on('down', () => {
-      this.pendingAttack = 'staff';
-    });
+    for (const name of ['ENTER', 'ESC']) {
+      keyboard.addKey(name).on('down', () => {
+        this.pendingMenu = true;
+      });
+    }
+    for (const keys of this.keySets) {
+      for (const direction of ['up', 'down', 'left', 'right'] as const) {
+        keys[direction].on('down', () => {
+          this.pendingStep = direction;
+        });
+      }
+    }
     keyboard.addKey('V').on('down', () => {
       this.pendingSwap = true;
     });
@@ -38,10 +50,24 @@ export class KeyboardInput {
   }
 
   /** Returns a key press exactly once. */
-  takeAttack(): Weapon | undefined {
-    const attack = this.pendingAttack;
-    this.pendingAttack = undefined;
-    return attack;
+  takeUse(): PlayerCommand['use'] {
+    const use = this.pendingUse;
+    this.pendingUse = undefined;
+    return use;
+  }
+
+  /** One step of the cursor per key press. */
+  takeStep(): Direction | undefined {
+    const step = this.pendingStep;
+    this.pendingStep = undefined;
+    return step;
+  }
+
+  /** True exactly once per key press. */
+  takeMenu(): boolean {
+    const menu = this.pendingMenu;
+    this.pendingMenu = false;
+    return menu;
   }
 
   /** True exactly once per key press. */

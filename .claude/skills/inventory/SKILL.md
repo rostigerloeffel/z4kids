@@ -7,7 +7,9 @@ description: Verbindliche Regeln für Items, Waffen, Schilde, Ausrüstung, Inven
 
 Ein Item ist ein Versprechen: Wer es findet, denkt sofort an die Stelle, an der es bisher nicht weiterging. Das Inventar darf diesen Gedanken nicht unterbrechen. Ein Kind, das nicht liest, soll in fünf Sekunden sehen, was es hat, was es trägt und wie es wechselt.
 
-Stand: Schwert, Bogen und drei Zauberstäbe sind im Spiel. Alles Übrige ist beschlossen, aber noch nicht gebaut.
+Stand: Inventar, Schnellwahl, Schwert, Bogen und drei Zauberstäbe sind im Spiel. Alles Übrige ist beschlossen, aber noch nicht gebaut.
+
+Im Code: Regeln in `core/gear.ts`, feste Plätze in `content/gear.ts`, Bildschirm in `InventoryView.ts`, Vorführung in `GearDemo.ts`. Ein neues Item braucht dort je einen Eintrag, dazu Symbol (`GEAR_ICONS`) und Knöpfe (`TOUCH_IMAGES`). Fehlt etwas davon, scheitert die Typprüfung, außer beim Platz.
 
 ## Drei Plätze
 

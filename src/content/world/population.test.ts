@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STAFFS } from '../../core/magic';
+import { STAFFS } from '../../core/gear';
 import { magicGround } from './magic-ground';
 import { chestTiles, isSameTile, sceneAt, type MonsterKind, type Place, type Point, type StaffKind } from '../../core/place';
 import { BALANCING } from '../balancing';

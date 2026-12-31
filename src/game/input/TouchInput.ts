@@ -1,56 +1,66 @@
 import { TOUCH_IMAGES } from '../../content/tilesets/z4kids';
-import type { StaffKind } from '../../core/place';
-import type { PlayerCommand, Weapon } from '../../core/state';
+import type { Point } from '../../core/place';
+import type { Gear, PlayerCommand } from '../../core/state';
 import { movementFor, NO_MOVEMENT } from './pad';
 import './touch.css';
 
+/** Position in pixels of the picture. */
+export interface Tap extends Point {
+  readonly isFinger: boolean;
+}
+
 /** Set on the page while the buttons are visible, see touch.css. */
 const TOUCH_CLASS = 'touch';
+/** Set while the inventory is open and the buttons make room for it. */
+const MENU_CLASS = 'menu';
 /** Share of the pad in the middle that does nothing. */
 const DEAD_ZONE = 0.12;
 
 /**
- * Buttons on the screen for phones and tablets: a pad on the left, sword, bow and staff on the right. They lie above the world.
+ * Buttons on the screen for phones and tablets: a pad on the left, weapon, item and bag on the right. They lie above the world.
  * They appear on devices operated by finger and on the first touch, and vanish on a key press.
  */
 export class TouchInput {
   private readonly pad = button('pad', 'Laufen', TOUCH_IMAGES.pad);
   private readonly sound = button('sound', 'Ton', TOUCH_IMAGES.sound);
-  private readonly staff = button('staff', 'Zauberstab', TOUCH_IMAGES.staffs.fire);
-  private readonly swap = button('swap', 'Stab tauschen', TOUCH_IMAGES.swaps.fire);
+  private readonly item = button('item', 'Gegenstand', TOUCH_IMAGES.items.bow);
+  private readonly bag = button('bag', 'Rucksack', TOUCH_IMAGES.bag);
+  private readonly swap = button('swap', 'Tauschen', TOUCH_IMAGES.swaps.bow);
   private readonly listeners = new AbortController();
   private movement = NO_MOVEMENT;
   /** Remembered until a simulation step uses it up. */
-  private pendingAttack?: Weapon;
-  private pendingTap = false;
+  private pendingUse?: PlayerCommand['use'];
+  private pendingTap?: Tap | undefined;
+  private pendingMenu = false;
   private pendingSwap = false;
   private pendingMute = false;
   private isMuted = false;
-  private shownStaffs?: string;
+  private shownGear?: Gear;
 
-  constructor(picture: HTMLElement) {
+  constructor(picture: HTMLCanvasElement) {
     const { signal } = this.listeners;
-    const sword = button('sword', 'Schwert und reden', TOUCH_IMAGES.sword);
-    const bow = button('bow', 'Bogen', TOUCH_IMAGES.bow);
-    const elements = [this.pad, this.sound, sword, bow, this.staff, this.swap];
+    const weapon = button('weapon', 'Waffe und reden', TOUCH_IMAGES.sword);
+    const elements = [this.pad, this.sound, weapon, this.item, this.bag, this.swap];
     document.body.append(...elements);
     signal.addEventListener('abort', () => {
       elements.forEach((element) => {
         element.remove();
       });
       this.show(false);
+      this.showMenu(false);
     });
 
     this.listenToPad();
-    this.onPress(sword, () => (this.pendingAttack = 'sword'));
-    this.onPress(bow, () => (this.pendingAttack = 'bow'));
-    this.onPress(this.staff, () => (this.pendingAttack = 'staff'));
+    this.onPress(weapon, () => (this.pendingUse = 'weapon'));
+    this.onPress(this.item, () => (this.pendingUse = 'item'));
+    this.onPress(this.bag, () => (this.pendingMenu = true));
     this.onPress(this.swap, () => (this.pendingSwap = true));
     this.onPress(this.sound, () => (this.pendingMute = !this.pendingMute));
     picture.addEventListener(
       'pointerdown',
-      ({ pointerType }) => {
-        if (pointerType === 'touch') this.pendingTap = true;
+      ({ pointerType, offsetX, offsetY }) => {
+        const scale = picture.width / picture.clientWidth;
+        this.pendingTap = { x: offsetX * scale, y: offsetY * scale, isFinger: pointerType === 'touch' };
       },
       { signal },
     );
@@ -86,17 +96,24 @@ export class TouchInput {
   }
 
   /** Returns a press exactly once. */
-  takeAttack(): Weapon | undefined {
-    const attack = this.pendingAttack;
-    this.pendingAttack = undefined;
-    return attack;
+  takeUse(): PlayerCommand['use'] {
+    const use = this.pendingUse;
+    this.pendingUse = undefined;
+    return use;
   }
 
-  /** True after a tap on the picture itself. */
-  takeTap(): boolean {
+  /** A tap or click on the picture itself. */
+  takeTap(): Tap | undefined {
     const tap = this.pendingTap;
-    this.pendingTap = false;
+    this.pendingTap = undefined;
     return tap;
+  }
+
+  /** True exactly once per press. */
+  takeMenu(): boolean {
+    const menu = this.pendingMenu;
+    this.pendingMenu = false;
+    return menu;
   }
 
   /** True exactly once per press. */
@@ -117,15 +134,21 @@ export class TouchInput {
     return this.movement;
   }
 
-  /** The buttons appear with the first staff, and with the second one that for swapping. */
-  showStaffs(staff: StaffKind | undefined, next: StaffKind | undefined): void {
-    const shown = `${staff ?? ''} ${next ?? ''}`;
-    if (shown === this.shownStaffs) return;
-    this.shownStaffs = shown;
-    this.staff.hidden = staff === undefined;
-    this.swap.hidden = next === undefined;
-    if (staff) setImage(this.staff, TOUCH_IMAGES.staffs[staff]);
-    if (next) setImage(this.swap, TOUCH_IMAGES.swaps[next]);
+  /** Every button appears as soon as it does something, and shows what that is. */
+  showGear(gear: Gear): void {
+    if (gear === this.shownGear) return;
+    this.shownGear = gear;
+    const { item, previousItem, owned } = gear;
+    this.item.hidden = item === undefined;
+    this.swap.hidden = previousItem === undefined;
+    this.bag.hidden = owned.length < 2;
+    if (item) setImage(this.item, TOUCH_IMAGES.items[item]);
+    if (previousItem) setImage(this.swap, TOUCH_IMAGES.swaps[previousItem]);
+  }
+
+  /** The buttons vanish while the inventory is open. */
+  showMenu(isOpen: boolean): void {
+    if (document.documentElement.classList.toggle(MENU_CLASS, isOpen)) this.release();
   }
 
   showMuted(isMuted: boolean): void {

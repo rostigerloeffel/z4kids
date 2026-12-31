@@ -1,0 +1,178 @@
+import type Phaser from 'phaser';
+import { SHEETS, type SheetName } from '../../content/tilesets';
+import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
+import { PROPS } from '../../content/tilesets/armm1998/props';
+import { breakableFrames, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import type { Area } from '../../core/place';
+import type { GearKind } from '../../core/state';
+
+const TILE = 16;
+/** Edge of the stage. */
+const BORDER = 3;
+const FEET_ORIGIN_Y = 0.625;
+const GRASS = 0;
+/** River from bank to bank. */
+const RIVER = [282, 283, 283, 284] as const;
+
+/** Seconds of the loop: wait, act, let it fly, show the result. */
+const CYCLE = 3;
+const ACT_AT = 0.7;
+const ACT_SECONDS = 0.35;
+const FLIGHT_SECONDS = 0.35;
+const BURST_SECONDS = 0.35;
+
+type Picture = readonly [sheet: SheetName, frame: number];
+
+interface Demo {
+  readonly before?: Picture;
+  readonly after?: Picture;
+  readonly burst: readonly Picture[];
+  /** In the hand while acting. The sword is part of the picture of the hero. */
+  readonly held?: Picture;
+  readonly flying?: Picture;
+  readonly ground?: 'river' | 'soil';
+}
+
+const pictures = (sheet: SheetName, frames: readonly number[]): Picture[] => frames.map((frame) => [sheet, frame]);
+const BUSH: Picture = ['overworld', PROPS.bush.frames[0]?.[0] ?? 0];
+const { stubble, pieces } = breakableFrames('overworld');
+const { spell, burst, held, floes } = MAGIC_FRAMES;
+
+/** Everything explains itself with the thing it was made for. */
+const DEMOS: Readonly<Record<GearKind, Demo>> = {
+  sword: { before: BUSH, after: ['breakables', stubble], burst: pictures('breakables', pieces) },
+  bow: {
+    before: ['objects', OBJECT_FRAMES.lever[0]],
+    after: ['objects', OBJECT_FRAMES.lever[1]],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    held: ['items', ITEM_FRAMES.bow],
+    flying: ['items', ITEM_FRAMES.arrow],
+  },
+  fire: {
+    before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],
+    burst: pictures('magic', burst.fire),
+    held: ['magic', held.fire],
+    flying: ['magic', spell.fire[0]],
+  },
+  ice: {
+    after: ['magic', floes[0]],
+    burst: pictures('magic', burst.ice),
+    held: ['magic', held.ice],
+    flying: ['magic', spell.ice[0]],
+    ground: 'river',
+  },
+  earth: {
+    after: BUSH,
+    burst: pictures('magic', burst.earth),
+    held: ['magic', held.earth],
+    flying: ['magic', spell.earth[0]],
+    ground: 'soil',
+  },
+};
+
+/** Small stage in the inventory: the hero uses the thing under the cursor, over and over. */
+export class GearDemo {
+  private readonly scene: Phaser.Scene;
+  private readonly images: Phaser.GameObjects.Image[] = [];
+  private readonly hero: Phaser.GameObjects.Image;
+  private readonly held: Phaser.GameObjects.Image;
+  private readonly target: Phaser.GameObjects.Image;
+  private readonly flying: Phaser.GameObjects.Image;
+  private readonly burst: Phaser.GameObjects.Image;
+  private readonly demo?: Demo | undefined;
+  private readonly startX: number;
+  private readonly targetX: number;
+  private readonly feetY: number;
+
+  constructor(scene: Phaser.Scene, stage: Area, kind: GearKind | undefined) {
+    this.scene = scene;
+    this.demo = kind && DEMOS[kind];
+    const inner = {
+      x: stage.x + BORDER,
+      width: stage.width - 2 * BORDER,
+      top: stage.y + BORDER,
+      bottom: stage.y + stage.height - BORDER,
+    };
+    const columns = Math.ceil(inner.width / TILE);
+    const column = Math.floor(inner.width / TILE / 2) + 1;
+    const columnX = (index: number): number => inner.x + index * TILE + TILE / 2;
+    this.addGround(inner, columns, column);
+
+    this.targetX = columnX(column);
+    this.startX = columnX(column - (this.demo?.flying ? 3 : 1)) - (this.demo?.flying ? 0 : 4);
+    const tileY = inner.bottom - TILE / 2;
+    this.feetY = tileY + 3;
+    if (this.demo?.ground === 'soil') this.addSoil(this.targetX, tileY);
+    this.target = this.add(this.targetX, tileY, ['objects', 0]);
+    this.held = this.add(0, 0, ['objects', 0]);
+    this.hero = this.add(this.startX, this.feetY, ['hero', HERO_WALK_FRAMES.right[0]]).setOrigin(0.5, FEET_ORIGIN_Y);
+    this.flying = this.add(0, tileY, ['objects', 0]);
+    this.burst = this.add(this.targetX, tileY, ['objects', 0]);
+    this.render(0);
+  }
+
+  render(seconds: number): void {
+    const { demo } = this;
+    const time = seconds % CYCLE;
+    const acting = demo ? (time - ACT_AT) / ACT_SECONDS : -1;
+    const isActing = acting >= 0 && acting < 1;
+    const flight = (time - ACT_AT) / FLIGHT_SECONDS;
+    const hitAt = ACT_AT + (demo?.flying ? FLIGHT_SECONDS : ACT_SECONDS / 2);
+    const bursting = (time - hitAt) / BURST_SECONDS;
+
+    if (isActing && demo && !demo.held) this.show(this.hero, ['heroSword', at(HERO_SWORD_FRAMES.right, acting)]);
+    else this.show(this.hero, ['hero', HERO_WALK_FRAMES.right[0]]);
+    this.show(this.target, time < hitAt ? demo?.before : demo?.after);
+    this.show(this.held, isActing ? demo?.held : undefined);
+    this.held.setPosition(this.startX + 9, this.feetY - (demo?.held?.[0] === 'items' ? 2 : 6));
+    this.show(this.flying, flight >= 0 && flight < 1 ? demo?.flying : undefined);
+    this.flying.x = Math.round(this.startX + 10 + (this.targetX - this.startX - 10) * Math.max(0, flight));
+    this.show(this.burst, demo && bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
+  }
+
+  destroy(): void {
+    this.images.forEach((image) => {
+      image.destroy();
+    });
+  }
+
+  /** Tiles from the bottom left. What reaches over the edge is cut off. */
+  private addGround(
+    { x, width, top, bottom }: { readonly x: number; readonly width: number; readonly top: number; readonly bottom: number },
+    columns: number,
+    target: number,
+  ): void {
+    for (let y = bottom - TILE; y > top - TILE; y -= TILE) {
+      for (let column = 0; column < columns; column++) {
+        const bank = this.demo?.ground === 'river' ? RIVER[column - target + 1] : undefined;
+        const hidden = Math.max(0, top - y);
+        this.add(x + column * TILE, y, ['overworld', bank ?? GRASS])
+          .setOrigin(0)
+          .setCrop(0, hidden, Math.min(TILE, width - column * TILE), TILE - hidden);
+      }
+    }
+  }
+
+  private addSoil(x: number, y: number): void {
+    // Middle of the smallest bed, its upper and lower edge would leave the stage.
+    [64, 65, 66].forEach((frame, index) => this.add(x + (index - 1) * TILE, y, ['magic', frame]));
+  }
+
+  private add(x: number, y: number, [sheet, frame]: Picture): Phaser.GameObjects.Image {
+    const image = this.scene.add.image(x, y, SHEETS[sheet].key, frame);
+    this.images.push(image);
+    return image;
+  }
+
+  private show(image: Phaser.GameObjects.Image, picture: Picture | undefined): void {
+    image.setVisible(picture !== undefined);
+    if (picture) image.setTexture(SHEETS[picture[0]].key, picture[1]);
+  }
+}
+
+/** Frame of a sequence for a progress from 0 to 1. */
+function at<T>(frames: readonly T[], progress: number): T {
+  const frame = frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))];
+  if (frame === undefined) throw new Error('A picture sequence is empty.');
+  return frame;
+}

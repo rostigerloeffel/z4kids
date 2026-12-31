@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { createConfig, createPlace, EMPTY_GRID } from './fixtures';
-import { STAFFS } from './magic';
 import type { Place, StaffKind } from './place';
 import { isGateOpen } from './puzzle';
 import { createInitialState, step, type GameEvent, type GameState, type PlayerCommand } from './simulation';
@@ -8,15 +7,15 @@ import { createInitialState, step, type GameEvent, type GameState, type PlayerCo
 const STEP = 1 / 60;
 const idle = { moveX: 0, moveY: 0 };
 const right = { moveX: 1, moveY: 0 };
-const cast = { ...idle, attack: 'staff' } as const;
-const sword = { ...idle, attack: 'sword' } as const;
+const cast = { ...idle, use: 'item' } as const;
+const sword = { ...idle, use: 'weapon' } as const;
 
 /** Marks tiles of the empty grid by column and row. */
 function grid(isMarked: (column: number, row: number) => boolean): Place['solid'] {
   return EMPTY_GRID.map((line, row) => line.map((_, column) => isMarked(column, row)));
 }
 
-/** The player stands at 45, 45, looks to the right and owns the staffs, the first one in the hand. */
+/** The player stands at 45, 45, looks to the right and owns the staffs, the first one is chosen. */
 function setup(place: Partial<Place>, ...staffs: readonly StaffKind[]) {
   const config = createConfig({ field: createPlace(place) }, { x: 45, y: 45 });
   const run = (from: GameState, command: PlayerCommand, seconds: number) => {
@@ -31,12 +30,10 @@ function setup(place: Partial<Place>, ...staffs: readonly StaffKind[]) {
     return { state, events, types: events.map(({ type }) => type) };
   };
   const initial = createInitialState(config);
-  const [staff] = staffs;
   const start: GameState = {
     ...initial,
     player: { ...initial.player, facing: 'right' },
-    staffs,
-    ...(staff && { staff }),
+    gear: { owned: ['sword', ...staffs], weapon: 'sword', ...(staffs[0] && { item: staffs[0] }) },
   };
   return { start, run };
 }
@@ -49,7 +46,7 @@ const water = {
 };
 
 describe('Staffs', () => {
-  it('nothing happens without a staff', () => {
+  it('nothing happens without an item', () => {
     const { start, run } = setup({});
     const { state, types } = run(start, cast, STEP);
     expect(types).toEqual([]);
@@ -62,33 +59,14 @@ describe('Staffs', () => {
       'fire',
     );
     const { state } = run(start, right, 0.5);
-    expect(state.staffs).toEqual(['fire', 'ice']);
-    expect(state.staff).toBe('ice');
+    expect(state.gear).toEqual({ owned: ['sword', 'fire', 'ice'], weapon: 'sword', item: 'ice', previousItem: 'fire' });
   });
 
   it('a big chest opens from its right half as well', () => {
     const { start, run } = setup({
       chests: [{ position: { x: 25, y: 45 }, content: { kind: 'staff', staff: 'ice' } }],
     });
-    expect(run(start, { moveX: -1, moveY: 0 }, 0.2).state.staffs).toEqual(['ice']);
-  });
-
-  it('take turns', () => {
-    const { start, run } = setup({}, ...STAFFS);
-    const order = [start.staff];
-    let state = start;
-    for (let i = 0; i < 3; i++) {
-      state = run(state, { ...idle, swap: true }, STEP).state;
-      order.push(state.staff);
-    }
-    expect(order).toEqual(['fire', 'ice', 'earth', 'fire']);
-  });
-
-  it('a single staff cannot be swapped', () => {
-    const { start, run } = setup({}, 'ice');
-    const { state, types } = run(start, { ...idle, swap: true }, STEP);
-    expect(state.staff).toBe('ice');
-    expect(types).toEqual([]);
+    expect(run(start, { moveX: -1, moveY: 0 }, 0.2).state.gear.item).toBe('ice');
   });
 });
 
@@ -114,9 +92,13 @@ describe('Fire', () => {
     const { start, run } = setup({ breakables: [{ kind: 'withered', position: { x: 65, y: 45 } }] }, 'fire');
     const blocked = run(start, right, 1).state;
     expect(blocked.player.x).toBeLessThan(60);
-    const struck = run(run(blocked, sword, 0.4).state, { ...idle, attack: 'bow' }, 0.4).state;
+    const struck = run(
+      { ...run(blocked, sword, 0.4).state, gear: { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' } },
+      cast,
+      0.4,
+    ).state;
     expect(struck.broken).toEqual([]);
-    const burnt = run(struck, cast, 0.4);
+    const burnt = run({ ...struck, gear: blocked.gear }, cast, 0.4);
     expect(burnt.types).toContain('object-broken');
     expect(run(burnt.state, right, 1).state.player.x).toBeGreaterThan(80);
   });

@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
-import type { StaffKind } from '../../core/place';
-import type { PlayerCommand, Weapon } from '../../core/state';
+import type { Direction, Point } from '../../core/place';
+import type { Gear, PlayerCommand } from '../../core/state';
 import { KeyboardInput } from './KeyboardInput';
 import { TouchInput } from './TouchInput';
 
@@ -23,13 +23,31 @@ export class Controls {
   }
 
   /** Returns a press exactly once. While someone is talking, a tap anywhere continues. */
-  takeAttack(isTalking: boolean): Weapon | undefined {
-    const tapped = this.touch.takeTap() && isTalking ? 'sword' : undefined;
-    const touched = this.touch.takeAttack() ?? tapped;
-    return this.keyboard.takeAttack() ?? touched;
+  takeUse(isTalking: boolean): PlayerCommand['use'] {
+    const tapped = this.touch.takeTap()?.isFinger && isTalking ? 'weapon' : undefined;
+    const touched = this.touch.takeUse() ?? tapped;
+    return this.keyboard.takeUse() ?? touched;
   }
 
-  /** True if the next staff is wanted. */
+  /** True if the inventory should be opened or closed. */
+  takeMenu(): boolean {
+    const touched = this.touch.takeMenu();
+    return this.keyboard.takeMenu() || touched;
+  }
+
+  /** What happened in the open inventory since the last picture. */
+  takeChoice(): { readonly step?: Direction | undefined; readonly isConfirmed: boolean; readonly tap?: Point | undefined } {
+    this.touch.takeUse();
+    return { step: this.keyboard.takeStep(), isConfirmed: this.keyboard.takeUse() === 'weapon', tap: this.touch.takeTap() };
+  }
+
+  /** Forgets every press, so that nothing from the game reaches the inventory or the other way round. */
+  forget(): void {
+    this.takeChoice();
+    this.takeSwap();
+  }
+
+  /** True if the previous item is wanted. */
   takeSwap(): boolean {
     const touched = this.touch.takeSwap();
     return this.keyboard.takeSwap() || touched;
@@ -46,8 +64,12 @@ export class Controls {
     return keys.moveX === 0 && keys.moveY === 0 ? this.touch.readCommand() : keys;
   }
 
-  showStaffs(staff: StaffKind | undefined, next: StaffKind | undefined): void {
-    this.touch.showStaffs(staff, next);
+  showGear(gear: Gear): void {
+    this.touch.showGear(gear);
+  }
+
+  showMenu(isOpen: boolean): void {
+    this.touch.showMenu(isOpen);
   }
 
   showMuted(isMuted: boolean): void {

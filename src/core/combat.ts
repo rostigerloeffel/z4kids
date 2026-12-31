@@ -17,7 +17,7 @@ import type {
   MonsterState,
   SimulationConfig,
   StepResult,
-  Weapon,
+  Tool,
 } from './state';
 
 /** Does a monster of this scene watch the player? */
@@ -27,14 +27,14 @@ export function isInCombat({ monsters, scene }: Pick<GameState, 'monsters' | 'sc
 
 export function startAttack(
   state: GameState,
-  weapon: Exclude<Weapon, 'staff'>,
+  tool: Exclude<Tool, 'staff'>,
   config: SimulationConfig,
 ): StepResult {
   const { player } = state;
   const { swordSeconds, bowSeconds, arrowRange } = config.combat;
-  const remaining = weapon === 'sword' ? swordSeconds : bowSeconds;
-  const acting = { ...player, moving: false, pushing: 0, action: { weapon, remaining } };
-  if (weapon === 'sword') {
+  const remaining = tool === 'sword' ? swordSeconds : bowSeconds;
+  const acting = { ...player, moving: false, pushing: 0, action: { tool, remaining } };
+  if (tool === 'sword') {
     return { state: { ...state, player: acting }, events: [{ type: 'sword-swung' }] };
   }
 
@@ -54,7 +54,7 @@ export function startAttack(
 /** While the swing lasts, it hits everything in front of the player. */
 export function swingSword(state: GameState, config: SimulationConfig, place: Place): StepResult {
   const { player } = state;
-  if (player.action?.weapon !== 'sword') return { state, events: [] };
+  if (player.action?.tool !== 'sword') return { state, events: [] };
   const { swordReach, swordWidth, monsters } = config.combat;
   const area = inFront(player, player.facing, swordReach, swordWidth);
   const struck = state.monsters.filter((monster) =>

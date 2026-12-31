@@ -1,14 +1,13 @@
 import Phaser from 'phaser';
 import type { Frame } from '../view/frame';
-import { SCENE_KEYS } from './scene-keys';
 
-/** Hearts, coins and dialogs above the world, with a camera of their own. GameScene fills it. */
+/** A layer above the world with a camera of its own, for the HUD or the inventory. GameScene fills it. */
 export class OverlayScene extends Phaser.Scene {
-  constructor() {
-    super({ key: SCENE_KEYS.overlay, active: true });
+  constructor(key: string) {
+    super({ key, active: true });
   }
 
-  setFrame({ width, height, overlayZoom }: Frame): void {
-    this.cameras.main.setSize(width, height).setOrigin(0, 0).setZoom(overlayZoom);
+  setFrame({ width, height }: Frame, zoom: number): void {
+    this.cameras.main.setSize(width, height).setOrigin(0, 0).setZoom(zoom);
   }
 }

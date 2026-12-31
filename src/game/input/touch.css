@@ -50,7 +50,8 @@
   opacity: 1;
 }
 
-.touch .touch-button[hidden] {
+.touch .touch-button[hidden],
+.touch.menu .touch-button {
   display: none;
 }
 
@@ -79,9 +80,9 @@
   width: calc(16 * var(--pixel));
 }
 
-.touch .touch-sword,
-.touch .touch-bow,
-.touch .touch-staff,
+.touch .touch-weapon,
+.touch .touch-item,
+.touch .touch-bag,
 .touch .touch-swap {
   grid-area: actions;
 }
@@ -90,19 +91,19 @@
   width: calc(20 * var(--pixel));
 }
 
-/* The bow sits higher so that the thumb rests on the sword. The two surfaces never overlap. */
-.touch .touch-sword {
+/* The item sits higher so that the thumb rests on the weapon. The two surfaces never overlap. */
+.touch .touch-weapon {
   place-self: end start;
   padding-block: calc(2 * var(--pixel)) calc(8 * var(--pixel));
 }
 
-.touch .touch-bow {
+.touch .touch-item {
   place-self: start end;
   padding-block: calc(4 * var(--pixel)) calc(2 * var(--pixel));
 }
 
-/* The staff lies above the sword, the small button for swapping below the bow. */
-.touch .touch-staff {
+/* The bag lies above the weapon, the small button for swapping below the item. */
+.touch .touch-bag {
   place-self: start;
   padding-block: calc(4 * var(--pixel)) calc(2 * var(--pixel));
 }
@@ -125,16 +126,16 @@
     padding-bottom: calc(14 * var(--pixel));
   }
 
-  .touch .touch-sword {
+  .touch .touch-weapon {
     padding-bottom: calc(14 * var(--pixel));
   }
 
-  .touch .touch-bow {
+  .touch .touch-item {
     align-self: end;
     margin-bottom: calc(40 * var(--pixel));
   }
 
-  .touch .touch-staff {
+  .touch .touch-bag {
     align-self: end;
     margin-bottom: calc(70 * var(--pixel));
   }

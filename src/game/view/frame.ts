@@ -8,6 +8,8 @@ export interface Frame {
   readonly worldZoom: number;
   /** Hearts, coins and dialogs have their own size, otherwise text would not fit on a narrow phone. */
   readonly overlayZoom: number;
+  /** The inventory is as large as the touch buttons, so that a thumb hits every place. */
+  readonly menuZoom: number;
   /** Strip at the bottom that the browser covers with its own bar. */
   readonly coveredBottom: number;
   /** Height of the touch buttons at the bottom, 0 when they are at the sides. */
@@ -36,6 +38,7 @@ export const DEFAULT_FRAME: Frame = {
   ...SCREEN,
   worldZoom: 1,
   overlayZoom: 1,
+  menuZoom: 1,
   coveredBottom: 0,
   buttonsBottom: 0,
   insets: NO_INSETS,
@@ -50,6 +53,7 @@ export function fixedFrame({ width, height }: Size): Frame {
     height: SCREEN.height * zoom,
     worldZoom: zoom,
     overlayZoom: zoom,
+    menuZoom: zoom,
   };
 }
 
@@ -61,7 +65,7 @@ export function fixedFrame({ width, height }: Size): Frame {
 export function fullFrame(
   { width, height }: Size,
   smallest: Size,
-  covered: { readonly bottom: number; readonly buttonsBottom: number; readonly buttonsSide: number },
+  covered: { readonly bottom: number; readonly buttonsBottom: number; readonly buttonsSide: number; readonly buttonZoom: number },
   insets: Insets,
 ): Frame {
   const comfortable = Math.floor(Math.min(width, height) / MIN_VISIBLE);
@@ -78,6 +82,7 @@ export function fullFrame(
     height,
     worldZoom: Math.max(1, comfortable, filling),
     overlayZoom: Math.max(1, overlay),
+    menuZoom: covered.buttonZoom,
     coveredBottom: covered.bottom,
     buttonsBottom: covered.buttonsBottom,
     insets,
