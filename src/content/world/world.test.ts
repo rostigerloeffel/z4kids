@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCING } from '../balancing';
 import { PEOPLE } from '../people';
-import { chestTiles, contains, type Area, type Place, type Point, type StaffKind } from '../../core/place';
+import { STAFFS } from '../../core/gear';
+import { contains, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
 import { isCave } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import { CAVE_TERRAIN, CLIFF_FRAMES, OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { DUNGEONS } from './dungeons';
 import { MAPS, OVERWORLD, PLACES, spotInScene, START } from './index';
-import { magicGround } from './magic-ground';
 import { createOverworld } from './overworld';
+import { travel } from './solver';
 
 const places = Object.entries(PLACES).flatMap(([id, place]) => (place ? [{ id, place }] : []));
 const maps = Object.entries(MAPS).flatMap(([id, map]) => (map ? [{ id, map }] : []));
@@ -21,80 +22,25 @@ function tileAt({ tileSize }: Place, { x, y }: Point): Tile {
   return [Math.floor(x / tileSize), Math.floor(y / tileSize)];
 }
 
-function overlaps(a: Area, b: Area): boolean {
-  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-}
-
-const grounds = new Map(places.map(({ id, place }) => [id, magicGround(place)]));
-
-/** All tiles reachable from the start on foot and through doors, per place. Gates count as open. */
-function explore(staffs: ReadonlySet<StaffKind>): Map<string, Set<string>> {
-  const reached = new Map(places.map(({ id }) => [id, new Set<string>()]));
-  const open: { id: string; tile: Tile }[] = [];
-  const visit = (id: string, tile: Tile): void => {
-    const [column, row] = tile;
-    const seen = reached.get(id);
-    const ground = grounds.get(id);
-    const isOpen =
-      PLACES[id]?.solid[row]?.[column] === false
-        ? staffs.has('fire') || !ground?.burnable.has(name(tile))
-        : staffs.has('ice') && ground?.freezable.has(name(tile));
-    if (seen && !seen.has(name(tile)) && isOpen) {
-      seen.add(name(tile));
-      open.push({ id, tile });
-    }
-  };
-  const start = PLACES[START.place];
-  if (start) visit(START.place, tileAt(start, START.position));
-
-  for (let next = open.pop(); next; next = open.pop()) {
-    const { id, tile } = next;
-    const [column, row] = tile;
-    visit(id, [column + 1, row]);
-    visit(id, [column - 1, row]);
-    visit(id, [column, row + 1]);
-    visit(id, [column, row - 1]);
-    const place = PLACES[id];
-    if (!place) continue;
-    const { tileSize } = place;
-    const area = { x: column * tileSize, y: row * tileSize, width: tileSize, height: tileSize };
-    for (const { trigger, target } of place.doors) {
-      const other = PLACES[target.place];
-      if (other && overlaps(trigger, area)) visit(target.place, tileAt(other, target.position));
-    }
-  }
-  return reached;
-}
-
-/** Picks up every staff within reach and sets out again until there is nothing new. */
-function exploreWithFoundStaffs(staffs: ReadonlySet<StaffKind> = new Set()): Map<string, Set<string>> {
-  const area = explore(staffs);
-  const found = places.flatMap(({ id, place }) =>
-    place.chests.flatMap((chest) => {
-      const isTouched = chestTiles(chest, place.tileSize).some((position) => {
-        const [column, row] = tileAt(place, position);
-        const around: Tile[] = [[column + 1, row], [column - 1, row], [column, row + 1], [column, row - 1]];
-        return around.some((tile) => area.get(id)?.has(name(tile)));
-      });
-      return chest.content.kind === 'staff' && isTouched ? [chest.content.staff] : [];
-    }),
-  );
-  const owned = new Set([...staffs, ...found]);
-  return owned.size === staffs.size ? area : exploreWithFoundStaffs(owned);
-}
-
-const onFoot = explore(new Set());
-const withStaffs = exploreWithFoundStaffs();
+const everything = travel(PLACES, START);
+const withoutStaffs = travel(PLACES, START, { ignored: STAFFS });
 /** Outside and in houses nothing may depend on a staff, only bonus rooms of dungeons do. */
-const reached = new Map(places.map(({ id }) => [id, (id in DUNGEONS ? withStaffs : onFoot).get(id) ?? new Set<string>()]));
+const reached = new Map(places.map(({ id }) => [id, (id in DUNGEONS ? everything : withoutStaffs).reached.get(id) ?? new Set<string>()]));
 const isReached = (id: string, tile: Tile): boolean => reached.get(id)?.has(name(tile)) ?? false;
 
-describe('Staffs', () => {
-  it('only bonus rooms need one, everything else is reachable on foot', () => {
+describe('Gear', () => {
+  it('lies somewhere within reach, each without owning it already', () => {
+    const hidden = places.flatMap(({ place }) =>
+      place.chests.flatMap(({ content }) => (content.kind === 'gear' ? [content.gear] : [])),
+    );
+    expect([...everything.gear].sort()).toEqual([...new Set(['sword', 'bow', ...hidden])].sort());
+  });
+
+  it('only bonus rooms need a staff', () => {
     const rooms = maps.flatMap(({ id, map }) =>
       map.scenes
         .filter(({ area }) => {
-          const tiles = [...(onFoot.get(id) ?? [])].map((tile) => tile.split(',').map(Number));
+          const tiles = [...(withoutStaffs.reached.get(id) ?? [])].map((tile) => tile.split(',').map(Number));
           return !tiles.some(
             ([column = 0, row = 0]) =>
               column >= area.column &&
@@ -105,7 +51,7 @@ describe('Staffs', () => {
         })
         .map((scene) => scene.id),
     );
-    expect(rooms.sort()).toEqual(['sand-vault']);
+    expect(rooms.sort()).toEqual(['mine-ember', 'root-garden', 'sand-vault']);
   });
 });
 
