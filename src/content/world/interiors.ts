@@ -205,6 +205,7 @@ export const INTERIORS = {
       ...at(PROPS.chairWest, [9, 7]),
       ...at(PROPS.barrels, [2, 9]),
     ],
+    chests: [{ at: [11, 4], content: { kind: 'gear', gear: 'lantern' } }],
     figures: [{ person: 'nils', facing: 'down', column: 4, row: 5 }],
     coins: [[13, 11]],
   }),

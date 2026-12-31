@@ -42,6 +42,7 @@ describe('Gear', () => {
     { needed: 'boomerang', behind: ['sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
     { needed: 'hammer', behind: ['frost-tunnel', 'snow-village', 'pine-forest', 'ice-temple-gate', 'ice-temple'] },
     { needed: 'bombs', behind: ['mine', 'mine-gate', 'autumn-hamlet', 'golden-wood', 'root-cave'] },
+    { needed: 'lantern', behind: ['crevasse-posts'] },
   ] as const)('$needed opens a new land', ({ needed, behind }) => {
     const without = travel(PLACES, START, { ignored: [needed] });
     const isOpen = ({ reached: tiles }: Journey, room: string): boolean =>

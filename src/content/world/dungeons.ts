@@ -83,7 +83,8 @@ export const DUNGEONS = {
         levers: { 'mine-west': [1, 4] },
         coins: [[12, 11], [2, 11]],
       },
-      // Below the chasm: a glittering hollow in a ray of light. Only the fall leads here.
+      // Below the chasm: a dark hollow with a single ray of light. Only the fall leads here.
+      // The lantern shows the way to the island.
       'mine-cellar': {
         cell: [0, 0],
         plan: `
@@ -92,26 +93,31 @@ export const DUNGEONS = {
           ####wwwwwwww####
           ##wwwwwwwwwwww##
           ##ww........ww##
-          ##............##
-          ##............##
-          ##............##
-          ##............##
-          ###..........###
+          ##.xxxx.......##
+          ##..xxx.......##
+          ##..xxx.......##
+          ##.xxxx.......##
+          ###xxxx......###
           ####........####
           #####......#####
           #######..#######
           ################`,
         meadows: [
-          { center: [7.5, 9], radiusX: 4.5, radiusY: 3 },
+          { center: [10, 9], radiusX: 3, radiusY: 3 },
         ],
         props: [
-          ...at(PROPS.lightRay, [7, 5]),
-          ...at(PROPS.crystalBlue, [3, 5], [11, 7]),
-          ...at(PROPS.crystalBlueSmall, [5, 5], [10, 9], [4, 9]),
+          ...at(PROPS.lightRay, [8, 5]),
+          ...at(PROPS.crystalBlue, [12, 5]),
+          ...at(PROPS.crystalBlueSmall, [7, 5], [10, 10], [2, 8]),
           ...at(PROPS.gemOre, [5, 2], [9, 3], [11, 4]),
         ],
-        monsters: [{ kind: 'bat', tiles: [[5, 8], [10, 6]] }],
-        chests: [{ at: [9, 4], content: coins(10) }],
+        isDark: true,
+        footbridges: [{ column: 4, row: 6, columns: 3, rows: 2 }],
+        levers: { 'mine-cellar': [12, 9] },
+        chests: [
+          { at: [9, 4], content: coins(10) },
+          { at: [2, 6], content: coins(20) },
+        ],
       },
       // The gallery: up the stairs to the lever.
       'mine-east': {
@@ -338,7 +344,7 @@ export const DUNGEONS = {
       { from: 'mine-forge', to: 'mine-ember', lock: ['forge-west', 'forge-east'] },
       { from: 'mine', to: 'mine-west' },
       { from: 'mine', to: 'mine-east' },
-      { from: 'mine-cellar', to: 'mine-west', lock: 'monsters' },
+      { from: 'mine-cellar', to: 'mine-west', lock: ['mine-cellar'] },
       { from: 'mine', to: 'mine-hall', lock: ['mine-west', 'mine-east'] },
       { from: 'mine-hall', to: 'mine-store', lock: 'monsters' },
       { from: 'mine-store', to: 'mine-shaft', lock: 'key' },
@@ -527,6 +533,76 @@ export const DUNGEONS = {
     exits: ['beach-cave', 'sand-gate'],
   }),
 
+  // Crack in the glacier. The lantern shows the way through the first room, the hook lies in the second.
+  crevasse: dungeon({
+    sheet: 'ice',
+    rooms: {
+      // An abyss from wall to wall in the dark. Whoever brings light sees the footbridge.
+      crevasse: {
+        cell: [0, 0],
+        plan: `
+          ################
+          #####wwwwww#####
+          ###wwwwwwwwww###
+          ###..........###
+          ###..........###
+          ###xxxxxxxxxxw##
+          ###xxxxxxxxxxw##
+          ###xxxxxxxxx....
+          ###xxxxxxxxx....
+          ###xxxxxxxxxx###
+          ###xxxxxxxxxx###
+          ###..........###
+          #####......#####
+          ################`,
+        props: [
+          ...at(PROPS.crystalBlue, [3, 3]),
+          ...at(PROPS.crystalBlueSmall, [11, 4], [4, 11]),
+          ...at(PROPS.cavePebbles, [10, 11]),
+        ],
+        isDark: true,
+        footbridges: [
+          { column: 6, row: 5, columns: 2, rows: 6 },
+          { column: 8, row: 7, columns: 4, rows: 2 },
+        ],
+        chests: [{ at: [9, 3], content: coins(20) }],
+      },
+      // Posts on both sides of the gap: the hook leads over and back again. A second gap hides a heart.
+      'crevasse-posts': {
+        cell: [1, 0],
+        plan: `
+          ################
+          ##wwwwwwwwwwwww#
+          ##wwwwwwwwwwwww#
+          ##...xxxxx.....#
+          ##...xxxxxx....#
+          ##....xxxxxxxxx#
+          ##....xxxxxxxxx#
+          ......xxxx.....#
+          ......xxxx.....#
+          ###...xxxx.....#
+          ###..xxxxx....##
+          ####xxxxxx...###
+          ################
+          ################`,
+        props: [
+          ...at(PROPS.crystalBlue, [14, 9]),
+          ...at(PROPS.crystalBlueSmall, [5, 6], [10, 10], [14, 4]),
+          ...at(PROPS.candle, [4, 1], [12, 1]),
+          ...at(PROPS.cavePebbles, [3, 7]),
+        ],
+        posts: [[11, 8], [4, 9], [12, 3], [12, 10]],
+        chests: [
+          { at: [2, 3], content: gear('hook') },
+          { at: [13, 7], content: coins(25) },
+          { at: [14, 3], content: HEART },
+        ],
+      },
+    },
+    links: [{ from: 'crevasse', to: 'crevasse-posts' }],
+    exits: ['crevasse'],
+  }),
+
   // Short way through the mountains to the frost valley, without puzzles.
   'frost-tunnel': dungeon({
     sheet: 'ice',
@@ -675,27 +751,31 @@ export const DUNGEONS = {
           ####wwwwwwww####
           ####ww....ww####
           ##ww........ww##
-          ##ww........ww##
-          ##............##
-          ##............##
-          ##............##
-          ##....~~~~....##
-          ###...~~~~...###
-          ####........####
+          ##ww......xxww##
+          ##........xxx.##
+          ##........xx..##
+          ##........xx..##
+          ##........xxx.##
+          ###......xxxx###
+          ####.....xxx####
           ######....######
           ################`,
         meadows: [
-          { center: [7, 6], radiusX: 5, radiusY: 2 },
+          { center: [5, 7], radiusX: 3, radiusY: 2 },
         ],
         props: [
           ...at(PROPS.lightRay, [7, 4]),
-          ...at(PROPS.glowShrooms, [4, 4], [10, 4], [11, 8]),
-          ...at(PROPS.glowShroom, [6, 3], [9, 3], [3, 8], [4, 11], [11, 11]),
-          ...at(PROPS.caveWaterStone, [7, 10]),
+          ...at(PROPS.glowShrooms, [4, 4]),
+          ...at(PROPS.glowShroom, [6, 3], [9, 3], [3, 8], [4, 11], [13, 9]),
           ...at(PROPS.hangingRoots, [8, 1]),
         ],
-        monsters: [{ kind: 'slime', tiles: [[4, 7], [11, 7]] }],
-        chests: [{ at: [8, 12], content: coins(10) }],
+        isDark: true,
+        footbridges: [{ column: 10, row: 7, columns: 2, rows: 2 }],
+        levers: { 'root-cellar': [2, 6] },
+        chests: [
+          { at: [8, 12], content: coins(10) },
+          { at: [13, 7], content: coins(20) },
+        ],
       },
       // A chamber in the shape of a heart.
       'root-nest': {
@@ -800,7 +880,7 @@ export const DUNGEONS = {
     links: [
       { from: 'root-cave', to: 'root-den' },
       { from: 'root-hoard', to: 'root-garden', lock: ['root-bed'] },
-      { from: 'root-cellar', to: 'root-den', lock: 'monsters' },
+      { from: 'root-cellar', to: 'root-den', lock: ['root-cellar'] },
       { from: 'root-cave', to: 'root-nest', lock: 'key' },
       { from: 'root-nest', to: 'root-hoard', lock: 'monsters' },
     ],
@@ -1270,8 +1350,8 @@ export const DUNGEONS = {
           #xx............#
           #xx............#
           #xx............#
-          #xx............#
-          #xxxxx.....,,,.#
+          #xxxxx.........#
+          #x,,,x.....,,,.#
           #x,,,x.....,,,.#
           #x,,,x.....,,,.#
           #xxxxx......####
@@ -1283,11 +1363,14 @@ export const DUNGEONS = {
           ...at(PROPS.candle, [5, 1], [10, 1]),
           ...at(PROPS.relief, [12, 3]),
           ...at(PROPS.bannerRed, [3, 1]),
-          ...at(PROPS.caveIdol, [3, 9]),
+          ...at(PROPS.caveIdol, [3, 8]),
         ],
         plates: { 'sand-hall': [12, 10] },
         blocks: [[5, 6]],
-        monsters: [{ kind: 'scorpion', tiles: [[9, 4], [8, 10]] }],
+        // The hook leads to the island with the idol and back again.
+        posts: [[2, 11], [8, 11]],
+        chests: [{ at: [4, 10], content: coins(25) }],
+        monsters: [{ kind: 'scorpion', tiles: [[9, 4], [12, 6]] }],
       },
       // The room winds like a snail. The key lies at its heart.
       'key-room': {

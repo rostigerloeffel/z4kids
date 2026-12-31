@@ -49,6 +49,7 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'dune-coast', column: 10, row: 8, columns: 1, interior: 'beach-cave', exit: 1 },
   { scene: 'autumn-hamlet', column: 10, row: 9, columns: 1, interior: 'mine', exit: 1 },
   { scene: 'snow-village', column: 28, row: 11, columns: 1, interior: 'snow-lodge', exit: 0 },
+  { scene: 'glacier', column: 27, row: 7, columns: 1, interior: 'crevasse', exit: 0 },
   { scene: 'ice-temple-gate', column: 18, row: 9, columns: 1, interior: 'ice-temple', exit: 0 },
   { scene: 'caravan-camp', column: 22, row: 7, columns: 1, interior: 'caravan-house', exit: 0 },
   { scene: 'sand-temple-gate', column: 18, row: 10, columns: 1, interior: 'sand-temple', exit: 0 },

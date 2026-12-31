@@ -34,6 +34,7 @@ export function createSnow(): Terrain {
   terrain.ellipse([10, 21], 4, 2.6, '~');
   // Circular path
   terrain.road(2, [12, 41], [12, 47], [20, 47], [30, 49], [38, 52], [48, 54], [62, 53], [68, 49], [76, 47], [87, 47], [88, 38], [87, 29], [89, 17], [76, 15], [62, 17], [54, 16], [44, 17], [34, 15], [22, 17], [21, 27], [23, 36], [20, 47]);
+  terrain.road(2, [27, 9], [28, 12], [30, 16]);
   terrain.road(2, [54, 10], [54, 16]);
   return terrain;
 }
@@ -56,7 +57,9 @@ export const SNOW: readonly SceneContent[] = [
       { column: 0, row: 0, columns: 36, rows: 8, density: 0.3, tree, plateau: true },
     ],
     props: [
-      ...rockGroup([5, 11], [28, 9]),
+      // Crack in the ice wall
+      ...at(PROPS.caveEntrance, [27, 6]),
+      ...rockGroup([5, 11], [31, 9]),
       ...at(PROPS.boulder, [15, 9]),
       ...at(PROPS.stones, [17, 10]),
       ...at(PROPS.waterStone, [11, 20]),
@@ -65,7 +68,7 @@ export const SNOW: readonly SceneContent[] = [
     coins: [[5, 15], [16, 11], [30, 13], [16, 24]],
     monsters: [
       { kind: 'frostling', tiles: [[9, 13], [12, 15], [14, 12]] },
-      { kind: 'stoneling', tiles: [[27, 12], [31, 10]] },
+      { kind: 'stoneling', tiles: [[28, 13], [32, 12]] },
     ],
   },
   {

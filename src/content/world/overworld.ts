@@ -93,6 +93,9 @@ function layRiver(terrain: Terrain): void {
   );
   // Basin below the waterfall
   terrain.ellipse([63, 13], 5.5, 3.6, '~');
+  // Island below the waterfall, only hook or ice lead there.
+  terrain.fill({ column: 62, row: 12, columns: 3, rows: 3 }, '.');
+  terrain.fill({ column: 63, row: 13, columns: 3, rows: 3 }, '.');
   // River mouth, wider towards the south
   for (let row = 92; row < 107; row++) {
     const spread = Math.floor((row - 90) / 3);

@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { STAFFS } from '../../core/gear';
-import { isSameTile, sceneAt, type GearKind, type MonsterKind } from '../../core/place';
+import { isSameTile, sceneAt, type Gate, type GearKind, type MonsterKind } from '../../core/place';
 import { BALANCING } from '../balancing';
 import { isCave } from '../tilesets';
 import { CAVE_SHEETS } from '../tilesets/z4kids';
 import { createInitialState, step } from '../../core/simulation';
 import { MAPS, PLACES, START } from './index';
-import { center, flood, key, solve, tileOf, travel, type Tile } from './solver';
+import { center, flood, floodWithHook, hopsOf, key, near, solve, tileOf, travel, type Tile } from './solver';
 
 const places = Object.entries(PLACES).flatMap(([id, place]) => (place ? [{ id, place }] : []));
 const scenes = Object.values(MAPS).flatMap((map) =>
   map ? map.scenes.map((scene) => ({ map, ...scene })) : [],
 );
 
+const everything = travel(PLACES, START);
 const OUTSIDE = ['overworld', 'snow', 'desert', 'autumn'];
 
 describe('World', () => {
@@ -22,7 +23,6 @@ describe('World', () => {
 });
 
 describe('Dungeons', () => {
-  const everything = travel(PLACES, START);
   const dungeons = places
     .filter(({ place }) => place.gates.length > 0)
     .flatMap(({ id, place }) => {
@@ -85,15 +85,24 @@ describe('Dungeons', () => {
 
   it.each(dungeons)('$id: every fall leads back up to the room above', ({ place }) => {
     const stuck = place.drops.filter(({ scene, landing }) => {
-      const isClosed = ([column, row]: Tile): boolean =>
-        place.gates.some(
-          ({ tiles, opens }) =>
-            opens.by !== 'monsters' &&
-            tiles.some((tile) => isSameTile(tile, center(place, [column, row]), place.tileSize)),
-        );
+      const isFree = ([column, row]: Tile): boolean => place.solid[row]?.[column] === false;
+      const isGate = ({ tiles }: Gate, tile: Tile): boolean =>
+        tiles.some((other) => isSameTile(other, center(place, tile), place.tileSize));
+      // Levers count that one gets to without opening anything else.
+      const room = flood(
+        [tileOf(place, landing)],
+        (tile) => isFree(tile) && !place.gates.some((gate) => isGate(gate, tile)),
+      );
+      const isPulled = (index: number): boolean => {
+        const target = place.switches[index];
+        return target?.kind === 'lever' && near(tileOf(place, target.position)).some((tile) => room.has(key(tile)));
+      };
+      const closed = place.gates.filter(
+        ({ opens }) => opens.by !== 'monsters' && !(opens.by === 'switches' && opens.switches.every(isPulled)),
+      );
       const reached = flood(
         [tileOf(place, landing)],
-        (tile) => place.solid[tile[1]]?.[tile[0]] === false && !isClosed(tile),
+        (tile) => isFree(tile) && !closed.some((gate) => isGate(gate, tile)),
       );
       return ![...reached].some((name) => {
         const [column = 0, row = 0] = name.split(',').map(Number);
@@ -102,6 +111,28 @@ describe('Dungeons', () => {
     });
     expect(stuck).toEqual([]);
   });
+
+  it.each(places.filter(({ place }) => place.posts.length > 0))(
+    '$id: the hook leads back from everywhere it leads to',
+    ({ id, place }) => {
+      const reached = everything.reached.get(id) ?? new Set<string>();
+      const landings = hopsOf(place).filter(({ landing }) => reached.has(key(landing)));
+      expect(landings.length).toBeGreaterThan(0);
+      const stuck = landings.filter(({ landing }) => {
+        // Gates that were open on the way there still are.
+        const back = floodWithHook(place, [landing], (tile) => reached.has(key(tile)));
+        return !place.doors.some(({ trigger }) =>
+          [...back].some((tile) => {
+            const [column = 0, row = 0] = tile.split(',').map(Number);
+            const { x, y } = center(place, [column, row]);
+            const half = place.tileSize / 2;
+            return x > trigger.x && x < trigger.x + trigger.width && Math.abs(y - trigger.y) <= half + trigger.height;
+          }),
+        );
+      });
+      expect(stuck.map(({ landing }) => landing)).toEqual([]);
+    },
+  );
 
   it('have rooms that all differ in shape', () => {
     const shapes = scenes

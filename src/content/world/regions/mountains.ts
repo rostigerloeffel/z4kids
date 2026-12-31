@@ -65,8 +65,8 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...rockGroup([12, 10]),
       ...at(PROPS.boulder, [22, 10]),
       ...at(PROPS.stones, [24, 11]),
-      ...at(PROPS.waterRocks, [27, 12]),
-      ...at(PROPS.waterStone, [34, 14]),
+      ...at(PROPS.waterRocks, [27, 11]),
+      ...at(PROPS.waterStone, [35, 11]),
       ...at(PROPS.waterPebbles, [33, 11]),
       ...at(PROPS.trunk, [23, 17]),
       ...flowerField([17, 12]),
@@ -74,10 +74,13 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...bushGroup([21, 22], [4, 9]),
       ...at(PROPS.bush, [27, 17]),
     ],
-    figures: [{ person: 'gerda', facing: 'right', column: 25, row: 14 }],
+    figures: [{ person: 'gerda', facing: 'right', column: 21, row: 15 }],
     monsters: [{ kind: 'stoneling', tiles: [[13, 13], [16, 14]] }, { kind: 'slime', tiles: [[37, 22], [39, 23], [41, 23]] }],
     // Someone rammed pegs into the ground in front of the tunnel to the frost valley.
     obstacles: [37, 38, 39].map((column) => ({ kind: 'peg', at: [column, 10] })),
+    // An island below the waterfall, the hook leads there and back.
+    posts: [[24, 13], [31, 13]],
+    chests: [{ at: [32, 14], content: { kind: 'coins', amount: 25 } }],
     coins: [[38, 12], [6, 11], [15, 20], [41, 22]],
   },
   {
