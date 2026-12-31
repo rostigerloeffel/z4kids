@@ -1,7 +1,7 @@
 import { PROPS } from '../tilesets/armm1998/props';
-import { CASTLE_TERRAIN, CAVE_TERRAIN, HOUSE_TERRAIN } from '../tilesets/armm1998/terrain';
+import { CASTLE_TERRAIN, HOUSE_TERRAIN } from '../tilesets/armm1998/terrain';
 import { at } from './assemble';
-import { build, type Interior, type RoomContent } from './rooms';
+import { build, cave, type Interior, type RoomContent } from './rooms';
 
 /** A house fills exactly one screen. */
 function house({ id, ...content }: RoomContent & { readonly id: string }): Interior {
@@ -118,20 +118,37 @@ export const INTERIORS = {
   }),
   // Connects mountain lake and waterfall. A lever beyond the water opens the treasure chamber:
   // only an arrow gets there. Two guardian statues show where to shoot from.
-  'crystal-cave': build({
-    rules: CAVE_TERRAIN,
-    size: [36, 28],
-    rooms: [
-      { column: 3, row: 9, columns: 11, rows: 15 },
-      { column: 13, row: 12, columns: 9, rows: 6 },
-      { column: 20, row: 3, columns: 13, rows: 21 },
-      { column: 6, row: 1, columns: 7, rows: 6 },
-      { column: 9, row: 6, columns: 2, rows: 5 },
-    ],
-    water: [
-      { column: 20, row: 8, columns: 13, rows: 4 },
-      { column: 5, row: 18, columns: 4, rows: 3 },
-    ],
+  'crystal-cave': cave({
+    sheet: 'crystal',
+    plan: `
+      ####################################
+      ######wwwwwww#######################
+      ######wwwwwww#######################
+      ######.......########wwwwwwwwww#####
+      ######.......######wwwwwwwwwwwwww###
+      ######.......######ww..........ww###
+      ######.......######..............###
+      #########..########..............###
+      #########..########~~~~~~~~~~~~~~###
+      ###wwwwww..www#####~~~~~~~~~~~~~~###
+      ###wwwwww..www#####~~~~~~~~~~~~~~###
+      ###...........#####~~~~~~~~~~~~~~###
+      ###...........wwwww..............###
+      ###...........wwwww..............###
+      ###...........xxxxx..............###
+      ###...........=====.........^^^^^###
+      ###...........=====.........^^^^^###
+      ###...........xxxxx.........^^^^^###
+      ###..~~~~.....#####.........mSSmm###
+      ###..~~~~.....#####.........mSSmm###
+      ###..~~~~.....#####..............###
+      ###...........#####..............###
+      ####..........######............####
+      ######........########........######
+      ####################################
+      ####################################
+      ####################################
+      ####################################`,
     exits: [
       { column: 10, row: 24, columns: 2 },
       { column: 25, row: 24, columns: 2 },
@@ -140,19 +157,26 @@ export const INTERIORS = {
       {
         id: 'crystal-cave',
         area: { column: 0, row: 0, columns: 36, rows: 28 },
+        meadows: [
+          { center: [8, 14], radiusX: 5, radiusY: 2.5 },
+          { center: [24, 20], radiusX: 5, radiusY: 3 },
+        ],
         props: [
-          ...at(PROPS.candle, [15, 12], [19, 12], [7, 1], [11, 1], [24, 3], [28, 3]),
+          ...at(PROPS.candle, [14, 12], [18, 12], [7, 1], [11, 1], [23, 3], [28, 3]),
           ...at(PROPS.caveIdol, [24, 13], [28, 13]),
-          ...at(PROPS.caveRocks, [3, 12], [30, 21]),
-          ...at(PROPS.caveStone, [5, 13], [29, 22], [31, 6]),
-          ...at(PROPS.cavePebbles, [5, 15], [28, 21], [22, 20], [16, 16]),
-          ...at(PROPS.caveWaterStone, [22, 10]),
+          ...at(PROPS.crystalPink, [30, 15], [4, 11], [21, 5]),
+          ...at(PROPS.crystalBlue, [12, 12], [29, 5], [20, 19], [7, 21]),
+          ...at(PROPS.crystalBlueSmall, [6, 13], [22, 21], [31, 7], [9, 20]),
+          ...at(PROPS.crystalPinkSmall, [13, 14], [28, 22], [19, 12], [3, 17]),
+          ...at(PROPS.gemOre, [4, 9], [12, 10], [16, 13], [25, 4]),
+          ...at(PROPS.caveWaterStone, [22, 10], [7, 19]),
+          ...at(PROPS.cavePebbles, [9, 14], [24, 21]),
           ...at(PROPS.pot, [6, 3], [12, 3]),
         ],
         goods: [{ kind: 'crown', tiles: [[9, 5]] }],
-    coins: [[7, 5], [11, 5], [31, 17], [21, 22]],
+        coins: [[7, 5], [11, 5], [31, 17], [21, 21]],
         monsters: [
-          { kind: 'bat', tiles: [[22, 16], [29, 18], [25, 20]] },
+          { kind: 'bat', tiles: [[22, 16], [26, 17], [25, 20]] },
           { kind: 'bat', tiles: [[5, 15], [11, 17]] },
         ],
         levers: { crystal: [26, 6] },

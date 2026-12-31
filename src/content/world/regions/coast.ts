@@ -1,4 +1,4 @@
-import { fence, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
+import { fence, PROPS, jetty } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 
@@ -18,7 +18,7 @@ export const COAST: readonly SceneContent[] = [
     clearings: [{ column: 11, row: 0, columns: 11, rows: 9 }],
     props: [
       ...at(PROPS.house, [12, 1]),
-      ...at(woodenBridge(8), [19, 16]),
+      ...at(jetty(8), [19, 16]),
       ...at(PROPS.barrels, [17, 4]),
       ...at(PROPS.crates, [20, 12]),
       ...at(PROPS.sack, [22, 13]),

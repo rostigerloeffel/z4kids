@@ -18,8 +18,10 @@ import blockUrl from './sounds/block.ogg';
 import bowUrl from './sounds/bow.wav';
 import coinUrl from './sounds/coin.wav';
 import coinsUrl from './sounds/coins.wav';
+import crackUrl from './sounds/crack.wav';
 import crabUrl from './sounds/crab.ogg';
 import doorUrl from './sounds/door.wav';
+import fallUrl from './sounds/fall.wav';
 import frostlingUrl from './sounds/frostling.ogg';
 import fullHeartUrl from './sounds/full-heart.wav';
 import gateUrl from './sounds/gate.ogg';
@@ -133,6 +135,8 @@ export const SOUNDS = {
   block: { url: blockUrl, volume: 0.5 },
   solved: { url: solvedUrl, volume: 0.2 },
   door: { url: doorUrl, volume: 0.6 },
+  crack: { url: crackUrl, volume: 0.6 },
+  fall: { url: fallUrl, volume: 0.28 },
   talk: { url: talkUrl, volume: 0.16 },
   goods: { url: goodsUrl, volume: 0.3 },
   reward: { url: rewardUrl, volume: 0.3 },

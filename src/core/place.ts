@@ -91,12 +91,19 @@ export interface Villager {
   readonly quest?: Quest;
 }
 
+/** Whoever falls down a hole in this scene lands here instead of back at the entrance. */
+export interface Drop {
+  /** Index in `Place.scenes`. */
+  readonly scene: number;
+  readonly landing: Point;
+}
+
 /** A connected map: the overworld, a house or a cave. Measures in pixels. */
 export interface Place {
   readonly tileSize: number;
   /** `solid[row][column]`: nobody gets through here. */
   readonly solid: readonly (readonly boolean[])[];
-  /** Solid tiles that arrows fly over, i.e. water. */
+  /** Solid tiles that arrows fly over, i.e. water and chasms. */
   readonly low: readonly (readonly boolean[])[];
   /** Sections the camera shows one after another. Together they cover the map. */
   readonly scenes: readonly Area[];
@@ -109,6 +116,11 @@ export interface Place {
   readonly blocks: readonly Point[];
   readonly chests: readonly Chest[];
   readonly goods: readonly Goods[];
+  /** Chasms. They count as solid for everything except the walking player. */
+  readonly pits: readonly Point[];
+  /** Cracked floor that breaks away shortly after the player steps on it. */
+  readonly cracks: readonly Point[];
+  readonly drops: readonly Drop[];
   readonly villagers: readonly Villager[];
 }
 

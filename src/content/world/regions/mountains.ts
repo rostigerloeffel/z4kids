@@ -56,6 +56,8 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...at(PROPS.waterfall, [30, 7]),
       ...at(PROPS.caveEntrance, [9, 7], [38, 8]),
       ...at(PROPS.stoneBridge, [29, 18]),
+      ...at(PROPS.stoneRampWest, [28, 19]),
+      ...at(PROPS.stoneRampEast, [33, 19]),
       ...rockGroup([12, 10]),
       ...at(PROPS.boulder, [22, 10]),
       ...at(PROPS.stones, [24, 11]),

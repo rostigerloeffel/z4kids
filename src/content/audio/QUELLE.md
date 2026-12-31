@@ -30,4 +30,5 @@ Die WAV-Dateien sind auf Mono gebracht, gekürzt und auf gleiche Spitzen gebrach
 | `sword-*`, `slime`, `door` | [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) von artisticdude |
 | `arrow-stopped`, `block`, `gate`, `lever`, `lock`, `crab`, `log`, `stoneling`, `frostling`, `scorpion` | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) von rubberduck |
 | `bow` | für dieses Projekt berechnet (gezupfte Saite) |
+| `fall`, `crack` | für dieses Projekt berechnet (fallender Ton, bröckelnder Boden) |
 | alle übrigen | [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) von Juhani Junkala (SubspaceAudio) |

@@ -1,5 +1,8 @@
-import { CAVE_TERRAIN, type TerrainRules } from '../tilesets/armm1998/terrain';
+import { CAVE_SOLID, CAVE_TERRAIN, type TerrainRules } from '../tilesets/armm1998/terrain';
+import type { CaveSheet } from '../tilesets/z4kids';
+import type { SheetName } from '../tilesets';
 import { assemble, type Lock, type PlaceMap, type SceneContent } from './assemble';
+import { drawPlan, layBridges, planRows, raiseWalls, shapeLevels } from './floor-plan';
 import { Terrain, type Tile, type TileArea } from './terrain';
 
 /** Exit to the south: opening in the wall below the room. */
@@ -14,50 +17,89 @@ export interface Interior {
   readonly exits: readonly Exit[];
 }
 
-/** Content of a room. There is no terrain like paths and forests indoors. */
-export type RoomContent = Omit<SceneContent, 'id' | 'area' | 'paths' | 'woods' | 'meadows' | 'clearings'>;
+/** Content of a room. There are no paths and forests indoors. */
+export type RoomContent = Omit<SceneContent, 'id' | 'area' | 'paths' | 'woods' | 'clearings'>;
 
-interface Plan {
+interface HousePlan {
   readonly rules: TerrainRules;
   readonly size: Tile;
-  /** Rooms and corridors. Their upper two rows become the wall. */
+  /** Their upper two rows become the wall. */
   readonly rooms: readonly TileArea[];
-  readonly water?: readonly TileArea[];
-  /** Rock that remains standing inside a room. */
-  readonly rock?: readonly TileArea[];
   readonly exits: readonly Exit[];
   readonly scenes: readonly SceneContent[];
 }
 
 const DARKNESS = 42;
 
-export function build({ rules, size, rooms, water = [], rock = [], exits, scenes }: Plan): Interior {
+/** Houses and halls consist of rectangles. */
+export function build({ rules, size, rooms, exits, scenes }: HousePlan): Interior {
   const [columns, rows] = size;
   const terrain = new Terrain(columns, rows, '#');
   rooms.forEach((room) => {
     terrain.fill(room, '.');
   });
-  rock.forEach((area) => {
-    terrain.fill(area, '#');
+  raiseWalls(terrain);
+  return finish('interior', terrain, rules, '#wv', exits, scenes);
+}
+
+interface CavePlan {
+  readonly sheet: CaveSheet;
+  /** Ground as text, see `drawPlan`. */
+  readonly plan: string;
+  readonly exits: readonly Exit[];
+  readonly scenes: readonly SceneContent[];
+}
+
+/** A cave of any size with a hand-drawn ground. */
+export function cave({ sheet, plan, exits, scenes }: CavePlan): Interior {
+  const lines = planRows(plan);
+  const terrain = new Terrain(lines[0]?.length ?? 0, lines.length, '#');
+  drawPlan(terrain, plan, 0, 0);
+  return finishCave(sheet, terrain, exits, scenes);
+}
+
+function finishCave(
+  sheet: CaveSheet,
+  terrain: Terrain,
+  exits: readonly Exit[],
+  scenes: readonly SceneContent[],
+): Interior {
+  const bridges = layBridges(terrain);
+  // Rock that is too thin disappears before the walls are placed below it.
+  terrain.smooth({
+    fill: {},
+    transitions: CAVE_TERRAIN.transitions
+      .filter(({ base }) => base === '#')
+      .map((transition) => ({ ...transition, other: `${transition.other}^mS` })),
   });
-  const walls: [Tile, string][] = [];
-  terrain.each((column, row, symbol) => {
-    if (symbol !== '.') return;
-    if (terrain.at(column, row - 1) === '#') walls.push([[column, row], 'w']);
-    else if (terrain.at(column, row - 2) === '#') walls.push([[column, row], 'v']);
-  });
-  walls.forEach(([[column, row], symbol]) => {
-    terrain.set(column, row, symbol);
-  });
-  water.forEach((pool) => {
-    terrain.fill(pool, '~');
-  });
+  raiseWalls(terrain);
+  shapeLevels(terrain);
+  const [first, ...others] = scenes;
+  if (!first) throw new Error('A cave needs at least one scene.');
+  const { column, row } = first.area;
+  const planks = bridges.map((bridge) => ({
+    ...bridge,
+    column: bridge.column - column,
+    row: bridge.row - row,
+  }));
+  return finish(sheet, terrain, CAVE_TERRAIN, CAVE_SOLID, exits, [
+    { ...first, props: [...planks, ...first.props] },
+    ...others,
+  ]);
+}
+
+function finish(
+  sheet: SheetName,
+  terrain: Terrain,
+  rules: TerrainRules,
+  solid: string,
+  exits: readonly Exit[],
+  scenes: readonly SceneContent[],
+): Interior {
   exits.forEach((exit) => {
     terrain.fill({ ...exit, rows: 1 }, '.');
   });
-
-  const sheet = rules === CAVE_TERRAIN ? 'cave' : 'interior';
-  const map = assemble(sheet, terrain, rules, '#wv~', scenes);
+  const map = assemble(sheet, terrain, rules, solid, scenes);
   // Below an exit it stays dark, the edge of a wall would look closed.
   const layers = map.layers.map((layer, index) =>
     index > 0
@@ -78,15 +120,16 @@ export function build({ rules, size, rooms, water = [], rock = [], exits, scenes
   return { map: { ...map, layers }, exits };
 }
 
-/** A room fills one screen. Inside, columns 1 to 14 and rows 3 to 12 are free. */
+/** A room fills one screen. */
 const ROOM = { columns: 16, rows: 14 } as const;
 
-interface DungeonRoom extends RoomContent {
+interface DungeonRoom extends Omit<RoomContent, 'landing'> {
   /** Position in the grid of rooms. */
   readonly cell: Tile;
-  readonly water?: readonly TileArea[];
-  /** Rock in the room. The two rows below it become the wall. */
-  readonly rock?: readonly TileArea[];
+  /** Ground as text, 16 x 14 tiles, see `drawPlan`. Connections and exits are cut out on their own. */
+  readonly plan: string;
+  /** Whoever falls down here lands in this room. Without it one is back at the entrance. */
+  readonly below?: { readonly room: string; readonly at: Tile };
 }
 
 interface Link<Id extends string> {
@@ -97,7 +140,8 @@ interface Link<Id extends string> {
 }
 
 interface DungeonPlan<Id extends string> {
-  readonly rules?: TerrainRules;
+  /** Colors of the dungeon. */
+  readonly sheet: CaveSheet;
   readonly rooms: Readonly<Record<Id, DungeonRoom>>;
   readonly links: readonly Link<Id>[];
   /** Rooms of the lowest row that lead outside. */
@@ -108,8 +152,8 @@ interface DungeonPlan<Id extends string> {
  * Dungeon made of rooms in a grid. Connections between neighbours are two tiles wide:
  * up and down in columns 7 and 8, sideways in rows 7 and 8.
  */
-export function dungeon<Id extends string>(plan: DungeonPlan<Id>): Interior {
-  const { rules = CAVE_TERRAIN, rooms, links, exits } = plan;
+export function dungeon<Id extends string>(dungeonPlan: DungeonPlan<Id>): Interior {
+  const { sheet, rooms, links, exits } = dungeonPlan;
   const list = Object.entries<DungeonRoom>(rooms);
   const width = Math.max(...list.map(([, { cell }]) => cell[0] + 1));
   const height = Math.max(...list.map(([, { cell }]) => cell[1] + 1));
@@ -117,30 +161,38 @@ export function dungeon<Id extends string>(plan: DungeonPlan<Id>): Interior {
     column: cell[0] * ROOM.columns,
     row: cell[1] * ROOM.rows,
   });
-  const place = (room: DungeonRoom, { column, row, ...size }: TileArea): TileArea => ({
-    ...size,
-    column: corner(room).column + column,
-    row: corner(room).row + row,
+
+  const terrain = new Terrain(width * ROOM.columns, height * ROOM.rows + 1, '#');
+  list.forEach(([id, room]) => {
+    const lines = planRows(room.plan);
+    if (lines.length !== ROOM.rows || lines.some((line) => line.length !== ROOM.columns)) {
+      throw new Error(`The plan of "${id}" must have ${String(ROOM.columns)} x ${String(ROOM.rows)} tiles.`);
+    }
+    drawPlan(terrain, room.plan, corner(room).column, corner(room).row);
   });
 
-  const corridors = links.map(({ from, to, lock }) => {
+  const passages = links.map(({ from, to, lock }) => {
     const [a, b] = [rooms[from], rooms[to]];
     const [dx, dy] = [b.cell[0] - a.cell[0], b.cell[1] - a.cell[1]];
     if (Math.abs(dx) + Math.abs(dy) !== 1) {
       throw new Error(`"${from}" and "${to}" are not next to each other.`);
     }
-    const first = dx + dy > 0 ? a : b;
-    const area = place(
-      first,
+    const { column, row } = corner(dx + dy > 0 ? a : b);
+    // Only rock is cut away, so rooms keep their ground.
+    const area =
       dx === 0
-        ? { column: 7, row: 12, columns: 2, rows: 5 }
-        : { column: 14, row: 5, columns: 4, rows: 4 },
-    );
+        ? { column: column + 7, row: row + 12, columns: 2, rows: 5 }
+        : { column: column + 14, row: row + 5, columns: 4, rows: 4 };
+    terrain.each((c, r, symbol) => {
+      const isInside =
+        c >= area.column && c < area.column + area.columns && r >= area.row && r < area.row + area.rows;
+      if (isInside && symbol === '#') terrain.set(c, r, '.');
+    });
     const tiles: Tile[] =
       dx === 0
-        ? [7, 8].map((column) => [column, dy > 0 ? 13 : 2])
-        : [7, 8].map((row) => [dx > 0 ? 15 : 0, row]);
-    return { from, area, gate: lock && { tiles, lock } };
+        ? [7, 8].map((c) => [c, dy > 0 ? 13 : 2])
+        : [7, 8].map((r) => [dx > 0 ? 15 : 0, r]);
+    return { from, gate: lock && { tiles, lock } };
   });
 
   const areaOf = (cell: Tile): TileArea => ({
@@ -151,26 +203,26 @@ export function dungeon<Id extends string>(plan: DungeonPlan<Id>): Interior {
     rows: ROOM.rows + (cell[1] === height - 1 ? 1 : 0),
   });
 
-  return build({
-    rules,
-    size: [width * ROOM.columns, height * ROOM.rows + 1],
-    rooms: [
-      ...list.map(([, room]) => place(room, { column: 1, row: 1, columns: 14, rows: 12 })),
-      ...corridors.map(({ area }) => area),
-    ],
-    rock: list.flatMap(([, room]) => (room.rock ?? []).map((area) => place(room, area))),
-    water: list.flatMap(([, room]) => (room.water ?? []).map((area) => place(room, area))),
-    exits: exits.map((id) => {
+  return finishCave(
+    sheet,
+    terrain,
+    exits.map((id) => {
       const { column, row } = corner(rooms[id]);
       return { column: column + 7, row: row + 13, columns: 2 };
     }),
-    scenes: [
-      ...list.map(([id, room]) => ({
+    list.map(([id, { below, ...room }]) => {
+      const lower = below && list.find(([other]) => other === below.room)?.[1];
+      if (below && !lower) throw new Error(`Below "${id}" there is no room "${below.room}".`);
+      return {
         ...room,
         id,
         area: areaOf(room.cell),
-        gates: corridors.flatMap(({ from, gate }) => (from === id && gate ? [gate] : [])),
-      })),
-    ],
-  });
+        gates: passages.flatMap(({ from, gate }) => (from === id && gate ? [gate] : [])),
+        ...(below &&
+          lower && {
+            landing: [corner(lower).column + below.at[0], corner(lower).row + below.at[1]] as const,
+          }),
+      };
+    }),
+  );
 }

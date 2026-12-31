@@ -3,3 +3,6 @@
 - **`snow.png`, `desert.png`, `autumn.png`**: aus `armm1998/overworld.png` (ArMM1998, CC0) umgefärbt. Raster und Framenummern sind gleich.
 - **`letters.png`**: aus `armm1998/font.png` (ArMM1998, CC0) umgesetzt, ä, ö, ü und ß ergänzt.
 - **`monsters.png`, `items.png`, `nature.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Eine Lizenz ist noch nicht festgelegt.
+- **`mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`**: aus `armm1998/cave.png` (ArMM1998, CC0) umgefärbt, Framenummern sind gleich. In den Spalten 16 bis 31 kommen Podest, Treppe, Pflaster, Bodenbelag, Risse, Säulen und Wandvarianten dazu, zusammengesetzt aus Kacheln von `cave.png`, `overworld.png` und `interior.png`.
+- **`bridges.png`**: Holz- und Steinbrücke aus `armm1998/overworld.png`, ergänzt um Auflager am Ufer, Pfosten im Wasser, Schatten und Rampen.
+- **`cavern.png`**: Dekoration für Höhlen. Holz, Kohle, Felsen, Banner, Feuer und Krüge stammen aus Kacheln von `armm1998`. Kristalle, Pilze, Wurzeln, Schienen und Meerestiere sind für dieses Projekt gezeichnet, eine Lizenz ist noch nicht festgelegt.

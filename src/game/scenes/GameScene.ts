@@ -74,7 +74,9 @@ export class GameScene extends Phaser.Scene {
         stepSeconds,
       );
       // Between two places there is no path along which the player could move.
-      const isJump = events.some(({ type }) => type === 'door-used' || type === 'player-fainted');
+      const isJump = events.some(
+        ({ type }) => type === 'door-used' || type === 'player-fainted' || type === 'player-landed',
+      );
       this.previous = isJump ? state : this.current;
       this.current = state;
       events.forEach((event) => {
@@ -83,12 +85,18 @@ export class GameScene extends Phaser.Scene {
       });
     });
     this.worldView.render(this.previous, this.current, alpha);
-    this.playerView.render(this.previous.player, this.current.player, alpha);
+    this.playerView.render(this.previous.player, this.current.player, alpha, this.fallProgress());
     this.cameraView.render(this.current, this.playerView.sprite);
     this.hudView.render(this.current, this.sound.mute);
     this.dialogView.render(this.current, this.config);
     this.sounds.render();
     this.music.render(this.current, deltaMs / 1000);
+  }
+
+  /** From 0 at the edge to 1 at the bottom. */
+  private fallProgress(): number {
+    const { transition } = this.current;
+    return transition?.kind === 'fall' ? 1 - transition.remaining / this.config.fall.fallSeconds : 0;
   }
 
   private present(event: GameEvent): void {
@@ -113,6 +121,11 @@ export class GameScene extends Phaser.Scene {
       case 'quest-solved':
         this.worldView.showTreasure(event.at, event.reward);
         break;
+      case 'player-landed':
+        this.cameraView.fadeIn();
+        break;
+      case 'floor-cracked':
+      case 'player-fell':
       case 'talk-started':
       case 'sword-swung':
       case 'arrow-shot':

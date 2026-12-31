@@ -4,6 +4,7 @@ import { SHEETS } from '../../content/tilesets';
 import { sceneAt, type Place, type GoodsKind, type Point, type Treasure } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { CoinsView } from './CoinsView';
+import { CracksView } from './CracksView';
 import { GoodsView } from './GoodsView';
 import { ItemsView } from './ItemsView';
 import { MonstersView } from './MonstersView';
@@ -22,6 +23,7 @@ export class WorldView {
   private place?: string;
   private tilemaps: Phaser.Tilemaps.Tilemap[] = [];
   private coins?: CoinsView;
+  private cracks?: CracksView;
   private puzzle?: PuzzleView;
   private goods?: GoodsView;
   private villagers?: VillagersView;
@@ -46,11 +48,13 @@ export class WorldView {
       this.place = state.place;
       this.tilemaps = map.layers.map((layer) => this.drawLayer(layer, map, place));
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
+      this.cracks = new CracksView(this.scene, place, map.sheet);
       this.puzzle = new PuzzleView(this.scene, place);
       this.goods = new GoodsView(this.scene, place);
       this.villagers = new VillagersView(this.scene, place);
     }
     this.coins?.render(state.coins[state.place] ?? []);
+    this.cracks?.render(state);
     this.puzzle?.render(state);
     this.goods?.render(state);
     this.villagers?.render(state, this.config);
@@ -91,6 +95,7 @@ export class WorldView {
       tilemap.destroy();
     });
     this.coins?.destroy();
+    this.cracks?.destroy();
     this.puzzle?.destroy();
     this.goods?.destroy();
     this.villagers?.destroy();

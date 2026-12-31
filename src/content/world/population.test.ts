@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { MonsterKind, Place, Point } from '../../core/place';
+import { isSameTile, sceneAt, type MonsterKind, type Place, type Point } from '../../core/place';
 import { BALANCING } from '../balancing';
+import { isCave } from '../tilesets';
+import { CAVE_SHEETS } from '../tilesets/z4kids';
 import { MAPS, PLACES } from './index';
 
 type Tile = readonly [column: number, row: number];
@@ -34,6 +36,36 @@ function flood(starts: readonly Tile[], isFree: (tile: Tile) => boolean): Set<st
     }
   }
   return seen;
+}
+
+/**
+ * Like `flood`, but whoever touches a hole may also fall to the room below. Cracked floor counts
+ * as a hole, so nothing may depend on crossing it.
+ */
+function floodWithFalls(place: Place, entry: Tile, isFree: (tile: Tile) => boolean): Set<string> {
+  const isCracked = ([column, row]: Tile): boolean =>
+    place.cracks.some((crack) => isSameTile(crack, center(place, [column, row]), place.tileSize));
+  const holes = [...place.pits, ...place.cracks];
+  const starts = [entry];
+  for (;;) {
+    const reached = flood(starts, (tile) => isFree(tile) && !isCracked(tile));
+    const landings = place.drops
+      .filter(({ scene }) =>
+        holes.some(
+          (hole) =>
+            sceneAt(place, hole) === scene &&
+            near(tileOf(place, hole)).some((tile) => reached.has(key(tile))),
+        ),
+      )
+      .map(({ landing }) => tileOf(place, landing))
+      .filter((tile) => !reached.has(key(tile)));
+    if (landings.length === 0) return reached;
+    starts.push(...landings);
+  }
+}
+
+function center({ tileSize }: Place, [column, row]: Tile): Point {
+  return { x: (column + 0.5) * tileSize, y: (row + 0.5) * tileSize };
 }
 
 /** Searches whether all plates of a room can be covered with blocks. */
@@ -97,8 +129,9 @@ function solve(place: Place, entry: Tile): string[][] {
     const closed = new Set(gateTiles.flatMap((tiles, index) => (opened.has(index) ? [] : tiles.map(key))));
     // On entering, blocks stand at their place and block at most themselves.
     const blocks = new Set(place.blocks.map((block) => key(tileOf(place, block))));
-    const reached = flood(
-      [entry],
+    const reached = floodWithFalls(
+      place,
+      entry,
       ([column, row]) =>
         place.solid[row]?.[column] === false &&
         !closed.has(key([column, row])) &&
@@ -122,7 +155,14 @@ function solve(place: Place, entry: Tile): string[][] {
       }
       if (!gateTiles[index]?.some(touches)) return;
       if (opens.by === 'key') locked.push(index);
-      else if (opens.by === 'monsters') free.push(index);
+      else if (opens.by === 'monsters') {
+        // Only from inside, there the monsters wait.
+        const scene = sceneAt(place, place.gates[index]?.tiles[0] ?? { x: 0, y: 0 });
+        const isInside = gateTiles[index]
+          .flatMap(near)
+          .some((tile) => reached.has(key(tile)) && sceneAt(place, center(place, tile)) === scene);
+        if (isInside) free.push(index);
+      }
       else {
         const plates = opens.switches
           .filter((id) => place.switches[id]?.kind === 'plate')
@@ -180,6 +220,47 @@ describe('Dungeons', () => {
     });
   });
 
+  it.each(dungeons)('$id: every fall leads back up to the room above', ({ place }) => {
+    const stuck = place.drops.filter(({ scene, landing }) => {
+      const isClosed = ([column, row]: Tile): boolean =>
+        place.gates.some(
+          ({ tiles, opens }) =>
+            opens.by !== 'monsters' &&
+            tiles.some((tile) => isSameTile(tile, center(place, [column, row]), place.tileSize)),
+        );
+      const reached = flood(
+        [tileOf(place, landing)],
+        (tile) => place.solid[tile[1]]?.[tile[0]] === false && !isClosed(tile),
+      );
+      return ![...reached].some((name) => {
+        const [column = 0, row = 0] = name.split(',').map(Number);
+        return sceneAt(place, center(place, [column, row])) === scene;
+      });
+    });
+    expect(stuck).toEqual([]);
+  });
+
+  it('have rooms that all differ in shape', () => {
+    const shapes = scenes
+      .filter(({ map }) => isCave(map.sheet))
+      .map(({ map, id, area }) => ({
+        id,
+        shape: map.solid
+          .slice(area.row, area.row + 14)
+          .map((line) =>
+            line
+              .slice(area.column, area.column + area.columns)
+              .map((isSolid) => (isSolid ? '#' : '.'))
+              .join(''),
+          )
+          .join('/'),
+      }));
+    const copies = shapes.filter(({ id, shape }) =>
+      shapes.some((other) => other.id !== id && other.shape === shape),
+    );
+    expect(copies.map(({ id }) => id)).toEqual([]);
+  });
+
   it.each(dungeons)('$id has as many keys as key doors', ({ place }) => {
     const keys = place.chests.filter(({ content }) => content.kind === 'key').length;
     expect(keys).toBe(place.gates.filter(({ opens }) => opens.by === 'key').length);
@@ -211,13 +292,13 @@ describe('Dungeons', () => {
 
 describe('Monsters', () => {
   const HABITATS: Readonly<Record<MonsterKind, readonly string[]>> = {
-    slime: ['overworld', 'autumn', 'cave'],
+    slime: ['overworld', 'autumn', 'roots'],
     log: ['overworld', 'autumn', 'snow'],
-    crab: ['overworld', 'desert', 'cave'],
-    stoneling: ['overworld', 'autumn', 'snow', 'desert', 'cave'],
-    bat: ['cave'],
-    frostling: ['snow', 'cave'],
-    scorpion: ['desert', 'cave'],
+    crab: ['overworld', 'desert', 'grotto'],
+    stoneling: ['overworld', 'autumn', 'snow', 'desert', 'mine', 'sandstone'],
+    bat: CAVE_SHEETS,
+    frostling: ['snow', 'ice', 'icetemple'],
+    scorpion: ['desert', 'sandstone'],
   };
   const SAFE = ['village', 'castle-court', 'snow-village', 'caravan-camp', 'autumn-hamlet'];
   const populated = scenes.map(({ map, id, area }) => ({

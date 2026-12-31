@@ -71,16 +71,31 @@ export function currentSolid(place: Place, state: GameState): Grid {
 
 /** Like `currentSolid`, but gates always count as closed: monsters stay where they belong. */
 export function monsterSolid(place: Place, state: GameState): Grid {
-  return withObstacles(place, [...place.gates.flatMap(({ tiles }) => tiles), ...state.blocks]);
+  const holes = state.breaking.flatMap(({ index }) => place.cracks[index] ?? []);
+  return withObstacles(place, [
+    ...place.gates.flatMap(({ tiles }) => tiles),
+    ...state.blocks,
+    ...holes,
+  ]);
+}
+
+/** Like `currentSolid`, but the player can walk over the edge of a chasm. */
+export function walkSolid(place: Place, state: GameState): Grid {
+  const solid = currentSolid(place, state);
+  return place.pits.length === 0 ? solid : withTiles(solid, place.tileSize, place.pits, false);
 }
 
 function withObstacles({ solid, tileSize }: Place, obstacles: readonly Point[]): Grid {
-  if (obstacles.length === 0) return solid;
+  return withTiles(solid, tileSize, obstacles, true);
+}
+
+function withTiles(solid: Grid, tileSize: number, tiles: readonly Point[], value: boolean): Grid {
+  if (tiles.length === 0) return solid;
   const rows = new Map<number, boolean[]>();
-  for (const { x, y } of obstacles) {
+  for (const { x, y } of tiles) {
     const row = Math.floor(y / tileSize);
     const line = rows.get(row) ?? [...(solid[row] ?? [])];
-    line[Math.floor(x / tileSize)] = true;
+    line[Math.floor(x / tileSize)] = value;
     rows.set(row, line);
   }
   return solid.map((line, row) => rows.get(row) ?? line);

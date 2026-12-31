@@ -1,4 +1,5 @@
 import { collectHearts, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
+import { breakFloor, isOverHole, landing } from './falling';
 import { moveMonsters, spawnMonsters } from './monsters';
 import {
   contains,
@@ -10,7 +11,7 @@ import {
   type Point,
   type Spot,
 } from './place';
-import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates } from './puzzle';
+import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates, walkSolid } from './puzzle';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
 import type {
   GameEvent,
@@ -54,7 +55,7 @@ export function step(
   stepSeconds: number,
 ): StepResult {
   if (state.transition) {
-    return { state: continueTransition(state, state.transition, config, stepSeconds), events: [] };
+    return continueTransition(state, state.transition, config, stepSeconds);
   }
   const place = findPlace(config, state.place);
   if (state.talk) return continueTalk(state, state.talk, command, config, place, stepSeconds);
@@ -93,6 +94,12 @@ export function step(
   };
 
   let next = apply(movePlayer(rested, command, config, place, stepSeconds));
+  next = apply(breakFloor(next, config, place, stepSeconds));
+  if (isOverHole(next, place)) {
+    const player = { ...next.player, moving: false, pushing: 0 };
+    const transition = { kind: 'fall', remaining: config.fall.fallSeconds } as const;
+    return { state: { ...next, player, transition }, events: [...events, { type: 'player-fell' }] };
+  }
   next = apply(moveMonsters(next, config, place, stepSeconds));
   next = apply(swingSword(next, config, place));
   next = apply(flyArrows(next, config, place, stepSeconds));
@@ -167,7 +174,7 @@ function movePlayer(
     player,
     { x: command.moveX * distance, y: command.moveY * distance },
     config.playerSize,
-    { tileSize, solid },
+    { tileSize, solid: walkSolid(place, state) },
   );
   const moving = command.moveX !== 0 || command.moveY !== 0;
   const moved = { ...state, player: { ...player, ...position, facing, moving } };
@@ -210,6 +217,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     monsters: [...state.monsters, ...spawnMonsters(place, scene, state.defeated, config)],
     arrows: [],
     hearts: [],
+    breaking: [],
     transition: {
       kind: 'scroll',
       fromScene: state.scene,
@@ -224,7 +232,7 @@ function continueTransition(
   transition: Transition,
   config: SimulationConfig,
   stepSeconds: number,
-): GameState {
+): StepResult {
   const remaining = transition.remaining - stepSeconds;
 
   let player: PlayerState = { ...state.player, moving: false };
@@ -240,16 +248,40 @@ function continueTransition(
     );
     player = { ...player, ...position, moving: true };
   }
-  if (remaining > 0) return { ...state, player, transition: { ...transition, remaining } };
+  if (remaining > 0) {
+    return { state: { ...state, player, transition: { ...transition, remaining } }, events: [] };
+  }
 
   const rest = { ...state, transition: undefined };
-  if (transition.kind !== 'scroll') return { ...rest, player };
+  if (transition.kind === 'fall') return land(rest, config);
+  if (transition.kind !== 'scroll') return { state: { ...rest, player }, events: [] };
   const { x, y, facing } = player;
   return {
-    ...rest,
-    player,
-    entry: { place: state.place, position: { x, y }, facing },
-    monsters: state.monsters.filter(({ scene }) => scene === state.scene),
+    state: {
+      ...rest,
+      player,
+      entry: { place: state.place, position: { x, y }, facing },
+      monsters: state.monsters.filter(({ scene }) => scene === state.scene),
+    },
+    events: [],
+  };
+}
+
+/** Falling costs little: a room further down is an adventure, the entrance half a heart. */
+function land(state: GameState, config: SimulationConfig): StepResult {
+  const place = findPlace(config, state.place);
+  const { spot, health, isDrop } = landing(state, place);
+  const { maxHealth } = state.player;
+  const fresh = appearAt(spot, { health, maxHealth }, state.defeated, config);
+  return {
+    state: {
+      ...state,
+      ...fresh,
+      player: { ...fresh.player, invulnerable: config.combat.invulnerableSeconds },
+      blocks: resetBlocks(state, place, fresh.scene),
+      transition: { kind: 'door', remaining: config.doorSeconds },
+    },
+    events: [{ type: 'player-landed', drop: isDrop }],
   };
 }
 
@@ -261,7 +293,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'monsters' | 'defeated' | 'arrows' | 'hearts'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'monsters' | 'defeated' | 'arrows' | 'hearts' | 'breaking'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -283,6 +315,7 @@ function appearAt(
     defeated,
     arrows: [],
     hearts: [],
+    breaking: [],
   };
 }
 

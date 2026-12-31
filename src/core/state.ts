@@ -62,6 +62,12 @@ export interface PuzzleConfig {
   readonly revealSeconds: number;
 }
 
+export interface FallConfig {
+  readonly fallSeconds: number;
+  /** Time between the first step on cracked floor and the hole. */
+  readonly crackSeconds: number;
+}
+
 export interface TalkConfig {
   /** How far in front of the player someone is still within earshot. */
   readonly reach: number;
@@ -88,6 +94,7 @@ export interface SimulationConfig {
   readonly combat: CombatConfig;
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
+  readonly fall: FallConfig;
 }
 
 /** Intention of the player for one step. Each axis lies between -1 and 1. */
@@ -149,6 +156,8 @@ export type Transition =
       readonly remaining: number;
     }
   | { readonly kind: 'door'; readonly remaining: number }
+  /** The player drops into a hole. */
+  | { readonly kind: 'fall'; readonly remaining: number }
   /** The picture briefly shows what a lever has done. */
   | { readonly kind: 'reveal'; readonly at: Point; readonly remaining: number };
 
@@ -185,6 +194,8 @@ export interface GameState {
   readonly coins: PerPlace<Point>;
   /** Indices of the pulled levers. */
   readonly pulled: PerPlace<number>;
+  /** Cracked floor the player has stepped on. At 0 it is a hole. Whole again on the next visit. */
+  readonly breaking: readonly { readonly index: number; readonly remaining: number }[];
   /** Indices of the opened chests. */
   readonly opened: PerPlace<number>;
   /** Bag with goods. */
@@ -223,6 +234,10 @@ export type GameEvent =
   | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: GoodsKind }
   | { readonly type: 'talk-started'; readonly part: Talk['part'] }
   | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Quest['reward'] }
+  | { readonly type: 'floor-cracked'; readonly at: Point }
+  | { readonly type: 'player-fell' }
+  /** `drop` means a room further down, otherwise the entrance of the scene. */
+  | { readonly type: 'player-landed'; readonly drop: boolean }
   | { readonly type: 'player-hurt' }
   | { readonly type: 'player-fainted' }
   | { readonly type: 'door-used' };

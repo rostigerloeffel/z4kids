@@ -1,12 +1,21 @@
 import type { GoodsKind, MonsterKind } from '../../../core/place';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
+import bridgesUrl from './bridges.png';
+import cavernUrl from './cavern.png';
+import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
 import goodsUrl from './goods.png';
+import grottoUrl from './grotto.png';
+import iceUrl from './ice.png';
+import iceTempleUrl from './icetemple.png';
 import itemsUrl from './items.png';
 import lettersUrl from './letters.png';
+import mineUrl from './mine.png';
 import monstersUrl from './monsters.png';
 import natureUrl from './nature.png';
+import rootsUrl from './roots.png';
+import sandstoneUrl from './sandstone.png';
 import snowUrl from './snow.png';
 
 export const SHEETS = {
@@ -14,6 +23,18 @@ export const SHEETS = {
   snow: { key: 'snow', url: snowUrl, frameWidth: 16, frameHeight: 16 },
   desert: { key: 'desert', url: desertUrl, frameWidth: 16, frameHeight: 16 },
   autumn: { key: 'autumn', url: autumnUrl, frameWidth: 16, frameHeight: 16 },
+  /** Dungeon themes: `cave` in other colors with the same frame numbers, plus ledges, stairs, paving. */
+  mine: { key: 'mine', url: mineUrl, frameWidth: 16, frameHeight: 16 },
+  grotto: { key: 'grotto', url: grottoUrl, frameWidth: 16, frameHeight: 16 },
+  roots: { key: 'roots', url: rootsUrl, frameWidth: 16, frameHeight: 16 },
+  ice: { key: 'ice', url: iceUrl, frameWidth: 16, frameHeight: 16 },
+  icetemple: { key: 'icetemple', url: iceTempleUrl, frameWidth: 16, frameHeight: 16 },
+  sandstone: { key: 'sandstone', url: sandstoneUrl, frameWidth: 16, frameHeight: 16 },
+  crystal: { key: 'crystal', url: crystalUrl, frameWidth: 16, frameHeight: 16 },
+  /** Wooden bridges with railings and beams on the banks, ramps for the stone bridge. 16 columns. */
+  bridges: { key: 'bridges', url: bridgesUrl, frameWidth: 16, frameHeight: 16 },
+  /** Decoration for dungeons. 16 columns. */
+  cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },
   /** One monster kind per row with two pictures. */
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
   /** Weapons, gates, block, lamps, HUD. 16 columns. */
@@ -25,6 +46,16 @@ export const SHEETS = {
   /** White font with umlauts for tinting, left-aligned. 16 columns, see `LETTERS`. */
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;
+
+export const CAVE_SHEETS = ['mine', 'grotto', 'roots', 'ice', 'icetemple', 'sandstone', 'crystal'] as const;
+export type CaveSheet = (typeof CAVE_SHEETS)[number];
+
+/** Frames in every sheet of `CAVE_SHEETS`. */
+export const CAVE_FRAMES = {
+  /** Floor shortly before it breaks away. */
+  breaking: 23,
+  hole: 17,
+} as const;
 
 export const GOODS_FRAMES: Readonly<Record<GoodsKind, number>> = {
   fish: 0,

@@ -16,6 +16,23 @@ export interface TransitionFrames {
 export interface TerrainRules {
   /** Fill tile per ground character. */
   readonly fill: Readonly<Partial<Record<string, number>>>;
+  /** Ground made of several tiles that repeat, per row and column. */
+  readonly patterns?: Readonly<Partial<Record<string, readonly (readonly number[])[]>>>;
+  /** Tiles that replace the fill tile now and then, so that large areas do not look uniform. */
+  readonly variants?: Readonly<
+    Partial<
+      Record<
+        string,
+        {
+          readonly frames: readonly number[];
+          /** From 0 to 1. */
+          readonly share: number;
+          /** The whole column gets the same variant, for tiles that belong on top of each other. */
+          readonly byColumn?: boolean;
+        }
+      >
+    >
+  >;
   /** Grounds with their own transition, per base ground. The first match wins. */
   readonly transitions: readonly {
     readonly base: string;
@@ -54,14 +71,39 @@ const WALL_TOP: TransitionFrames = {
   bend: { nw: 1, ne: 3, sw: 81, se: 83 },
 };
 
-/** `#` darkness, `.` floor, `~` water, `w` and `v` upper and lower row of the wall. */
+/**
+ * Caves, drawn with the sheets of the dungeon themes, see `CAVE_SHEETS`.
+ * `#` darkness, `.` floor, `,` paved floor, `%` cracked floor, `d` cover like sand, moss or snow,
+ * `~` water, `x` chasm, `y` its upper row with the rock face, `k` and `l` rim beside it, `w` and `v` upper and lower row of the wall.
+ * Ledge: `A` floor, `1` to `9` its edges from the top left to the bottom right,
+ * `a` `b` `c` and `D` `E` `F` upper and lower row of the face, `s` `t` `u` stairs.
+ */
 export const CAVE_TERRAIN: TerrainRules = {
-  fill: { '#': 42, '.': 0, '~': 321, w: 122, v: 202 },
+  fill: {
+    ...{ '#': 42, '.': 0, '%': 16, d: 261, '~': 321, x: 212, y: 18, k: 270, l: 271, w: 122, v: 202 },
+    ...{ A: 61, 1: 20, 2: 21, 3: 22, 4: 60, 6: 62, 7: 100, 8: 101, 9: 102 },
+    ...{ a: 140, b: 141, c: 142, D: 180, E: 181, F: 182, s: 143, t: 144, u: 145 },
+  },
+  patterns: {
+    ',': [
+      [263, 264],
+      [303, 304],
+    ],
+  },
+  variants: {
+    '.': { frames: [265, 266, 267], share: 0.12 },
+    w: { frames: [268, 269], share: 0.4, byColumn: true },
+    v: { frames: [308, 309], share: 0.4, byColumn: true },
+  },
   transitions: [
-    { base: '#', other: '.wv', frames: WALL_TOP },
+    { base: '#', other: '.,%d~xyklwvA12346789abcDEFstu', frames: WALL_TOP },
     { base: '.', other: '~', frames: transition(280, 283) },
+    { base: '.', other: 'xy', frames: transition(171, 174) },
+    { base: '.', other: 'd', frames: transition(256, 259) },
   ],
 };
+/** Ground characters of `CAVE_TERRAIN` that stop the player. */
+export const CAVE_SOLID = '#wv~xy1234679abcDEF';
 
 export const HOUSE_TERRAIN: TerrainRules = {
   fill: { '#': 42, '.': 40, w: 120, v: 200 },

@@ -11,6 +11,8 @@ const WALK_FPS = 8;
 const FEET_ORIGIN_Y = 0.625;
 const BOW_DISTANCE = 9;
 const HURT_ALPHA = 0.55;
+/** While falling the hero turns around and sinks into the hole. */
+const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down', 'left', 'up', 'right'];
 
 /** Draws the hero. Reads the state from the core and never changes it. */
 export class PlayerView {
@@ -33,7 +35,7 @@ export class PlayerView {
     }
   }
 
-  render(previous: PlayerState, current: PlayerState, alpha: number): void {
+  render(previous: PlayerState, current: PlayerState, alpha: number, fall: number): void {
     this.sprite.setPosition(
       Math.round(Phaser.Math.Linear(previous.x, current.x, alpha)),
       Math.round(Phaser.Math.Linear(previous.y, current.y, alpha)),
@@ -48,6 +50,17 @@ export class PlayerView {
       .setPosition(this.sprite.x + ahead.x * BOW_DISTANCE, this.sprite.y + ahead.y * BOW_DISTANCE - 2)
       .setAngle(ANGLES[facing])
       .setDepth(current.y + (facing === 'up' ? -1 : 1));
+    this.sprite.setCrop();
+    if (fall > 0) {
+      const turn = FALL_TURNS[Math.floor(fall * FALL_TURNS.length)] ?? 'down';
+      this.sprite.anims.stop();
+      this.sprite.setTexture(SHEETS.hero.key, HERO_WALK_FRAMES[turn][0]);
+      const { width, height } = this.sprite;
+      const sunk = Math.round(height * FEET_ORIGIN_Y * fall);
+      this.sprite.setCrop(0, 0, width, Math.max(0, Math.round(height * FEET_ORIGIN_Y) + 4 - sunk));
+      this.sprite.y += sunk;
+      return;
+    }
     if (action?.weapon === 'sword') {
       const frames = HERO_SWORD_FRAMES[facing];
       const progress = 1 - action.remaining / this.swordSeconds;

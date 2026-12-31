@@ -1,4 +1,4 @@
-import { fence, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
+import { fence, PROPS, jetty, woodenBridge } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 
@@ -39,6 +39,8 @@ export const VALLEY: readonly SceneContent[] = [
     props: [
       ...at(PROPS.fountain, [17, 14]),
       ...at(PROPS.stoneBridge, [31, 13]),
+      ...at(PROPS.stoneRampWest, [30, 14]),
+      ...at(PROPS.stoneRampEast, [35, 14]),
       ...at(PROPS.house, [3, 3], [22, 3], [4, 19]),
       ...at(PROPS.closedHouse, [10, 2], [25, 19]),
       // House of the hero
@@ -131,7 +133,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.waterPebbles, [24, 21]),
       ...flowerPatch([24, 15]),
       // Oxbow with fishing pier
-      ...at(woodenBridge(3), [34, 21]),
+      ...at(jetty(3), [34, 21]),
       ...at(PROPS.sack, [37, 20]),
       ...bushGroup([26, 18]),
       ...flowerPatch([35, 18], [35, 26]),

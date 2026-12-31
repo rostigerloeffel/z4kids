@@ -1,4 +1,4 @@
-import { PROPS, woodenBridge } from '../../tilesets/armm1998/props';
+import { PROPS, jetty } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { rockGroup } from '../groups';
 import { Terrain } from '../terrain';
@@ -112,7 +112,7 @@ export const DESERT: readonly SceneContent[] = [
     area: { column: 0, row: 30, columns: 36, rows: 30 },
     props: [
       ...at(PROPS.caveEntrance, [10, 7]),
-      ...at(woodenBridge(7), [26, 20]),
+      ...at(jetty(7), [26, 20]),
       ...rockGroup([6, 9], [14, 9]),
       ...at(PROPS.trunk, [12, 19]),
       ...at(PROPS.crates, [24, 17]),

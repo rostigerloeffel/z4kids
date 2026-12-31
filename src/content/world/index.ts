@@ -157,6 +157,9 @@ function createPlace(id: string, map: PlaceMap): Place {
     })),
     blocks: map.blocks.map(center),
     chests: map.chests.map(({ tile, content }) => ({ position: center(tile), content })),
+    pits: map.pits.map(center),
+    cracks: map.cracks.map(center),
+    drops: map.drops.map(({ scene, landing }) => ({ scene, landing: center(landing) })),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     villagers: map.figures.map(({ person, column, row }) => {
       const { quest } = personOf(person);
@@ -180,11 +183,14 @@ export function spotInScene(id: string): Spot | undefined {
     const middle = [area.column + area.columns / 2, area.row + area.rows / 2] as const;
     const distance = (column: number, row: number): number =>
       Math.hypot(column - middle[0], row - middle[1]);
+    const isCracked = (column: number, row: number): boolean =>
+      map.cracks.some(([c, r]) => c === column && r === row);
     const free = map.solid
       .flatMap((line, row) => line.map((solid, column) => ({ solid, column, row })))
       .filter(
         ({ solid, column, row }) =>
           !solid &&
+          !isCracked(column, row) &&
           column > area.column &&
           column < area.column + area.columns - 1 &&
           row > area.row &&

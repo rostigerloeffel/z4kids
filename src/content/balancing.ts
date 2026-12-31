@@ -62,6 +62,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       },
     },
   },
+  fall: { fallSeconds: 0.6, crackSeconds: 0.45 },
   talk: { reach: 26, width: 18, holdSeconds: 0.4 },
   puzzle: { pushSeconds: 0.25, revealSeconds: 1.2 },
 };

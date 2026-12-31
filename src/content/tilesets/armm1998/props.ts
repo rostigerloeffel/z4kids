@@ -16,7 +16,7 @@ export interface Prop {
   readonly animation?: readonly number[];
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Connected section. Solid from row `solidFrom` on, flat without it. */
@@ -59,13 +59,48 @@ export function fence(columns: number): Prop {
   };
 }
 
-/** Wooden bridge from north to south, two walkable tiles wide, with a railing on each side. */
+const line = (first: number, length: number): number[] => Array.from({ length }, (_, i) => first + i);
+
+/** Bridge from north to south, two tiles wide between its railings. Both ends rest on land. */
 export function woodenBridge(rows: number): Prop {
-  const line = (first: number): number[] => [first, first + 1, first + 1, first + 2];
   return {
-    sheet: 'overworld',
-    frames: [line(245), ...Array.from({ length: rows - 2 }, () => line(285)), line(325)],
+    sheet: 'bridges',
+    frames: [line(0, 4), ...Array.from({ length: rows - 2 }, () => line(16, 4)), line(32, 4)],
     footprint: Array.from({ length: rows }, () => '#oo#'),
+    flat: true,
+  };
+}
+
+/** Like `woodenBridge`, but it ends in the water. The posts below the end take up another row. */
+export function jetty(rows: number): Prop {
+  const { frames, footprint = [], ...rest } = woodenBridge(rows);
+  return {
+    ...rest,
+    frames: [...frames.slice(0, -1), line(4, 4), line(20, 4)],
+    footprint: [...footprint, '....'],
+  };
+}
+
+/** Bridge in a cave over `length` tiles. A row for railings and banks surrounds the planks. */
+export function plankBridgeDown(length: number): Prop {
+  return {
+    ...woodenBridge(length + 2),
+    footprint: ['....', ...Array.from({ length }, () => '#oo#'), '....'],
+  };
+}
+
+/** Like `plankBridgeDown`, but from west to east. */
+export function plankBridge(length: number): Prop {
+  const planks = `.${'o'.repeat(length)}.`;
+  const rail = `.${'#'.repeat(length)}.`;
+  return {
+    sheet: 'bridges',
+    frames: [8, 24, 40, 56].map((first) => [
+      first,
+      ...Array.from({ length }, () => first + 1),
+      first + 2,
+    ]),
+    footprint: [rail, planks, planks, rail],
     flat: true,
   };
 }
@@ -133,6 +168,9 @@ export const PROPS = {
   statue: block('overworld', 1248, 2, 3, 1),
   bench: block('overworld', 188, 3, 2, 1),
   stall: block('overworld', 898, 5, 6, 2),
+  /** Without the grass at the foot, for indoors. */
+  crate: block('overworld', 30, 1, 2, 1),
+  barrel: block('overworld', 33, 1, 2, 1),
   crates: block('overworld', 30, 2, 2, 1),
   barrels: block('overworld', 33, 2, 2, 1),
   sack: block('overworld', 32, 1, 1, 0),
@@ -150,6 +188,41 @@ export const PROPS = {
   caveIdol: block('cave', 8, 1, 3, 1),
   caveWaterStone: block('cave', 368, 1, 1),
   candle: block('cave', 200, 1, 2),
+
+  /** Lead from the path onto the `stoneBridge`. They cover its side, so place them after it. */
+  stoneRampWest: { ...block('bridges', 12, 2, 3), flat: true },
+  stoneRampEast: { ...block('bridges', 14, 2, 3), flat: true },
+
+  /** The following cave objects only exist in the sheets of the dungeon themes. */
+  pillar: block('cave', 24, 1, 2, 1),
+  brokenPillar: block('cave', 65, 1, 1, 0),
+  relief: block('cave', 29, 1, 2),
+  tile: block('cave', 59, 1, 1),
+
+  rail: block('cavern', 0, 1, 1),
+  railDown: block('cavern', 1, 1, 1),
+  cart: block('cavern', 4, 2, 2, 1),
+  timber: block('cavern', 6, 4, 2),
+  goldOre: block('cavern', 10, 1, 1),
+  gemOre: block('cavern', 11, 1, 1),
+  iceSpikes: block('cavern', 14, 1, 1, 0),
+  crystalBlue: block('cavern', 32, 2, 2, 1),
+  crystalPink: block('cavern', 34, 2, 2, 1),
+  crystalBlueSmall: block('cavern', 36, 1, 1, 0),
+  crystalPinkSmall: block('cavern', 37, 1, 1, 0),
+  glowShrooms: block('cavern', 38, 2, 2, 1),
+  hangingRoots: block('cavern', 40, 2, 2),
+  urn: block('cavern', 46, 1, 1, 0),
+  glowShroom: block('cavern', 52, 1, 1, 0),
+  lightRay: block('cavern', 62, 2, 3),
+  snowRock: block('cavern', 64, 2, 2, 1),
+  sandRock: block('cavern', 66, 2, 2, 1),
+  bannerBlue: block('cavern', 69, 1, 2),
+  bannerRed: block('cavern', 70, 1, 2),
+  seaweed: block('cavern', 71, 1, 1),
+  coral: block('cavern', 72, 1, 1, 0),
+  starfish: block('cavern', 73, 1, 1),
+  brazier: { ...block('cavern', 74, 1, 2, 1), animation: [0, 1, 2, 3] },
 
   rug: block('interior', 280, 3, 3),
   table: block('interior', 50, 3, 3, 0),

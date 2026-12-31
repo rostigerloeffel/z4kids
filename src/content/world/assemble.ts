@@ -3,7 +3,7 @@ import type { PersonId } from '../people';
 import type { SheetName } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
-import type { Terrain, Tile, TileArea } from './terrain';
+import { scatter, type Terrain, type Tile, type TileArea } from './terrain';
 
 export const TILE_SIZE = 16;
 
@@ -46,7 +46,10 @@ export interface SceneContent {
   readonly area: TileArea;
   /** Squares, yards, beds and short paths that only concern this scene. */
   readonly paths?: readonly TileArea[];
-  /** Patches of dark grass. They keep their distance to paths and water on their own. */
+  /**
+   * Patches of dark grass, in caves of sand, moss or snow. They keep their distance to paths,
+   * water and chasms on their own.
+   */
   readonly meadows?: readonly {
     readonly center: Tile;
     readonly radiusX: number;
@@ -61,6 +64,8 @@ export interface SceneContent {
   readonly monsters?: readonly Pack[];
   /** What villagers wish for. */
   readonly goods?: readonly { readonly kind: GoodsKind; readonly tiles: readonly Tile[] }[];
+  /** Landing spot on the map for holes in this scene. Without it one is back at the entrance. */
+  readonly landing?: Tile;
   /** Switch names are valid for the whole map. */
   readonly levers?: Readonly<Record<string, Tile>>;
   readonly plates?: Readonly<Record<string, Tile>>;
@@ -82,6 +87,10 @@ export interface PlaceMap {
   readonly solid: readonly (readonly boolean[])[];
   /** Solid tiles that arrows fly over. */
   readonly low: readonly (readonly boolean[])[];
+  /** Chasms the player can fall into, without the bridges and their railings. */
+  readonly pits: readonly Tile[];
+  readonly cracks: readonly Tile[];
+  readonly drops: readonly { readonly scene: number; readonly landing: Tile }[];
   readonly coins: readonly Tile[];
   readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile }[];
   readonly goods: readonly { readonly kind: GoodsKind; readonly tile: Tile }[];
@@ -117,7 +126,7 @@ export function assemble(
     });
   }
   terrain.smooth(rules);
-  layMeadows(terrain, scenes);
+  layMeadows(terrain, rules, scenes);
   terrain.smooth(rules);
 
   const props = scenes.flatMap((scene) => scene.props.map((prop) => shift(prop, scene.area)));
@@ -133,11 +142,13 @@ export function assemble(
     ),
   );
   const occupied = new Set<string>();
+  const obstructed = new Set<string>();
   const occupy = (placed: PlacedProp): void => {
     placed.prop.frames.forEach((line, row) => {
       line.forEach((_, column) => {
         occupied.add(key(placed.column + column, placed.row + row));
         const mark = placed.prop.footprint?.[row]?.[column];
+        if (mark === '#') obstructed.add(key(placed.column + column, placed.row + row));
         const solidLine = solid[placed.row + row];
         if (solidLine && (mark === '#' || mark === 'o')) {
           solidLine[placed.column + column] = mark === '#';
@@ -153,8 +164,16 @@ export function assemble(
   });
 
   const low = solid.map((line, row) =>
-    line.map((isSolid, column) => isSolid && terrain.at(column, row) === '~'),
+    line.map((isSolid, column) => isSolid && '~xy'.includes(terrain.at(column, row))),
   );
+  const pits: Tile[] = [];
+  const cracks: Tile[] = [];
+  terrain.each((column, row, symbol) => {
+    // Nobody falls through a railing.
+    const isOpen = solid[row]?.[column] === true && !obstructed.has(key(column, row));
+    if ('xy'.includes(symbol) && isOpen) pits.push([column, row]);
+    if (symbol === '%') cracks.push([column, row]);
+  });
   const things = placeThings(scenes);
   const reserve = ([column, row]: Tile): void => {
     occupied.add(key(column, row));
@@ -189,6 +208,9 @@ export function assemble(
     figures,
     solid,
     low,
+    pits,
+    cracks,
+    drops: scenes.flatMap(({ landing }, scene) => (landing ? [{ scene, landing }] : [])),
     ...things,
   };
 }
@@ -227,13 +249,15 @@ function placeThings(
   };
 }
 
-/** Dark grass needs two tiles of distance, otherwise two transitions meet on one tile. */
-function layMeadows(terrain: Terrain, scenes: readonly SceneContent[]): void {
+/** Two tiles of distance to other grounds, otherwise two transitions meet on one tile. */
+function layMeadows(terrain: Terrain, rules: TerrainRules, scenes: readonly SceneContent[]): void {
+  const others = rules.transitions.flatMap(({ base, other }) => (base === '.' ? Array.from(other) : []));
   const free: Tile[] = [];
-  terrain.each((column, row) => {
+  terrain.each((column, row, symbol) => {
+    if (symbol !== '.') return;
     for (let r = row - 2; r <= row + 2; r++) {
       for (let c = column - 2; c <= column + 2; c++) {
-        if (terrain.at(c, r) !== '.' || terrain.isCliff(c, r)) return;
+        if (others.includes(terrain.at(c, r)) || terrain.isCliff(c, r)) return;
       }
     }
     free.push([column, row]);
@@ -243,7 +267,8 @@ function layMeadows(terrain: Terrain, scenes: readonly SceneContent[]): void {
       for (const [column, row] of free) {
         const x = (column - area.column - center[0]) / radiusX;
         const y = (row - area.row - center[1]) / radiusY;
-        if (x ** 2 + y ** 2 <= 1) terrain.set(column, row, 'd');
+        // Below 1, otherwise a single tile sticks out on every side.
+        if (x ** 2 + y ** 2 < 0.97) terrain.set(column, row, 'd');
       }
     }
   }
@@ -289,12 +314,6 @@ function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<stri
     }
   }
   return trees;
-}
-
-/** Fixed, irregular looking value from 0 to 1 per tile. */
-function scatter(column: number, row: number): number {
-  const value = Math.sin(column * 12.9898 + row * 78.233) * 43758.5453;
-  return value - Math.floor(value);
 }
 
 function shift<T extends { readonly column: number; readonly row: number }>(

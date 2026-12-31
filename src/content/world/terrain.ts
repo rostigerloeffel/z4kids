@@ -185,6 +185,17 @@ export class Terrain {
           return frames.corner.nw;
       }
     }
+    const pattern = rules.patterns?.[symbol];
+    if (pattern) {
+      const line = pattern[row % pattern.length] ?? [];
+      return line[column % line.length] ?? 0;
+    }
+    const variants = rules.variants?.[symbol];
+    if (variants) {
+      const value = scatter(column, variants.byColumn ? 0 : row);
+      const frame = variants.frames[Math.floor((value / variants.share) * variants.frames.length)];
+      if (frame !== undefined) return frame;
+    }
     return rules.fill[symbol] ?? 0;
   }
 
@@ -218,6 +229,12 @@ export class Terrain {
   private isLower(column: number, row: number, columnOffset: number, rowOffset: number): boolean {
     return this.height(column + columnOffset, row + rowOffset) < this.height(column, row);
   }
+}
+
+/** Fixed, irregular looking value from 0 to 1 per tile. */
+export function scatter(column: number, row: number): number {
+  const value = Math.sin(column * 12.9898 + row * 78.233) * 43758.5453;
+  return value - Math.floor(value);
 }
 
 function end(left: boolean, right: boolean): 0 | 1 | 2 {

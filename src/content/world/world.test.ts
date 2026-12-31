@@ -3,6 +3,7 @@ import { BALANCING } from '../balancing';
 import { PEOPLE } from '../people';
 import { contains, type Area, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
+import { isCave } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import { CAVE_TERRAIN, OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { DUNGEONS } from './dungeons';
@@ -135,8 +136,20 @@ describe('Maps', () => {
     expect(twice).toEqual([]);
   });
 
+  it.each(places)('$id: nobody falls beside the planks of a bridge', ({ id, place }) => {
+    const pits = new Set(place.pits.map((pit) => name(tileAt(place, pit))));
+    const gaps = (MAPS[id]?.props ?? [])
+      .filter(({ prop }) => prop.sheet === 'bridges')
+      .flatMap(({ prop, column, row }) =>
+        (prop.footprint ?? []).flatMap((line, dy) =>
+          Array.from(line).flatMap((mark, dx) => (mark === '.' ? [] : [name([column + dx, row + dy])])),
+        ),
+      );
+    expect(gaps.filter((tile) => pits.has(tile))).toEqual([]);
+  });
+
   it.each(maps)('$id: flat decoration lies on the matching ground', ({ map }) => {
-    const water = map.sheet === 'cave' ? CAVE_TERRAIN.fill['~'] : OVERWORLD_TERRAIN.fill['~'];
+    const water = isCave(map.sheet) ? CAVE_TERRAIN.fill['~'] : OVERWORLD_TERRAIN.fill['~'];
     const floating = new Set<Prop>([
       PROPS.lily,
       PROPS.lilySmall,
@@ -145,6 +158,7 @@ describe('Maps', () => {
       PROPS.waterStone,
       PROPS.waterPebbles,
       PROPS.caveWaterStone,
+      PROPS.seaweed,
     ]);
     const misplaced = map.props
       .filter(({ prop }) => !prop.footprint)
