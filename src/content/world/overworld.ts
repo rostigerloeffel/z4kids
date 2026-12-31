@@ -103,6 +103,9 @@ function layRiver(terrain: Terrain): void {
   terrain.ellipse([25.5, 53.5], 3.2, 2.4, '~');
   // Oxbow in the meadows: the river ran here before it dug a new bed.
   terrain.band('~', 3, [62, 79], [65, 82], [70, 82], [72, 80]);
+  // Islands with treasure in sight of the shore
+  terrain.fill({ column: 64, row: 81, columns: 2, rows: 2 }, '.');
+  terrain.fill({ column: 24, row: 109, columns: 2, rows: 2 }, 's');
 }
 
 function layRoads(terrain: Terrain): void {

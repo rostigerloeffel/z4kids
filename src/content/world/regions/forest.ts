@@ -32,7 +32,11 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.bush, [23, 9], [28, 5]),
       ...flowerPatch([28, 27]),
       ...at(PROPS.stones, [22, 28]),
+      // Old trees guard a chest, a rock blocks the only gap.
+      ...at(PROPS.forestTree, [10, 26], [10, 28], [13, 27], [12, 29]),
     ],
+    obstacles: [{ kind: 'boulder', at: [12, 25] }],
+    chests: [{ at: [12, 28], content: { kind: 'coins', amount: 20 } }],
     monsters: [{ kind: 'log', tiles: [[16, 13], [15, 19]] }, { kind: 'log', tiles: [[26, 9], [24, 7]] }, { kind: 'slime', tiles: [[22, 23], [27, 21], [23, 27]] }],
     coins: [[12, 16], [23, 5], [30, 24], [25, 22]],
   },

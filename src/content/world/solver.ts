@@ -213,14 +213,7 @@ export function solve(
       return touches(tile) || (gear.has('bow') && canShoot(place, tile, reached));
     };
 
-    /** On foot or with the boomerang. */
-    const isPickedUp = (at: Point): boolean => {
-      const tile = tileOf(place, at);
-      return (
-        reached.has(key(tile)) ||
-        (gear.has('boomerang') && canShoot(place, tile, reached, BALANCING.items.boomerangRange))
-      );
-    };
+    const isPickedUp = (at: Point): boolean => isCollected(place, at, reached, gear);
     let keys =
       chests.filter(({ content, tiles }) => content.kind === 'key' && tiles.some(touches)).length +
       place.goods.filter(({ kind, position }) => kind === 'key' && isPickedUp(position)).length;
@@ -276,6 +269,20 @@ export function solve(
   return play(new Set(), new Set(brought));
 }
 
+/** Something loose is picked up on foot or with the boomerang. */
+export function isCollected(
+  place: Place,
+  at: Point,
+  reached: ReadonlySet<string>,
+  gear: ReadonlySet<GearKind>,
+): boolean {
+  const tile = tileOf(place, at);
+  return (
+    reached.has(key(tile)) ||
+    (gear.has('boomerang') && canShoot(place, tile, reached, BALANCING.items.boomerangRange))
+  );
+}
+
 /** The margin beside a door does not count: next to a blocked door the player only gets close to it. */
 function leadsThrough(trigger: Area, { x, y }: Point, tileSize: number): boolean {
   const half = tileSize / 2;
@@ -291,6 +298,8 @@ export interface Journey {
 interface Limits {
   /** Stays in its chest. */
   readonly ignored?: readonly GearKind[];
+  /** In the bag from the start. */
+  readonly brought?: Iterable<GearKind>;
   /** This place is never entered. */
   readonly sealed?: string;
 }
@@ -299,9 +308,9 @@ interface Limits {
 export function travel(
   places: Readonly<Partial<Record<string, Place>>>,
   start: { readonly place: string; readonly position: Point },
-  { ignored = [], sealed }: Limits = {},
+  { ignored = [], brought = [], sealed }: Limits = {},
 ): Journey {
-  const gear = new Set<GearKind>(['sword']);
+  const gear = new Set<GearKind>(['sword', ...brought]);
   const entries = new Map<string, Map<string, Tile>>();
   const reached = new Map<string, ReadonlySet<string>>();
   const solved = new Map<string, string>();

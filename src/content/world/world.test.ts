@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCING } from '../balancing';
 import { PEOPLE } from '../people';
-import { STAFFS } from '../../core/gear';
+import { isShield, STAFFS } from '../../core/gear';
 import { contains, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
 import { isCave } from '../tilesets';
@@ -10,7 +10,8 @@ import { CAVE_TERRAIN, CLIFF_FRAMES, OVERWORLD_TERRAIN } from '../tilesets/armm1
 import { DUNGEONS } from './dungeons';
 import { MAPS, OVERWORLD, PLACES, spotInScene, START } from './index';
 import { createOverworld } from './overworld';
-import { travel, type Journey } from './solver';
+import { promisesOf } from './promises';
+import { isCollected, travel, type Journey } from './solver';
 
 const places = Object.entries(PLACES).flatMap(([id, place]) => (place ? [{ id, place }] : []));
 const maps = Object.entries(MAPS).flatMap(([id, map]) => (map ? [{ id, map }] : []));
@@ -55,6 +56,18 @@ describe('Gear', () => {
       );
     expect(behind.filter((room) => isOpen(without, room))).toEqual([]);
     expect(behind.filter((room) => !isOpen(everything, room))).toEqual([]);
+  });
+
+  const promised = [...everything.gear].filter((kind) => kind !== 'sword' && !isShield(kind));
+  it.each(promised)('%s is promised before it is found', (gear) => {
+    const names = Object.fromEntries(maps.map(({ id, map }) => [id, map.scenes.map((scene) => scene.id)]));
+    const promises = promisesOf(PLACES, names, START, gear);
+    const home = places.find(({ place }) =>
+      place.chests.some(({ content }) => content.kind === 'gear' && content.gear === gear),
+    )?.id;
+    // Seen in two scenes at least, one of them somewhere else than where the gear lies.
+    expect(new Set(promises.map(({ scene }) => scene)).size).toBeGreaterThan(1);
+    expect(promises.filter(({ place }) => place !== home).length).toBeGreaterThan(0);
   });
 
   it('nobody squeezes past an obstacle to a door', () => {
@@ -160,7 +173,8 @@ describe('Maps', () => {
   );
 
   it.each(places)('$id: all coins are reachable', ({ id, place }) => {
-    const lost = place.coins.map((coin) => tileAt(place, coin)).filter((tile) => !isReached(id, tile));
+    const reached = everything.reached.get(id) ?? new Set<string>();
+    const lost = place.coins.filter((coin) => !isCollected(place, coin, reached, everything.gear));
     expect(lost).toEqual([]);
   });
 

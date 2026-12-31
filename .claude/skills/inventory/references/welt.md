@@ -16,8 +16,23 @@ Fest ist nur Heimat, dann Wüste. 3a und 3b gehen in beliebiger Reihenfolge.
 - **Ein Item je Sperre**, und die Etappe davor liefert es sicher. Stäbe bleiben Zugabe, sie öffnen kein Land.
 - **Aufgaben**: Wer um etwas bittet, bittet um etwas, das man schon erreichen kann.
 - **Rückweg**: Von jeder erreichbaren Kachel geht es zurück zum Start.
-- **Später lohnt sich**: Neue Items öffnen Nischen und Abkürzungen in bekannten Szenen.
+- **Später lohnt sich**: Neue Items öffnen Truhen, Nischen und Abkürzungen in bekannten Szenen. Das Kind hat sie vorher gesehen, siehe Vorgeschmack im Skill.
 
-Gebaut ist die erste Sperre: Der Bogen liegt in `crystal-cave`, der Hebel jenseits der Lagune öffnet den Weg zur Wüste. Bumerang und Schlüsselinsel fehlen noch. Mine und `frost-tunnel` stehen bis zu ihren Sperren offen. Deshalb kann man heute ohne Bogen in den `ice-temple` geraten und muss für den Hebel `ice-lake` noch einmal zurück.
+Gebaut sind die Sperren zur Wüste (Hebel, Schlüsselinsel) und zur Mine. Der `frost-tunnel` steht bis zum Hammer offen. Deshalb kann man heute ohne Bogen in den `ice-temple` geraten und muss für den Hebel `ice-lake` noch einmal zurück.
+
+## Vorgeschmack
+
+Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt der Rückweg.
+
+| Item | Versprechen in der Heimat | Weitere |
+| --- | --- | --- |
+| Bogen | Hebel im See, Gittertor am Fels in `mountain-lake` | Lagune in `beach-cave`, Truhen in `crystal-cave` |
+| Bumerang | Münzinseln neben dem Steg in `fishing-bay` und `river-meadows` | Schlüssel in `pearl-room` |
+| Bomben | Felsbrocken vor dem Stollen in `hills`, Truhe zwischen Bäumen in `north-forest` | Nische in `caravan-camp` |
+| Feuerstab | Dürrgestrüpp in `deep-forest` | Eiszapfen in `ice-peaks` |
+| Eisstab | keins | Inseltruhen in `oasis` und `frozen-lake` |
+| Erdstab | Tor am Turm mit Platte im Beet, `castle` | Beet in `lookout` |
+
+Neue Items ergänzen diese Tabelle, bevor ihre Truhe gesetzt wird.
 
 Jede neue Sperre kommt in die Tabelle im Test "opens a new land" (`world.test.ts`). Er spielt die Welt einmal ohne das Item durch und verlangt, dass die Räume dahinter zu bleiben.

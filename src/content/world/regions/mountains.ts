@@ -1,4 +1,4 @@
-import { castleWall, PROPS } from '../../tilesets/armm1998/props';
+import { castleWall, PROPS, soilBed } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, hedgeRing, rockGroup } from '../groups';
 
@@ -21,18 +21,22 @@ export const MOUNTAINS: readonly SceneContent[] = [
     clearings: [{ column: 16, row: 22, columns: 5, rows: 4 }],
     props: [
       ...at(PROPS.caveEntrance, [16, 6]),
-      ...rockGroup([19, 8], [12, 11]),
-      ...at(PROPS.boulder, [20, 11]),
+      ...rockGroup([12, 11]),
+      // Wedged between rock and cliff: a barred treasure. Only the bow reaches the lever on the island.
+      ...at(PROPS.boulder, [20, 8], [20, 11]),
       ...at(PROPS.stones, [14, 9]),
-      ...at(PROPS.lilies, [6, 14]),
-      ...at(PROPS.lily, [8, 16]),
-      ...at(PROPS.waterStone, [9, 14]),
+      ...at(PROPS.lilies, [6, 13]),
+      ...at(PROPS.lily, [6, 16]),
+      ...at(PROPS.waterStone, [10, 15]),
       ...flowerPatch([4, 19], [21, 14]),
       ...flowerField([22, 22]),
       ...at(PROPS.bush, [4, 12], [11, 17]),
       ...at(PROPS.trunk, [6, 19]),
     ],
     monsters: [{ kind: 'stoneling', tiles: [[21, 14], [24, 13], [23, 16]] }],
+    levers: { 'lake-lever': [8, 14] },
+    gates: [{ tiles: [[22, 9], [23, 9]], lock: ['lake-lever'] }],
+    chests: [{ at: [22, 8], content: { kind: 'coins', amount: 15 } }],
     coins: [[4, 13], [18, 24], [28, 18]],
   },
   {
@@ -101,7 +105,10 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...flowerField([24, 18]),
       ...flowerRow([8, 17], [26, 15]),
       ...at(PROPS.flowerPot, [14, 13], [19, 13]),
-      ...rockGroup([26, 11]),
+      // Between tower and cliff the king keeps a treasure. Something has to grow on the plate.
+      ...at(PROPS.boulder, [26, 6]),
+      ...at(PROPS.stone, [28, 7]),
+      ...at(soilBed(3, 2), [25, 12]),
       ...bushGroup([5, 21]),
       ...flowerPatch([10, 22], [2, 16]),
     ],
@@ -109,6 +116,9 @@ export const MOUNTAINS: readonly SceneContent[] = [
       { person: 'kuno', facing: 'down', column: 13, row: 14, stays: true },
       { person: 'udo', facing: 'down', column: 20, row: 14, stays: true },
     ],
-    coins: [[23, 19], [26, 20], [23, 20], [27, 8], [4, 18]],
+    plates: { 'castle-bed': [27, 13] },
+    gates: [{ tiles: [[26, 9], [27, 9], [28, 9]], lock: ['castle-bed'] }],
+    chests: [{ at: [27, 8], content: { kind: 'coins', amount: 20 } }],
+    coins: [[23, 19], [26, 20], [23, 20], [4, 18]],
   },
 ];

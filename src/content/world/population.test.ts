@@ -63,7 +63,8 @@ describe('Dungeons', () => {
     expect(needed).toEqual([]);
   });
 
-  it('bonus treasure outside takes a staff, and all staffs together reach all of it', () => {
+  it('treasure outside takes some gear, and all gear together reaches all of it', () => {
+    const everything = [...travel(PLACES, START).gear];
     const outside = places
       .filter(({ id }) => OUTSIDE.includes(id))
       .flatMap(({ id, place }) => {
@@ -73,7 +74,7 @@ describe('Dungeons', () => {
         const entry = tileOf(place, { x: x + width / 2 - 1, y: y + height + 1 });
         const chests = (gear: readonly GearKind[]): string[] =>
           solve(place, [entry], gear).flatMap(({ lost }) => lost.filter((name) => name.startsWith('Chest')));
-        return [{ id, without: chests([]).length, all: place.chests.length, withAll: chests(STAFFS) }];
+        return [{ id, without: chests([]).length, all: place.chests.length, withAll: chests(everything) }];
       });
     outside.forEach(({ without, all, withAll }) => {
       expect(all).toBeGreaterThan(0);

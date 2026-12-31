@@ -26,7 +26,7 @@ export const COAST: readonly SceneContent[] = [
       ...flowerRow([17, 6]),
       ...at(fence(4), [18, 2]),
       ...at(PROPS.waterRocks, [10, 20]),
-      ...at(PROPS.waterStone, [13, 22], [26, 21]),
+      ...at(PROPS.waterStone, [13, 22], [28, 20]),
       ...at(PROPS.waterPebbles, [12, 20], [27, 22]),
       ...at(PROPS.stone, [6, 15]),
       ...at(PROPS.bush, [22, 8], [25, 9]),
@@ -39,7 +39,8 @@ export const COAST: readonly SceneContent[] = [
     figures: [{ person: 'ole', facing: 'down', column: 18, row: 14 }],
     monsters: [{ kind: 'crab', tiles: [[6, 13], [8, 15], [10, 13]] }],
     goods: [{ kind: 'shell', tiles: [[24, 11], [12, 15]] }],
-    coins: [[20, 21], [5, 12], [30, 12], [26, 16]],
+    // In sight of the pier, out of reach until something fetches them.
+    coins: [[24, 21], [25, 21], [24, 22], [25, 22], [20, 21], [5, 12], [30, 12], [26, 16]],
   },
   {
     // The river reaches the sea. Landmark: the wide mouth, which can only be crossed further up.
