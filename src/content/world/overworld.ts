@@ -30,6 +30,8 @@ function raiseMountains(terrain: Terrain): void {
   // Northern ridge with an irregular edge. The gaps at 16 and 41 hold cave entrances.
   terrain.raise({ column: 0, row: 0, columns: 12, rows: 9 });
   terrain.raise({ column: 12, row: 0, columns: 11, rows: 6 });
+  // Together with the next one it frames the barred niche by the lake.
+  terrain.raise({ column: 19, row: 6, columns: 3, rows: 2 });
   terrain.raise({ column: 23, row: 0, columns: 13, rows: 9 });
   terrain.raise({ column: 36, row: 0, columns: 11, rows: 7 });
   terrain.raise({ column: 47, row: 0, columns: 8, rows: 6 });

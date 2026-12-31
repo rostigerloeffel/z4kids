@@ -7,6 +7,7 @@ import bubbleUrl from './bubble.png';
 import cavernUrl from './cavern.png';
 import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
+import gatesUrl from './gates.png';
 import gearUrl from './gear.png';
 import goodsUrl from './goods.png';
 import grottoUrl from './grotto.png';
@@ -72,6 +73,8 @@ export const SHEETS = {
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
   /** Weapons, gates, block, lamps, HUD. 16 columns. */
   items: { key: 'items', url: itemsUrl, frameWidth: 16, frameHeight: 16 },
+  /** Barred gates, two tiles high, see `gateFrame`. */
+  gates: { key: 'gates', url: gatesUrl, frameWidth: 16, frameHeight: 32 },
   /** Icons of the other gear and what flies or lies around of it. 16 columns. */
   gear: { key: 'gear', url: gearUrl, frameWidth: 16, frameHeight: 16 },
   /** The hero swinging the weapons of `SWING_ROWS`. 16 columns, see `swingFrames`. */
@@ -220,11 +223,19 @@ export const MAGIC_FRAMES = {
   bound: { ice: 35, earth: 36, stun: 40 },
 } as const;
 
+/**
+ * Frame from `gates` for one of the tiles of a gate, given from left to right or from top to bottom.
+ * The ends carry the posts.
+ */
+export function gateFrame(index: number, count: number, isUpright: boolean): number {
+  const part = index === 0 ? 0 : index === count - 1 ? 2 : 1;
+  return part + (isUpright ? 3 : 0);
+}
+
 /** Frames from `items`. Arrow and bow point to the right. */
 export const ITEM_FRAMES = {
   arrow: 0,
   bow: 1,
-  gate: 2,
   keyDoor: 3,
   block: 4,
   lampOff: 5,

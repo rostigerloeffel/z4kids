@@ -22,8 +22,8 @@ export const MOUNTAINS: readonly SceneContent[] = [
     props: [
       ...at(PROPS.caveEntrance, [16, 6]),
       ...rockGroup([12, 11]),
-      // Wedged between rock and cliff: a barred treasure. Only the bow reaches the lever on the island.
-      ...at(PROPS.boulder, [20, 8], [20, 11]),
+      // In a niche of the cliff: a barred treasure. Only the bow reaches the lever on the island.
+      ...at(PROPS.boulder, [20, 11]),
       ...at(PROPS.stones, [14, 9]),
       ...at(PROPS.lilies, [6, 13]),
       ...at(PROPS.lily, [6, 16]),

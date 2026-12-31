@@ -6,7 +6,7 @@ import { CRYSTAL_FRAMES, GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../con
 import { chestTiles, type Place, type Point, type Treasure } from '../../core/place';
 import { isGateOpen, isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
-import { addCrystal, addItem, play } from './sprites';
+import { addCrystal, addGate, addItem, play } from './sprites';
 
 const LAMP_SPACING = 12;
 const LAMP_OFFSET = 14;
@@ -51,9 +51,9 @@ export class PuzzleView {
       });
     });
     this.gates = place.gates.map(({ tiles, opens }) =>
-      tiles.map((tile) =>
-        addItem(scene, tile, opens.by === 'key' ? 'keyDoor' : 'gate').setDepth(tile.y + half),
-      ),
+      opens.by === 'key'
+        ? tiles.map((tile) => addItem(scene, tile, 'keyDoor').setDepth(tile.y + half))
+        : addGate(scene, tiles, place.tileSize),
     );
     this.lamps = place.gates.flatMap(({ tiles, opens }) => {
       if (opens.by !== 'switches' || opens.switches.length < 2) return [];

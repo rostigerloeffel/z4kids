@@ -34,7 +34,7 @@ const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
@@ -176,7 +176,12 @@ const items = [
     ]),
     ...map.blocks.map((tile) => [tile, SHEETS.items, ITEM_FRAMES.block, 1]),
     ...map.gates.flatMap(({ tiles, lock }) =>
-      tiles.map((tile) => [tile, SHEETS.items, ITEM_FRAMES[lock === 'key' ? 'keyDoor' : 'gate'], 1]),
+      tiles.flatMap(([column, row], index) => {
+        if (lock === 'key') return [[[column, row], SHEETS.items, ITEM_FRAMES.keyDoor, 1]];
+        const isUpright = tiles.length > 1 && tiles.every(([other]) => other === tiles[0][0]);
+        // Two tiles high: drawn from the tile above, sorted by the lower one.
+        return [[[column, row - 1], SHEETS.gates, gateFrame(index, tiles.length, isUpright), 1]];
+      }),
     ),
   ].map(([[column, row], sheet, frame, height]) => ({
     depth: height * (row + 1) * TILE,

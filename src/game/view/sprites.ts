@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { CRYSTAL_FRAMES, ITEM_FRAMES } from '../../content/tilesets/z4kids';
+import { CRYSTAL_FRAMES, ITEM_FRAMES, gateFrame } from '../../content/tilesets/z4kids';
 import type { Point } from '../../core/place';
 
 const EFFECT_FPS = 12;
@@ -55,11 +55,26 @@ export function addCrystal(scene: Phaser.Scene, { x, y }: Point, tileSize: numbe
   return scene.add.image(x, y - tileSize / 2, SHEETS.posts.key, CRYSTAL_FRAMES[0]);
 }
 
+/** Bars between two posts, two tiles high like a crystal. */
+export function addGate(scene: Phaser.Scene, tiles: readonly Point[], tileSize: number): Phaser.GameObjects.Image[] {
+  const isUpright = tiles.length > 1 && tiles.every(({ x }) => x === tiles[0]?.x);
+  return tiles.map(({ x, y }, index) =>
+    scene.add
+      .image(x, y - tileSize / 2, SHEETS.gates.key, gateFrame(index, tiles.length, isUpright))
+      .setDepth(y + tileSize / 2),
+  );
+}
+
 /** Glow, light and core, from the outside to the inside. */
 const RAY_PARTS = [
   { width: 8, color: 0xffd860, alpha: 0.25 },
   { width: 4, color: 0xfff096, alpha: 0.55 },
   { width: 2, color: 0xfffce1, alpha: 0.9 },
+] as const;
+/** Bright spot across the end, so that the light visibly hits something. */
+const SPOT_PARTS = [
+  { length: 4, width: 12, color: 0xffd860, alpha: 0.35 },
+  { length: 2, width: 8, color: 0xfffce1, alpha: 0.8 },
 ] as const;
 /** On the ground, below everybody. */
 const RAY_DEPTH = 0.5;
@@ -71,18 +86,12 @@ export function addRay(scene: Phaser.Scene): Phaser.GameObjects.Rectangle[] {
 }
 
 /** Lays the parts of a ray between two points of a row or column. */
-/** Bright spot across the end, so that the light visibly hits something. */
-const SPOT_PARTS = [
-  { length: 4, width: 12, color: 0xffd860, alpha: 0.35 },
-  { length: 2, width: 8, color: 0xfffce1, alpha: 0.8 },
-] as const;
 export function showRay(
   parts: readonly Phaser.GameObjects.Rectangle[],
   ray: { readonly from: Point; readonly to: Point } | undefined,
 ): void {
   parts.forEach((part, index) => {
     part.setVisible(ray !== undefined);
-    const width = RAY_PARTS[index]?.width ?? 1;
     if (!ray) return;
     const { to } = ray;
     const isLevel = Math.abs(to.x - ray.from.x) > Math.abs(to.y - ray.from.y);

@@ -81,8 +81,8 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 | Wasser ohne Brücke | `~`, dahinter eine gepflasterte Insel | Der Eisstab legt Schollen, die nach 7 Sekunden tauen. Kurz vorher blinken sie, ein neuer Strahl macht sie wieder fest. Breite höchstens so, dass ein Kind ohne Eile hinüberkommt. Wer einbricht, steht unverletzt wieder am Ufer. Zwei Kacheln am Raumrand bleiben Wasser |
 | Dunkler Raum | `isDark`, dazu `footbridges: [{ column, row, columns, rows }]` über `x` | Nur die Laterne zeigt die Stege, ohne sie fällt man. Ohne Monster bauen |
 | Ringpfosten | `posts: [[x, y], …]` | Der Haken reicht 6 Kacheln und zieht auf die Kachel davor, dort muss Boden sein. Je Kluft zwei Pfosten in derselben Reihe oder Spalte, sonst fehlt der Rückweg |
-| Lichtkristall | `beams: [{ at, direction }]` als Quelle, `crystals: { name: [x, y] }` als Ziel | Nur der Spiegelschild lenkt den Strahl um. Das Ziel steht in gerader Linie über oder unter dem Strahl, dazwischen Boden, Wasser oder Abgrund. Der Strahl selbst trifft es nie |
-| Tor im Raum | `gates: [{ tiles, lock: ['name'] }]` | für Nischen ohne eigenen Raum, etwa `sand-vault` |
+| Lichtkristall | `beams: [{ at, direction }]` als Quelle, `crystals: { name: [x, y] }` als Ziel | Nur der Spiegelschild lenkt den Strahl um. Das Ziel steht in gerader Linie über oder unter dem Strahl, dazwischen Boden, Wasser oder Abgrund. Der Strahl selbst trifft es nie. Er endet an etwas Sichtbarem, an Wand, Fels oder Statue, nie vor einer Podestkante |
+| Tor im Raum | `gates: [{ tiles, lock: ['name'] }]` | für Nischen ohne eigenen Raum, etwa `sand-vault`. Beide Pfosten stehen direkt an Wand, Klippe oder Mauer. Ein Gitter zwischen losen Felsen wirkt vergessen |
 | Item | Truhe mit `gear('fire')` | belegt zwei Kacheln: `at` und die rechts daneben |
 | Fallkammer | `below` im Raum darüber | Rückweg als Verbindung mit `from` in der Kammer, offen oder mit Kampftor |
 
