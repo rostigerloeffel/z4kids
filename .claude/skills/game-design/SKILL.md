@@ -25,13 +25,13 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 - Text ist deutsch, höchstens zwei Zeilen mit kurzen, bekannten Wörtern. Er bleibt stehen, bis das Kind weiterdrückt.
 - Worum es in einer Aufgabe geht, steht als Bild im Text (`{goal}`, `{reward}`), nie nur als Wort. Wer etwas sucht, zeigt es schon von Weitem in der Sprechblase. Bewohner, Texte und Aufgaben: `content/people.ts`.
 - Jeder Bewohner hat eine eigene Art zu reden und etwas, das ihn beschäftigt. Keine austauschbaren Begrüßungen. Wer angesprochen werden kann, bleibt stehen und schaut das Kind an.
-- HUD: Herzen, Münzen, Schlüssel und der ausgerüstete Stab, am Rand, mit Symbolen. Mehr nicht. Tastenhinweise verschwinden nach der ersten Benutzung.
+- HUD: Herzen, Münzen, Schlüssel, darunter Waffe, Schild und Item, am Rand, mit Symbolen. Mehr nicht, auch keine Zähler. Was am Telefon schon auf einem Knopf steht, fehlt im HUD. Tastenhinweise verschwinden nach der ersten Benutzung.
 - Gleiches sieht gleich aus und verhält sich gleich. Neues wird zuerst gefahrlos gezeigt, dann geübt, dann kombiniert.
 
 ## Steuerung und Schwierigkeit
 
 - Alles geht mit Tastatur und mit den Knöpfen auf dem Touchscreen. Hinweise im Bild zeigen die Taste, die das Kind gerade vor sich hat (`talkKeyFrame`).
-- Laufen, Schwert und Bogen. Der Stab kommt erst mit dem ersten Fund dazu, das Tauschen mit dem zweiten, so lernt das Kind eine Taste nach der anderen. Weitere Tasten gibt es nicht, neue Gegenstände teilen sich die des Stabs. Keine Kombinationen, kein schnelles Hämmern, kein langes Halten.
+- Laufen und vier Aktionen: Waffe, Item, Tauschen, Inventar. Jede erscheint erst, wenn sie etwas bewirkt, so lernt das Kind eine Taste nach der anderen. Weitere Tasten gibt es nicht, neue Gegenstände teilen sich die vorhandenen (Skill `inventory`). Keine Kombinationen, kein schnelles Hämmern, kein langes Halten.
 - Trefferflächen sind großzügig: beim Angriff größer als das Bild, bei der Figur kleiner.
 - Gegner kündigen Angriffe sichtbar an. Nach einem Treffer ist die Figur kurz unverwundbar.
 - Scheitern kostet wenig: Neustart am Eingang des Raums, Gesammeltes und gelöste Rätsel bleiben. Kein Game over, kein Zeitdruck, keine Sackgassen.
@@ -44,7 +44,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 ## Kindgerecht
 
-- Besiegte Gegner verpuffen, schlafen ein oder laufen weg. Kein Blut, keine Leichen. Schädel und Knochen aus dem Tileset bleiben ungenutzt.
+- Besiegte Gegner verpuffen, schlafen ein oder laufen weg. Kein Blut, keine Leichen. Schädel und Knochen aus dem Tileset bleiben ungenutzt, nichts erinnert an Tote. Einzige Ausnahme ist der Klapperer, ein tollpatschiges Gerippe mit Topfhelm und ohne Totenschädel.
 - Spannung ja, Schreck nein: keine plötzlichen lauten Töne, dunkle Räume bleiben überschaubar.
 - Höchstens drei Lichtblitze pro Sekunde, nie bildfüllend.
 - Keine Werbung, Käufe, Datenabfragen, Links nach außen oder Belohnungen fürs tägliche Wiederkommen.

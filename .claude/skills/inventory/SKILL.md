@@ -34,6 +34,21 @@ Stand: Schwert, Bogen und drei Zauberstäbe sind im Spiel. Alles Übrige ist bes
 - **Ohne Lesen**: Getragenes erkennt man an Rahmen und Form, nicht nur an der Farbe. Namen ergänzen nur.
 - Tastatur und Touch können dasselbe. Was mit dem Finger ein Tipp ist, ist mit Pfeiltasten ein Schritt und eine Bestätigung.
 
+## Tasten, Schnellwahl, Bildschirm
+
+| Aktion | Tastatur | Touch | Erscheint |
+| --- | --- | --- | --- |
+| Waffe, reden, heben | Leertaste | großer Knopf unten | von Anfang an |
+| Item benutzen | X | großer Knopf darüber | mit dem ersten Item |
+| Tauschen | V | kleiner Knopf | mit dem zweiten Item |
+| Inventar | Eingabe | Rucksack | mit dem ersten Fund |
+
+- **Tauschen** wechselt zwischen den zwei zuletzt benutzten Items. Der Knopf zeigt, was man bekommt. Reihum blättern gibt es nicht.
+- **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.
+- **Inventar**: 4 Waffen, 3 Schilde, 8 Items auf festen Plätzen. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
+- **Zustände**: getragen = eingedrückte Taste mit goldenem Rahmen und Häkchen, vorhanden = weiße Taste, fehlend = flache Mulde. Der ruhende Schild ist abgedunkelt. Ein Tipp darauf gibt ihn und die letzte einhändige Waffe zurück.
+- Am Telefon hat das Inventar den Maßstab der Knöpfe (`menuZoom`), nicht den des HUD.
+
 ## Neues Item
 
 1. **Zwei Wirkungen**: eine auf die Welt, eine auf Monster. Fehlt eine, ist es kein Item, sondern ein Schlüssel.
@@ -50,5 +65,7 @@ Stand: Schwert, Bogen und drei Zauberstäbe sind im Spiel. Alles Übrige ist bes
 - Vorteile sieht man: Ein Monster, gegen das der Hammer hilft, reagiert deutlich anders auf ihn.
 
 ## Bei Bedarf lesen
+
+Reihenfolge der Funde, Sperren zwischen den Ländern: [references/welt.md](references/welt.md)
 
 Wirkung, Gegenstücke und offene Punkte aller Items: [references/items.md](references/items.md)

@@ -27,25 +27,29 @@
 | Feuerstab | verbrennt Dürres, schmilzt Eiszapfen, zündet Schalen | Schaden mit Explosion | im Spiel |
 | Eisstab | macht Wasser begehbar | friert ein | im Spiel |
 | Erdstab | lässt auf Erde Büsche wachsen | Ranken halten fest | im Spiel |
-| Bomben | sprengen rissige Wände und Felsbrocken | Schaden im Umkreis | Vorschlag |
-| Enterhaken | zieht zu Pfosten über Abgründe, holt Dinge heran | zieht kleine heran, betäubt große | Vorschlag |
-| Bumerang | holt Münzen und Schlüssel, trifft mehrere Schalter in einem Wurf | betäubt kurz | Vorschlag |
-| Laterne | erhellt dunkle Räume, zeigt verborgene Zeichen | lichtscheue fliehen | Vorschlag |
-
-Bomben, Enterhaken, Bumerang und Laterne sind als Items beschlossen, nur ihre Wirkung ist Vorschlag.
+| Bomben | sprengen rissige Wände und Felsbrocken. Unbegrenzt, es liegt immer nur eine | Schaden im Umkreis, der Held wird nur weggeschoben | beschlossen |
+| Enterhaken | zieht zu Ringpfosten über Abgrund und Wasser | zieht kleine heran, betäubt große | beschlossen |
+| Bumerang | holt über Lücken heran, was lose liegt, auch Schlüssel. Bewegt keine Hebel | betäubt kurz | beschlossen |
+| Laterne | erhellt dunkle Räume, solange sie gewählt ist | lichtscheue fliehen | beschlossen |
 
 ## Abgrenzung
 
 Diese Paare kommen sich nahe. Jedes Hindernis gehört genau einem Item, sonst wird das andere überflüssig:
 
 - **Bombe, Hammer, Axt, Feuer** räumen alle etwas weg: Stein, Pflock, Holz, Dürres.
-- **Bogen und Bumerang** treffen aus der Ferne: weit und geradeaus, oder nah, mehrfach und zurück.
+- **Bogen und Bumerang** reichen über Lücken: Der Bogen bewegt Hebel, der Bumerang holt Loses.
 - **Eisstab und Enterhaken** überwinden Lücken: Wasser, oder Abgrund mit Pfosten.
 - **Laterne und Feuerstab** haben beide Feuer: Die Laterne zeigt, der Stab entzündet.
+
+## Klapperer
+
+Das Skelett ist eine Spielzeugfigur: runder Kopf mit Knopfaugen, zu großer Topfhelm, wenige dicke Stäbe als Körper, klappert wie ein Xylophon. Nach einem Treffer fällt er zusammen und setzt sich nach 2 Sekunden wieder zusammen. Der Hammer besiegt ihn mit einem Schlag.
+
+## Holzschild
+
+Ohne Schild lässt jedes Monster mit einem Drittel Wahrscheinlichkeit einen fallen, das dritte sicher. Er verbrennt nur an Monstern mit sichtbarer Flamme, hält diesen Treffer noch ab und kommt danach beim zweiten Monster sicher nach. Wer einen besseren Schild hat, bekommt keinen mehr.
 
 ## Offen
 
 - Fundort des Bogens. Bis dahin startet der Held mit ihm. Heutige Rätsel, die ihn verlangen, brauchen vorher einen Weg zum Bogen.
-- Skelette. Der Skill `game-design` schließt Schädel und Knochen aus. Vor dem Bau eine kindgerechte Gestalt festlegen und die Regel anpassen.
-- Aufbau des Inventars, Tastenbelegung und Schnellwahl. Das Konzept dazu ist in Arbeit.
 - Speichern. Mit mehr Funden wird es nötig, bisher beginnt jedes Laden von vorn.
