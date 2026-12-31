@@ -36,7 +36,7 @@ export function textOf(id: PersonId, part: Talk['part']): string {
 }
 
 /** Replaces placeholders with pictures and wraps between words. */
-export function layoutText(text: string, id: PersonId): PlacedGlyph[] {
+export function layoutText(text: string, id?: PersonId): PlacedGlyph[] {
   const placed: PlacedGlyph[] = [];
   let [x, line] = [0, 0];
   for (const word of text.split(' ')) {
@@ -55,7 +55,7 @@ export function layoutText(text: string, id: PersonId): PlacedGlyph[] {
   return placed;
 }
 
-function glyphsOf(word: string, id: PersonId): Glyph[] {
+function glyphsOf(word: string, id: PersonId | undefined): Glyph[] {
   return word.split(/(\{\w+\})/).flatMap((part) => {
     const name = /^\{(\w+)\}$/.exec(part)?.[1];
     return name === undefined ? Array.from(part, letter) : pictures(name, id);
@@ -68,8 +68,8 @@ function letter(char: string): Glyph {
   return { sheet: 'letters', frame, width: Number(LETTER_WIDTHS[frame]) };
 }
 
-function pictures(name: string, id: PersonId): Glyph[] {
-  const { quest } = personOf(id);
+function pictures(name: string, id: PersonId | undefined): Glyph[] {
+  const quest = id && personOf(id).quest;
   if (quest && name === 'goal') {
     return Array.from({ length: quest.amount }, (_, wish) => ({ ...goods(quest.kind), wish }));
   }

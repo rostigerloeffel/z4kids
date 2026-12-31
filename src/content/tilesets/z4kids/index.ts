@@ -216,6 +216,10 @@ export const MAGIC_FRAMES = {
   /** For the HUD and the chest. */
   staff: { fire: 0, ice: 1, earth: 2 },
   swapKey: 7,
+  /** The companion of the hero, wings up and down. */
+  guide: [42, 43],
+  /** The crystal in the castle as a goal. */
+  crystal: 44,
   /** Bowl of a torch that does not burn. The burning one is `PROPS.brazier`. */
   coldBowl: 8,
   spell: { fire: [16, 17], ice: [22, 23], earth: [27, 28] },

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BALANCING, SCREEN } from './content/balancing';
+import { storyIn } from './content/story';
 import { MAPS, PLACES, spotInScene, START } from './content/world';
 import { BootScene } from './game/scenes/BootScene';
 import { GameScene } from './game/scenes/GameScene';
@@ -17,6 +18,8 @@ if (saves && options.has('new')) {
   window.history.replaceState(null, '', window.location.pathname);
 }
 
+const config = { ...BALANCING, places: PLACES, start: requested ?? START, story: storyIn(PLACES) };
+
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -29,5 +32,5 @@ new Phaser.Game({
     mode: Phaser.Scale.NONE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [new BootScene(), new GameScene({ ...BALANCING, places: PLACES, start: requested ?? START }, MAPS, saves), new OverlayScene(SCENE_KEYS.overlay), new OverlayScene(SCENE_KEYS.menu)],
+  scene: [new BootScene(), new GameScene(config, MAPS, saves), new OverlayScene(SCENE_KEYS.overlay), new OverlayScene(SCENE_KEYS.menu)],
 });

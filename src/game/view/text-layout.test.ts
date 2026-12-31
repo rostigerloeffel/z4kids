@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PEOPLE, personOf, type PersonId } from '../../content/people';
+import { STORY_LINES } from '../../content/story';
 import { layoutText, MAX_LINES, TEXT_WIDTH, textOf } from './text-layout';
 
 const ids = Object.keys(PEOPLE) as PersonId[];
@@ -10,6 +11,14 @@ const texts = ids.flatMap((id) =>
     glyphs: layoutText(textOf(id, part), id),
   })),
 );
+
+describe('Texts of the companion', () => {
+  it.each(Object.entries(STORY_LINES))('%s: fits into the panel', (_, text) => {
+    const glyphs = layoutText(text);
+    expect(Math.max(...glyphs.map(({ line }) => line))).toBeLessThan(MAX_LINES);
+    expect(Math.max(...glyphs.map(({ x, width }) => x + width))).toBeLessThanOrEqual(TEXT_WIDTH);
+  });
+});
 
 describe('Villager texts', () => {
   it.each(texts)('$id, $part: fits into the panel', ({ glyphs }) => {

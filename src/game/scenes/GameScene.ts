@@ -17,6 +17,7 @@ import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
 import { DialogView } from '../view/DialogView';
+import { GuideView } from '../view/GuideView';
 import { HudView } from '../view/HudView';
 import { InventoryView } from '../view/InventoryView';
 import { CameraView } from '../view/CameraView';
@@ -49,6 +50,7 @@ export class GameScene extends Phaser.Scene {
   private hudView!: HudView;
   private inventoryView!: InventoryView;
   private dialogView!: DialogView;
+  private guideView!: GuideView;
   private sounds!: SoundPlayer;
   private music!: MusicPlayer;
 
@@ -70,6 +72,7 @@ export class GameScene extends Phaser.Scene {
     this.controls = new Controls(this);
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, this.config);
+    this.guideView = new GuideView(this, this.config);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.frame = undefined;
     this.screenView = new ScreenView(this, places);
@@ -136,6 +139,7 @@ export class GameScene extends Phaser.Scene {
     this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress());
     this.worldView.renderPot(this.current, this.playerView.sprite);
     this.worldView.renderLight(this.current, this.playerView.sprite);
+    this.guideView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.cameraView.render(this.current, this.playerView.sprite);
     this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
   }
