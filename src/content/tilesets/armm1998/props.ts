@@ -16,6 +16,8 @@ export interface Prop {
   readonly flat?: boolean;
   /** Marks the tiles on which bushes can grow, one character per column in each row: `#`. */
   readonly soil?: readonly string[];
+  /** Stands on something, e.g. a plate on a table: how many rows further down that one ends. */
+  readonly lift?: number;
   /** Frame distance between the pictures of an animation. */
   readonly animation?: readonly number[];
 }
@@ -32,6 +34,8 @@ type BlockSheet = keyof typeof COLUMNS;
 
 /** Lower edge of what a row of the object belongs to, in rows of the map. Flat things lie at 0. */
 export function baseOf({ prop, row }: PlacedProp, offset: number): number {
+  // A bit in front of what carries it.
+  if (prop.lift !== undefined) return row + prop.frames.length + prop.lift + 0.01;
   if (prop.flat ?? !prop.footprint) return 0;
   return row + (prop.isOpen ? offset + 1 : prop.frames.length);
 }
@@ -301,12 +305,30 @@ export const PROPS = {
   shelf: block('interior', 480, 3, 3, 0),
   counter: block('interior', 290, 3, 3, 0),
   fireplace: block('interior', 412, 2, 3, 0),
+  /** The same with a fire in it. */
+  warmFireplace: {
+    ...block('interior', 412, 2, 3, 0),
+    frames: [[412, 413], [452, 453], [490, 491]],
+  },
   plant: block('interior', 488, 1, 2, 1),
   flowerVase: block('interior', 411, 1, 1, 0),
   leafPot: block('interior', 451, 1, 1, 0),
   window: block('interior', 169, 2, 2),
   picture: block('interior', 9, 1, 2),
   landscape: block('interior', 12, 2, 1),
+  nightSky: block('interior', 14, 2, 1),
+  portrait: block('interior', 402, 1, 2),
+  seaChart: block('interior', 404, 1, 2),
+  // For tables and counters, see `lift`.
+  jugs: block('interior', 250, 1, 1),
+  plate: block('interior', 252, 1, 1),
+  meal: block('interior', 254, 1, 1),
+  plates: block('interior', 328, 1, 1),
+  cups: block('interior', 329, 1, 1),
+  openBook: block('interior', 373, 1, 1),
+  glasses: block('interior', 410, 1, 1),
+  candlestick: block('interior', 449, 1, 1),
+  blueFlower: block('interior', 489, 1, 1),
 } as const satisfies Record<string, Prop>;
 
 /** Bed of soil with a frayed edge of one tile all around. `columns` and `rows` count without the edge. */

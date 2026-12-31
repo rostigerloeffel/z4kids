@@ -54,6 +54,12 @@ Erst aufschreiben, dann platzieren:
 
 Ein **Platz** lebt von Menschen, nicht von brauner Fläche: Pflaster um den Brunnen, eingezäunte Beete, Bänke, vier oder mehr Leute, die umhergehen.
 
+### Häuser von innen
+
+- **Klein**: 8 bis 10 Kacheln breit, 8 bis 9 hoch, nur Läden breiter (`size` in `house`). Leerer Boden sieht aus, als wohne dort niemand.
+- **Bewohnt**: Auf jedem Tisch liegt etwas (`laid`), im Kamin brennt Feuer, an der Wand hängen Bilder. Was dort steht, erzählt, wer hier lebt und was die Leute gerade tun.
+- Frei bleiben der Weg von der Tür zu Truhe und Bewohner und die Kacheln vor der Tür.
+
 ## 4. Dekoration
 
 - **Gruppen** aus 3 bis 5 Teilen mit einer Hauptsache und kleinen Begleitern, dazwischen ruhige Fläche. Gleichmäßig Verstreutes wirkt wie Rauschen.

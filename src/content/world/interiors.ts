@@ -1,103 +1,129 @@
-import { PROPS } from '../tilesets/armm1998/props';
+import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import { CASTLE_TERRAIN, HOUSE_TERRAIN } from '../tilesets/armm1998/terrain';
-import { at } from './assemble';
+import { at, type PlacedProp } from './assemble';
 import { build, cave, type Interior, type RoomContent } from './rooms';
+import type { Tile } from './terrain';
 
-/** A house fills exactly one screen. */
-function house({ id, ...content }: RoomContent & { readonly id: string }): Interior {
+/**
+ * A house with one room around the door in columns 7 and 8. `size` counts the two rows of wall, which
+ * are rows 2 and 3. As small as its people need it: an empty floor looks like nobody lives there.
+ */
+function house({ id, size, ...content }: RoomContent & { readonly id: string; readonly size: readonly [number, number] }): Interior {
+  const [columns, rows] = size;
   return build({
     rules: HOUSE_TERRAIN,
     size: [16, 14],
-    rooms: [{ column: 2, row: 1, columns: 12, rows: 11 }],
-    exits: [{ column: 7, row: 12, columns: 2 }],
+    rooms: [{ column: 8 - columns / 2, row: 2, columns, rows }],
+    exits: [{ column: 7, row: 2 + rows, columns: 2 }],
     scenes: [{ ...content, id, area: { column: 0, row: 0, columns: 16, rows: 14 } }],
   });
+}
+
+/** Table or counter with things on it, their tiles count from its corner. */
+function laid(
+  table: Prop,
+  [column, row]: Tile,
+  things: readonly (readonly [thing: Prop, column: number, row: number])[],
+): PlacedProp[] {
+  return [
+    { prop: table, column, row },
+    ...things.map(([thing, right, down]) => ({
+      prop: { sheet: thing.sheet, frames: thing.frames, lift: table.frames.length - 1 - down },
+      column: column + right,
+      row: row + down,
+    })),
+  ];
 }
 
 export const INTERIORS = {
   // Home: bed, fireplace and a laid table.
   home: house({
     id: 'home',
+    size: [10, 9],
     props: [
-      ...at(PROPS.window, [5, 1]),
-      ...at(PROPS.picture, [3, 1]),
-      ...at(PROPS.fireplace, [8, 1]),
-      ...at(PROPS.bookshelf, [11, 2]),
-      ...at(PROPS.bedYellow, [2, 3]),
-      ...at(PROPS.leafPot, [3, 3]),
-      ...at(PROPS.rug, [7, 5]),
-      ...at(PROPS.laidTable, [11, 6]),
-      ...at(PROPS.chairWest, [10, 6]),
-      ...at(PROPS.plant, [2, 10]),
-      ...at(PROPS.pot, [11, 11], [12, 11]),
+      ...at(PROPS.picture, [4, 2]),
+      ...at(PROPS.window, [5, 2]),
+      ...at(PROPS.warmFireplace, [8, 2]),
+      ...at(PROPS.bookshelf, [10, 3]),
+      ...at(PROPS.bedYellow, [3, 4]),
+      ...at(PROPS.leafPot, [4, 4]),
+      ...at(PROPS.rug, [5, 6]),
+      ...laid(PROPS.laidTable, [10, 6], [[PROPS.meal, 0, 1], [PROPS.jugs, 1, 0], [PROPS.plate, 2, 1]]),
+      ...at(PROPS.chairWest, [9, 6]),
+      ...at(PROPS.plant, [3, 9]),
+      ...at(PROPS.pot, [11, 10], [12, 10]),
     ],
-    coins: [[13, 10]],
   }),
   // Shop: counter in front, shelves on the wall, supplies in the corner.
   shop: house({
     id: 'shop',
+    size: [12, 9],
     props: [
-      ...at(PROPS.shelf, [2, 1], [5, 1]),
-      ...at(PROPS.cupboard, [11, 1]),
-      ...at(PROPS.window, [8, 1]),
-      ...at(PROPS.counter, [3, 6], [6, 6]),
+      ...at(PROPS.shelf, [2, 2], [5, 2]),
+      ...at(PROPS.window, [8, 2]),
+      ...at(PROPS.portrait, [10, 2]),
+      ...at(PROPS.cupboard, [11, 2]),
+      ...laid(PROPS.counter, [3, 6], [[PROPS.plates, 0, 0], [PROPS.cups, 1, 0], [PROPS.blueFlower, 2, 0]]),
+      ...laid(PROPS.counter, [6, 6], [[PROPS.glasses, 0, 0], [PROPS.openBook, 2, 0]]),
       ...at(PROPS.barrels, [12, 5]),
       ...at(PROPS.crates, [12, 8]),
-      ...at(PROPS.sack, [11, 9]),
-      ...at(PROPS.pot, [12, 11], [13, 11]),
-      ...at(PROPS.leafPot, [2, 11]),
+      ...at(PROPS.sack, [11, 9], [11, 10]),
+      ...at(PROPS.pot, [12, 10], [13, 10]),
+      ...at(PROPS.leafPot, [2, 10]),
     ],
     figures: [{ person: 'frieda', facing: 'down', column: 9, row: 7 }],
-    coins: [[11, 11]],
   }),
   // House of the elder: books, plants and pictures.
   elder: house({
     id: 'elder',
+    size: [10, 9],
     props: [
-      ...at(PROPS.bookshelf, [2, 2], [5, 2]),
-      ...at(PROPS.landscape, [9, 1]),
-      ...at(PROPS.bedPurple, [13, 3]),
-      ...at(PROPS.leafPot, [12, 3]),
-      ...at(PROPS.table, [3, 6]),
+      ...at(PROPS.bookshelf, [3, 3], [6, 3]),
+      ...at(PROPS.landscape, [9, 2]),
+      ...at(PROPS.seaChart, [11, 2]),
+      ...at(PROPS.bedPurple, [12, 4]),
+      ...at(PROPS.leafPot, [11, 4]),
+      ...laid(PROPS.table, [3, 6], [[PROPS.openBook, 1, 1], [PROPS.candlestick, 0, 0], [PROPS.cups, 2, 0]]),
       ...at(PROPS.chairEast, [6, 6]),
-      ...at(PROPS.rug, [9, 7]),
-      ...at(PROPS.plant, [2, 10], [13, 10]),
-      ...at(PROPS.pot, [11, 11], [12, 11]),
+      ...at(PROPS.rug, [8, 6]),
+      ...at(PROPS.plant, [3, 9], [12, 9]),
+      ...at(PROPS.pot, [11, 10]),
     ],
     figures: [{ person: 'alwin', facing: 'down', column: 8, row: 5 }],
-    coins: [[2, 5]],
   }),
   // Farmhouse: large table, supplies, two beds.
   farmhouse: house({
     id: 'farmhouse',
+    size: [10, 9],
     props: [
-      ...at(PROPS.fireplace, [3, 1]),
-      ...at(PROPS.window, [6, 1]),
-      ...at(PROPS.cupboard, [9, 1]),
-      ...at(PROPS.bedYellow, [12, 3], [13, 3]),
-      ...at(PROPS.laidTable, [4, 6]),
+      ...at(PROPS.warmFireplace, [3, 2]),
+      ...at(PROPS.window, [5, 2]),
+      ...at(PROPS.cupboard, [7, 2]),
+      ...at(PROPS.landscape, [10, 2]),
+      ...at(PROPS.bedYellow, [11, 4], [12, 4]),
+      ...laid(PROPS.laidTable, [4, 6], [[PROPS.plate, 0, 1], [PROPS.meal, 2, 1], [PROPS.jugs, 1, 0], [PROPS.blueFlower, 2, 0]]),
       ...at(PROPS.chairWest, [3, 6]),
       ...at(PROPS.chairEast, [7, 6]),
-      ...at(PROPS.barrels, [12, 9]),
-      ...at(PROPS.sack, [11, 10]),
-      ...at(PROPS.leafPot, [2, 11]),
+      ...at(PROPS.barrels, [11, 8]),
+      ...at(PROPS.sack, [10, 9], [10, 10]),
+      ...at(PROPS.pot, [11, 10], [12, 10]),
+      ...at(PROPS.leafPot, [3, 10]),
     ],
-    coins: [[13, 11]],
   }),
   // Fishing hut: sparse, with supplies for the next trip.
   hut: house({
     id: 'hut',
+    size: [8, 8],
     props: [
-      ...at(PROPS.window, [4, 1]),
-      ...at(PROPS.fireplace, [8, 1]),
-      ...at(PROPS.picture, [11, 1]),
-      ...at(PROPS.bedPurple, [2, 3]),
-      ...at(PROPS.table, [10, 6]),
-      ...at(PROPS.chairWest, [9, 6]),
-      ...at(PROPS.barrels, [2, 9]),
-      ...at(PROPS.crates, [4, 9]),
+      ...at(PROPS.window, [5, 2]),
+      ...at(PROPS.fireplace, [8, 2]),
+      ...at(PROPS.seaChart, [10, 2]),
+      ...at(PROPS.bedPurple, [4, 4]),
+      ...laid(PROPS.table, [9, 5], [[PROPS.meal, 0, 1], [PROPS.candlestick, 1, 0]]),
+      ...at(PROPS.chairWest, [8, 5]),
+      ...at(PROPS.barrels, [4, 8]),
+      ...at(PROPS.crates, [10, 8]),
     ],
-    coins: [[3, 11]],
   }),
   // Castle hall: long carpet between statues.
   'castle-hall': build({
@@ -129,7 +155,6 @@ export const INTERIORS = {
       { at: [23, 7], content: { kind: 'coins', amount: 50 } },
     ],
     figures: [{ person: 'theo', facing: 'down', column: 9, row: 4 }],
-    coins: [[4, 14], [15, 14]],
     }],
   }),
   // Connects mountain lake and waterfall. The bow lies on the stage. A lever beyond the water opens
@@ -190,7 +215,7 @@ export const INTERIORS = {
           ...at(PROPS.pot, [6, 3], [12, 3]),
         ],
         goods: [{ kind: 'crown', tiles: [[9, 5]] }],
-        coins: [[7, 5], [11, 5], [32, 17], [21, 21]],
+        coins: [[7, 5], [11, 5]],
         monsters: [
           { kind: 'bat', tiles: [[22, 16], [26, 17], [25, 20]] },
           { kind: 'bat', tiles: [[5, 15], [11, 17]] },
@@ -217,64 +242,68 @@ export const INTERIORS = {
   // Shelter in the frost valley: fireplace and two beds for travellers.
   'snow-lodge': house({
     id: 'snow-lodge',
+    size: [10, 9],
     props: [
-      ...at(PROPS.fireplace, [7, 1]),
-      ...at(PROPS.window, [3, 1], [11, 1]),
-      ...at(PROPS.bedPurple, [2, 3], [13, 3]),
+      ...at(PROPS.window, [4, 2], [10, 2]),
+      ...at(PROPS.warmFireplace, [7, 2]),
+      ...at(PROPS.bedPurple, [3, 4], [12, 4]),
       ...at(PROPS.rug, [6, 5]),
-      ...at(PROPS.table, [10, 7]),
+      ...laid(PROPS.table, [10, 7], [[PROPS.cups, 0, 1], [PROPS.jugs, 1, 0], [PROPS.candlestick, 2, 0]]),
       ...at(PROPS.chairWest, [9, 7]),
-      ...at(PROPS.barrels, [2, 9]),
+      ...at(PROPS.barrels, [3, 9]),
+      ...at(PROPS.sack, [5, 10]),
     ],
-    chests: [{ at: [11, 4], content: { kind: 'gear', gear: 'lantern' } }],
-    figures: [{ person: 'nils', facing: 'down', column: 4, row: 5 }],
-    coins: [[13, 11]],
+    chests: [{ at: [10, 4], content: { kind: 'gear', gear: 'lantern' } }],
+    figures: [{ person: 'nils', facing: 'down', column: 5, row: 6 }],
   }),
   // House of the caravan: goods along the walls, the carpet in the middle.
   'caravan-house': house({
     id: 'caravan-house',
+    size: [10, 8],
     props: [
-      ...at(PROPS.shelf, [2, 1]),
-      ...at(PROPS.window, [6, 1]),
-      ...at(PROPS.cupboard, [10, 1]),
+      ...at(PROPS.shelf, [3, 2]),
+      ...at(PROPS.window, [6, 2]),
+      ...at(PROPS.seaChart, [8, 2]),
+      ...at(PROPS.cupboard, [9, 2]),
+      ...at(PROPS.leafPot, [12, 4]),
       ...at(PROPS.rug, [6, 6]),
-      ...at(PROPS.sack, [2, 8], [3, 9], [2, 10]),
-      ...at(PROPS.crates, [12, 8]),
-      ...at(PROPS.leafPot, [13, 4]),
+      ...at(PROPS.sack, [3, 6], [3, 7], [4, 8], [3, 9]),
+      ...at(PROPS.barrels, [11, 6]),
+      ...at(PROPS.crates, [11, 8]),
     ],
-    chests: [{ at: [9, 4], content: { kind: 'gear', gear: 'bombs' } }],
-    figures: [{ person: 'amira', facing: 'down', column: 7, row: 5 }],
-    coins: [[12, 11]],
+    chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'bombs' } }],
+    figures: [{ person: 'amira', facing: 'down', column: 6, row: 6 }],
   }),
   // Hut of the woodcutter: firewood along the walls, the axe on show.
   'wood-hut': house({
     id: 'wood-hut',
+    size: [8, 8],
     props: [
-      ...at(PROPS.fireplace, [3, 1]),
-      ...at(PROPS.window, [11, 1]),
-      ...at(PROPS.bedYellow, [13, 3]),
-      ...at(PROPS.table, [3, 6]),
-      ...at(PROPS.chairEast, [6, 6]),
-      ...at(PROPS.barrels, [2, 9]),
-      ...at(PROPS.crates, [12, 8]),
-      ...at(PROPS.sack, [11, 9]),
+      ...at(PROPS.warmFireplace, [4, 2]),
+      ...at(PROPS.picture, [7, 2]),
+      ...at(PROPS.window, [9, 2]),
+      ...at(PROPS.bedYellow, [11, 4]),
+      ...laid(PROPS.table, [4, 6], [[PROPS.meal, 2, 1], [PROPS.jugs, 0, 0]]),
+      ...at(PROPS.chairEast, [7, 6]),
+      ...at(PROPS.crates, [10, 8]),
     ],
     chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'axe' } }],
-    coins: [[13, 11]],
   }),
   // House of the herbalist: plants, books, small table.
   'herb-house': house({
     id: 'herb-house',
+    size: [10, 9],
     props: [
-      ...at(PROPS.bookshelf, [3, 2]),
-      ...at(PROPS.window, [7, 1]),
-      ...at(PROPS.fireplace, [10, 1]),
-      ...at(PROPS.leafPot, [2, 4], [13, 4], [13, 6]),
-      ...at(PROPS.plant, [2, 9], [13, 9]),
-      ...at(PROPS.table, [4, 6]),
+      ...at(PROPS.bookshelf, [3, 3]),
+      ...at(PROPS.window, [6, 2]),
+      ...at(PROPS.warmFireplace, [8, 2]),
+      ...at(PROPS.cupboard, [10, 2]),
+      ...at(PROPS.leafPot, [3, 5], [12, 5], [12, 7], [11, 10]),
+      ...laid(PROPS.table, [4, 6], [[PROPS.flowerVase, 0, 0], [PROPS.blueFlower, 1, 0], [PROPS.openBook, 2, 1]]),
       ...at(PROPS.chairEast, [7, 6]),
+      ...at(PROPS.rug, [9, 7]),
+      ...at(PROPS.plant, [3, 9], [12, 9]),
     ],
     figures: [{ person: 'mila', facing: 'left', column: 9, row: 6 }],
-    coins: [[5, 11]],
   }),
 } as const satisfies Record<string, Interior>;
