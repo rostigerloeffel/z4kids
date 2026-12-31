@@ -76,7 +76,9 @@ export const MOUNTAINS: readonly SceneContent[] = [
     ],
     figures: [{ person: 'gerda', facing: 'right', column: 25, row: 14 }],
     monsters: [{ kind: 'stoneling', tiles: [[13, 13], [16, 14]] }, { kind: 'slime', tiles: [[37, 22], [39, 23], [41, 23]] }],
-    coins: [[38, 10], [6, 11], [15, 20], [41, 22]],
+    // Someone rammed pegs into the ground in front of the tunnel to the frost valley.
+    obstacles: [37, 38, 39].map((column) => ({ kind: 'peg', at: [column, 10] })),
+    coins: [[38, 12], [6, 11], [15, 20], [41, 22]],
   },
   {
     // Castle with forecourt and garden. Landmark: two towers with the gate in between.

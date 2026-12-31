@@ -40,10 +40,10 @@ describe('Gear', () => {
   it.each([
     { needed: 'bow', behind: ['tide-room', 'sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
     { needed: 'boomerang', behind: ['sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
+    { needed: 'hammer', behind: ['frost-tunnel', 'snow-village', 'pine-forest', 'ice-temple-gate', 'ice-temple'] },
     { needed: 'bombs', behind: ['mine', 'mine-gate', 'autumn-hamlet', 'golden-wood', 'root-cave'] },
   ] as const)('$needed opens a new land', ({ needed, behind }) => {
-    // As long as the frost valley is open, its ice also leads to the island with the key.
-    const without = travel(PLACES, START, { ignored: needed === 'boomerang' ? [needed, 'ice'] : [needed] });
+    const without = travel(PLACES, START, { ignored: [needed] });
     const isOpen = ({ reached: tiles }: Journey, room: string): boolean =>
       maps.some(({ id, map }) =>
         map.scenes.some(
@@ -58,10 +58,11 @@ describe('Gear', () => {
     expect(behind.filter((room) => !isOpen(everything, room))).toEqual([]);
   });
 
-  const promised = [...everything.gear].filter((kind) => kind !== 'sword' && !isShield(kind));
+  // Swords and shields are only for fighting, they open nothing.
+  const promised = [...everything.gear].filter((kind) => !['sword', 'longsword'].includes(kind) && !isShield(kind));
   it.each(promised)('%s is promised before it is found', (gear) => {
     const names = Object.fromEntries(maps.map(({ id, map }) => [id, map.scenes.map((scene) => scene.id)]));
-    const promises = promisesOf(PLACES, names, START, gear);
+    const promises = promisesOf(PLACES, names, START, gear, everything);
     const home = places.find(({ place }) =>
       place.chests.some(({ content }) => content.kind === 'gear' && content.gear === gear),
     )?.id;

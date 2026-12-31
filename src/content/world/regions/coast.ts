@@ -70,6 +70,8 @@ export const COAST: readonly SceneContent[] = [
       ...at(PROPS.lilies, [23, 9]),
     ],
     monsters: [{ kind: 'crab', tiles: [[6, 12], [8, 14], [5, 14]] }, { kind: 'crab', tiles: [[36, 12], [37, 15], [34, 13]] }],
+    // Felled, it bridges the last narrow spot of the river and joins both beaches.
+    obstacles: [{ kind: 'notched-tree', at: [21, 2], across: 4 }],
     coins: [[6, 15], [31, 15], [42, 11], [17, 13]],
   },
   {

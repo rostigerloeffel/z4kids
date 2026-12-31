@@ -196,11 +196,14 @@ export const SNOW: readonly SceneContent[] = [
       { column: 6, row: 11, columns: 3, rows: 6 },
     ],
     props: [
+      ...at(PROPS.pine, [12, 5], [14, 6], [14, 8], [12, 9]),
       ...at(PROPS.stump, [25, 9]),
       ...at(PROPS.trunk, [22, 13]),
       ...at(PROPS.boulder, [6, 6]),
       ...at(PROPS.stones, [8, 7]),
     ],
+    obstacles: [{ kind: 'notched-tree', at: [11, 7] }],
+    chests: [{ at: [13, 7], content: { kind: 'coins', amount: 20 } }],
     coins: [[29, 7], [28, 12], [5, 9], [10, 6]],
     monsters: [
       { kind: 'log', tiles: [[23, 8], [28, 9], [26, 12]] },

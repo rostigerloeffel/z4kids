@@ -794,7 +794,7 @@ export const DUNGEONS = {
           ...at(PROPS.caveWaterStone, [10, 10]),
         ],
         monsters: [{ kind: 'slime', tiles: [[8, 5], [8, 10], [4, 11]] }],
-        chests: [{ at: [7, 3], content: coins(15) }],
+        chests: [{ at: [7, 3], content: { kind: 'gear', gear: 'longsword' } }],
       },
     },
     links: [
@@ -1346,10 +1346,10 @@ export const DUNGEONS = {
         ],
         monsters: [
           { kind: 'scorpion', tiles: [[4, 5], [11, 5]] },
-          { kind: 'stoneling', tiles: [[6, 7], [9, 7], [8, 9]] },
+          { kind: 'rattler', tiles: [[6, 7], [9, 7]] },
         ],
       },
-      // The treasure stands on top of the stairs, guarded by fire.
+      // The hammer stands on top of the stairs, guarded by fire. It opens the niche in the south.
       'sand-treasure': {
         cell: [2, 0],
         plan: `
@@ -1364,8 +1364,8 @@ export const DUNGEONS = {
           #..,,,,,,,,,,..#
           #..,,,,,,,,,,..#
           #..............#
-          ###..........###
-          #####......#####
+          ######....######
+          ######....######
           ################`,
         meadows: [
           { center: [2, 8], radiusX: 2.5, radiusY: 5 },
@@ -1380,10 +1380,11 @@ export const DUNGEONS = {
           ...at(PROPS.urn, [1, 3], [14, 3]),
         ],
         chests: [
-          { at: [6, 3], content: coins(25) },
-          { at: [9, 3], content: HEART },
+          { at: [7, 3], content: { kind: 'gear', gear: 'hammer' } },
+          { at: [6, 12], content: coins(25) },
+          { at: [9, 12], content: HEART },
         ],
-        coins: [[5, 9], [6, 10], [7, 9], [8, 10], [9, 9], [10, 10]],
+        obstacles: [6, 7, 8, 9].map((column) => ({ kind: 'peg', at: [column, 11] })),
       },
       // The trial of the three staffs: burn the thicket, plant the bed, freeze the canal, light the bowl.
       'sand-trial': {

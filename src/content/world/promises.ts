@@ -23,8 +23,9 @@ export function promisesOf(
   names: Readonly<Partial<Record<string, readonly string[]>>>,
   start: { readonly place: string; readonly position: Point },
   gear: GearKind,
+  /** The world with all gear. */
+  everything: Journey,
 ): Promised[] {
-  const everything = travel(places, start);
   const without = travel(places, start, { ignored: [gear] });
   // With everything else at hand, so that only what really waits for this gear counts.
   const missing = [gear, ...(gear === 'boomerang' || gear === 'bow' ? (['ice'] as const) : [])];

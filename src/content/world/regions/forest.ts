@@ -70,10 +70,16 @@ export const FOREST: readonly SceneContent[] = [
       ...flowerField([22, 10]),
       ...at(PROPS.trunk, [26, 6]),
       ...at(PROPS.stones, [28, 11]),
+      // Trees around a chest, one of them has a notch.
+      ...at(PROPS.forestTree, [9, 20], [11, 20], [8, 22], [9, 24]),
     ],
+    obstacles: [{ kind: 'notched-tree', at: [11, 22] }],
     monsters: [{ kind: 'log', tiles: [[23, 7], [26, 10], [24, 12]] }, { kind: 'log', tiles: [[10, 10], [19, 15]] }],
     goods: [{ kind: 'mushroom', tiles: [[22, 5], [18, 18]] }],
-    chests: [{ at: [5, 14], content: { kind: 'coins', amount: 15 } }],
+    chests: [
+      { at: [5, 14], content: { kind: 'coins', amount: 15 } },
+      { at: [10, 22], content: { kind: 'coins', amount: 20 } },
+    ],
     coins: [[25, 11], [27, 9], [28, 8], [17, 16]],
   },
 ];

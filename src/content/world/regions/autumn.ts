@@ -29,6 +29,8 @@ export function createAutumn(): Terrain {
   terrain.ellipse([53, 43], 5.5, 3.6, '~');
   terrain.road(2, [10, 40], [10, 46], [22, 47], [34, 50], [48, 51], [60, 49], [64, 42], [63, 30], [62, 22], [50, 20], [38, 21], [24, 18], [21, 28], [23, 38], [22, 47]);
   terrain.road(2, [50, 17], [50, 20]);
+  // To the hut of the woodcutter
+  terrain.road(2, [24, 18], [16, 17], [12, 15], [11, 12]);
   return terrain;
 }
 
@@ -48,16 +50,24 @@ export const AUTUMN: readonly SceneContent[] = [
       { column: 15, row: 15, columns: 9, rows: 6 },
       { column: 27, row: 23, columns: 7, rows: 5 },
       { column: 22, row: 23, columns: 6, rows: 3 },
+      { column: 9, row: 7, columns: 6, rows: 4 },
+      { column: 16, row: 11, columns: 3, rows: 2 },
     ],
     props: [
-      ...at(PROPS.trunk, [17, 16]),
-      ...at(PROPS.stump, [10, 11]),
-      ...at(PROPS.stones, [13, 10]),
+      // The hut of the woodcutter, wood in front of it. A notched tree beside it hides a chest.
+      ...at(PROPS.house, [9, 7]),
+      ...at(PROPS.barrels, [14, 10]),
+      ...at(PROPS.forestTree, [17, 9], [19, 9], [19, 11], [17, 13], [19, 13]),
+      ...at(PROPS.trunk, [18, 20]),
+      ...at(PROPS.stump, [7, 12]),
+      ...at(PROPS.stones, [8, 11]),
       ...at(PROPS.boulder, [30, 24]),
     ],
-    coins: [[8, 14], [14, 11], [29, 26], [32, 26]],
+    obstacles: [{ kind: 'notched-tree', at: [16, 11] }],
+    chests: [{ at: [18, 11], content: { kind: 'coins', amount: 15 } }],
+    coins: [[8, 15], [14, 15], [29, 26], [32, 26]],
     monsters: [
-      { kind: 'log', tiles: [[9, 10], [13, 13], [15, 11]] },
+      { kind: 'log', tiles: [[16, 19], [20, 18], [21, 16]] },
       { kind: 'slime', tiles: [[28, 24], [29, 23]] },
     ],
   },

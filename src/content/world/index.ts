@@ -53,6 +53,7 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'caravan-camp', column: 22, row: 7, columns: 1, interior: 'caravan-house', exit: 0 },
   { scene: 'sand-temple-gate', column: 18, row: 10, columns: 1, interior: 'sand-temple', exit: 0 },
   { scene: 'autumn-hamlet', column: 29, row: 10, columns: 1, interior: 'herb-house', exit: 0 },
+  { scene: 'golden-wood', column: 11, row: 11, columns: 1, interior: 'wood-hut', exit: 0 },
   { scene: 'lookout', column: 14, row: 16, columns: 1, interior: 'root-cave', exit: 0 },
 ];
 
@@ -165,7 +166,12 @@ function createPlace(id: string, map: PlaceMap): Place {
     drops: map.drops.map(({ scene, landing }) => ({ scene, landing: center(landing) })),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     breakables: map.breakables.map(({ kind, tile }) => ({ kind, position: center(tile) })),
-    obstacles: map.obstacles.map(({ kind, tiles }) => ({ kind, tiles: tiles.map(center), opens: tiles.map(center) })),
+    obstacles: map.obstacles.map(({ kind, tiles, trunk }) => ({
+      kind,
+      tiles: tiles.map(center),
+      opens: [...tiles, ...trunk].map(center),
+      trunk: trunk.map(center),
+    })),
     villagers: map.figures.map(({ person, column, row, facing, stays }) => {
       const { quest } = personOf(person);
       return {

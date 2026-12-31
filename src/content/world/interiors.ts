@@ -224,6 +224,22 @@ export const INTERIORS = {
     figures: [{ person: 'amira', facing: 'down', column: 7, row: 5 }],
     coins: [[12, 11]],
   }),
+  // Hut of the woodcutter: firewood along the walls, the axe on show.
+  'wood-hut': house({
+    id: 'wood-hut',
+    props: [
+      ...at(PROPS.fireplace, [3, 1]),
+      ...at(PROPS.window, [11, 1]),
+      ...at(PROPS.bedYellow, [13, 3]),
+      ...at(PROPS.table, [3, 6]),
+      ...at(PROPS.chairEast, [6, 6]),
+      ...at(PROPS.barrels, [2, 9]),
+      ...at(PROPS.crates, [12, 8]),
+      ...at(PROPS.sack, [11, 9]),
+    ],
+    chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'axe' } }],
+    coins: [[13, 11]],
+  }),
   // House of the herbalist: plants, books, small table.
   'herb-house': house({
     id: 'herb-house',
