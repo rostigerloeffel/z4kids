@@ -28,7 +28,7 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | --- | --- | --- |
 | Bogen | Hebel im See, Gittertor am Fels in `mountain-lake` | Lagune in `beach-cave`, Truhen in `crystal-cave` |
 | Bumerang | Münzinseln neben dem Steg in `fishing-bay` und `river-meadows` | Schlüssel in `pearl-room` |
-| Bomben | Felsbrocken vor dem Stollen in `hills`, Truhe zwischen Bäumen in `north-forest` | Nische in `caravan-camp` |
+| Bomben | Felsbrocken vor dem Stollen in `hills`, Truhe zwischen Bäumen in `north-forest`, Nischen in `mountain-lake` und `crystal-cave` | Nische in `caravan-camp` |
 | Hammer | Pflöcke vor dem Stollen in `waterfall` | Nische in `sand-treasure` |
 | Axt | Kerbbaum vor der Truhe in `deep-forest`, am Ufer in `river-mouth` | `golden-wood`, `pine-forest` |
 | Feuerstab | Dürrgestrüpp in `deep-forest` | Eiszapfen in `ice-peaks` |
@@ -36,6 +36,7 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | Enterhaken | Insel unter dem Wasserfall in `waterfall` | Insel mit der Statue in `sand-hall` |
 | Eisstab | keins | Inseltruhen in `oasis` und `frozen-lake` |
 | Erdstab | Tor am Turm mit Platte im Beet, `castle` | Beet in `lookout` |
+| Spiegelschild | Strahl und Tor in `castle-hall`, Strahl in `crystal-cave` | `sand-vault` |
 
 Neue Items ergänzen diese Tabelle, bevor ihre Truhe gesetzt wird.
 

@@ -17,7 +17,7 @@
 | --- | --- | --- | --- |
 | Holzschild | Monster lassen ihn fallen, wenn der Held keinen hat. Verbrennt bei manchen Monstern | nur Monster mit sichtbarem Feuer verbrennen ihn | im Spiel |
 | Metallschild | wird gefunden | verbrennt nicht, abgeprallte Monster sind länger benommen | im Spiel, in `mine-ember` |
-| Spiegelschild | reflektiert auch Lichtstrahlen | lenkt Licht auf Kristalle, die Tore öffnen | offen |
+| Spiegelschild | reflektiert auch Lichtstrahlen | lenkt Licht auf Kristalle, die Tore öffnen, wirft Geschosse zurück | im Spiel, in `sand-vault` |
 
 ## Items
 
@@ -57,6 +57,10 @@ Das Skelett ist eine Spielzeugfigur: runder Kopf mit Knopfaugen, zu großer Topf
 ## Schild im Kampf
 
 Er hält von selbst alles ab, was von vorn oder schräg vorn kommt, Berührung wie Geschoss. Beim Zuschlagen und Tragen sind die Hände voll, dann schützt er nicht. Man sieht ihn genau so lange am Arm, wie er wirkt. Ein abgeprallter Gegner ist unverletzt, weicht zurück und ist kurz benommen: die Gelegenheit zum Zuschlagen.
+
+## Spiegelschild
+
+Leuchtkristalle senden einen Strahl quer durch den Raum. Er geht durch alle hindurch, nur der erhobene Spiegelschild lenkt ihn um, immer dorthin, wohin der Held schaut. Trifft das Licht einen grauen Kristall, leuchtet er für immer und öffnet sein Tor. Wer dem Strahl den Rücken zukehrt oder die Hände voll hat, lenkt nichts um. Zurückgeworfene Geschosse kosten den Werfer ein Leben.
 
 ## Holzschild
 
