@@ -38,9 +38,11 @@ describe('Gear', () => {
 
   it.each([
     { needed: 'bow', behind: ['tide-room', 'sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
+    { needed: 'boomerang', behind: ['sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
     { needed: 'bombs', behind: ['mine', 'mine-gate', 'autumn-hamlet', 'golden-wood', 'root-cave'] },
   ] as const)('$needed opens a new land', ({ needed, behind }) => {
-    const without = travel(PLACES, START, { ignored: [needed] });
+    // As long as the frost valley is open, its ice also leads to the island with the key.
+    const without = travel(PLACES, START, { ignored: needed === 'boomerang' ? [needed, 'ice'] : [needed] });
     const isOpen = ({ reached: tiles }: Journey, room: string): boolean =>
       maps.some(({ id, map }) =>
         map.scenes.some(
@@ -385,7 +387,7 @@ describe('Quests of the villagers', () => {
 
   it('need no goods that nobody wants or that are unreachable', () => {
     const useless = goods.filter(
-      ({ id, kind, tile }) => !isReached(id, tile) || !quests.some((quest) => quest.kind === kind),
+      ({ id, kind, tile }) => kind !== 'key' && (!isReached(id, tile) || !quests.some((quest) => quest.kind === kind)),
     );
     expect(useless).toEqual([]);
   });

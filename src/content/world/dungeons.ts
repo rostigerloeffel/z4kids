@@ -463,26 +463,28 @@ export const DUNGEONS = {
           ##..^^^^^^^^..##
           ##..mmmSSmmm..##
           ##..mmmSSmmm..##
-          ##............##
-          ##............##
-          ##..~~....~~..##
-          ##..~~....~~..##
+          ##.......~~~~~##
+          ##.......~..~~##
+          ##.......~..~~##
+          ##..~~...~~~~~##
           ####........####
           ######....######
           ################`,
         meadows: [
-          { center: [7.5, 8], radiusX: 3.5, radiusY: 1.6 },
+          { center: [5.5, 8], radiusX: 3, radiusY: 1.6 },
         ],
         props: [
           ...at(PROPS.candle, [4, 1], [11, 1]),
           ...at(PROPS.gemOre, [6, 1], [9, 1], [7, 2]),
           ...at(PROPS.coral, [5, 3], [10, 3]),
-          ...at(PROPS.starfish, [3, 8], [12, 8]),
+          ...at(PROPS.starfish, [3, 8]),
           ...at(PROPS.urn, [2, 4], [13, 4]),
           ...at(PROPS.lightRay, [7, 7]),
         ],
-        chests: [{ at: [7, 3], content: coins(10) }],
-        coins: [[6, 7], [9, 8], [7, 11]],
+        // The boomerang lies in sight of the key that only it can fetch.
+        chests: [{ at: [7, 3], content: { kind: 'gear', gear: 'boomerang' } }],
+        goods: [{ kind: 'key', tiles: [[10, 8]] }],
+        coins: [[11, 8], [10, 9], [11, 9], [3, 7], [7, 11]],
       },
       // The desert blows in: sand instead of shells.
       'sand-gate': {
@@ -520,7 +522,7 @@ export const DUNGEONS = {
       { from: 'beach-cave', to: 'tide-room', lock: ['lagoon'] },
       { from: 'tide-room', to: 'crab-nest', lock: ['tide'] },
       { from: 'crab-nest', to: 'pearl-room', lock: 'monsters' },
-      { from: 'pearl-room', to: 'sand-gate' },
+      { from: 'pearl-room', to: 'sand-gate', lock: 'key' },
     ],
     exits: ['beach-cave', 'sand-gate'],
   }),

@@ -8,7 +8,7 @@ export const SAVE_VERSION = 1;
  * Raise it whenever a new barrier closes a way that used to be open. Whoever saved behind it
  * continues at the start instead of being locked in.
  */
-export const WORLD_VERSION = 2;
+export const WORLD_VERSION = 3;
 
 /**
  * What is done in a place, as tiles like `12,7`. The state counts chests and gates by index,
@@ -82,6 +82,7 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
     });
   });
   const unlocked = indices('unlocked');
+  const taken = indices('taken');
   return {
     ...createInitialState({ ...config, start }),
     score,
@@ -91,17 +92,18 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
     opened,
     unlocked,
     pulled: indices('pulled'),
-    taken: indices('taken'),
+    taken,
     cleared: indices('cleared'),
     coins: perPlace(config, (place, id) => {
       const names = saved.places[id]?.coins ?? [];
       return place.coins.filter((coin) => !names.includes(tileName(place, coin)));
     }),
     // Counted anew, so chests and key doors always match and no door stays shut forever.
-    keys: perPlace(config, ({ chests, gates }, id) => {
+    keys: perPlace(config, ({ chests, gates, goods }, id) => {
       const found = opened[id]?.filter((index) => chests[index]?.content.kind === 'key').length ?? 0;
+      const picked = taken[id]?.filter((index) => goods[index]?.kind === 'key').length ?? 0;
       const used = unlocked[id]?.filter((index) => gates[index]?.opens.by === 'key').length ?? 0;
-      return Math.max(0, found - used);
+      return Math.max(0, found + picked - used);
     }),
   };
 }
