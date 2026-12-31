@@ -1,16 +1,18 @@
 import type Phaser from 'phaser';
-import { SCREEN } from '../../content/balancing';
 import { isPersonId, personOf } from '../../content/people';
 import { SHEETS } from '../../content/tilesets';
 import { PANEL } from '../../content/tilesets/armm1998';
 import { CHECK_FRAME } from '../../content/tilesets/z4kids';
 import type { GameState, SimulationConfig } from '../../core/state';
+import { DEFAULT_FRAME, type Frame } from './frame';
 import { addItem, talkKeyFrame } from './sprites';
 import { layoutText, LINE_HEIGHT, textOf, type PlacedGlyph } from './text-layout';
 
-/** Lies above the HUD. */
+/** Lies above hearts and coins. */
 const DIALOG_DEPTH = 200_000;
 const MARGIN = 6;
+/** Space below the position of a villager. */
+const FEET = 14;
 const PADDING = 13;
 const NAME_HEIGHT = 15;
 const NAME_COLOR = 0xa03c28;
@@ -24,6 +26,7 @@ export class DialogView {
   /** Prompts to continue as soon as that is possible. */
   private next?: Phaser.GameObjects.Image;
   private shown?: string;
+  private frame: Frame = DEFAULT_FRAME;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -33,14 +36,21 @@ export class DialogView {
     }
   }
 
-  render(state: GameState, { places }: SimulationConfig, isTouch: boolean): void {
+  /** An open panel is drawn again at its new place. */
+  setFrame(frame: Frame): void {
+    this.frame = frame;
+    this.clear();
+    this.shown = undefined;
+  }
+
+  render(state: GameState, { places }: SimulationConfig, isTouch: boolean, toOverlayY: (y: number) => number): void {
     const { talk } = state;
     const villager = talk && places[state.place]?.villagers[talk.villager];
     const key = villager && `${villager.id} ${talk.part}`;
     if (key !== this.shown) {
       this.clear();
       this.shown = key;
-      if (villager) this.open(state, villager.id, villager.position.y);
+      if (villager) this.open(state, villager.id, toOverlayY(villager.position.y));
     }
     this.next?.setFrame(talkKeyFrame(isTouch)).setVisible(talk?.remaining === 0);
   }
@@ -49,10 +59,12 @@ export class DialogView {
     const { talk, bag } = state;
     if (!talk || !isPersonId(id)) return;
     const { name, quest } = personOf(id);
-    const left = (SCREEN.width - PANEL.width) / 2;
+    const { width, height, overlayZoom, coveredBottom, buttonsBottom, insets } = this.frame;
+    const left = Math.round((width / overlayZoom - PANEL.width) / 2);
+    const hidden = coveredBottom + Math.max(buttonsBottom, insets.bottom);
+    const low = Math.floor((height - hidden) / overlayZoom) - PANEL.height - MARGIN;
     // The panel never covers the one who is speaking.
-    const isLow = villagerY - this.scene.cameras.main.scrollY > SCREEN.height / 2;
-    const top = isLow ? MARGIN : SCREEN.height - PANEL.height - MARGIN;
+    const top = villagerY + FEET > low ? Math.ceil(insets.top / overlayZoom) + MARGIN : low;
     this.add(left, top, SHEETS.font.key, PANEL_FRAME);
 
     const x = left + PADDING;
@@ -72,7 +84,6 @@ export class DialogView {
       { x: left + PANEL.width - PADDING - 8, y: top + PADDING + 4 },
       'spaceKey',
     )
-      .setScrollFactor(0)
       .setDepth(DIALOG_DEPTH + 1);
   }
 
@@ -85,7 +96,6 @@ export class DialogView {
     const image = this.scene.add
       .image(x, y, key, frame)
       .setOrigin(0)
-      .setScrollFactor(0)
       .setDepth(DIALOG_DEPTH);
     this.images.push(image);
     return image;

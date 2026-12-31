@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { contains, type Area, type Place, type Point } from '../../core/place';
 import type { GameState } from '../../core/state';
+import { DEFAULT_FRAME, type Frame } from './frame';
 
 const FADE_MS = 300;
 
@@ -9,6 +10,7 @@ export class CameraView {
   private readonly camera: Phaser.Cameras.Scene2D.Camera;
   private readonly places: Readonly<Partial<Record<string, Place>>>;
   private readonly scrollSeconds: number;
+  private frame: Frame = DEFAULT_FRAME;
 
   constructor(
     camera: Phaser.Cameras.Scene2D.Camera,
@@ -18,6 +20,17 @@ export class CameraView {
     this.camera = camera;
     this.places = places;
     this.scrollSeconds = scrollSeconds;
+  }
+
+  /** The world is drawn enlarged. The origin makes the scroll position the top left corner of the picture. */
+  setFrame(frame: Frame): void {
+    this.frame = frame;
+    this.camera.setSize(frame.width, frame.height).setOrigin(0, 0).setZoom(frame.worldZoom);
+  }
+
+  /** Distance from the top of the picture in pixels of the overlay. */
+  toOverlayY(y: number): number {
+    return ((y - this.camera.scrollY) * this.frame.worldZoom) / this.frame.overlayZoom;
   }
 
   /** `focus` is the drawn position of the player so that picture and player do not jitter. */
@@ -43,10 +56,15 @@ export class CameraView {
   }
 
   private scrollFor(area: Area, focus: Point): Point {
-    const { width, height } = this.camera;
+    const { frame } = this;
+    const width = frame.width / frame.worldZoom;
+    // Below that the browser covers the picture. It may scroll further so that nothing stays hidden.
+    const height = (frame.height - frame.coveredBottom) / frame.worldZoom;
+    // The player walks in the middle of the part above the buttons.
+    const middle = (height - frame.buttonsBottom / frame.worldZoom) / 2;
     return {
       x: within(focus.x - width / 2, area.x, area.x + area.width - width),
-      y: within(focus.y - height / 2, area.y, area.y + area.height - height),
+      y: within(focus.y - middle, area.y, area.y + area.height - height),
     };
   }
 }

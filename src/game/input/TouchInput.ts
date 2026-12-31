@@ -9,7 +9,7 @@ const TOUCH_CLASS = 'touch';
 const DEAD_ZONE = 0.12;
 
 /**
- * Buttons on the screen for phones and tablets: a pad on the left, sword and bow on the right.
+ * Buttons on the screen for phones and tablets: a pad on the left, sword and bow on the right. They lie above the world.
  * They appear on devices operated by finger and on the first touch, and vanish on a key press.
  */
 export class TouchInput {
@@ -19,10 +19,10 @@ export class TouchInput {
   private movement = NO_MOVEMENT;
   /** Remembered until a simulation step uses it up. */
   private pendingAttack?: Weapon;
+  private pendingTap = false;
   private pendingMute = false;
   private isMuted = false;
 
-  /** A tap on `picture` works like the sword button so that children can tap a dialog away. */
   constructor(picture: HTMLElement) {
     const { signal } = this.listeners;
     const sword = button('sword', 'Schwert und reden', TOUCH_IMAGES.sword);
@@ -43,7 +43,7 @@ export class TouchInput {
     picture.addEventListener(
       'pointerdown',
       ({ pointerType }) => {
-        if (pointerType === 'touch') this.pendingAttack = 'sword';
+        if (pointerType === 'touch') this.pendingTap = true;
       },
       { signal },
     );
@@ -83,6 +83,13 @@ export class TouchInput {
     const attack = this.pendingAttack;
     this.pendingAttack = undefined;
     return attack;
+  }
+
+  /** True after a tap on the picture itself. */
+  takeTap(): boolean {
+    const tap = this.pendingTap;
+    this.pendingTap = false;
+    return tap;
   }
 
   /** True if the sound should be toggled. */

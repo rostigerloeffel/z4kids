@@ -11,7 +11,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 ## Bild
 
-- **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird ganzzahlig in Bildschirmpixeln. Nur auf dichten Telefonbildschirmen darf das Bild dazwischen liegen, wenn sonst viel Platz leer bliebe (`game/view/zoom.ts`).
+- **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird nur ganzzahlig, gerechnet in Bildschirmpixeln. Mit Touch füllt die Welt den ganzen Bildschirm, dann ist der Ausschnitt schmaler oder flacher und Räume scrollen (`game/view/frame.ts`).
 - **Sprites** werden nicht skaliert oder frei gedreht und stehen auf ganzen Pixeln. Sonst mischen sich Pixelgrößen.
 - **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu.
 - **Kontrast**: Figuren, Gegner und Gegenstände heben sich vom Boden ab. Dekoration bleibt ruhig und sieht nie wie ein Gegenstand aus.

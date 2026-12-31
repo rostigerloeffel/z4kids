@@ -21,9 +21,10 @@ export class Controls {
     return this.touch.isVisible;
   }
 
-  /** Returns a press exactly once. */
-  takeAttack(): Weapon | undefined {
-    const touched = this.touch.takeAttack();
+  /** Returns a press exactly once. While someone is talking, a tap anywhere continues. */
+  takeAttack(isTalking: boolean): Weapon | undefined {
+    const tapped = this.touch.takeTap() && isTalking ? 'sword' : undefined;
+    const touched = this.touch.takeAttack() ?? tapped;
     return this.keyboard.takeAttack() ?? touched;
   }
 

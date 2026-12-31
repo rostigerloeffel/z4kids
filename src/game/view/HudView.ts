@@ -1,12 +1,10 @@
 import type Phaser from 'phaser';
-import { SCREEN } from '../../content/balancing';
 import { SHEETS } from '../../content/tilesets';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import type { GameState, Weapon } from '../../core/state';
+import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
 import { addItem } from './sprites';
 
-/** Lies above everything in the world. */
-const HUD_DEPTH = 100_000;
 const MARGIN = 10;
 const HEART_SPACING = 14;
 const DIGIT_SPACING = 11;
@@ -21,33 +19,37 @@ export class HudView {
   private readonly scene: Phaser.Scene;
   private readonly hearts: Phaser.GameObjects.Image[] = [];
   private readonly digits: Phaser.GameObjects.Image[];
+  private readonly coin: Phaser.GameObjects.Image;
   private readonly hints: Readonly<Record<Weapon, readonly Phaser.GameObjects.Image[]>>;
   private readonly used = new Set<Weapon>();
   private readonly keys: Phaser.GameObjects.Image[] = [];
   private readonly muted: Phaser.GameObjects.Image;
+  private edges = edgesOf(DEFAULT_FRAME);
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    const right = SCREEN.width - MARGIN;
-    this.digits = Array.from({ length: DIGITS }, (_, index) =>
-      this.object(right - (DIGITS - 1 - index) * DIGIT_SPACING, MARGIN, DIGIT_FRAMES[0]),
-    );
-    this.object(right - DIGITS * DIGIT_SPACING - 3, MARGIN, OBJECT_FRAMES.coin[0]);
+    this.digits = Array.from({ length: DIGITS }, () => this.object(DIGIT_FRAMES[0]));
+    this.coin = this.object(OBJECT_FRAMES.coin[0]);
+    this.muted = addItem(scene, { x: 0, y: 0 }, 'muted');
+    const hint = (items: readonly ('sword' | 'spaceKey' | 'bow' | 'xKey')[]) =>
+      items.map((item) => addItem(scene, { x: 0, y: 0 }, item));
+    this.hints = { sword: hint(['sword', 'spaceKey']), bow: hint(['bow', 'xKey']) };
+  }
 
-    const bottom = SCREEN.height - MARGIN;
-    this.muted = addItem(scene, { x: right, y: bottom }, 'muted')
-      .setScrollFactor(0)
-      .setDepth(HUD_DEPTH);
-    const hint = (x: number, items: readonly ('sword' | 'spaceKey' | 'bow' | 'xKey')[]) =>
-      items.map((item, index) =>
-        addItem(scene, { x: x + index * ICON_SPACING, y: bottom }, item)
-          .setScrollFactor(0)
-          .setDepth(HUD_DEPTH),
-      );
-    this.hints = {
-      sword: hint(MARGIN, ['sword', 'spaceKey']),
-      bow: hint(MARGIN + 2 * ICON_SPACING + 8, ['bow', 'xKey']),
+  /** Moves everything to the edges of the picture. */
+  setFrame(frame: Frame): void {
+    this.edges = edgesOf(frame);
+    const { left, right, top, bottom } = this.edges;
+    this.digits.forEach((digit, index) => {
+      digit.setPosition(right - (DIGITS - 1 - index) * DIGIT_SPACING, top);
+    });
+    this.coin.setPosition(right - DIGITS * DIGIT_SPACING - 3, top);
+    this.muted.setPosition(right, bottom);
+    const place = (images: readonly Phaser.GameObjects.Image[], x: number) => {
+      images.forEach((image, index) => image.setPosition(x + index * ICON_SPACING, bottom));
     };
+    place(this.hints.sword, left);
+    place(this.hints.bow, left + 2 * ICON_SPACING + 8);
   }
 
   render({ player, score, keys, place }: GameState, isMuted: boolean, isTouch: boolean): void {
@@ -60,11 +62,8 @@ export class HudView {
     }
     const { hearts: frames } = OBJECT_FRAMES;
     for (let index = 0; index < player.maxHealth / 2; index++) {
-      const heart = (this.hearts[index] ??= this.object(
-        MARGIN + index * HEART_SPACING,
-        MARGIN,
-        frames[0],
-      ));
+      const heart = (this.hearts[index] ??= this.object(frames[0]));
+      heart.setPosition(this.edges.left + index * HEART_SPACING, this.edges.top);
       const halves = player.health - 2 * index;
       heart.setFrame(halves >= 2 ? frames[0] : halves === 1 ? frames[2] : frames[4]);
     }
@@ -76,19 +75,25 @@ export class HudView {
 
     const count = keys[place] ?? 0;
     while (this.keys.length < count) {
-      const x = SCREEN.width - MARGIN - this.keys.length * ICON_SPACING;
-      const key = addItem(this.scene, { x, y: MARGIN + 16 }, 'key');
-      this.keys.push(key.setScrollFactor(0).setDepth(HUD_DEPTH));
+      this.keys.push(addItem(this.scene, { x: 0, y: 0 }, 'key'));
     }
     this.keys.forEach((key, index) => {
+      key.setPosition(this.edges.right - index * ICON_SPACING, this.edges.top + 16);
       key.setVisible(index < count);
     });
   }
 
-  private object(x: number, y: number, frame: number): Phaser.GameObjects.Image {
-    return this.scene.add
-      .image(x, y, SHEETS.objects.key, frame)
-      .setScrollFactor(0)
-      .setDepth(HUD_DEPTH);
+  private object(frame: number): Phaser.GameObjects.Image {
+    return this.scene.add.image(0, 0, SHEETS.objects.key, frame);
   }
+}
+
+/** Centers of the outermost symbols, in pixels of the overlay. */
+function edgesOf({ width, height, overlayZoom, insets }: Frame): Insets {
+  return {
+    left: insets.left / overlayZoom + MARGIN,
+    right: (width - insets.right) / overlayZoom - MARGIN,
+    top: insets.top / overlayZoom + MARGIN,
+    bottom: (height - insets.bottom) / overlayZoom - MARGIN,
+  };
 }

@@ -19,6 +19,9 @@ import { CameraView } from '../view/CameraView';
 import { PlayerView } from '../view/PlayerView';
 import { showEffect } from '../view/sprites';
 import { WorldView } from '../view/WorldView';
+import { ScreenView } from '../view/ScreenView';
+import type { Frame } from '../view/frame';
+import type { OverlayScene } from './OverlayScene';
 import { SCENE_KEYS } from './scene-keys';
 
 /** Connects input, simulation and view. Contains no game rules itself. */
@@ -32,6 +35,9 @@ export class GameScene extends Phaser.Scene {
   private worldView!: WorldView;
   private playerView!: PlayerView;
   private cameraView!: CameraView;
+  private screenView!: ScreenView;
+  private overlay!: OverlayScene;
+  private frame?: Frame;
   private hudView!: HudView;
   private dialogView!: DialogView;
   private sounds!: SoundPlayer;
@@ -53,8 +59,14 @@ export class GameScene extends Phaser.Scene {
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, combat.swordSeconds);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
-    this.hudView = new HudView(this);
-    this.dialogView = new DialogView(this);
+    this.frame = undefined;
+    this.screenView = new ScreenView(this, places);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.screenView.destroy();
+    });
+    this.overlay = this.scene.get<OverlayScene>(SCENE_KEYS.overlay);
+    this.hudView = new HudView(this.overlay);
+    this.dialogView = new DialogView(this.overlay);
     this.sounds = new SoundPlayer(this.sound);
     this.music = new MusicPlayer(
       this,
@@ -66,7 +78,7 @@ export class GameScene extends Phaser.Scene {
     if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
     const command = this.controls.readCommand();
     const alpha = this.clock.advance(deltaMs / 1000, (stepSeconds) => {
-      const attack = this.controls.takeAttack();
+      const attack = this.controls.takeAttack(this.current.talk !== undefined);
       const { state, events } = step(
         this.current,
         { ...command, ...(attack && { attack }) },
@@ -86,13 +98,24 @@ export class GameScene extends Phaser.Scene {
     });
     const { isTouch } = this.controls;
     this.controls.showMuted(this.sound.mute);
+    this.fitScreen(isTouch);
     this.worldView.render(this.previous, this.current, alpha, isTouch);
     this.playerView.render(this.previous.player, this.current.player, alpha, this.fallProgress());
     this.cameraView.render(this.current, this.playerView.sprite);
     this.hudView.render(this.current, this.sound.mute, isTouch);
-    this.dialogView.render(this.current, this.config, isTouch);
+    this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
     this.sounds.render();
     this.music.render(this.current, deltaMs / 1000);
+  }
+
+  private fitScreen(isTouch: boolean): void {
+    const frame = this.screenView.render(this.current.place, isTouch);
+    if (frame === this.frame) return;
+    this.frame = frame;
+    this.cameraView.setFrame(frame);
+    this.overlay.setFrame(frame);
+    this.hudView.setFrame(frame);
+    this.dialogView.setFrame(frame);
   }
 
   /** From 0 at the edge to 1 at the bottom. */

@@ -5,11 +5,11 @@
 | Taste | Auf Telefon und Tablet | Wirkung |
 | --- | --- | --- |
 | WASD oder Pfeiltasten | Steuerkreuz | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
-| Leertaste | Schwert oder ins Bild tippen | reden, wenn jemand vor einem steht, sonst Schwert, legt auch Hebel um |
+| Leertaste | Schwert | reden, wenn jemand vor einem steht, sonst Schwert, legt auch Hebel um |
 | X | Bogen | Bogen, trifft Hebel auch über Wasser |
 | M | Lautsprecher | Ton aus und an |
 
-Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unter dem Bild, quer daneben.
+Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unten, quer an den Seiten. Die Welt füllt dort den ganzen Bildschirm. Ein Tipp ins Bild blättert Texte weiter.
 
 Spielen: <https://rostigerloeffel.github.io/z4kids/>
 
