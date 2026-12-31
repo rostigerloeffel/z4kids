@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isInCombat } from './combat';
-import { createConfig, createPlace } from './fixtures';
+import { createConfig, createPlace, WITH_BOW } from './fixtures';
 import type { Place } from './place';
 import { createInitialState, step, type GameState, type PlayerCommand, type SimulationConfig } from './simulation';
 
@@ -44,8 +44,13 @@ describe('Combat', () => {
 
   it('hits with the arrow from a distance', () => {
     const { start, run } = setup({ monsters: [{ kind: 'log', position: { x: 100, y: 95 } }] });
-    const { events } = run(start, { ...idle, use: 'item' }, 0.3);
+    const { events } = run({ ...start, gear: WITH_BOW }, { ...idle, use: 'item' }, 0.3);
     expect(events).toEqual(['arrow-shot', 'monster-alerted', 'monster-hit']);
+  });
+
+  it('leaves the item key without effect until something is found', () => {
+    const { start, run } = setup({});
+    expect(run(start, { ...idle, use: 'item' }, 0.3).events).toEqual([]);
   });
 
   it('costs half a heart on contact and protects for a moment afterwards', () => {

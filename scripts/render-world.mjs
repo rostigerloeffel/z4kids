@@ -146,7 +146,7 @@ const items = [
       chestTilesOf(chest).map((tile, index) => [
         tile,
         SHEETS.objects,
-        chest.content.kind === 'staff' ? OBJECT_FRAMES.bigChest[0][index] : OBJECT_FRAMES.chest[0],
+        chest.content.kind === 'gear' ? OBJECT_FRAMES.bigChest[0][index] : OBJECT_FRAMES.chest[0],
         1,
       ]),
     ),

@@ -47,7 +47,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     bag: {},
     taken: {},
     helped: [],
-    gear: { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' },
+    gear: { owned: ['sword'], weapon: 'sword' },
     nextId: 0,
     seed: FIRST_SEED,
   };

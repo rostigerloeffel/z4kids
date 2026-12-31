@@ -347,11 +347,12 @@ export const DUNGEONS = {
     exits: ['mine', 'mine-gate'],
   }),
 
-  // The way to the desert. A block holds the plate down while one walks through the gate.
+  // The way to the desert, for whoever has the bow. A block holds the plate down while one walks through the gate.
   'beach-cave': dungeon({
     sheet: 'grotto',
     rooms: {
-      // Lagoon below a round vault.
+      // A lagoon from wall to shore. The lever stands beyond it, only an arrow gets there.
+      // Nobody disturbs the first shots.
       'beach-cave': {
         cell: [0, 1],
         plan: `
@@ -359,29 +360,30 @@ export const DUNGEONS = {
           #####wwwwww#####
           ###wwwwwwwwww###
           #wwwwwwwwwwwwww#
-          #ww..........ww#
-          #..............#
-          #..~~~~~.......#
-          #.~~~~~~~......#
-          #.~~~~~~~......#
-          #.~~~~~~~......#
-          #..~~~~~.......#
-          ##............##
+          #ww..~~~~....ww#
+          #....~~~~......#
+          #....~~~~......#
+          #....~~~~~.....#
+          #...~~~~~~.....#
+          #~~~~~~~~......#
+          #~~~~~~~.......#
+          ##~~~.........##
           ####........####
           ################`,
         meadows: [
-          { center: [11, 8], radiusX: 3.5, radiusY: 4 },
+          { center: [12, 8], radiusX: 2.5, radiusY: 4 },
         ],
         props: [
           ...at(PROPS.candle, [5, 1], [10, 1]),
-          ...at(PROPS.caveWaterStone, [5, 8]),
-          ...at(PROPS.seaweed, [3, 7], [7, 9], [6, 7]),
-          ...at(PROPS.coral, [4, 4], [13, 9]),
-          ...at(PROPS.starfish, [10, 10], [12, 5]),
+          ...at(PROPS.caveWaterStone, [6, 9]),
+          ...at(PROPS.seaweed, [6, 5], [8, 8], [3, 10]),
+          ...at(PROPS.coral, [3, 4], [13, 10]),
+          ...at(PROPS.starfish, [1, 7], [9, 11]),
+          ...at(PROPS.tile, [11, 6]),
           ...at(PROPS.caveStone, [12, 4]),
         ],
-        monsters: [{ kind: 'crab', tiles: [[10, 6], [11, 9]] }],
-        coins: [[1, 10], [13, 5]],
+        levers: { lagoon: [3, 6] },
+        coins: [[10, 11], [13, 5]],
       },
       // The tide has reached the corners. A picture on the wall marks the plate.
       'tide-room': {
@@ -515,7 +517,7 @@ export const DUNGEONS = {
       },
     },
     links: [
-      { from: 'beach-cave', to: 'tide-room' },
+      { from: 'beach-cave', to: 'tide-room', lock: ['lagoon'] },
       { from: 'tide-room', to: 'crab-nest', lock: ['tide'] },
       { from: 'crab-nest', to: 'pearl-room', lock: 'monsters' },
       { from: 'pearl-room', to: 'sand-gate' },

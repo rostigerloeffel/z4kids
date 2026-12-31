@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createConfig, createPlace, EMPTY_GRID } from './fixtures';
+import { createConfig, createPlace, EMPTY_GRID, WITH_BOW } from './fixtures';
 import type { Place } from './place';
 import { isGateOpen } from './puzzle';
 import { createInitialState, step, type GameState, type PlayerCommand } from './simulation';
@@ -55,7 +55,7 @@ describe('Puzzles', () => {
       switches: [{ kind: 'lever', position: { x: 105, y: 95 } }],
     });
     expect(run(start, { ...idle, use: 'weapon' }, 0.5).events).toEqual(['sword-swung']);
-    expect(run(start, { ...idle, use: 'item' }, 0.5).events).toContain('lever-pulled');
+    expect(run({ ...start, gear: WITH_BOW }, { ...idle, use: 'item' }, 0.5).events).toContain('lever-pulled');
   });
 
   it('pushes a block onto the plate and leaves the gate open afterwards', () => {

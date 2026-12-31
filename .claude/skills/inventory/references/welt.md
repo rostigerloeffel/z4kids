@@ -18,4 +18,6 @@ Fest ist nur Heimat, dann Wüste. 3a und 3b gehen in beliebiger Reihenfolge.
 - **Rückweg**: Von jeder erreichbaren Kachel geht es zurück zum Start.
 - **Später lohnt sich**: Neue Items öffnen Nischen und Abkürzungen in bekannten Szenen.
 
-Gebaut ist davon noch nichts, der Held startet bisher mit dem Bogen.
+Gebaut ist die erste Sperre: Der Bogen liegt in `crystal-cave`, der Hebel jenseits der Lagune öffnet den Weg zur Wüste. Bumerang und Schlüsselinsel fehlen noch. Mine und `frost-tunnel` stehen bis zu ihren Sperren offen. Deshalb kann man heute ohne Bogen in den `ice-temple` geraten und muss für den Hebel `ice-lake` noch einmal zurück.
+
+Jede neue Sperre kommt in die Tabelle im Test "opens a new land" (`world.test.ts`). Er spielt die Welt einmal ohne das Item durch und verlangt, dass die Räume dahinter zu bleiben.

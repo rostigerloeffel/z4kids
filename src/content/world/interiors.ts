@@ -120,8 +120,8 @@ export const INTERIORS = {
     coins: [[4, 14], [15, 14]],
     }],
   }),
-  // Connects mountain lake and waterfall. A lever beyond the water opens the treasure chamber:
-  // only an arrow gets there. Two guardian statues show where to shoot from.
+  // Connects mountain lake and waterfall. The bow lies on the stage. A lever beyond the water opens
+  // the treasure chamber: only an arrow gets there. Two guardian statues show where to shoot from.
   'crystal-cave': cave({
     sheet: 'crystal',
     plan: `
@@ -168,7 +168,7 @@ export const INTERIORS = {
         props: [
           ...at(PROPS.candle, [14, 12], [18, 12], [7, 1], [11, 1], [23, 3], [28, 3]),
           ...at(PROPS.caveIdol, [24, 13], [28, 13]),
-          ...at(PROPS.crystalPink, [30, 15], [4, 11], [21, 5]),
+          ...at(PROPS.crystalPink, [4, 11], [21, 5]),
           ...at(PROPS.crystalBlue, [12, 12], [29, 5], [20, 19], [7, 21]),
           ...at(PROPS.crystalBlueSmall, [6, 13], [22, 21], [31, 7], [9, 20]),
           ...at(PROPS.crystalPinkSmall, [13, 14], [28, 22], [19, 12], [3, 17]),
@@ -178,7 +178,7 @@ export const INTERIORS = {
           ...at(PROPS.pot, [6, 3], [12, 3]),
         ],
         goods: [{ kind: 'crown', tiles: [[9, 5]] }],
-        coins: [[7, 5], [11, 5], [31, 17], [21, 21]],
+        coins: [[7, 5], [11, 5], [32, 17], [21, 21]],
         monsters: [
           { kind: 'bat', tiles: [[22, 16], [26, 17], [25, 20]] },
           { kind: 'bat', tiles: [[5, 15], [11, 17]] },
@@ -186,6 +186,7 @@ export const INTERIORS = {
         levers: { crystal: [26, 6] },
         gates: [{ tiles: [[9, 10], [10, 10]], lock: ['crystal'] }],
         chests: [
+          { at: [30, 16], content: { kind: 'gear', gear: 'bow' } },
           { at: [8, 3], content: { kind: 'coins', amount: 10 } },
           { at: [10, 3], content: { kind: 'heart' } },
         ],

@@ -267,7 +267,7 @@ export function travel(
   start: { readonly place: string; readonly position: Point },
   { ignored = [], sealed }: Limits = {},
 ): Journey {
-  const gear = new Set<GearKind>(['sword', 'bow']);
+  const gear = new Set<GearKind>(['sword']);
   const entries = new Map<string, Map<string, Tile>>();
   const reached = new Map<string, ReadonlySet<string>>();
   const enter = (id: string, position: Point): boolean => {

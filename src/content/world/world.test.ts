@@ -10,7 +10,7 @@ import { CAVE_TERRAIN, CLIFF_FRAMES, OVERWORLD_TERRAIN } from '../tilesets/armm1
 import { DUNGEONS } from './dungeons';
 import { MAPS, OVERWORLD, PLACES, spotInScene, START } from './index';
 import { createOverworld } from './overworld';
-import { travel } from './solver';
+import { travel, type Journey } from './solver';
 
 const places = Object.entries(PLACES).flatMap(([id, place]) => (place ? [{ id, place }] : []));
 const maps = Object.entries(MAPS).flatMap(([id, map]) => (map ? [{ id, map }] : []));
@@ -33,7 +33,25 @@ describe('Gear', () => {
     const hidden = places.flatMap(({ place }) =>
       place.chests.flatMap(({ content }) => (content.kind === 'gear' ? [content.gear] : [])),
     );
-    expect([...everything.gear].sort()).toEqual([...new Set(['sword', 'bow', ...hidden])].sort());
+    expect([...everything.gear].sort()).toEqual([...new Set(['sword', ...hidden])].sort());
+  });
+
+  it.each([
+    { needed: 'bow', behind: ['tide-room', 'sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
+  ] as const)('$needed opens a new land', ({ needed, behind }) => {
+    const without = travel(PLACES, START, { ignored: [needed] });
+    const isOpen = ({ reached: tiles }: Journey, room: string): boolean =>
+      maps.some(({ id, map }) =>
+        map.scenes.some(
+          (scene) => scene.id === room && [...(tiles.get(id) ?? [])].some((tile) => {
+            const [x = 0, y = 0] = tile.split(',').map(Number);
+            const { column, row, columns, rows } = scene.area;
+            return contains({ x: column, y: row, width: columns, height: rows }, { x, y });
+          }),
+        ),
+      );
+    expect(behind.filter((room) => isOpen(without, room))).toEqual([]);
+    expect(behind.filter((room) => !isOpen(everything, room))).toEqual([]);
   });
 
   it('only bonus rooms need a staff', () => {

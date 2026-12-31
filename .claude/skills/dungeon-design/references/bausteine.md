@@ -77,13 +77,14 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 | Dürrgestrüpp, Eiszapfen | `thicket`, `thicketWide`, `iceSpikes` | fest, weichen nur dem Feuer. Nach einer Tür wieder da |
 | Beet mit Platte | `soilBed(spalten, reihen)`, Platte darin | Der Erdstab lässt bis zu drei Büsche wachsen, einer hält die Platte. Höchstens zwei Reihen tief |
 | Wasser ohne Brücke | `~`, dahinter eine gepflasterte Insel | Der Eisstab legt Schollen, die bis zur nächsten Tür halten. Zwei Kacheln am Raumrand bleiben Wasser |
-| Stab | Truhe mit `staff('fire')` | belegt zwei Kacheln: `at` und die rechts daneben |
+| Item | Truhe mit `gear('fire')` | belegt zwei Kacheln: `at` und die rechts daneben |
 | Fallkammer | `below` im Raum darüber | Rückweg als Verbindung mit `from` in der Kammer, offen oder mit Kampftor |
 
 - Ein Tor steht im Raum `from` seiner Verbindung.
 - Jeder Dungeon beginnt mit einem Raum ohne Gefahr und endet mit einer Schatzkammer oder einem neuen Land.
 - Was einen Stab braucht, ist Zugabe: Münzen, Herzen, eigene Räume. Schlüssel, Aufgaben und der Weg zu einem Stab gehen immer ohne. `population.test.ts` prüft das.
-- Wo ein Stab liegt, wartet gleich daneben die erste Gelegenheit, ihn auszuprobieren.
+- Andere Items dürfen Wege öffnen, wenn die Etappe davor sie sicher liefert (Skill `inventory`, `references/welt.md`). Der Löser nimmt nur an, was man bis dahin finden kann.
+- Wo ein Item liegt, wartet gleich daneben die erste Gelegenheit, ihn auszuprobieren.
 - Ein Herz liegt vor dem schwersten Kampf.
 - Blöcke mindestens zwei Kacheln von Wand, Abgrund und Rand aufstellen, damit man von allen Seiten schieben kann. Verkantete stehen beim nächsten Betreten wieder am Platz. Blöcke lassen sich auch Treppen hinaufschieben, also Treppen in ihrer Bahn meiden.
 

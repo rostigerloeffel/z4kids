@@ -1,5 +1,5 @@
 import type { Place, Point } from './place';
-import type { MonsterTraits, SimulationConfig } from './state';
+import type { Gear, MonsterTraits, SimulationConfig } from './state';
 
 export const EMPTY_GRID: Place['solid'] = Array.from({ length: 10 }, () =>
   Array.from({ length: 20 }, () => false),
@@ -106,3 +106,5 @@ export function createConfig(
     puzzle: { pushSeconds: 0.2, revealSeconds: 0.5 },
   };
 }
+
+export const WITH_BOW: Gear = { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' };

@@ -7,7 +7,7 @@ description: Verbindliche Regeln für Items, Waffen, Schilde, Ausrüstung, Inven
 
 Ein Item ist ein Versprechen: Wer es findet, denkt sofort an die Stelle, an der es bisher nicht weiterging. Das Inventar darf diesen Gedanken nicht unterbrechen. Ein Kind, das nicht liest, soll in fünf Sekunden sehen, was es hat, was es trägt und wie es wechselt.
 
-Stand: Inventar, Schnellwahl, Schwert, Bogen und drei Zauberstäbe sind im Spiel. Alles Übrige ist beschlossen, aber noch nicht gebaut.
+Stand: Inventar, Schnellwahl, Schwert, Bogen (in `crystal-cave`) und drei Zauberstäbe sind im Spiel, gespeichert wird automatisch. Alles Übrige ist beschlossen, aber noch nicht gebaut.
 
 Im Code: Regeln in `core/gear.ts`, feste Plätze in `content/gear.ts`, Bildschirm in `InventoryView.ts`, Vorführung in `GearDemo.ts`. Ein neues Item braucht dort je einen Eintrag, dazu Symbol (`GEAR_ICONS`) und Knöpfe (`TOUCH_IMAGES`). Fehlt etwas davon, scheitert die Typprüfung, außer beim Platz.
 
@@ -57,7 +57,7 @@ Im Code: Regeln in `core/gear.ts`, feste Plätze in `content/gear.ts`, Bildschir
 2. **Eigene Aufgabe**: Mit der Tabelle in [references/items.md](references/items.md) vergleichen. Kann ein anderes Item dasselbe, braucht es eine andere Wirkung.
 3. **Erkennbares Gegenstück**: Was ein Item öffnet, sieht überall gleich aus und ist vor dem Fund schon zu sehen.
 4. **Fundort**: große Truhe, gleich daneben die erste gefahrlose Gelegenheit zum Ausprobieren, danach Übung, danach Kombination.
-5. **Keine Sackgasse**: Aufgebrauchtes kommt in der Nähe nach. Der Weg zu einem Item verlangt nie das Item selbst. Der Löser in `population.test.ts` lernt es, bevor das erste Rätsel entsteht.
+5. **Keine Sackgasse**: Aufgebrauchtes kommt in der Nähe nach. Der Weg zu einem Item verlangt nie das Item selbst. Der Löser in `content/world/solver.ts` lernt es, bevor das erste Rätsel entsteht.
 6. **Klang** nach Skill `game-audio`, Grafik nach `game-design`.
 
 ## Kampf
