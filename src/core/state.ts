@@ -211,6 +211,8 @@ export interface SimulationConfig {
   readonly roaming: RoamingConfig;
   readonly fall: FallConfig;
   readonly breaking: BreakingConfig;
+  /** Without it nobody leads the way. */
+  readonly story?: Story;
 }
 
 /** Villagers on their walks. */
@@ -367,8 +369,42 @@ export type Transition =
   /** The picture briefly shows what a lever has done. */
   | { readonly kind: 'reveal'; readonly at: Point; readonly remaining: number };
 
+/** Where the story leads. */
+export interface Destination {
+  readonly place: string;
+  readonly position: Point;
+}
+
+/** One stretch of the main thread. It is over as soon as its goal is met, however the player got there. */
+export interface Chapter extends Destination {
+  readonly id: string;
+  readonly goal:
+    | { readonly by: 'gear'; readonly gear: GearKind }
+    /** Index in `Place.switches`. */
+    | { readonly by: 'switch'; readonly index: number };
+  /** Names of the texts. The last one tells what to do. */
+  readonly lines: readonly string[];
+}
+
+export interface Story {
+  /** Told once, before the first chapter the player hears about. */
+  readonly intro: readonly string[];
+  readonly chapters: readonly Chapter[];
+  readonly epilogue: readonly string[];
+  /** So long nothing may happen before the next text. */
+  readonly quietSeconds: number;
+}
+
+/** The companion tells what comes next. */
+export interface Tale {
+  readonly part: 'tale';
+  /** Names of the texts still to come, the first one is shown. */
+  readonly lines: readonly string[];
+  readonly remaining: number;
+}
+
 /**
- * Current talk, the world stands still meanwhile. `greet` is a greeting, `ask` the request,
+ * Current talk with a villager, the world stands still meanwhile. `greet` is a greeting, `ask` the request,
  * `thanks` the handover and `after` a greeting once the quest is solved.
  */
 export interface Talk {
@@ -389,7 +425,13 @@ export interface GameState {
   readonly entry: Spot;
   readonly player: PlayerState;
   readonly transition?: Transition;
-  readonly talk?: Talk;
+  readonly talk?: Talk | Tale | undefined;
+  /** The last chapter of the story the player has heard about. */
+  readonly told?: string | undefined;
+  /** After loading a game the current chapter is told once more. */
+  readonly isReminded: boolean;
+  /** Time without a fight or an action since something new is to be told. */
+  readonly quiet: number;
   /** Score: collected coins. */
   readonly score: number;
   /** Small keys. They only fit in the place where they were found. */
@@ -493,7 +535,7 @@ export type GameEvent =
   | { readonly type: 'gate-opened'; readonly at: Point; readonly by: Gate['opens']['by'] }
   | { readonly type: 'chest-opened'; readonly at: Point; readonly content: Treasure }
   | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: LooseKind }
-  | { readonly type: 'talk-started'; readonly part: Talk['part'] }
+  | { readonly type: 'talk-started'; readonly part: Talk['part'] | Tale['part'] }
   | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Quest['reward'] }
   | { readonly type: 'floor-cracked'; readonly at: Point }
   | { readonly type: 'player-fell' }

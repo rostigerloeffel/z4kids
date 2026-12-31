@@ -34,17 +34,19 @@ export interface SavedGame {
   readonly gear: Gear;
   readonly bag: GameState['bag'];
   readonly helped: readonly string[];
+  /** Missing in older games, then the story starts with its introduction. */
+  readonly told?: string | undefined;
   readonly places: Readonly<Partial<Record<string, PlaceProgress>>>;
 }
 
 /** Has anything changed that belongs in a saved game? */
 export function hasProgressed(before: GameState, after: GameState): boolean {
-  const kept = ['entry', 'score', 'gear', 'bag', 'helped', 'coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'] as const;
+  const kept = ['entry', 'score', 'gear', 'bag', 'helped', 'told', 'coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'] as const;
   return kept.some((part) => before[part] !== after[part]);
 }
 
 export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig, 'places'>): SavedGame {
-  const { entry, score, gear, bag, helped } = state;
+  const { entry, score, gear, bag, helped, told } = state;
   const progress = Object.entries(places).flatMap(([id, place]): [string, PlaceProgress][] => {
     if (!place) return [];
     const marks = marksOf(place);
@@ -61,12 +63,12 @@ export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig,
     };
     return Object.values(done).some((names) => names.length > 0) ? [[id, done]] : [];
   });
-  return { version: SAVE_VERSION, world: WORLD_VERSION, spot: entry, score, gear, bag, helped, places: Object.fromEntries(progress) };
+  return { version: SAVE_VERSION, world: WORLD_VERSION, spot: entry, score, gear, bag, helped, ...(told !== undefined && { told }), places: Object.fromEntries(progress) };
 }
 
 /** Continues a saved game, even if the world has changed since. */
 export function restoreGame(saved: SavedGame, config: SimulationConfig): GameState {
-  const { score, gear, bag, helped } = saved;
+  const { score, gear, bag, helped, told } = saved;
   const start = saved.world === WORLD_VERSION && isFree(config, saved) ? saved.spot : config.start;
   const indices = (part: 'pulled' | 'unlocked' | 'taken' | 'cleared'): Record<string, number[]> =>
     perPlace(config, (place, id) => {
@@ -89,6 +91,7 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
     gear,
     bag,
     helped,
+    told,
     opened,
     unlocked,
     pulled: indices('pulled'),

@@ -25,6 +25,7 @@ import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGa
 import { moveVillagers, spawnVillagers } from './roaming';
 import { isWithin } from './reach';
 import { flyShots } from './shots';
+import { continueTale, tellStory } from './story';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
 import type {
@@ -57,6 +58,8 @@ export function createInitialState(config: SimulationConfig): GameState {
     bag: {},
     taken: {},
     helped: [],
+    isReminded: false,
+    quiet: 0,
     lit: [],
     gear: { owned: ['sword'], weapon: 'sword' } as const,
     shieldDue: config.combat.shieldAfter,
@@ -77,10 +80,12 @@ export function step(
     return continueTransition(state, state.transition, config, stepSeconds);
   }
   const place = findPlace(config, state.place);
+  if (state.talk?.part === 'tale') return continueTale(state, state.talk, command, config, stepSeconds);
   if (state.talk) return continueTalk(state, state.talk, command, config, place, stepSeconds);
   const swapped = command.swap ? swapItem(state) : { state, events: [] };
   const { state: next, events } = act(swapped.state, command, config, place, stepSeconds);
-  return { state: next, events: [...swapped.events, ...events] };
+  const told = next.talk || next.transition ? { state: next, events: [] } : tellStory(next, config, stepSeconds);
+  return { state: told.state, events: [...swapped.events, ...events, ...told.events] };
 }
 
 function act(
