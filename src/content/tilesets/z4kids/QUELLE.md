@@ -6,5 +6,6 @@
 - **`monsters.png`, `items.png`, `nature.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Eine Lizenz ist noch nicht festgelegt.
 - **`mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`**: aus `armm1998/cave.png` (ArMM1998, CC0) umgefärbt, Framenummern sind gleich. In den Spalten 16 bis 31 kommen Podest, Treppe, Pflaster, Bodenbelag, Risse, Säulen und Wandvarianten dazu, zusammengesetzt aus Kacheln von `cave.png`, `overworld.png` und `interior.png`.
 - **`breakables.png`**: Grasbüschel, Stoppeln, Blätter und Scherben. Für dieses Projekt gezeichnet, Farben aus dem Busch und den Töpfen von `armm1998`. Eine Lizenz ist noch nicht festgelegt.
+- **`magic.png`**: Stäbe, Zauber, Eisschollen, Dürrgestrüpp und Beet. Feuerball, Feuerschale, Blätter, Ranken und Beet stammen aus Kacheln von `armm1998` und `cavern.png`, der Rest ist für dieses Projekt gezeichnet. Eine Lizenz ist noch nicht festgelegt.
 - **`bridges.png`**: Holz- und Steinbrücke aus `armm1998/overworld.png`, ergänzt um Auflager am Ufer, Pfosten im Wasser, Schatten und Rampen.
 - **`cavern.png`**: Dekoration für Höhlen. Holz, Kohle, Felsen, Banner, Feuer und Krüge stammen aus Kacheln von `armm1998`. Kristalle, Pilze, Wurzeln, Schienen und Meerestiere sind für dieses Projekt gezeichnet, eine Lizenz ist noch nicht festgelegt.

@@ -1,15 +1,17 @@
 import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { ITEM_FRAMES } from '../../content/tilesets/z4kids';
-import type { Place, Point, Treasure } from '../../core/place';
+import { PROPS } from '../../content/tilesets/armm1998/props';
+import { ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { chestTiles, type Place, type Point, type Treasure } from '../../core/place';
 import { isGateOpen, isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
-import { addItem } from './sprites';
+import { addItem, play } from './sprites';
 
 const LAMP_SPACING = 12;
 const LAMP_OFFSET = 14;
 const BLOCK_SLIDE = 0.25;
+const FLAME_FPS = 8;
 const TREASURE_RISE = 18;
 const TREASURE_MS = 900;
 
@@ -22,7 +24,10 @@ export class PuzzleView {
   /** One lamp per switch for every gate with several switches. */
   private readonly lamps: { image: Phaser.GameObjects.Image; index: number }[];
   private readonly blocks: Phaser.GameObjects.Image[];
-  private readonly chests: Phaser.GameObjects.Image[];
+  /** One image per tile. */
+  private readonly chests: Phaser.GameObjects.Image[][];
+  /** Flame and glowing bowl per torch, `undefined` for other switches. */
+  private readonly fires: (readonly Phaser.GameObjects.Sprite[] | undefined)[];
 
   constructor(scene: Phaser.Scene, place: Place) {
     this.scene = scene;
@@ -32,8 +37,19 @@ export class PuzzleView {
       scene.add.image(x, y, SHEETS.objects.key);
 
     this.switches = place.switches.map(({ kind, position }) =>
-      object(position).setDepth(kind === 'plate' ? 0 : position.y + half),
+      object(position).setDepth(kind === 'plate' ? 0.1 : position.y + half),
     );
+    this.fires = place.switches.map(({ kind, position: { x, y } }) => {
+      if (kind !== 'torch') return undefined;
+      const { sheet, frames, animation } = PROPS.brazier;
+      return frames.map(([first = 0], row) => {
+        const sprite = scene.add
+          .sprite(x, y + (row - 1) * place.tileSize, SHEETS[sheet].key)
+          .setDepth(y + half + 0.1);
+        play(sprite, sheet, animation.map((offset) => first + offset), FLAME_FPS);
+        return sprite;
+      });
+    });
     this.gates = place.gates.map(({ tiles, opens }) =>
       tiles.map((tile) =>
         addItem(scene, tile, opens.by === 'key' ? 'keyDoor' : 'gate').setDepth(tile.y + half),
@@ -53,8 +69,8 @@ export class PuzzleView {
       }));
     });
     this.blocks = place.blocks.map((block) => addItem(scene, block, 'block'));
-    this.chests = place.chests.map(({ position }) =>
-      object(position).setDepth(position.y + half),
+    this.chests = place.chests.map((chest) =>
+      chestTiles(chest, place.tileSize).map((tile) => object(tile).setDepth(tile.y + half)),
     );
   }
 
@@ -62,8 +78,14 @@ export class PuzzleView {
     const { place } = this;
     this.switches.forEach((image, index) => {
       const isOn = isSwitchOn(place, state, index);
+      const kind = place.switches[index]?.kind;
+      if (kind === 'torch') {
+        image.setTexture(SHEETS.magic.key, MAGIC_FRAMES.coldBowl);
+        this.fires[index]?.forEach((fire) => fire.setVisible(isOn));
+        return;
+      }
       const frames =
-        place.switches[index]?.kind === 'plate' ? OBJECT_FRAMES.plate : OBJECT_FRAMES.lever;
+        kind === 'plate' ? OBJECT_FRAMES.plate : OBJECT_FRAMES.lever;
       image.setFrame(frames[isOn ? 1 : 0]);
     });
     this.gates.forEach((images, index) => {
@@ -83,15 +105,22 @@ export class PuzzleView {
       image.setDepth(image.y + place.tileSize / 2);
     });
     const opened = state.opened[state.place] ?? [];
-    this.chests.forEach((image, index) => {
-      image.setFrame(OBJECT_FRAMES.chest[opened.includes(index) ? 1 : 0]);
+    this.chests.forEach((images, index) => {
+      const lid = opened.includes(index) ? 1 : 0;
+      images.forEach((image, part) => {
+        const frame = images.length > 1 ? OBJECT_FRAMES.bigChest[lid][part] : OBJECT_FRAMES.chest[lid];
+        image.setFrame(frame ?? OBJECT_FRAMES.chest[lid]);
+      });
     });
   }
 
   /** The content visibly rises from the chest. */
-  showTreasure({ x, y }: Point, { kind }: Treasure): void {
+  showTreasure({ x, y }: Point, content: Treasure): void {
+    const { kind } = content;
     const image =
-      kind === 'key'
+      kind === 'staff'
+        ? this.scene.add.image(x, y, SHEETS.magic.key, MAGIC_FRAMES.staff[content.staff])
+        : kind === 'key'
         ? addItem(this.scene, { x, y }, 'key')
         : this.scene.add.image(
             x,
@@ -103,7 +132,8 @@ export class PuzzleView {
     this.scene.tweens.add({
       targets: image,
       y: y - TREASURE_RISE,
-      duration: TREASURE_MS,
+      // A staff is a great moment.
+      duration: kind === 'staff' ? 2 * TREASURE_MS : TREASURE_MS,
       ease: 'Cubic.easeOut',
       onComplete: () => {
         image.destroy();
@@ -117,7 +147,8 @@ export class PuzzleView {
       ...this.gates.flat(),
       ...this.lamps.map(({ image }) => image),
       ...this.blocks,
-      ...this.chests,
+      ...this.chests.flat(),
+      ...this.fires.flatMap((fire) => fire ?? []),
     ].forEach((image) => {
       image.destroy();
     });

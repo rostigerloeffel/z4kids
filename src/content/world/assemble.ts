@@ -1,4 +1,4 @@
-import type { BreakableKind, Direction, GoodsKind, MonsterKind, Point, Treasure } from '../../core/place';
+import type { BreakableKind, Direction, GoodsKind, MonsterKind, Point, Switch, Treasure } from '../../core/place';
 import type { PersonId } from '../people';
 import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
@@ -13,11 +13,14 @@ import { growWood } from './woods';
 
 export type { PlacedProp };
 
-/** What looks like this can be cut or lifted, wherever it stands. */
+/** What looks like this can be cut, lifted or burnt, wherever it stands. */
 const BREAKABLE_PROPS = new Map<Prop, BreakableKind>([
   [PROPS.bush, 'bush'],
   [PROPS.hedge, 'bush'],
   [PROPS.tallBush, 'bush'],
+  [PROPS.thicket, 'withered'],
+  [PROPS.thicketWide, 'withered'],
+  [PROPS.iceSpikes, 'icicle'],
   [PROPS.pot, 'pot'],
   [PROPS.urn, 'pot'],
   [PROPS.flowerPot, 'pot'],
@@ -92,7 +95,10 @@ export interface SceneContent {
   /** Switch names are valid for the whole map. */
   readonly levers?: Readonly<Record<string, Tile>>;
   readonly plates?: Readonly<Record<string, Tile>>;
+  /** Only fire lights them. The flame covers the tile above. */
+  readonly torches?: Readonly<Record<string, Tile>>;
   readonly blocks?: readonly Tile[];
+  /** A chest with a staff also takes the tile to the right. */
   readonly chests?: readonly { readonly at: Tile; readonly content: Treasure }[];
   readonly gates?: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
 }
@@ -110,6 +116,10 @@ export interface PlaceMap {
   readonly solid: readonly (readonly boolean[])[];
   /** Solid tiles that arrows fly over. */
   readonly low: readonly (readonly boolean[])[];
+  /** Open water without bridges and rocks. */
+  readonly water: readonly (readonly boolean[])[];
+  /** Ground on which bushes can grow. */
+  readonly soil: readonly (readonly boolean[])[];
   /** Chasms the player can fall into, without the bridges and their railings. */
   readonly pits: readonly Tile[];
   readonly cracks: readonly Tile[];
@@ -119,7 +129,7 @@ export interface PlaceMap {
   readonly goods: readonly { readonly kind: GoodsKind; readonly tile: Tile }[];
   readonly switches: readonly {
     readonly id: string;
-    readonly kind: 'lever' | 'plate';
+    readonly kind: Switch['kind'];
     readonly tile: Tile;
   }[];
   readonly gates: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
@@ -221,6 +231,22 @@ export function assemble(
   const low = solid.map((line, row) =>
     line.map((isSolid, column) => isSolid && '~xy'.includes(terrain.at(column, row))),
   );
+  const water = solid.map((line, row) =>
+    line.map(
+      (isSolid, column) =>
+        isSolid && terrain.at(column, row) === '~' && !obstructed.has(key(column, row)),
+    ),
+  );
+  const beds = new Set(
+    props.flatMap(({ prop, column, row }) =>
+      (prop.soil ?? []).flatMap((line, dy) =>
+        Array.from(line).flatMap((mark, dx) => (mark === '#' ? [key(column + dx, row + dy)] : [])),
+      ),
+    ),
+  );
+  const soil = solid.map((line, row) =>
+    line.map((_, column) => terrain.at(column, row) === 'p' || beds.has(key(column, row))),
+  );
   const pits: Tile[] = [];
   const cracks: Tile[] = [];
   terrain.each((column, row, symbol) => {
@@ -243,13 +269,13 @@ export function assemble(
   [...things.monsters, ...things.goods].forEach(({ tile }) => {
     reserve(tile);
   });
-  things.chests.forEach(({ tile }) => {
+  things.chests.flatMap(chestTilesOf).forEach((tile) => {
     reserve(tile);
     block(tile);
   });
   things.switches.forEach(({ kind, tile }) => {
     reserve(tile);
-    if (kind === 'lever') block(tile);
+    if (kind !== 'plate') block(tile);
   });
 
   const trees: PlacedProp[] = [];
@@ -281,12 +307,20 @@ export function assemble(
     figures,
     solid,
     low,
+    water,
+    soil,
     pits,
     cracks,
     drops: scenes.flatMap(({ landing }, scene) => (landing ? [{ scene, landing }] : [])),
     ...things,
     breakables,
   };
+}
+
+/** The big chest of a staff is two tiles wide. */
+export function chestTilesOf({ tile, content }: PlaceMap['chests'][number]): Tile[] {
+  const [column, row] = tile;
+  return content.kind === 'staff' ? [tile, [column + 1, row]] : [tile];
 }
 
 /** Whatever stands somewhere keeps its ground and one tile around it. */
@@ -373,7 +407,7 @@ function placeThings(
     scenes.flatMap((scene) =>
       pick(scene, ([column, row]) => [scene.area.column + column, scene.area.row + row]),
     );
-  const named = (kind: 'lever' | 'plate', tiles: Readonly<Record<string, Tile>> = {}): PlaceMap['switches'] =>
+  const named = (kind: Switch['kind'], tiles: Readonly<Record<string, Tile>> = {}): PlaceMap['switches'] =>
     Object.entries(tiles).map(([id, tile]) => ({ id, kind, tile }));
   return {
     coins: collect(({ coins = [] }, move) => coins.map(move)),
@@ -383,8 +417,8 @@ function placeThings(
     goods: collect(({ goods = [] }, move) =>
       goods.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),
     ),
-    switches: collect(({ levers, plates }, move) =>
-      [...named('lever', levers), ...named('plate', plates)].map((item) => ({
+    switches: collect(({ levers, plates, torches }, move) =>
+      [...named('lever', levers), ...named('plate', plates), ...named('torch', torches)].map((item) => ({
         ...item,
         tile: move(item.tile),
       })),

@@ -30,10 +30,11 @@ const server = await createServer({
   appType: 'custom',
   logLevel: 'error',
 });
+const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble.ts');
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
 
@@ -135,8 +136,19 @@ const items = [
     },
   })),
   ...[
-    ...map.switches.map(({ kind, tile }) => [tile, SHEETS.objects, OBJECT_FRAMES[kind][0], kind === 'plate' ? 0 : 1]),
-    ...map.chests.map(({ tile }) => [tile, SHEETS.objects, OBJECT_FRAMES.chest[0], 1]),
+    ...map.switches.map(({ kind, tile }) =>
+      kind === 'torch'
+        ? [tile, SHEETS.magic, MAGIC_FRAMES.coldBowl, 1]
+        : [tile, SHEETS.objects, OBJECT_FRAMES[kind][0], kind === 'plate' ? 0 : 1],
+    ),
+    ...map.chests.flatMap((chest) =>
+      chestTilesOf(chest).map((tile, index) => [
+        tile,
+        SHEETS.objects,
+        chest.content.kind === 'staff' ? OBJECT_FRAMES.bigChest[0][index] : OBJECT_FRAMES.chest[0],
+        1,
+      ]),
+    ),
     ...map.blocks.map((tile) => [tile, SHEETS.items, ITEM_FRAMES.block, 1]),
     ...map.gates.flatMap(({ tiles, lock }) =>
       tiles.map((tile) => [tile, SHEETS.items, ITEM_FRAMES[lock === 'key' ? 'keyDoor' : 'gate'], 1]),

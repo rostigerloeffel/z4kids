@@ -1,6 +1,8 @@
 import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
+import { MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { nextStaff } from '../../core/magic';
 import type { GameState, Weapon } from '../../core/state';
 import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
 import { addItem } from './sprites';
@@ -9,19 +11,31 @@ const MARGIN = 10;
 const HEART_SPACING = 14;
 const DIGIT_SPACING = 11;
 const DIGITS = 3;
+/** Distance of the staff below the hearts. */
+const STAFF_OFFSET = 17;
 const ICON_SPACING = 15;
+
+type Hint = 'sword' | 'bow';
 
 /**
  * Hearts on the left, coins and keys on the right. The weapons with their keys are at the bottom
- * until they have been used once, and the speaker while the sound is off.
+ * until they have been used once, and the speaker while the sound is off. The equipped staff is below the hearts.
  */
 export class HudView {
   private readonly scene: Phaser.Scene;
   private readonly hearts: Phaser.GameObjects.Image[] = [];
   private readonly digits: Phaser.GameObjects.Image[];
   private readonly coin: Phaser.GameObjects.Image;
-  private readonly hints: Readonly<Record<Weapon, readonly Phaser.GameObjects.Image[]>>;
+  private readonly hints: Readonly<Record<Hint, readonly Phaser.GameObjects.Image[]>>;
   private readonly used = new Set<Weapon>();
+  /** The equipped staff with its key, then the next one with the key for swapping. */
+  private readonly staff: Phaser.GameObjects.Image;
+  private readonly castKey: Phaser.GameObjects.Image;
+  private readonly nextStaff: Phaser.GameObjects.Image;
+  private readonly swapKey: Phaser.GameObjects.Image;
+  private hasSwapped = false;
+  private staffCount = 0;
+  private lastStaff?: GameState['staff'];
   private readonly keys: Phaser.GameObjects.Image[] = [];
   private readonly muted: Phaser.GameObjects.Image;
   private edges = edgesOf(DEFAULT_FRAME);
@@ -31,6 +45,11 @@ export class HudView {
     this.digits = Array.from({ length: DIGITS }, () => this.object(DIGIT_FRAMES[0]));
     this.coin = this.object(OBJECT_FRAMES.coin[0]);
     this.muted = addItem(scene, { x: 0, y: 0 }, 'muted');
+    const magic = (frame: number) => scene.add.image(0, 0, SHEETS.magic.key, frame).setVisible(false);
+    this.staff = magic(MAGIC_FRAMES.staff.fire);
+    this.castKey = magic(MAGIC_FRAMES.castKey);
+    this.nextStaff = magic(MAGIC_FRAMES.staff.fire);
+    this.swapKey = magic(MAGIC_FRAMES.swapKey);
     const hint = (items: readonly ('sword' | 'spaceKey' | 'bow' | 'xKey')[]) =>
       items.map((item) => addItem(scene, { x: 0, y: 0 }, item));
     this.hints = { sword: hint(['sword', 'spaceKey']), bow: hint(['bow', 'xKey']) };
@@ -50,9 +69,14 @@ export class HudView {
     };
     place(this.hints.sword, left);
     place(this.hints.bow, left + 2 * ICON_SPACING + 8);
+    [this.staff, this.castKey, this.nextStaff, this.swapKey].forEach((image, index) => {
+      image.setPosition(left + index * ICON_SPACING + (index > 1 ? 8 : 0), top + STAFF_OFFSET);
+    });
   }
 
-  render({ player, score, keys, place }: GameState, isMuted: boolean, isTouch: boolean): void {
+  render(state: GameState, isMuted: boolean, isTouch: boolean): void {
+    const { player, score, keys, place } = state;
+    this.renderStaff(state, isTouch);
     // The touch buttons already show the weapons and the speaker.
     this.muted.setVisible(isMuted && !isTouch);
     if (player.action) this.used.add(player.action.weapon);
@@ -81,6 +105,25 @@ export class HudView {
       key.setPosition(this.edges.right - index * ICON_SPACING, this.edges.top + 16);
       key.setVisible(index < count);
     });
+  }
+
+  /** The touch buttons show the staffs themselves. The keys vanish once they have been used. */
+  private renderStaff(state: GameState, isTouch: boolean): void {
+    const { staff, staffs } = state;
+    const next = nextStaff(state);
+    if (staff !== this.lastStaff) {
+      // A found staff is in the hand at once, that was no swap.
+      this.hasSwapped ||= staffs.length === this.staffCount && this.lastStaff !== undefined;
+      this.lastStaff = staff;
+      this.staffCount = staffs.length;
+    }
+    this.staff.setVisible(staff !== undefined && !isTouch);
+    this.castKey.setVisible(staff !== undefined && !isTouch && !this.used.has('staff'));
+    const isHinting = next !== undefined && !isTouch && !this.hasSwapped;
+    this.nextStaff.setVisible(isHinting);
+    this.swapKey.setVisible(isHinting);
+    if (staff) this.staff.setFrame(MAGIC_FRAMES.staff[staff]);
+    if (next) this.nextStaff.setFrame(MAGIC_FRAMES.staff[next]);
   }
 
   private object(frame: number): Phaser.GameObjects.Image {

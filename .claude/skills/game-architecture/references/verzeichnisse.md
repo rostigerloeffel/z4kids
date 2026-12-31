@@ -7,6 +7,7 @@
   - `simulation.ts`: `step()`, ruft die Mechaniken der Reihe nach auf
   - `combat.ts`, `monsters.ts`: Waffen, Treffer, Verhalten der Monster
   - `puzzle.ts`: Schalter, Tore, Blöcke, Schlüssel, Truhen
+  - `magic.ts`: Zauberstäbe, was sie an Monstern und Gelände bewirken
   - `villagers.ts`: Gespräche, Aufgaben, Mitbringsel
   - `roaming.ts`: Spaziergänge der Bewohner
   - `fixtures.ts`: kleine Orte und Startwerte für Tests

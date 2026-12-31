@@ -31,6 +31,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
+- `magic.png`: Stäbe, Zauber, Schollen, Dürrgestrüpp, kalte Feuerschale, Beet (`MAGIC_FRAMES`, `soilBed`)
 - `breakables.png`: Grasbüschel, Stoppeln und fliegende Blätter je Land, dazu Scherben
 - `nature.png`: Tanne und Kakteen
 - `goods.png`: Mitbringsel, zugleich Piktogramme in Texten, und das Häkchen

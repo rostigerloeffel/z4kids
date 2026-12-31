@@ -62,6 +62,16 @@ export function moveMonsters(
         monster.scene,
       );
 
+    if (monster.bound) {
+      const { hurt, bound, ...rest } = monster;
+      const left = (timer: { readonly remaining: number }): number => timer.remaining - stepSeconds;
+      return {
+        ...rest,
+        ...(hurt && left(hurt) > 0 && { hurt: { ...hurt, remaining: left(hurt) } }),
+        ...(left(bound) > 0 && { bound: { ...bound, remaining: left(bound) } }),
+      };
+    }
+
     if (monster.hurt) {
       const { direction } = monster.hurt;
       const remaining = monster.hurt.remaining - stepSeconds;

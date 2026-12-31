@@ -1,7 +1,7 @@
 import { CAVE_SOLID, CAVE_TERRAIN, type TerrainRules } from '../tilesets/armm1998/terrain';
 import type { CaveSheet } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
-import { assemble, type Lock, type PlaceMap, type SceneContent } from './assemble';
+import { assemble, chestTilesOf, type Lock, type PlaceMap, type SceneContent } from './assemble';
 import { roughenRock } from './rock';
 import { drawPlan, layBridges, planRows, raiseWalls, shapeLevels } from './floor-plan';
 import { Terrain, type Tile, type TileArea } from './terrain';
@@ -80,10 +80,11 @@ function protect(exits: readonly Exit[], scenes: readonly SceneContent[]): (tile
       ...(scene.blocks ?? []),
       ...Object.values(scene.levers ?? {}),
       ...Object.values(scene.plates ?? {}),
+      ...Object.values(scene.torches ?? {}),
       ...(scene.monsters ?? []).flatMap((pack) => pack.tiles),
       ...(scene.goods ?? []).flatMap((goods) => goods.tiles),
       ...(scene.gates ?? []).flatMap((gate) => gate.tiles),
-      ...(scene.chests ?? []).map((chest) => chest.at),
+      ...(scene.chests ?? []).flatMap(({ at: tile, content }) => chestTilesOf({ tile, content })),
       ...(scene.figures ?? []).map((figure): Tile => [figure.column, figure.row]),
     ];
     tiles.forEach(([c, r]) => {

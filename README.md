@@ -7,6 +7,8 @@
 | WASD oder Pfeiltasten | Steuerkreuz | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
 | Leertaste | Schwert | reden, wenn jemand vor einem steht, Vasen heben und werfen, sonst Schwert, schneidet Büsche und Gras, legt auch Hebel um |
 | X | Bogen | Bogen, trifft Hebel auch über Wasser |
+| C | Stab links oben | zaubert mit dem ausgerüsteten Stab: Feuer verbrennt Dürres und zündet Schalen an, Eis friert Monster und Wasser ein, Erde fesselt Monster und lässt Büsche wachsen |
+| V | kleiner Stab rechts unten | wechselt zum nächsten Stab, sobald zwei gefunden sind |
 | M | Lautsprecher | Ton aus und an |
 
 Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unten, quer an den Seiten. Die Welt füllt dort den ganzen Bildschirm. Ein Tipp ins Bild blättert Texte weiter.

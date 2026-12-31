@@ -1,15 +1,19 @@
-import { PROPS } from '../tilesets/armm1998/props';
+import type { StaffKind } from '../../core/place';
+import { PROPS, soilBed } from '../tilesets/armm1998/props';
 import { at } from './assemble';
 import { dungeon, type Interior } from './rooms';
 
 const coins = (amount: number) => ({ kind: 'coins', amount }) as const;
 const KEY = { kind: 'key' } as const;
 const HEART = { kind: 'heart' } as const;
+const staff = (kind: StaffKind) => ({ kind: 'staff', staff: kind }) as const;
 
 /**
  * Every dungeon introduces one idea and combines it with the earlier ones:
  * mine levers and keys, beach cave block and plate, root cave key and combat,
- * ice temple and sand temple everything together. Rooms are one screen large in the game.
+ * ice temple and sand temple everything together. Mine, ice temple and root cave each hide a staff
+ * with a bonus room to try it out, the trial of the sand temple takes all three.
+ * Rooms are one screen large in the game.
  */
 export const DUNGEONS = {
   // The way to the autumn heights. Two levers left and right open the gate in the middle.
@@ -266,8 +270,72 @@ export const DUNGEONS = {
         ],
         coins: [[14, 11]],
       },
+      // The old forge: the fire staff on a stage, two cold bowls beside it wait for their flame.
+      'mine-forge': {
+        cell: [4, 0],
+        plan: `
+          ################
+          ####wwwwwwww####
+          ####wwwwwwww####
+          ####^^^^^^^^####
+          ####^^^^^^^^####
+          #wwwmmmSSmmmwww#
+          #wwwmmmSSmmmwww#
+          #..............#
+          #..............#
+          #..............#
+          #..............#
+          ####........####
+          #####......#####
+          ################`,
+        meadows: [{ center: [11, 9], radiusX: 3, radiusY: 1.8 }],
+        props: [
+          ...at(PROPS.candle, [5, 1], [10, 1]),
+          ...at(PROPS.goldOre, [7, 1], [8, 2]),
+          ...at(PROPS.coal, [12, 7]),
+          ...at(PROPS.coalSmall, [1, 9], [10, 11]),
+          ...at(PROPS.barrel, [14, 10]),
+          ...at(PROPS.crate, [1, 10]),
+        ],
+        chests: [{ at: [7, 3], content: staff('fire') }],
+        torches: { 'forge-west': [4, 9], 'forge-east': [11, 9] },
+      },
+      // Dried up long ago: thickets block the hollow and the two niches beside it.
+      'mine-ember': {
+        cell: [4, 1],
+        plan: `
+          ################
+          #####wwwwww#####
+          #####wwwwww#####
+          #####......#####
+          #ww##......##ww#
+          #ww##......##ww#
+          #..##......##..#
+          #..ww......ww..#
+          #..ww......ww..#
+          #..............#
+          #..............#
+          ###..........###
+          ####........####
+          ################`,
+        meadows: [{ center: [7.5, 10], radiusX: 4, radiusY: 1.8 }],
+        props: [
+          ...at(PROPS.candle, [5, 1], [10, 1], [3, 7], [12, 7]),
+          ...at(PROPS.thicket, [5, 6], [7, 6], [8, 6], [10, 6], [1, 8], [14, 8]),
+          ...at(PROPS.thicketWide, [6, 6], [9, 6], [2, 8], [13, 8]),
+          ...at(PROPS.coalSmall, [4, 12]),
+        ],
+        monsters: [{ kind: 'bat', tiles: [[5, 10], [10, 10]] }],
+        coins: [[2, 10], [13, 10]],
+        chests: [
+          { at: [2, 6], content: HEART },
+          { at: [13, 6], content: coins(15) },
+        ],
+      },
     },
     links: [
+      { from: 'mine-shaft', to: 'mine-forge' },
+      { from: 'mine-forge', to: 'mine-ember', lock: ['forge-west', 'forge-east'] },
       { from: 'mine', to: 'mine-west' },
       { from: 'mine', to: 'mine-east' },
       { from: 'mine-cellar', to: 'mine-west', lock: 'monsters' },
@@ -683,16 +751,51 @@ export const DUNGEONS = {
           ...at(PROPS.urn, [5, 3], [10, 3]),
           ...at(PROPS.pillar, [4, 5], [11, 5], [4, 9], [11, 9]),
           ...at(PROPS.glowShroom, [5, 11], [10, 11]),
+          ...at(soilBed(4, 2), [5, 6]),
         ],
         chests: [
-          { at: [6, 4], content: coins(15) },
+          { at: [6, 4], content: staff('earth') },
           { at: [9, 4], content: HEART },
         ],
-        coins: [[6, 7], [8, 8], [9, 7]],
+        plates: { 'root-bed': [8, 7] },
+      },
+      // Their garden still lies there, with a pond and beds below the light.
+      'root-garden': {
+        cell: [2, 0],
+        plan: `
+          ################
+          ##wwwwwwwwwwww##
+          ##wwwwwwwwwwww##
+          ##............##
+          ##............##
+          #w............w#
+          #w............w#
+          #..............#
+          #..............#
+          #........~~~~..#
+          ##.......~~~~.##
+          ##............##
+          ####........####
+          ################`,
+        meadows: [
+          { center: [4, 4], radiusX: 2.5, radiusY: 1.6 },
+          { center: [5, 11], radiusX: 3, radiusY: 1.6 },
+        ],
+        props: [
+          ...at(PROPS.hangingRoots, [3, 1], [11, 1]),
+          ...at(PROPS.candle, [6, 1], [9, 1]),
+          ...at(PROPS.lightRay, [7, 6]),
+          ...at(soilBed(2, 2), [3, 6], [10, 4]),
+          ...at(PROPS.glowShrooms, [2, 3], [12, 11]),
+          ...at(PROPS.caveWaterStone, [10, 10]),
+        ],
+        monsters: [{ kind: 'slime', tiles: [[8, 5], [8, 10], [4, 11]] }],
+        chests: [{ at: [7, 3], content: coins(15) }],
       },
     },
     links: [
       { from: 'root-cave', to: 'root-den' },
+      { from: 'root-hoard', to: 'root-garden', lock: ['root-bed'] },
       { from: 'root-cellar', to: 'root-den', lock: 'monsters' },
       { from: 'root-cave', to: 'root-nest', lock: 'key' },
       { from: 'root-nest', to: 'root-hoard', lock: 'monsters' },
@@ -944,14 +1047,43 @@ export const DUNGEONS = {
           ...at(PROPS.pillar, [3, 7], [12, 7]),
         ],
         chests: [
-          { at: [6, 3], content: coins(20) },
+          { at: [6, 3], content: staff('ice') },
           { at: [9, 3], content: HEART },
         ],
         coins: [[5, 8], [6, 9], [7, 10], [8, 10], [9, 9], [10, 8]],
       },
+      // A paved island in black water. No bridge leads there, only ice.
+      'ice-floes': {
+        cell: [2, 0],
+        plan: `
+          ################
+          #wwwwwwwwwwwwww#
+          #wwwwwwwwwwwwww#
+          #..............#
+          #....~~~~~~~~..#
+          #...~~~~~~~~~~.#
+          #...~~~,,,,~~~.#
+          #...~~~,,,,~~~.#
+          #...~~~,,,,~~~.#
+          #...~~~~~~~~~~.#
+          #....~~~~~~~~..#
+          #..............#
+          ##............##
+          ################`,
+        meadows: [{ center: [2, 11], radiusX: 2, radiusY: 1.6 }],
+        props: [
+          ...at(PROPS.candle, [3, 1], [12, 1]),
+          ...at(PROPS.bannerBlue, [6, 1], [9, 1]),
+          ...at(PROPS.crystalBlueSmall, [1, 3], [13, 11]),
+          ...at(PROPS.caveWaterStone, [5, 9], [12, 5]),
+        ],
+        monsters: [{ kind: 'frostling', tiles: [[2, 5], [6, 11]] }],
+        chests: [{ at: [8, 7], content: coins(20) }],
+      },
     },
     links: [
       { from: 'ice-temple', to: 'ice-blocks' },
+      { from: 'ice-seal', to: 'ice-floes' },
       { from: 'ice-blocks', to: 'ice-cellar', lock: ['ice-blocks'] },
       { from: 'ice-temple', to: 'ice-hall', lock: 'key' },
       { from: 'ice-hall', to: 'ice-lake', lock: 'monsters' },
@@ -1249,9 +1381,73 @@ export const DUNGEONS = {
         ],
         coins: [[5, 9], [6, 10], [7, 9], [8, 10], [9, 9], [10, 10]],
       },
+      // The trial of the three staffs: burn the thicket, plant the bed, freeze the canal, light the bowl.
+      'sand-trial': {
+        cell: [3, 0],
+        plan: `
+          ################
+          #wwwwwwwwwwwwww#
+          #wwwwwwwwwwwwww#
+          #......##......#
+          #......##......#
+          #......ww......#
+          #......ww......#
+          #..............#
+          #..............#
+          #~~~~~~~~~~~~~~#
+          #~~~~~~~~~~~~~~#
+          #..............#
+          #..............#
+          ################`,
+        meadows: [{ center: [3, 5], radiusX: 2.5, radiusY: 2 }],
+        props: [
+          ...at(PROPS.candle, [2, 1], [13, 1]),
+          ...at(PROPS.bannerRed, [4, 1], [11, 1]),
+          ...at(PROPS.relief, [7, 5], [8, 5]),
+          ...at(PROPS.thicket, [8, 7]),
+          ...at(PROPS.thicketWide, [8, 8]),
+          ...at(soilBed(3, 2), [10, 3]),
+          ...at(PROPS.pillar, [1, 3], [14, 7]),
+          ...at(PROPS.urn, [6, 3]),
+        ],
+        plates: { 'trial-bed': [12, 5] },
+        torches: { 'trial-fire': [4, 12] },
+      },
+      // What the old builders guarded best. Landmark: the golden floor below the light.
+      'sand-vault': {
+        cell: [3, 1],
+        plan: `
+          ################
+          ######wwww######
+          ####wwwwwwww####
+          ####ww....ww####
+          ##ww........ww##
+          ##ww,,,,,,,,ww##
+          ##..,,,,,,,,..##
+          ##..,,,,,,,,..##
+          ##..,,,,,,,,..##
+          ##............##
+          ####........####
+          ####........####
+          ######....######
+          ################`,
+        props: [
+          ...at(PROPS.lightRay, [7, 6]),
+          ...at(PROPS.brazier, [4, 4], [11, 4]),
+          ...at(PROPS.caveIdol, [2, 7], [13, 7]),
+          ...at(PROPS.urn, [4, 11], [11, 11]),
+        ],
+        chests: [
+          { at: [6, 9], content: coins(50) },
+          { at: [9, 9], content: HEART },
+        ],
+        coins: [[5, 7], [6, 6], [9, 6], [10, 7]],
+      },
     },
     links: [
       { from: 'sand-temple', to: 'scorpion-room' },
+      { from: 'sand-treasure', to: 'sand-trial' },
+      { from: 'sand-trial', to: 'sand-vault', lock: ['trial-bed', 'trial-fire'] },
       { from: 'sand-temple', to: 'well-room' },
       { from: 'scorpion-room', to: 'west-lever', lock: 'monsters' },
       { from: 'sand-cellar', to: 'west-lever', lock: 'monsters' },

@@ -31,5 +31,6 @@ Die WAV-Dateien sind auf Mono gebracht, gekürzt und auf gleiche Spitzen gebrach
 | `arrow-stopped`, `block`, `gate`, `lever`, `lock`, `crab`, `log`, `stoneling`, `frostling`, `scorpion` | [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) von rubberduck |
 | `bow` | für dieses Projekt berechnet (gezupfte Saite) |
 | `fall`, `crack` | für dieses Projekt berechnet (fallender Ton, bröckelnder Boden) |
+| `fire`, `blast`, `ice`, `floe`, `earth` | für dieses Projekt berechnet (Fauchen, dumpfe Explosion, Glöckchen, Eisklirren, wachsende Ranke) |
 | `rustle`, `shatter`, `lift` | für dieses Projekt berechnet (Blätterrascheln, Scherben, Anheben) |
 | alle übrigen | [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) von Juhani Junkala (SubspaceAudio) |

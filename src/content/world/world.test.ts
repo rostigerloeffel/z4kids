@@ -24,14 +24,31 @@ function overlaps(a: Area, b: Area): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
-/** All tiles reachable from the start on foot and through doors, per place. */
+/**
+ * All tiles reachable from the start on foot and through doors, per place. Gates count as open.
+ * In dungeons so do thickets and water: `population.test.ts` proves there that the staffs suffice.
+ * Outside nothing may depend on a staff except bonus treasure.
+ */
 function explore(): Map<string, Set<string>> {
   const reached = new Map(places.map(({ id }) => [id, new Set<string>()]));
   const open: { id: string; tile: Tile }[] = [];
+  const closed = new Map(
+    places.map(({ id, place }) => [
+      id,
+      new Set(
+        place.breakables
+          .filter(({ kind }) => !(id in DUNGEONS) && (kind === 'withered' || kind === 'icicle'))
+          .map(({ position }) => name(tileAt(place, position))),
+      ),
+    ]),
+  );
   const visit = (id: string, tile: Tile): void => {
     const [column, row] = tile;
     const seen = reached.get(id);
-    if (seen && !seen.has(name(tile)) && PLACES[id]?.solid[row]?.[column] === false) {
+    const place = PLACES[id];
+    const isOpen =
+      place?.solid[row]?.[column] === false || (id in DUNGEONS && place?.water[row]?.[column] === true);
+    if (seen && !seen.has(name(tile)) && !closed.get(id)?.has(name(tile)) && isOpen) {
       seen.add(name(tile));
       open.push({ id, tile });
     }
@@ -90,6 +107,8 @@ describe('Maps', () => {
       scenes.findIndex((scene) => contains(scene, { x: column * tileSize, y: row * tileSize }));
     const walls = [...(reached.get(id) ?? [])].filter((tile) => {
       const [column = 0, row = 0] = tile.split(',').map(Number);
+      // Frozen water keeps its distance from the border.
+      if (solid[row]?.[column] !== false) return false;
       const around: Tile[] = [[column + 1, row], [column - 1, row], [column, row + 1], [column, row - 1]];
       return around.some((far) => solid[far[1]]?.[far[0]] !== false && sceneOf(far) !== sceneOf([column, row]));
     });

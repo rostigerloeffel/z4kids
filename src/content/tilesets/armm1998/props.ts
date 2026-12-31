@@ -12,6 +12,8 @@ export interface Prop {
   readonly footprint?: readonly string[];
   /** Lies below the characters although it has a `footprint`, e.g. a bridge. */
   readonly flat?: boolean;
+  /** Marks the tiles on which bushes can grow, one character per column in each row: `#`. */
+  readonly soil?: readonly string[];
   /** Frame distance between the pictures of an animation. */
   readonly animation?: readonly number[];
 }
@@ -23,7 +25,7 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Connected section. Solid from row `solidFrom` on, flat without it. */
@@ -181,6 +183,9 @@ export const PROPS = {
   bush: block('overworld', 562, 1, 1, 0),
   hedge: block('overworld', 640, 2, 1, 0),
   tallBush: block('overworld', 560, 1, 2, 0),
+  /** Bare branches that only fire removes. Mix both. */
+  thicket: block('magic', 37, 1, 1, 0),
+  thicketWide: block('magic', 38, 1, 1, 0),
   stump: block('overworld', 151, 2, 2, 0),
   trunk: block('overworld', 203, 3, 1, 0),
   rocks: block('overworld', 44, 2, 2, 1),
@@ -282,6 +287,20 @@ export const PROPS = {
   picture: block('interior', 9, 1, 2),
   landscape: block('interior', 12, 2, 1),
 } as const satisfies Record<string, Prop>;
+
+/** Bed of soil with a frayed edge of one tile all around. `columns` and `rows` count without the edge. */
+export function soilBed(columns: number, rows: number): Prop {
+  const part = (index: number, count: number): number => (index === 0 ? 0 : index > count ? 2 : 1);
+  const line = (row: number): number[] =>
+    Array.from({ length: columns + 2 }, (_, column) => 48 + 16 * part(row, rows) + part(column, columns));
+  return {
+    sheet: 'magic',
+    frames: Array.from({ length: rows + 2 }, (_, row) => line(row)),
+    soil: Array.from({ length: rows + 2 }, (_, row) =>
+      row === 0 || row > rows ? '' : ` ${'#'.repeat(columns)}`,
+    ),
+  };
+}
 
 /** Castle wall with battlements and walkway. */
 export function castleWall(columns: number): Prop {

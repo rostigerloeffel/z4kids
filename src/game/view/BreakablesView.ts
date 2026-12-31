@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { SHEETS, sheetOf } from '../../content/tilesets';
-import { breakableFrames } from '../../content/tilesets/z4kids';
+import { breakableFrames, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
 import { potAhead } from '../../core/breakables';
 import { sceneAt, type BreakableKind, type Place, type Point } from '../../core/place';
@@ -8,6 +8,8 @@ import type { GameState, SimulationConfig } from '../../core/state';
 import { showEffect, talkKeyFrame } from './sprites';
 import { sway } from './wind';
 
+/** Everything else vanishes completely. */
+const LEAVES_STUBBLE: readonly BreakableKind[] = ['bush', 'grass'];
 const HINT_OFFSET = 17;
 /** Distance of the carried pot to the feet of the hero. */
 const CARRY_HEIGHT = 21;
@@ -36,7 +38,7 @@ export class BreakablesView {
     this.place.breakables.forEach(({ kind, position: { x, y } }, index) => {
       const image = this.images.get(index);
       const isGone = broken.has(index);
-      if (!visible.has(this.homes[index] ?? -1) || (isGone && kind === 'pot')) {
+      if (!visible.has(this.homes[index] ?? -1) || (isGone && !LEAVES_STUBBLE.includes(kind))) {
         image?.destroy();
         this.images.delete(index);
         return;
@@ -73,6 +75,10 @@ export class BreakablesView {
 
   /** Leaves or shards fly apart. */
   showPieces(at: Point, kind: BreakableKind): void {
+    if (kind === 'withered' || kind === 'icicle') {
+      showEffect(this.scene, at, 'magic', MAGIC_FRAMES.burst[kind === 'icicle' ? 'ice' : 'fire']);
+      return;
+    }
     const row = kind === 'pot' ? 'pot' : this.map.sheet;
     showEffect(this.scene, at, 'breakables', breakableFrames(row).pieces);
   }

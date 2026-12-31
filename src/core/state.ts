@@ -8,10 +8,11 @@ import type {
   Point,
   Quest,
   Spot,
+  StaffKind,
   Treasure,
 } from './place';
 
-export type Weapon = 'sword' | 'bow';
+export type Weapon = 'sword' | 'bow' | 'staff';
 
 /** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
 export interface MonsterTraits {
@@ -54,6 +55,29 @@ export interface CombatConfig {
   readonly heartChance: number;
   readonly heartSeconds: number;
   readonly monsters: Readonly<Record<MonsterKind, MonsterTraits>>;
+}
+
+/** Times in seconds, distances in pixels. */
+export interface MagicConfig {
+  /** How long the player holds up the staff. */
+  readonly staffSeconds: number;
+  readonly spellSpeed: number;
+  readonly spellSize: number;
+  readonly spellRange: number;
+  readonly fireDamage: number;
+  /** Everything this close to the burst of a fireball gets its share. */
+  readonly blastRadius: number;
+  /** How long a monster stays frozen. */
+  readonly iceSeconds: number;
+  /** How many times harder a frozen monster is hit. */
+  readonly brittle: number;
+  /** Width of the way over water, broader than the player. */
+  readonly iceWidth: number;
+  /** How long the vines hold a monster. */
+  readonly vineSeconds: number;
+  readonly vineRadius: number;
+  /** How many bushes one spell grows. */
+  readonly maxBushes: number;
 }
 
 export interface PuzzleConfig {
@@ -102,6 +126,7 @@ export interface SimulationConfig {
   /** Pause after a door until the player walks again. */
   readonly doorSeconds: number;
   readonly combat: CombatConfig;
+  readonly magic: MagicConfig;
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
   readonly roaming: RoamingConfig;
@@ -133,6 +158,8 @@ export interface PlayerCommand {
   readonly moveY: number;
   /** Valid for exactly one step. */
   readonly attack?: Weapon;
+  /** Equips the next staff. Valid for exactly one step. */
+  readonly swap?: boolean;
 }
 
 export interface PlayerState extends Point {
@@ -165,6 +192,8 @@ export interface MonsterState extends Point {
   readonly heading: Point;
   readonly chasing: boolean;
   readonly hurt?: { readonly direction: Point; readonly remaining: number };
+  /** Frozen or held by vines. It neither moves nor hurts anybody meanwhile. */
+  readonly bound?: { readonly by: 'ice' | 'earth'; readonly remaining: number };
 }
 
 export interface Arrow extends Point {
@@ -172,6 +201,17 @@ export interface Arrow extends Point {
   readonly direction: Direction;
   /** Distance it still flies. */
   readonly range: number;
+}
+
+/** Fireball, ice beam or the spell of the earth on its way. */
+export interface Spell extends Point {
+  readonly id: number;
+  readonly staff: StaffKind;
+  readonly direction: Direction;
+  /** Distance it still flies. */
+  readonly range: number;
+  /** Number of bushes it has grown so far. */
+  readonly grown: number;
 }
 
 /** Pot in the air. */
@@ -235,7 +275,7 @@ export interface GameState {
   readonly unlocked: PerPlace<number>;
   /** Coins still lying around. */
   readonly coins: PerPlace<Point>;
-  /** Indices of the pulled levers. */
+  /** Indices of the pulled levers and lit torches. */
   readonly pulled: PerPlace<number>;
   /** Cracked floor the player has stepped on. At 0 it is a hole. Whole again on the next visit. */
   readonly breaking: readonly { readonly index: number; readonly remaining: number }[];
@@ -255,11 +295,20 @@ export interface GameState {
   /** Indices of the defeated monsters. After a door they are back. */
   readonly defeated: readonly number[];
   readonly arrows: readonly Arrow[];
+  /** Staffs the player has found. */
+  readonly staffs: readonly StaffKind[];
+  /** The equipped one. */
+  readonly staff?: StaffKind;
+  readonly spells: readonly Spell[];
+  /** Centers of the frozen water tiles. After a door the ice is gone. */
+  readonly frozen: readonly Point[];
+  /** Centers of the tiles with grown bushes. After a door they are gone. */
+  readonly grown: readonly Point[];
   readonly loot: readonly Loot[];
   /** Indices of the breakables that are cut, lifted or broken. After a door they are back. */
   readonly broken: readonly number[];
   readonly thrown?: Thrown | undefined;
-  /** Running number for arrows and loot. */
+  /** Running number for arrows, spells and loot. */
   readonly nextId: number;
   readonly seed: number;
 }
@@ -279,6 +328,13 @@ export type GameEvent =
   | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }
   | { readonly type: 'lever-pulled'; readonly at: Point }
+  | { readonly type: 'torch-lit'; readonly at: Point }
+  | { readonly type: 'staff-swapped'; readonly staff: StaffKind }
+  | { readonly type: 'spell-cast'; readonly staff: StaffKind }
+  | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
+  | { readonly type: 'monster-bound'; readonly at: Point; readonly by: 'ice' | 'earth' }
+  | { readonly type: 'water-frozen'; readonly at: Point }
+  | { readonly type: 'bush-grown'; readonly at: Point }
   | { readonly type: 'block-pushed'; readonly at: Point }
   | { readonly type: 'gate-opened'; readonly at: Point; readonly by: Gate['opens']['by'] }
   | { readonly type: 'chest-opened'; readonly at: Point; readonly content: Treasure }

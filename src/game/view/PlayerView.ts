@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
 import { DIRECTIONS, type Direction } from '../../core/place';
-import type { PlayerState } from '../../core/state';
+import type { GameState, PlayerState } from '../../core/state';
+import { MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { ANGLES } from './ItemsView';
 import { addItem } from './sprites';
 
@@ -11,6 +12,7 @@ const WALK_FPS = 8;
 /** The position in the core is at the feet, not in the center of the picture. */
 const FEET_ORIGIN_Y = 0.625;
 const BOW_DISTANCE = 9;
+const STAFF_DISTANCE = 8;
 const HURT_ALPHA = 0.55;
 /** While falling the hero turns around and sinks into the hole. */
 const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down', 'left', 'up', 'right'];
@@ -19,11 +21,13 @@ const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down',
 export class PlayerView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly bow: Phaser.GameObjects.Image;
+  private readonly staff: Phaser.GameObjects.Image;
   private readonly swordSeconds: number;
 
   constructor(scene: Phaser.Scene, swordSeconds: number) {
     this.swordSeconds = swordSeconds;
     this.bow = addItem(scene, { x: 0, y: 0 }, 'bow');
+    this.staff = scene.add.image(0, 0, SHEETS.magic.key);
     this.sprite = scene.add.sprite(0, 0, SHEETS.hero.key).setOrigin(0.5, FEET_ORIGIN_Y);
 
     for (const [name, directions] of Object.entries(GAITS)) {
@@ -38,7 +42,7 @@ export class PlayerView {
     }
   }
 
-  render(previous: PlayerState, current: PlayerState, alpha: number, fall: number): void {
+  render(previous: PlayerState, { player: current, staff }: Pick<GameState, 'player' | 'staff'>, alpha: number, fall: number): void {
     this.sprite.setPosition(
       Math.round(Phaser.Math.Linear(previous.x, current.x, alpha)),
       Math.round(Phaser.Math.Linear(previous.y, current.y, alpha)),
@@ -53,6 +57,14 @@ export class PlayerView {
       .setPosition(this.sprite.x + ahead.x * BOW_DISTANCE, this.sprite.y + ahead.y * BOW_DISTANCE - 2)
       .setAngle(ANGLES[facing])
       .setDepth(current.y + (facing === 'up' ? -1 : 1));
+    // The staff is held up straight, whatever the direction.
+    this.staff.setVisible(action?.weapon === 'staff' && staff !== undefined);
+    if (staff) {
+      this.staff
+        .setFrame(MAGIC_FRAMES.held[staff])
+        .setPosition(this.sprite.x + ahead.x * STAFF_DISTANCE, this.sprite.y - 6 + (facing === 'down' ? 5 : 0))
+        .setDepth(current.y + (facing === 'up' ? -1 : 1));
+    }
     this.sprite.setCrop();
     if (fall > 0) {
       const turn = FALL_TURNS[Math.floor(fall * FALL_TURNS.length)] ?? 'down';

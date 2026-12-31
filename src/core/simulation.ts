@@ -1,6 +1,7 @@
 import { liftPot, potAhead } from './breakables';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
 import { breakFloor, isOverHole, landing } from './falling';
+import { castSpell, flySpells, swapStaff } from './magic';
 import { moveMonsters, spawnMonsters } from './monsters';
 import {
   contains,
@@ -45,6 +46,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     bag: {},
     taken: {},
     helped: [],
+    staffs: [],
     nextId: 0,
     seed: FIRST_SEED,
   };
@@ -62,6 +64,21 @@ export function step(
   }
   const place = findPlace(config, state.place);
   if (state.talk) return continueTalk(state, state.talk, command, config, place, stepSeconds);
+  const swapped = command.swap ? swapStaff(state) : { state, events: [] };
+  const { state: next, events } = act(swapped.state, command, config, place, stepSeconds);
+  return { state: next, events: [...swapped.events, ...events] };
+}
+
+function act(
+  state: GameState,
+  { attack, ...rest }: PlayerCommand,
+  config: SimulationConfig,
+  place: Place,
+  stepSeconds: number,
+): StepResult {
+  // Without a staff its key does nothing, unless there is a pot to throw.
+  const isIdle = attack === 'staff' && !state.staff && state.player.carrying === undefined;
+  const command: PlayerCommand = { ...rest, ...(attack && !isIdle && { attack }) };
   const rested = tickPlayer(state, stepSeconds);
   const { action, knock } = rested.player;
 
@@ -112,6 +129,7 @@ export function step(
   next = apply(moveMonsters(next, config, place, stepSeconds));
   next = apply(swingSword(next, config, place));
   next = apply(flyArrows(next, config, place, stepSeconds));
+  next = apply(flySpells(next, config, place, stepSeconds));
   next = apply(flyPot(next, config, place, stepSeconds));
   next = apply(hurtPlayer(next, config));
   next = apply(collectCoins(next, config));
@@ -189,7 +207,10 @@ function movePlayer(
 
   const facing = turn(player.facing, command);
   if (command.attack) {
-    return startAttack({ ...state, player: { ...player, facing } }, command.attack, config);
+    const turned = { ...state, player: { ...player, facing } };
+    return command.attack === 'staff'
+      ? castSpell(turned, config)
+      : startAttack(turned, command.attack, config);
   }
 
   // Diagonal movement must not be faster than straight movement.
@@ -241,6 +262,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     // Both scenes are visible while panning, so are the monsters of both.
     monsters: [...state.monsters, ...spawnMonsters(place, scene, state.defeated, config)],
     arrows: [],
+    spells: [],
     loot: [],
     thrown: undefined,
     breaking: [],
@@ -319,7 +341,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'loot' | 'breaking' | 'broken' | 'thrown'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'spells' | 'frozen' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -341,6 +363,9 @@ function appearAt(
     monsters: spawnMonsters(place, scene, defeated, config),
     defeated,
     arrows: [],
+    spells: [],
+    frozen: [],
+    grown: [],
     loot: [],
     breaking: [],
     broken: [],

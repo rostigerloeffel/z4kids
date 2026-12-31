@@ -1,4 +1,5 @@
 import { TOUCH_IMAGES } from '../../content/tilesets/z4kids';
+import type { StaffKind } from '../../core/place';
 import type { PlayerCommand, Weapon } from '../../core/state';
 import { movementFor, NO_MOVEMENT } from './pad';
 import './touch.css';
@@ -9,25 +10,29 @@ const TOUCH_CLASS = 'touch';
 const DEAD_ZONE = 0.12;
 
 /**
- * Buttons on the screen for phones and tablets: a pad on the left, sword and bow on the right. They lie above the world.
+ * Buttons on the screen for phones and tablets: a pad on the left, sword, bow and staff on the right. They lie above the world.
  * They appear on devices operated by finger and on the first touch, and vanish on a key press.
  */
 export class TouchInput {
   private readonly pad = button('pad', 'Laufen', TOUCH_IMAGES.pad);
   private readonly sound = button('sound', 'Ton', TOUCH_IMAGES.sound);
+  private readonly staff = button('staff', 'Zauberstab', TOUCH_IMAGES.staffs.fire);
+  private readonly swap = button('swap', 'Stab tauschen', TOUCH_IMAGES.swaps.fire);
   private readonly listeners = new AbortController();
   private movement = NO_MOVEMENT;
   /** Remembered until a simulation step uses it up. */
   private pendingAttack?: Weapon;
   private pendingTap = false;
+  private pendingSwap = false;
   private pendingMute = false;
   private isMuted = false;
+  private shownStaffs?: string;
 
   constructor(picture: HTMLElement) {
     const { signal } = this.listeners;
     const sword = button('sword', 'Schwert und reden', TOUCH_IMAGES.sword);
     const bow = button('bow', 'Bogen', TOUCH_IMAGES.bow);
-    const elements = [this.pad, this.sound, sword, bow];
+    const elements = [this.pad, this.sound, sword, bow, this.staff, this.swap];
     document.body.append(...elements);
     signal.addEventListener('abort', () => {
       elements.forEach((element) => {
@@ -39,6 +44,8 @@ export class TouchInput {
     this.listenToPad();
     this.onPress(sword, () => (this.pendingAttack = 'sword'));
     this.onPress(bow, () => (this.pendingAttack = 'bow'));
+    this.onPress(this.staff, () => (this.pendingAttack = 'staff'));
+    this.onPress(this.swap, () => (this.pendingSwap = true));
     this.onPress(this.sound, () => (this.pendingMute = !this.pendingMute));
     picture.addEventListener(
       'pointerdown',
@@ -92,6 +99,13 @@ export class TouchInput {
     return tap;
   }
 
+  /** True exactly once per press. */
+  takeSwap(): boolean {
+    const swap = this.pendingSwap;
+    this.pendingSwap = false;
+    return swap;
+  }
+
   /** True if the sound should be toggled. */
   takeMute(): boolean {
     const mute = this.pendingMute;
@@ -101,6 +115,17 @@ export class TouchInput {
 
   readCommand(): PlayerCommand {
     return this.movement;
+  }
+
+  /** The buttons appear with the first staff, and with the second one that for swapping. */
+  showStaffs(staff: StaffKind | undefined, next: StaffKind | undefined): void {
+    const shown = `${staff ?? ''} ${next ?? ''}`;
+    if (shown === this.shownStaffs) return;
+    this.shownStaffs = shown;
+    this.staff.hidden = staff === undefined;
+    this.swap.hidden = next === undefined;
+    if (staff) setImage(this.staff, TOUCH_IMAGES.staffs[staff]);
+    if (next) setImage(this.swap, TOUCH_IMAGES.swaps[next]);
   }
 
   showMuted(isMuted: boolean): void {

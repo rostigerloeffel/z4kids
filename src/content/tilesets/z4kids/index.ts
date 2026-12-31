@@ -1,4 +1,4 @@
-import type { GoodsKind, MonsterKind } from '../../../core/place';
+import type { GoodsKind, MonsterKind, StaffKind } from '../../../core/place';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
@@ -12,6 +12,7 @@ import iceUrl from './ice.png';
 import iceTempleUrl from './icetemple.png';
 import itemsUrl from './items.png';
 import lettersUrl from './letters.png';
+import magicUrl from './magic.png';
 import mineUrl from './mine.png';
 import monstersUrl from './monsters.png';
 import natureUrl from './nature.png';
@@ -22,6 +23,12 @@ import touchBowUrl from './touch-bow.png';
 import touchMutedUrl from './touch-muted.png';
 import touchPadUrl from './touch-pad.png';
 import touchSoundUrl from './touch-sound.png';
+import touchEarthUrl from './touch-staff-earth.png';
+import touchFireUrl from './touch-staff-fire.png';
+import touchIceUrl from './touch-staff-ice.png';
+import swapEarthUrl from './touch-swap-earth.png';
+import swapFireUrl from './touch-swap-fire.png';
+import swapIceUrl from './touch-swap-ice.png';
 import touchSwordUrl from './touch-sword.png';
 
 export const SHEETS = {
@@ -47,6 +54,8 @@ export const SHEETS = {
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
   /** Weapons, gates, block, lamps, HUD. 16 columns. */
   items: { key: 'items', url: itemsUrl, frameWidth: 16, frameHeight: 16 },
+  /** Staffs, spells and what they do to the world. 16 columns. */
+  magic: { key: 'magic', url: magicUrl, frameWidth: 16, frameHeight: 16 },
   /** Fir and cacti. 6 columns. */
   nature: { key: 'nature', url: natureUrl, frameWidth: 16, frameHeight: 16 },
   /** Goods, in the order of `GOODS_FRAMES`. */
@@ -119,8 +128,26 @@ export const TOUCH_IMAGES = {
   pad: touchPadUrl,
   sword: touchSwordUrl,
   bow: touchBowUrl,
+  staffs: { fire: touchFireUrl, ice: touchIceUrl, earth: touchEarthUrl } satisfies Record<StaffKind, string>,
+  swaps: { fire: swapFireUrl, ice: swapIceUrl, earth: swapEarthUrl } satisfies Record<StaffKind, string>,
   sound: touchSoundUrl,
   muted: touchMutedUrl,
+} as const;
+
+/** Frames from `magic`. The ice beam is drawn pointing right. */
+export const MAGIC_FRAMES = {
+  /** For the HUD and the chest. */
+  staff: { fire: 0, ice: 1, earth: 2 },
+  /** Upright in the hand. */
+  held: { fire: 3, ice: 4, earth: 5 },
+  castKey: 6,
+  swapKey: 7,
+  /** Bowl of a torch that does not burn. The burning one is `PROPS.brazier`. */
+  coldBowl: 8,
+  spell: { fire: [16, 17], ice: [22, 23], earth: [27, 28] },
+  burst: { fire: [18, 19, 20, 21], ice: [24, 25, 26], earth: [29, 30, 31] },
+  floes: [32, 33, 34],
+  bound: { ice: 35, earth: 36 },
 } as const;
 
 /** Frames from `items`. Arrow and bow point to the right. */

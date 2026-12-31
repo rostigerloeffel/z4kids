@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import type { StaffKind } from '../../core/place';
 import type { PlayerCommand, Weapon } from '../../core/state';
 import { KeyboardInput } from './KeyboardInput';
 import { TouchInput } from './TouchInput';
@@ -28,6 +29,12 @@ export class Controls {
     return this.keyboard.takeAttack() ?? touched;
   }
 
+  /** True if the next staff is wanted. */
+  takeSwap(): boolean {
+    const touched = this.touch.takeSwap();
+    return this.keyboard.takeSwap() || touched;
+  }
+
   /** True if the sound should be toggled. */
   takeMute(): boolean {
     const touched = this.touch.takeMute();
@@ -37,6 +44,10 @@ export class Controls {
   readCommand(): PlayerCommand {
     const keys = this.keyboard.readCommand();
     return keys.moveX === 0 && keys.moveY === 0 ? this.touch.readCommand() : keys;
+  }
+
+  showStaffs(staff: StaffKind | undefined, next: StaffKind | undefined): void {
+    this.touch.showStaffs(staff, next);
   }
 
   showMuted(isMuted: boolean): void {

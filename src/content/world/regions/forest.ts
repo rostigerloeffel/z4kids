@@ -1,6 +1,6 @@
 import { PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
-import { bushGroup, flowerField, flowerPatch, rockGroup } from '../groups';
+import { bushGroup, flowerField, flowerPatch, rockGroup, thicketRing } from '../groups';
 
 /** Forest in the west: light and friendly at the edge, denser and more mysterious towards the south. */
 export const FOREST: readonly SceneContent[] = [
@@ -53,8 +53,11 @@ export const FOREST: readonly SceneContent[] = [
       { column: 9, row: 9, columns: 12, rows: 11 },
       { column: 21, row: 5, columns: 9, rows: 9 },
       { column: 18, row: 12, columns: 4, rows: 2 },
+      { column: 3, row: 12, columns: 7, rows: 6 },
     ],
     props: [
+      // Dried up long ago, something is hidden inside.
+      ...thicketRing(5, 14, 2, 2),
       ...at(PROPS.statue, [14, 12]),
       ...at(PROPS.pot, [12, 12], [17, 12], [12, 16]),
       ...flowerPatch([9, 10], [19, 17]),
@@ -66,6 +69,7 @@ export const FOREST: readonly SceneContent[] = [
     ],
     monsters: [{ kind: 'log', tiles: [[23, 7], [26, 10], [24, 12]] }, { kind: 'log', tiles: [[10, 10], [19, 15]] }],
     goods: [{ kind: 'mushroom', tiles: [[22, 5], [18, 18]] }],
+    chests: [{ at: [5, 14], content: { kind: 'coins', amount: 15 } }],
     coins: [[25, 11], [27, 9], [28, 8], [17, 16]],
   },
 ];

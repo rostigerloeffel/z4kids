@@ -15,6 +15,7 @@ import templeUrl from './music/temple.ogg';
 import villageUrl from './music/village.ogg';
 import arrowStoppedUrl from './sounds/arrow-stopped.ogg';
 import batUrl from './sounds/bat.wav';
+import blastUrl from './sounds/blast.wav';
 import blockUrl from './sounds/block.ogg';
 import bowUrl from './sounds/bow.wav';
 import coinUrl from './sounds/coin.wav';
@@ -22,12 +23,16 @@ import coinsUrl from './sounds/coins.wav';
 import crackUrl from './sounds/crack.wav';
 import crabUrl from './sounds/crab.ogg';
 import doorUrl from './sounds/door.wav';
+import earthUrl from './sounds/earth.wav';
 import fallUrl from './sounds/fall.wav';
+import fireUrl from './sounds/fire.wav';
+import floeUrl from './sounds/floe.wav';
 import frostlingUrl from './sounds/frostling.ogg';
 import fullHeartUrl from './sounds/full-heart.wav';
 import gateUrl from './sounds/gate.ogg';
 import goodsUrl from './sounds/goods.wav';
 import heartUrl from './sounds/heart.wav';
+import iceUrl from './sounds/ice.wav';
 import keyUrl from './sounds/key.wav';
 import leverUrl from './sounds/lever.ogg';
 import liftUrl from './sounds/lift.wav';
@@ -137,6 +142,11 @@ export const SOUNDS = {
   sword2: { url: sword2Url, volume: 0.45 },
   sword3: { url: sword3Url, volume: 0.45 },
   bow: { url: bowUrl, volume: 0.5 },
+  fire: { url: fireUrl, volume: 0.35 },
+  blast: { url: blastUrl, volume: 0.4 },
+  ice: { url: iceUrl, volume: 0.2 },
+  floe: { url: floeUrl, volume: 0.1 },
+  earth: { url: earthUrl, volume: 0.3 },
   arrowStopped: { url: arrowStoppedUrl, volume: 0.45 },
   monsterHit: { url: monsterHitUrl, volume: 0.28 },
   monsterDefeated: { url: monsterDefeatedUrl, volume: 0.18 },

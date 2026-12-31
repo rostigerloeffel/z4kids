@@ -25,7 +25,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'heart-collected':
       return ['heart'];
     case 'object-broken':
-      return [event.kind === 'pot' ? 'shatter' : 'rustle'];
+      return [event.kind === 'pot' || event.kind === 'icicle' ? 'shatter' : 'rustle'];
     case 'pot-lifted':
       return ['lift'];
     case 'pot-thrown':
@@ -38,7 +38,21 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       // A key door clicks, solved puzzles and cleared rooms sound like success.
       return event.by === 'key' ? ['lock', 'gate'] : ['gate', 'solved'];
     case 'chest-opened':
-      return [({ coins: 'coins', key: 'key', heart: 'fullHeart' } as const)[event.content.kind]];
+      return [({ coins: 'coins', key: 'key', heart: 'fullHeart', staff: 'reward' } as const)[event.content.kind]];
+    case 'staff-swapped':
+      return ['lift'];
+    case 'spell-cast':
+      return [event.staff];
+    case 'spell-ended':
+      return event.staff === 'fire' ? ['blast'] : [];
+    case 'torch-lit':
+      return ['lever'];
+    case 'monster-bound':
+      return [event.by === 'ice' ? 'floe' : 'rustle'];
+    case 'water-frozen':
+      return ['floe'];
+    case 'bush-grown':
+      return ['rustle'];
     case 'door-used':
       return ['door'];
     case 'floor-cracked':

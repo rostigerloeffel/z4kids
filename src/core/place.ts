@@ -31,12 +31,15 @@ export interface MonsterSpawn {
   readonly position: Point;
 }
 
+/** Each staff casts its own spell. */
+export type StaffKind = 'fire' | 'ice' | 'earth';
+
 /**
- * A lever stays pulled once a sword or arrow hits it.
- * A plate only works while the player or a block stands on it.
+ * A lever stays pulled once a sword or arrow hits it, a torch stays lit once fire touches it.
+ * A plate only works while the player, a block or a grown bush stands on it.
  */
 export interface Switch {
-  readonly kind: 'lever' | 'plate';
+  readonly kind: 'lever' | 'plate' | 'torch';
   readonly position: Point;
 }
 
@@ -64,11 +67,16 @@ export type Treasure =
   | { readonly kind: 'coins'; readonly amount: number }
   | { readonly kind: 'key' }
   /** Heals the player completely. */
-  | { readonly kind: 'heart' };
+  | { readonly kind: 'heart' }
+  /** Lies in a big chest that is two tiles wide. */
+  | { readonly kind: 'staff'; readonly staff: StaffKind };
 
-export type BreakableKind = 'bush' | 'grass' | 'pot';
+export type BreakableKind = 'bush' | 'grass' | 'pot' | 'withered' | 'icicle';
 
-/** Bushes and grass are cut, pots are lifted and thrown. Everything is back after a door. */
+/**
+ * Bushes and grass are cut, pots are lifted and thrown. Withered plants and icicles only yield
+ * to fire. Everything is back after a door.
+ */
 export interface Breakable {
   readonly kind: BreakableKind;
   readonly position: Point;
@@ -89,7 +97,7 @@ export interface Goods {
 export interface Quest {
   readonly kind: GoodsKind;
   readonly amount: number;
-  readonly reward: Exclude<Treasure, { readonly kind: 'key' }>;
+  readonly reward: Exclude<Treasure, { readonly kind: 'key' | 'staff' }>;
 }
 
 /** Villager one can talk to. Whoever does not roam stands on a solid tile. */
@@ -117,6 +125,10 @@ export interface Place {
   readonly solid: readonly (readonly boolean[])[];
   /** Solid tiles that arrows fly over, i.e. water and chasms. */
   readonly low: readonly (readonly boolean[])[];
+  /** Open water that ice turns into a way. */
+  readonly water: readonly (readonly boolean[])[];
+  /** Ground on which bushes can grow. */
+  readonly soil: readonly (readonly boolean[])[];
   /** Sections the camera shows one after another. Together they cover the map. */
   readonly scenes: readonly Area[];
   readonly coins: readonly Point[];
@@ -144,6 +156,11 @@ export const DIRECTIONS: Readonly<Record<Direction, Point>> = {
   left: { x: -1, y: 0 },
   right: { x: 1, y: 0 },
 };
+
+/** Centers of the tiles a chest stands on. */
+export function chestTiles({ position, content }: Chest, tileSize: number): Point[] {
+  return content.kind === 'staff' ? [position, { x: position.x + tileSize, y: position.y }] : [position];
+}
 
 /** Are both points on the same tile? */
 export function isSameTile(a: Point, b: Point, tileSize: number): boolean {

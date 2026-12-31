@@ -139,6 +139,8 @@ function createPlace(id: string, map: PlaceMap): Place {
     tileSize: TILE_SIZE,
     solid: map.solid,
     low: map.low,
+    water: map.water,
+    soil: map.soil,
     scenes: map.scenes.map(({ area }) => ({
       x: area.column * TILE_SIZE,
       y: area.row * TILE_SIZE,
@@ -183,6 +185,21 @@ export const PLACES: Readonly<Partial<Record<string, Place>>> = Object.fromEntri
 /** The game starts in front of the own house. */
 export const START: Spot = { place: OVERWORLD, position: tileCenter(37, 37), facing: 'down' };
 
+/** Enough connected floor around it, so not an island. */
+function isRoomy({ solid }: PlaceMap, column: number, row: number): boolean {
+  const open: [number, number][] = [[column, row]];
+  const seen = new Set<string>();
+  for (let next = open.pop(); next && seen.size < ROOMY_TILES; next = open.pop()) {
+    const [c, r] = next;
+    if (solid[r]?.[c] !== false || seen.has(`${String(c)},${String(r)}`)) continue;
+    seen.add(`${String(c)},${String(r)}`);
+    open.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+  }
+  return seen.size >= ROOMY_TILES;
+}
+
+const ROOMY_TILES = 24;
+
 /** Free spot near the middle of a scene, for viewing it directly during development. */
 export function spotInScene(id: string): Spot | undefined {
   for (const [place, map] of Object.entries(MAPS)) {
@@ -205,7 +222,8 @@ export function spotInScene(id: string): Spot | undefined {
           row > area.row &&
           row < area.row + area.rows - 1,
       )
-      .sort((a, b) => distance(a.column, a.row) - distance(b.column, b.row))[0];
+      .sort((a, b) => distance(a.column, a.row) - distance(b.column, b.row))
+      .find(({ column, row }) => isRoomy(map, column, row));
     return free && { place, position: tileCenter(free.column, free.row), facing: 'down' };
   }
   return undefined;

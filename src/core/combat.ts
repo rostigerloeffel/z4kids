@@ -25,7 +25,11 @@ export function isInCombat({ monsters, scene }: Pick<GameState, 'monsters' | 'sc
   return monsters.some((monster) => monster.scene === scene && monster.chasing);
 }
 
-export function startAttack(state: GameState, weapon: Weapon, config: SimulationConfig): StepResult {
+export function startAttack(
+  state: GameState,
+  weapon: Exclude<Weapon, 'staff'>,
+  config: SimulationConfig,
+): StepResult {
   const { player } = state;
   const { swordSeconds, bowSeconds, arrowRange } = config.combat;
   const remaining = weapon === 'sword' ? swordSeconds : bowSeconds;
@@ -113,6 +117,7 @@ export function hitMonsters(
   struck: readonly MonsterState[],
   direction: Point,
   config: SimulationConfig,
+  damage = 1,
 ): StepResult {
   // Whoever was just hit is invulnerable for a moment. So a swing only counts once.
   const hit = struck.filter(({ hurt }) => !hurt);
@@ -126,12 +131,14 @@ export function hitMonsters(
   const monsters = state.monsters.flatMap((monster) => {
     if (!hit.includes(monster)) return [monster];
     const at = { x: monster.x, y: monster.y };
-    if (monster.health > 1) {
+    // Frozen monsters are brittle.
+    const loss = damage * (monster.bound?.by === 'ice' ? config.magic.brittle : 1);
+    if (monster.health > loss) {
       events.push({ type: 'monster-hit', at });
       return [
         {
           ...monster,
-          health: monster.health - 1,
+          health: monster.health - loss,
           mood: 'rest' as const,
           remaining: 0,
           hurt: { direction, remaining: monsterHurtSeconds },
@@ -159,6 +166,7 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
     (monster) =>
       monster.mood !== 'sleep' &&
       !monster.hurt &&
+      !monster.bound &&
       touches(monster, monsters[monster.kind].size, player, playerHitSize),
   );
   if (!attacker) return { state, events: [] };

@@ -82,6 +82,11 @@ export const OBJECT_FRAMES = {
   lever: [299, 300],
   /** Closed and open. */
   chest: [0, 1],
+  /** The same for the chest of two tiles, left and right half. */
+  bigChest: [
+    [9, 10],
+    [11, 12],
+  ],
 } as const;
 
 /** Digits 0 to 9 from `objects`. */

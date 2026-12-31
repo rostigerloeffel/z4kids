@@ -33,6 +33,8 @@ export function createDesert(): Terrain {
     else if (row >= shore - 6) terrain.set(column, row, 's');
   });
   terrain.ellipse([54, 13], 6, 3.8, '~');
+  // Island with a chest, only ice leads there.
+  terrain.ellipse([54, 13], 2.2, 1.6, '.');
   // Caravan route
   terrain.road(2, [10, 39], [10, 42], [20, 41], [32, 42], [50, 41], [64, 42], [78, 40], [91, 41], [92, 32], [90, 22], [78, 21], [64, 22], [52, 21], [38, 22], [26, 21], [18, 23], [19, 32], [20, 41]);
   terrain.road(2, [90, 11], [90, 22]);
@@ -78,7 +80,7 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.tree, [7, 10], [26, 16]),
       ...at(PROPS.bush, [12, 9], [24, 9], [11, 18]),
       ...at(PROPS.lilies, [15, 13]),
-      ...at(PROPS.lily, [20, 12], [18, 14]),
+      ...at(PROPS.lily, [22, 13], [19, 15]),
       ...at(PROPS.bench, [16, 18]),
       ...at(PROPS.pot, [20, 19], [21, 19]),
       ...at(PROPS.smallCactus, [4, 25], [31, 26]),
@@ -86,6 +88,7 @@ export const DESERT: readonly SceneContent[] = [
       ...rockGroup([13, 26]),
     ],
     goods: [{ kind: 'date', tiles: [[11, 10], [26, 10], [12, 17]] }],
+    chests: [{ at: [18, 13], content: { kind: 'coins', amount: 15 } }],
     coins: [[18, 7], [10, 13], [27, 13], [15, 25], [24, 26]],
     monsters: [{ kind: 'scorpion', tiles: [[8, 26], [20, 26], [25, 25]] }],
   },

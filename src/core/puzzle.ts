@@ -1,6 +1,7 @@
 import { villagerTiles } from './villager-tiles';
 import { standingObstacles } from './breakables';
 import {
+  chestTiles,
   DIRECTIONS,
   isSameTile,
   moveInPlace,
@@ -23,8 +24,8 @@ const BLOCK_MARGIN = 2;
 export function isSwitchOn(place: Place, state: GameState, index: number): boolean {
   const target = place.switches[index];
   if (!target) return false;
-  if (target.kind === 'lever') return state.pulled[state.place]?.includes(index) ?? false;
-  return [state.player, ...state.blocks].some((point) =>
+  if (target.kind !== 'plate') return state.pulled[state.place]?.includes(index) ?? false;
+  return [state.player, ...state.blocks, ...state.grown].some((point) =>
     isSameTile(point, target.position, place.tileSize),
   );
 }
@@ -65,10 +66,11 @@ function isNearBorder(place: Place, from: Point, target: Point): boolean {
   );
 }
 
-/** Obstacles of the map including blocks and closed gates. */
+/** Obstacles of the map including blocks and closed gates. Frozen water carries the player. */
 export function currentSolid(place: Place, state: GameState): Grid {
   const gates = place.gates.filter((_, index) => !isGateOpen(place, state, index));
-  return withObstacles(place, [
+  const solid = withTiles(place.solid, place.tileSize, state.frozen, false);
+  return withObstacles({ ...place, solid }, [
     ...gates.flatMap(({ tiles }) => tiles),
     ...state.blocks,
     ...standingObstacles(place, state),
@@ -143,7 +145,8 @@ export function pushBlock(
   const target = { x: block.x + direction.x * tileSize, y: block.y + direction.y * tileSize };
   const isBlocked =
     isNearBorder(place, block, target) ||
-    (currentSolid(place, state)[Math.floor(target.y / tileSize)]?.[Math.floor(target.x / tileSize)] ??
+    // Blocks never slide onto the ice.
+    (currentSolid(place, { ...state, frozen: [] })[Math.floor(target.y / tileSize)]?.[Math.floor(target.x / tileSize)] ??
       true) ||
     state.monsters.some((monster) => touches(monster, tileSize, target, tileSize));
   if (isBlocked) return settle();
@@ -158,7 +161,17 @@ export function pushBlock(
 }
 
 /** Pulls all levers whose tile touches the area and then shows the gate. */
-export function pullLevers(
+export function pullLevers(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
+  return turnOn('lever', state, hit, config, place);
+}
+
+/** Like `pullLevers`, but only fire can do it. */
+export function lightTorches(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
+  return turnOn('torch', state, hit, config, place);
+}
+
+function turnOn(
+  wanted: 'lever' | 'torch',
   state: GameState,
   hit: Area,
   config: SimulationConfig,
@@ -166,7 +179,7 @@ export function pullLevers(
 ): StepResult {
   const half = place.tileSize / 2;
   const pulled = place.switches.flatMap(({ kind, position }, index) =>
-    kind === 'lever' &&
+    kind === wanted &&
     !isSwitchOn(place, state, index) &&
     hit.x < position.x + half &&
     hit.x + hit.width > position.x - half &&
@@ -188,7 +201,7 @@ export function pullLevers(
       pulled: { ...state.pulled, [state.place]: [...(state.pulled[state.place] ?? []), ...indices] },
       ...(at && { transition: { kind: 'reveal', at, remaining: config.puzzle.revealSeconds } }),
     },
-    events: pulled.map(({ position }) => ({ type: 'lever-pulled', at: position })),
+    events: pulled.map(({ position }) => ({ type: wanted === 'lever' ? 'lever-pulled' : 'torch-lit', at: position })),
   };
 }
 
@@ -237,16 +250,14 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
 export function openChests(state: GameState, config: SimulationConfig, place: Place): StepResult {
   const events: GameEvent[] = [];
   let next = state;
-  place.chests.forEach(({ position, content }, index) => {
+  place.chests.forEach((chest, index) => {
+    const { content } = chest;
     const opened = next.opened[next.place] ?? [];
-    if (
-      opened.includes(index) ||
-      !touches(next.player, config.playerSize + 4, position, place.tileSize)
-    ) {
-      return;
-    }
+    const tiles = chestTiles(chest, place.tileSize);
+    const isReached = tiles.some((tile) => touches(next.player, config.playerSize + 4, tile, place.tileSize));
+    if (opened.includes(index) || !isReached) return;
     next = receive({ ...next, opened: { ...next.opened, [next.place]: [...opened, index] } }, content);
-    events.push({ type: 'chest-opened', at: position, content });
+    events.push({ type: 'chest-opened', at: middle(tiles), content });
   });
   return { state: next, events };
 }
@@ -263,6 +274,9 @@ export function receive(state: GameState, content: Treasure): GameState {
       };
     case 'heart':
       return { ...state, player: { ...state.player, health: state.player.maxHealth } };
+    case 'staff':
+      // Whoever finds a staff wants to try it right away.
+      return { ...state, staff: content.staff, staffs: [...state.staffs, content.staff] };
   }
 }
 

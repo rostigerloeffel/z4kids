@@ -1,4 +1,4 @@
-import { fence, PROPS } from '../../tilesets/armm1998/props';
+import { fence, PROPS, soilBed } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushField, bushGroup, rockGroup } from '../groups';
 import { Terrain } from '../terrain';
@@ -20,6 +20,10 @@ export function createAutumn(): Terrain {
   // Lookout rock with a second step
   terrain.raise({ column: 44, row: 6, columns: 15, rows: 9 });
   terrain.raise({ column: 46, row: 7, columns: 9, rows: 4 }, 2);
+  // Rock with a niche that opens to the south
+  terrain.raise({ column: 60, row: 5, columns: 8, rows: 3 });
+  terrain.raise({ column: 60, row: 5, columns: 3, rows: 8 });
+  terrain.raise({ column: 65, row: 5, columns: 3, rows: 8 });
   terrain.ellipse([53, 43], 5.5, 3.6, '~');
   terrain.road(2, [10, 40], [10, 46], [22, 47], [34, 50], [48, 51], [60, 49], [64, 42], [63, 30], [62, 22], [50, 20], [38, 21], [24, 18], [21, 28], [23, 38], [22, 47]);
   terrain.road(2, [50, 17], [50, 20]);
@@ -60,7 +64,7 @@ export const AUTUMN: readonly SceneContent[] = [
     id: 'lookout',
     area: { column: 36, row: 0, columns: 36, rows: 30 },
     grass: [
-      { column: 28, row: 20, columns: 5, rows: 5 },
+      { column: 28, row: 22, columns: 5, rows: 4 },
       { column: 3, row: 16, columns: 4, rows: 3 },
     ],
     meadows: [
@@ -73,14 +77,20 @@ export const AUTUMN: readonly SceneContent[] = [
       { column: 0, row: 25, columns: 9, rows: 5, density: 0.8 },
       { column: 8, row: 7, columns: 14, rows: 8, density: 0.4, plateau: true },
     ],
+    clearings: [{ column: 25, row: 9, columns: 6, rows: 8 }],
     props: [
       ...at(PROPS.caveEntrance, [14, 15]),
       ...rockGroup([10, 17], [19, 17]),
       ...at(PROPS.bench, [22, 24]),
       ...at(PROPS.stump, [6, 12]),
-      ...at(PROPS.boulder, [28, 16]),
+      ...at(PROPS.boulder, [23, 14]),
+      // Whoever lets something grow on the plate opens the niche.
+      ...at(soilBed(3, 2), [27, 17]),
     ],
-    coins: [[5, 15], [29, 19], [16, 25], [15, 5]],
+    plates: { 'lookout-bed': [29, 18] },
+    gates: [{ tiles: [[27, 14], [28, 14]], lock: ['lookout-bed'] }],
+    chests: [{ at: [27, 11], content: { kind: 'coins', amount: 20 } }],
+    coins: [[5, 15], [32, 17], [16, 25], [2, 18]],
     monsters: [
       { kind: 'stoneling', tiles: [[23, 17], [26, 19], [22, 20]] },
       { kind: 'slime', tiles: [[14, 25], [18, 26], [20, 24]] },

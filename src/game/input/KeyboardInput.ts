@@ -3,11 +3,12 @@ import type { PlayerCommand, Weapon } from '../../core/state';
 
 type MoveKeys = Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
 
-/** Turns keys into commands: WASD or arrows walk, space strikes or talks, X shoots, M toggles the sound. */
+/** Turns keys into commands: WASD or arrows walk, space strikes or talks, X shoots, C casts, V swaps the staff, M toggles the sound. */
 export class KeyboardInput {
   private readonly keySets: readonly MoveKeys[];
   /** Remembered until a simulation step uses it up. */
   private pendingAttack?: Weapon;
+  private pendingSwap = false;
   private pendingMute = false;
 
   constructor(scene: Phaser.Scene) {
@@ -25,6 +26,12 @@ export class KeyboardInput {
     keyboard.addKey('X').on('down', () => {
       this.pendingAttack = 'bow';
     });
+    keyboard.addKey('C').on('down', () => {
+      this.pendingAttack = 'staff';
+    });
+    keyboard.addKey('V').on('down', () => {
+      this.pendingSwap = true;
+    });
     keyboard.addKey('M').on('down', () => {
       this.pendingMute = !this.pendingMute;
     });
@@ -35,6 +42,13 @@ export class KeyboardInput {
     const attack = this.pendingAttack;
     this.pendingAttack = undefined;
     return attack;
+  }
+
+  /** True exactly once per key press. */
+  takeSwap(): boolean {
+    const swap = this.pendingSwap;
+    this.pendingSwap = false;
+    return swap;
   }
 
   /** True if the sound should be toggled. */

@@ -87,6 +87,22 @@ export function bushField(column: number, row: number, columns: number, rows: nu
 
 /** Hedge around a hidden place of `columns` x `rows` tiles. Whoever wants in has to cut a gap. */
 export function hedgeRing(column: number, row: number, columns: number, rows: number): PlacedProp[] {
+  return at(PROPS.bush, ...ringTiles(column, row, columns, rows));
+}
+
+/** The same of bare branches, only fire opens it. */
+export function thicketRing(column: number, row: number, columns: number, rows: number): PlacedProp[] {
+  return ringTiles(column, row, columns, rows).flatMap((tile, index) =>
+    at(index % 2 === 0 ? PROPS.thicket : PROPS.thicketWide, tile),
+  );
+}
+
+/** The same of icicles, only fire melts them. */
+export function icicleRing(column: number, row: number, columns: number, rows: number): PlacedProp[] {
+  return at(PROPS.iceSpikes, ...ringTiles(column, row, columns, rows));
+}
+
+function ringTiles(column: number, row: number, columns: number, rows: number): Tile[] {
   const tiles: Tile[] = [];
   for (let c = -1; c <= columns; c++) {
     for (let r = -1; r <= rows; r++) {
@@ -95,5 +111,5 @@ export function hedgeRing(column: number, row: number, columns: number, rows: nu
       if (isSide !== isEnd) tiles.push([column + c, row + r]);
     }
   }
-  return at(PROPS.bush, ...tiles);
+  return tiles;
 }

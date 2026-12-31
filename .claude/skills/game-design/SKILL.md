@@ -24,13 +24,13 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 - Text ist deutsch, höchstens zwei Zeilen mit kurzen, bekannten Wörtern. Er bleibt stehen, bis das Kind weiterdrückt.
 - Worum es in einer Aufgabe geht, steht als Bild im Text (`{goal}`, `{reward}`), nie nur als Wort. Bewohner, Texte und Aufgaben: `content/people.ts`.
 - Jeder Bewohner hat eine eigene Art zu reden und etwas, das ihn beschäftigt. Keine austauschbaren Begrüßungen. Wer angesprochen werden kann, bleibt stehen und schaut das Kind an.
-- HUD: Herzen und höchstens zwei weitere Angaben, am Rand, mit Symbolen.
+- HUD: Herzen, Münzen, Schlüssel und der ausgerüstete Stab, am Rand, mit Symbolen. Mehr nicht. Tastenhinweise verschwinden nach der ersten Benutzung.
 - Gleiches sieht gleich aus und verhält sich gleich. Neues wird zuerst gefahrlos gezeigt, dann geübt, dann kombiniert.
 
 ## Steuerung und Schwierigkeit
 
 - Alles geht mit Tastatur und mit den Knöpfen auf dem Touchscreen. Hinweise im Bild zeigen die Taste, die das Kind gerade vor sich hat (`talkKeyFrame`).
-- Laufen plus höchstens zwei Aktionstasten. Keine Kombinationen, kein schnelles Hämmern, kein langes Halten.
+- Laufen, Schwert und Bogen. Der Stab kommt erst mit dem ersten Fund dazu, das Tauschen mit dem zweiten, so lernt das Kind eine Taste nach der anderen. Weitere Tasten gibt es nicht, neue Gegenstände teilen sich die des Stabs. Keine Kombinationen, kein schnelles Hämmern, kein langes Halten.
 - Trefferflächen sind großzügig: beim Angriff größer als das Bild, bei der Figur kleiner.
 - Gegner kündigen Angriffe sichtbar an. Nach einem Treffer ist die Figur kurz unverwundbar.
 - Scheitern kostet wenig: Neustart am Eingang des Raums, Gesammeltes und gelöste Rätsel bleiben. Kein Game over, kein Zeitdruck, keine Sackgassen.

@@ -11,6 +11,7 @@ import { ItemsView } from './ItemsView';
 import { MonstersView } from './MonstersView';
 import { PuzzleView } from './PuzzleView';
 import { SceneView } from './SceneView';
+import { SpellsView } from './SpellsView';
 import { VillagersView } from './VillagersView';
 
 type Maps = Readonly<Partial<Record<string, PlaceMap>>>;
@@ -29,6 +30,7 @@ export class WorldView {
   private puzzle?: PuzzleView;
   private goods?: GoodsView;
   private villagers?: VillagersView;
+  private spells?: SpellsView;
   private readonly monsters: MonstersView;
   private readonly items: ItemsView;
 
@@ -56,6 +58,7 @@ export class WorldView {
       this.puzzle = new PuzzleView(this.scene, place);
       this.goods = new GoodsView(this.scene, place);
       this.villagers = new VillagersView(this.scene, place, map);
+      this.spells = new SpellsView(this.scene, map);
     }
     this.coins?.render(state.coins[state.place] ?? []);
     this.cracks?.render(state);
@@ -64,6 +67,7 @@ export class WorldView {
     this.villagers?.render(previous, state, alpha, this.config, isTouch);
     this.monsters.render(previous.monsters, state.monsters, alpha);
     this.items.render(previous, state, alpha);
+    this.spells?.render(previous, state, alpha);
 
     const visible = new Set([state.scene]);
     if (state.transition?.kind === 'scroll') visible.add(state.transition.fromScene);
@@ -128,6 +132,7 @@ export class WorldView {
     this.puzzle?.destroy();
     this.goods?.destroy();
     this.villagers?.destroy();
+    this.spells?.destroy();
     this.monsters.destroy();
     this.items.destroy();
   }

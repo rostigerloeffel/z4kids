@@ -1,6 +1,6 @@
 import { PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
-import { hedgeRing, rockGroup } from '../groups';
+import { hedgeRing, icicleRing, rockGroup } from '../groups';
 import { Terrain } from '../terrain';
 
 /**
@@ -29,6 +29,8 @@ export function createSnow(): Terrain {
   terrain.raise({ column: 77, row: 21, columns: 6, rows: 4 });
   terrain.raise({ column: 96, row: 17, columns: 6, rows: 4 });
   terrain.ellipse([54, 44], 9, 5.5, '~');
+  // Island with a chest, only ice leads there.
+  terrain.ellipse([56, 42], 2.2, 1.6, '.');
   terrain.ellipse([10, 21], 4, 2.6, '~');
   // Circular path
   terrain.road(2, [12, 41], [12, 47], [20, 47], [30, 49], [38, 52], [48, 54], [62, 53], [68, 49], [76, 47], [87, 47], [88, 38], [87, 29], [89, 17], [76, 15], [62, 17], [54, 16], [44, 17], [34, 15], [22, 17], [21, 27], [23, 36], [20, 47]);
@@ -105,15 +107,17 @@ export const SNOW: readonly SceneContent[] = [
       { column: 0, row: 0, columns: 36, rows: 9, density: 0.3, tree, plateau: true },
     ],
     props: [
+      ...icicleRing(5, 19, 2, 1),
       ...rockGroup([12, 8], [5, 26], [29, 24]),
       ...at(PROPS.boulder, [21, 13], [12, 21]),
       ...at(PROPS.stones, [23, 14], [14, 23]),
       ...at(PROPS.stone, [11, 11]),
     ],
+    chests: [{ at: [5, 19], content: { kind: 'coins', amount: 10 } }],
     coins: [[30, 14], [16, 10], [3, 21], [31, 23]],
     monsters: [
       { kind: 'stoneling', tiles: [[26, 13], [29, 15], [22, 21]] },
-      { kind: 'stoneling', tiles: [[8, 19], [12, 24]] },
+      { kind: 'stoneling', tiles: [[11, 20], [12, 24]] },
     ],
   },
   {
@@ -169,6 +173,7 @@ export const SNOW: readonly SceneContent[] = [
       ...rockGroup([28, 17], [6, 17]),
       ...at(PROPS.trunk, [8, 7]),
     ],
+    chests: [{ at: [20, 12], content: { kind: 'coins', amount: 15 } }],
     goods: [{ kind: 'fish', tiles: [[13, 20]] }],
     coins: [[18, 6], [8, 10], [28, 12], [24, 21]],
     monsters: [

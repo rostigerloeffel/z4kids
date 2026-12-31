@@ -5,7 +5,7 @@ import {
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
 import type { MonsterState } from '../../core/state';
 import { syncSprites } from './sprites';
 
@@ -21,6 +21,8 @@ interface MonsterSprite {
   readonly body: Phaser.GameObjects.Sprite;
   /** Exclamation mark when the monster winds up for an attack. */
   readonly alert: Phaser.GameObjects.Image;
+  /** Ice or vines around it. */
+  readonly bond: Phaser.GameObjects.Image;
   destroy(): void;
 }
 
@@ -38,7 +40,7 @@ export class MonstersView {
       this.sprites,
       current,
       (monster) => this.create(monster),
-      ({ body, alert }, monster) => {
+      ({ body, alert, bond }, monster) => {
         const from = before.get(monster.id) ?? monster;
         const x = Math.round(Phaser.Math.Linear(from.x, monster.x, alpha));
         const y = Math.round(Phaser.Math.Linear(from.y, monster.y, alpha));
@@ -50,7 +52,11 @@ export class MonstersView {
         alert
           .setPosition(x, y - ALERT_OFFSET)
           .setDepth(monster.y + 1)
-          .setVisible(monster.mood === 'windup' && monster.chasing);
+          .setVisible(monster.mood === 'windup' && monster.chasing && !monster.bound);
+        bond.setVisible(monster.bound !== undefined);
+        if (monster.bound) {
+          bond.setPosition(x, y).setDepth(monster.y + 1).setFrame(MAGIC_FRAMES.bound[monster.bound.by]);
+        }
       },
     );
   }
@@ -65,19 +71,22 @@ export class MonstersView {
       .sprite(0, 0, (isLog ? SHEETS.log : SHEETS.monsters).key)
       .setOrigin(0.5, isLog ? LOG_ORIGIN_Y : SMALL_ORIGIN_Y);
     const alert = this.scene.add.image(0, 0, SHEETS.objects.key, OBJECT_FRAMES.exclamation);
+    const bond = this.scene.add.image(0, 0, SHEETS.magic.key);
     return {
       body,
       alert,
+      bond,
       destroy: () => {
         body.destroy();
         alert.destroy();
+        bond.destroy();
       },
     };
   }
 
-  private frameOf({ kind, mood, facing, id }: MonsterState): number {
+  private frameOf({ kind, mood, facing, id, bound }: MonsterState): number {
     const beat = (duration: number, count: number): number =>
-      (Math.floor(this.scene.time.now / duration) + id) % count;
+      bound ? 0 : (Math.floor(this.scene.time.now / duration) + id) % count;
     if (kind === 'log') {
       if (mood === 'sleep') return LOG_SLEEP_FRAMES[beat(SLEEP_MS, 4)] ?? LOG_SLEEP_FRAMES[0];
       const frames = LOG_WALK_FRAMES[facing];

@@ -13,7 +13,10 @@ function setup(place: Partial<Place>, lootChance = 0) {
   const base = createConfig({ field: createPlace(place) }, { x: 105, y: 45 });
   const config = {
     ...base,
-    breaking: { ...base.breaking, lootChance: { bush: lootChance, grass: lootChance, pot: lootChance } },
+    breaking: {
+      ...base.breaking,
+      lootChance: { bush: lootChance, grass: lootChance, pot: lootChance, withered: 0, icicle: 0 },
+    },
   };
   const run = (state: GameState, command: PlayerCommand, seconds: number) => {
     let current = state;

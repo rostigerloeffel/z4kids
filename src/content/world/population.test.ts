@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isSameTile, sceneAt, type MonsterKind, type Place, type Point } from '../../core/place';
+import { MAGIC_MARGIN, STAFFS } from '../../core/magic';
+import { chestTiles, isSameTile, sceneAt, type MonsterKind, type Place, type Point, type StaffKind } from '../../core/place';
 import { BALANCING } from '../balancing';
 import { isCave } from '../tilesets';
 import { CAVE_SHEETS } from '../tilesets/z4kids';
@@ -105,9 +106,14 @@ function canCoverPlates(place: Place, plates: readonly Tile[], entry: Tile): boo
   return false;
 }
 
-/** Does an arrow hit the lever from a reachable distance? */
-function canShoot(place: Place, lever: Tile, reached: ReadonlySet<string>): boolean {
-  const range = Math.floor(BALANCING.combat.arrowRange / place.tileSize) - 1;
+/** Does an arrow or a spell hit the target from a reachable distance? */
+function canShoot(
+  place: Place,
+  lever: Tile,
+  reached: ReadonlySet<string>,
+  distanceInPixels: number = BALANCING.combat.arrowRange,
+): boolean {
+  const range = Math.floor(distanceInPixels / place.tileSize) - 1;
   return near([0, 0]).some(([dx, dy]) => {
     for (let distance = 1; distance <= range; distance++) {
       const tile: Tile = [lever[0] + dx * distance, lever[1] + dy * distance];
@@ -118,13 +124,43 @@ function canShoot(place: Place, lever: Tile, reached: ReadonlySet<string>): bool
   });
 }
 
+/** Tiles that only burn, and water that can be frozen, with the same rules as the core. */
+function magicGround(place: Place): { readonly burnable: ReadonlySet<string>; readonly freezable: ReadonlySet<string> } {
+  const { tileSize, scenes, water } = place;
+  const burnable = place.breakables
+    .filter(({ kind }) => kind === 'withered' || kind === 'icicle')
+    .map(({ position }) => key(tileOf(place, position)));
+  const freezable = scenes.flatMap(({ x, y, width, height }) => {
+    const [left, top] = [x / tileSize + MAGIC_MARGIN, y / tileSize + MAGIC_MARGIN];
+    const [right, bottom] = [(x + width) / tileSize - MAGIC_MARGIN, (y + height) / tileSize - MAGIC_MARGIN];
+    const tiles: string[] = [];
+    for (let row = top; row < bottom; row++) {
+      for (let column = left; column < right; column++) {
+        if (water[row]?.[column]) tiles.push(key([column, row]));
+      }
+    }
+    return tiles;
+  });
+  return { burnable: new Set(burnable), freezable: new Set(freezable) };
+}
+
+interface Ending {
+  readonly lost: readonly string[];
+  /** Brought along or found on the way. */
+  readonly staffs: ReadonlySet<StaffKind>;
+}
+
 /**
  * Plays a place from a door in every order of the key doors.
  * Returns for every ending what stayed unreached.
  */
-function solve(place: Place, entry: Tile): string[][] {
+function solve(place: Place, entry: Tile, brought: readonly StaffKind[]): Ending[] {
+  const { burnable, freezable } = magicGround(place);
   const gateTiles = place.gates.map(({ tiles }) => tiles.map((tile) => tileOf(place, tile)));
-  const chests = place.chests.map(({ position, content }) => ({ tile: tileOf(place, position), content }));
+  const chests = place.chests.map((chest) => ({
+    tiles: chestTiles(chest, place.tileSize).map((tile) => tileOf(place, tile)),
+    content: chest.content,
+  }));
 
   // The same riddle comes up in every order of the doors.
   const covered = new Map<string, boolean>();
@@ -135,7 +171,7 @@ function solve(place: Place, entry: Tile): string[][] {
     return known;
   };
 
-  const play = (opened: ReadonlySet<number>): string[][] => {
+  const play = (opened: ReadonlySet<number>, staffs: ReadonlySet<StaffKind>): Ending[] => {
     const closed = new Set(gateTiles.flatMap((tiles, index) => (opened.has(index) ? [] : tiles.map(key))));
     // On entering, blocks stand at their place and block at most themselves.
     const blocks = new Set(place.blocks.map((block) => key(tileOf(place, block))));
@@ -143,19 +179,28 @@ function solve(place: Place, entry: Tile): string[][] {
       place,
       entry,
       ([column, row]) =>
-        place.solid[row]?.[column] === false &&
+        (place.solid[row]?.[column] === false || (staffs.has('ice') && freezable.has(key([column, row])))) &&
+        (staffs.has('fire') || !burnable.has(key([column, row]))) &&
         !closed.has(key([column, row])) &&
         !blocks.has(key([column, row])),
     );
     const touches = (tile: Tile): boolean => near(tile).some((next) => reached.has(key(next)));
+    const found = chests.flatMap(({ content, tiles }) =>
+      content.kind === 'staff' && !staffs.has(content.staff) && tiles.some(touches) ? [content.staff] : [],
+    );
+    if (found.length > 0) return play(opened, new Set([...staffs, ...found]));
     const isPulled = (index: number): boolean => {
       const target = place.switches[index];
       if (!target) return false;
       const tile = tileOf(place, target.position);
-      return target.kind === 'plate' || touches(tile) || canShoot(place, tile, reached);
+      if (target.kind === 'plate') return true;
+      if (target.kind === 'torch') {
+        return staffs.has('fire') && (touches(tile) || canShoot(place, tile, reached, BALANCING.magic.spellRange));
+      }
+      return touches(tile) || canShoot(place, tile, reached);
     };
 
-    let keys = chests.filter(({ content, tile }) => content.kind === 'key' && touches(tile)).length;
+    let keys = chests.filter(({ content, tiles }) => content.kind === 'key' && tiles.some(touches)).length;
     const free: number[] = [];
     const locked: number[] = [];
     place.gates.forEach(({ opens }, index) => {
@@ -179,6 +224,11 @@ function solve(place: Place, entry: Tile): string[][] {
           .flatMap((id) => {
             const target = place.switches[id];
             return target ? [tileOf(place, target.position)] : [];
+          })
+          // A bush holds down a plate on soil.
+          .filter((tile) => {
+            const isBed = place.soil[tile[1]]?.[tile[0]] ?? false;
+            return !(isBed && staffs.has('earth') && (reached.has(key(tile)) || touches(tile)));
           });
         const from = plates.flatMap((plate) => near(plate)).find((tile) => reached.has(key(tile)));
         const isCovered = plates.length === 0 || (from && canCover(plates, from));
@@ -186,13 +236,13 @@ function solve(place: Place, entry: Tile): string[][] {
       }
     });
 
-    if (free.length > 0) return play(new Set([...opened, ...free]));
+    if (free.length > 0) return play(new Set([...opened, ...free]), staffs);
     if (keys > 0 && locked.length > 0) {
-      return locked.flatMap((index) => play(new Set([...opened, index])));
+      return locked.flatMap((index) => play(new Set([...opened, index]), staffs));
     }
     const lost = [
       ...place.gates.flatMap((_, index) => (opened.has(index) ? [] : [`Gate ${String(index)}`])),
-      ...chests.filter(({ tile }) => !touches(tile)).map(({ tile }) => `Chest ${key(tile)}`),
+      ...chests.filter(({ tiles }) => !tiles.some(touches)).map(({ tiles }) => `Chest ${tiles.map(key).join(' ')}`),
       ...place.coins
         .map((coin) => tileOf(place, coin))
         .filter((tile) => !reached.has(key(tile)))
@@ -202,9 +252,9 @@ function solve(place: Place, entry: Tile): string[][] {
         .filter((tile) => !reached.has(key(tile)))
         .map((tile) => `Goods ${key(tile)}`),
     ];
-    return [lost];
+    return [{ lost, staffs }];
   };
-  return play(new Set());
+  return play(new Set(), new Set(brought));
 }
 
 describe('World', () => {
@@ -219,14 +269,54 @@ describe('Dungeons', () => {
     .flatMap(({ id, place }) => {
       // The first door to the outside is the way on which the place is found.
       const door = place.doors[0];
-      return door ? [{ id, place, door }] : [];
+      if (!door) return [];
+      const { x, y, width, height } = door.trigger;
+      const isInside = door.direction === 'down';
+      return [{ id, place, entry: tileOf(place, { x: x + width / 2 - 1, y: isInside ? y - 1 : y + height + 1 }) }];
     });
 
-  it.each(dungeons)('$id can be solved completely in every order', ({ place, door }) => {
-    const { x, y, width } = door.trigger;
-    const [column, row] = tileOf(place, { x: x + width / 2 - 1, y: y - 1 });
-    solve(place, [column, row]).forEach((lost) => {
+  it.each(dungeons)('$id can be solved completely in every order', ({ place, entry }) => {
+    solve(place, entry, STAFFS).forEach(({ lost }) => {
       expect(lost).toEqual([]);
+    });
+  });
+
+  it('every staff can be found without owning another one', () => {
+    const found = dungeons.flatMap(({ place, entry }) => {
+      const endings = solve(place, entry, []);
+      return STAFFS.filter((staff) => endings.every(({ staffs }) => staffs.has(staff)));
+    });
+    expect(found.sort()).toEqual([...STAFFS].sort());
+  });
+
+  it('without a staff only bonus treasure stays out of reach, never a key', () => {
+    const needed = dungeons.flatMap(({ id, place, entry }) =>
+      solve(place, entry, []).flatMap(({ lost }) => {
+        const keys = place.chests
+          .filter(({ content }) => content.kind === 'key')
+          .map(({ position }) => `Chest ${key(tileOf(place, position))}`);
+        return lost.filter((name) => keys.includes(name) || name.startsWith('Goods')).map((name) => `${id}: ${name}`);
+      }),
+    );
+    expect(needed).toEqual([]);
+  });
+
+  it('bonus treasure outside takes a staff, and all staffs together reach all of it', () => {
+    const outside = places
+      .filter(({ id }) => ['overworld', 'snow', 'desert', 'autumn'].includes(id))
+      .flatMap(({ id, place }) => {
+        const start = place.doors[0];
+        if (!start) return [];
+        const { x, y, width, height } = start.trigger;
+        const entry = tileOf(place, { x: x + width / 2 - 1, y: y + height + 1 });
+        const chests = (staffs: readonly StaffKind[]): string[] =>
+          solve(place, entry, staffs).flatMap(({ lost }) => lost.filter((name) => name.startsWith('Chest')));
+        return [{ id, without: chests([]).length, all: place.chests.length, withAll: chests(STAFFS) }];
+      });
+    outside.forEach(({ without, all, withAll }) => {
+      expect(all).toBeGreaterThan(0);
+      expect(without).toBe(all);
+      expect(withAll).toEqual([]);
     });
   });
 

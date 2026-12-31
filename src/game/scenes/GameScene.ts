@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { ITEM_FRAMES } from '../../content/tilesets/z4kids';
+import { ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
 import { FixedStepClock } from '../../core/fixed-step';
 import {
@@ -10,6 +10,7 @@ import {
   type GameState,
   type SimulationConfig,
 } from '../../core/simulation';
+import { nextStaff } from '../../core/magic';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
@@ -79,9 +80,10 @@ export class GameScene extends Phaser.Scene {
     const command = this.controls.readCommand();
     const alpha = this.clock.advance(deltaMs / 1000, (stepSeconds) => {
       const attack = this.controls.takeAttack(this.current.talk !== undefined);
+      const swap = this.controls.takeSwap();
       const { state, events } = step(
         this.current,
-        { ...command, ...(attack && { attack }) },
+        { ...command, swap, ...(attack && { attack }) },
         this.config,
         stepSeconds,
       );
@@ -98,9 +100,10 @@ export class GameScene extends Phaser.Scene {
     });
     const { isTouch } = this.controls;
     this.controls.showMuted(this.sound.mute);
+    this.controls.showStaffs(this.current.staff, nextStaff(this.current));
     this.fitScreen(isTouch);
     this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
-    this.playerView.render(this.previous.player, this.current.player, alpha, this.fallProgress());
+    this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress());
     this.worldView.renderPot(this.current, this.playerView.sprite);
     this.cameraView.render(this.current, this.playerView.sprite);
     this.hudView.render(this.current, this.sound.mute, isTouch);
@@ -143,6 +146,15 @@ export class GameScene extends Phaser.Scene {
       case 'gate-opened':
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
         break;
+      case 'spell-ended':
+        showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst[event.staff]);
+        break;
+      case 'torch-lit':
+        showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.fire);
+        break;
+      case 'bush-grown':
+        showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.earth);
+        break;
       case 'object-broken':
         this.worldView.showPieces(event.at, event.kind);
         break;
@@ -158,6 +170,10 @@ export class GameScene extends Phaser.Scene {
       case 'player-landed':
         this.cameraView.fadeIn();
         break;
+      case 'staff-swapped':
+      case 'spell-cast':
+      case 'monster-bound':
+      case 'water-frozen':
       case 'pot-lifted':
       case 'pot-thrown':
       case 'floor-cracked':

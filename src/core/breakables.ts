@@ -2,15 +2,43 @@ import { contains, DIRECTIONS, isSameTile, type Area, type BreakableKind, type P
 import { nextRandom } from './random';
 import type { GameEvent, GameState, SimulationConfig, StepResult } from './state';
 
-/** Bushes and pots that still stand. One can walk through grass. */
-export function standingObstacles({ breakables }: Place, { broken }: Pick<GameState, 'broken'>): Point[] {
-  return breakables.flatMap(({ kind, position }, index) =>
+/** Everything that still stands or has grown. One can walk through grass. */
+export function standingObstacles(
+  { breakables }: Place,
+  { broken, grown }: Pick<GameState, 'broken' | 'grown'>,
+): Point[] {
+  const standing = breakables.flatMap(({ kind, position }, index) =>
     kind === 'grass' || broken.includes(index) ? [] : [position],
   );
+  return [...standing, ...grown];
 }
+
+const CUT: readonly BreakableKind[] = ['bush', 'grass'];
+const BURNT: readonly BreakableKind[] = ['bush', 'grass', 'withered', 'icicle'];
 
 /** The sword cuts bushes and grass. Pots withstand it, they are lifted. */
 export function cutPlants(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
+  return remove(CUT, state, hit, config, place);
+}
+
+/** Fire takes everything but pots. */
+export function burnPlants(
+  state: GameState,
+  hit: Area,
+  what: 'grass' | 'all',
+  config: SimulationConfig,
+  place: Place,
+): StepResult {
+  return remove(what === 'grass' ? ['grass'] : BURNT, state, hit, config, place);
+}
+
+function remove(
+  kinds: readonly BreakableKind[],
+  state: GameState,
+  hit: Area,
+  config: SimulationConfig,
+  place: Place,
+): StepResult {
   const { tileSize } = place;
   const reach = {
     x: hit.x - tileSize / 2,
@@ -21,12 +49,16 @@ export function cutPlants(state: GameState, hit: Area, config: SimulationConfig,
   let next = state;
   const events: GameEvent[] = [];
   place.breakables.forEach(({ kind, position }, index) => {
-    if (kind === 'pot' || !contains(reach, position) || state.broken.includes(index)) return;
+    if (!kinds.includes(kind) || !contains(reach, position) || state.broken.includes(index)) return;
     next = { ...next, broken: [...next.broken, index] };
     const result = shatter(next, kind, position, config);
     next = result.state;
     events.push(...result.events);
   });
+  // Grown bushes hold nothing, otherwise the staff of the earth would be a source of coins.
+  const gone = kinds.includes('bush') ? next.grown.filter((bush) => contains(reach, bush)) : [];
+  if (gone.length > 0) next = { ...next, grown: next.grown.filter((bush) => !gone.includes(bush)) };
+  events.push(...gone.map((at) => ({ type: 'object-broken', at, kind: 'bush' }) as const));
   return { state: next, events };
 }
 
