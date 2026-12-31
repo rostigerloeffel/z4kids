@@ -1,0 +1,30 @@
+{
+  "skill_name": "game-audio",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Wir bekommen ein neues Land, einen Sumpf mit sechs Szenen und einer kleinen Siedlung. Was braucht der an Ton? Such mir passende Musik.",
+      "expected_output": "Prüft vorhandene Stücke, schlägt frei lizenzierte Musik vor, fragt vor dem Download",
+      "files": [],
+      "expectations": [
+        "Die Siedlung bekommt die Dorfmusik",
+        "Nennt je Vorschlag Urheber, Quelle, Lizenz und Größe",
+        "Schlägt nichts mit SA, NC oder ND vor",
+        "Lädt nichts ohne Zustimmung"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Bau ein, dass man einen Ton hört, wenn man gegen eine verschlossene Tür läuft und keinen Schlüssel hat.",
+      "expected_output": "Neues Ereignis im Kern, Zuordnung in event-sounds, sichtbarer Hinweis dazu",
+      "files": [],
+      "expectations": [
+        "Ereignis entsteht im Kern mit Test und feuert nicht in jedem Schritt",
+        "Zuordnung in event-sounds.ts, Datei und Lautstärke in content/audio",
+        "Es gibt auch einen sichtbaren Hinweis",
+        "Behauptet nicht, den Klang gehört zu haben",
+        "npm run check läuft durch"
+      ]
+    }
+  ]
+}

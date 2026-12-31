@@ -13,12 +13,13 @@
 - `content/`: Daten ohne Abläufe. Die Typen für Spielwerte stehen in `core`.
   - `balancing.ts`: Geschwindigkeiten, Größen, Dauern
   - `world/`: Außenwelt, Regionen, Innenräume und ihre Prüfung, Aufbau im Skill `world-building`
+  - `audio/`: Tondateien, `QUELLE.md` mit Lizenz, `index.ts` mit Zuordnung und Lautstärke
   - `tilesets/<paket>/`: Bilder, `QUELLE.md` mit Lizenz, `index.ts` mit Rastermaßen, `terrain.ts` mit Bodenübergängen, `props.ts` mit Gegenständen
 - `game/`: neben `main.ts` die einzige Schicht mit Phaser
-  - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder.
+  - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder und Klänge.
   - `input/`: übersetzt Geräte in `PlayerCommand`
   - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`
-  - `audio/`: Klänge zu Ereignissen (entsteht mit dem ersten Ton)
+  - `audio/`: Musik und Klänge, Regeln im Skill `game-audio`
 - `platform/`: Browser-Dienste, je Dienst ein Interface und eine Umsetzung (entsteht mit dem ersten Dienst)
 
 ## Außerhalb von `src/`

@@ -1,4 +1,4 @@
-import type { Direction, MonsterKind, Place, Point, Spot, Treasure } from './place';
+import type { Direction, Gate, MonsterKind, Place, Point, Spot, Treasure } from './place';
 
 export type Weapon = 'sword' | 'bow';
 
@@ -171,11 +171,16 @@ export interface GameState {
 export type GameEvent =
   | { readonly type: 'coin-collected'; readonly at: Point }
   | { readonly type: 'heart-collected'; readonly at: Point }
+  | { readonly type: 'sword-swung' }
+  | { readonly type: 'arrow-shot' }
+  /** Ein Monster hat die Figur entdeckt und holt aus. */
+  | { readonly type: 'monster-alerted'; readonly at: Point; readonly kind: MonsterKind }
   | { readonly type: 'monster-hit'; readonly at: Point }
   | { readonly type: 'monster-defeated'; readonly at: Point }
   | { readonly type: 'arrow-stopped'; readonly at: Point }
   | { readonly type: 'lever-pulled'; readonly at: Point }
-  | { readonly type: 'gate-opened'; readonly at: Point }
+  | { readonly type: 'block-pushed'; readonly at: Point }
+  | { readonly type: 'gate-opened'; readonly at: Point; readonly by: Gate['opens']['by'] }
   | { readonly type: 'chest-opened'; readonly at: Point; readonly content: Treasure }
   | { readonly type: 'player-hurt' }
   | { readonly type: 'player-fainted' }

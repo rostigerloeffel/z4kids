@@ -79,8 +79,8 @@ export function step(
     return next;
   };
 
-  let next = movePlayer(rested, command, config, place, stepSeconds);
-  next = moveMonsters(next, config, place, stepSeconds);
+  let next = apply(movePlayer(rested, command, config, place, stepSeconds));
+  next = apply(moveMonsters(next, config, place, stepSeconds));
   next = apply(swingSword(next, config, place));
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(hurtPlayer(next, config));
@@ -127,7 +127,7 @@ function movePlayer(
   config: SimulationConfig,
   place: Place,
   stepSeconds: number,
-): GameState {
+): StepResult {
   const { player } = state;
   const { tileSize } = place;
   const solid = currentSolid(place, state);
@@ -137,9 +137,9 @@ function movePlayer(
     const distance = config.combat.knockSpeed * stepSeconds;
     const delta = { x: x * distance, y: y * distance };
     const position = moveInScene(player, delta, config.playerSize, place, solid, state.scene);
-    return { ...state, player: { ...player, ...position } };
+    return { state: { ...state, player: { ...player, ...position } }, events: [] };
   }
-  if (player.action) return state;
+  if (player.action) return { state, events: [] };
 
   const facing = turn(player.facing, command);
   if (command.attack) {

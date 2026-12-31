@@ -8,6 +8,7 @@ import path from 'node:path';
 const REQUIRED = [
   { skill: 'game-architecture', path: /^/ },
   { skill: 'game-design', path: /^(content|game)\//i },
+  { skill: 'game-audio', path: /^(content|game)\/audio\//i },
   { skill: 'world-building', path: /^content\/world\//i },
 ];
 

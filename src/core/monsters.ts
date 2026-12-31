@@ -1,7 +1,14 @@
 import { sceneAt, type Place, type Point } from './place';
 import { monsterSolid, moveInScene, towards } from './puzzle';
 import { nextRandom } from './random';
-import type { GameState, MonsterState, MonsterTraits, SimulationConfig } from './state';
+import type {
+  GameEvent,
+  GameState,
+  MonsterState,
+  MonsterTraits,
+  SimulationConfig,
+  StepResult,
+} from './state';
 
 /** Monster einer Szene an ihren Plätzen, ohne die schon besiegten. */
 export function spawnMonsters(
@@ -37,10 +44,11 @@ export function moveMonsters(
   config: SimulationConfig,
   place: Place,
   stepSeconds: number,
-): GameState {
-  if (state.monsters.length === 0) return state;
+): StepResult {
+  if (state.monsters.length === 0) return { state, events: [] };
   const solid = monsterSolid(place, state);
   let { seed } = state;
+  const events: GameEvent[] = [];
 
   const monsters = state.monsters.map((monster) => {
     const traits = config.combat.monsters[monster.kind];
@@ -72,13 +80,17 @@ export function moveMonsters(
     };
     const remaining = monster.remaining - stepSeconds;
     if (monster.mood === 'sleep' || remaining <= 0) {
-      return changeMood(monster, traits, state.player, config.combat.leash, random);
+      const next = changeMood(monster, traits, state.player, config.combat.leash, random);
+      if (next.mood === 'windup') {
+        events.push({ type: 'monster-alerted', at: { x: next.x, y: next.y }, kind: next.kind });
+      }
+      return next;
     }
     if (monster.mood !== 'walk') return { ...monster, remaining };
     const speed = monster.chasing ? traits.chaseSpeed : traits.speed;
     return { ...monster, ...walk(monster.heading, speed), remaining };
   });
-  return { ...state, monsters, seed };
+  return { state: { ...state, monsters, seed }, events };
 }
 
 function changeMood(

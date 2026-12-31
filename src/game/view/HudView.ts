@@ -15,7 +15,7 @@ const ICON_SPACING = 15;
 
 /**
  * Herzen links, Münzstand und Schlüssel rechts. Unten stehen die Waffen mit ihren Tasten,
- * bis man sie einmal benutzt hat.
+ * bis man sie einmal benutzt hat, und der Lautsprecher, solange der Ton aus ist.
  */
 export class HudView {
   private readonly scene: Phaser.Scene;
@@ -23,6 +23,7 @@ export class HudView {
   private readonly digits: Phaser.GameObjects.Image[];
   private readonly hints: Readonly<Record<Weapon, readonly Phaser.GameObjects.Image[]>>;
   private readonly keys: Phaser.GameObjects.Image[] = [];
+  private readonly muted: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -33,6 +34,9 @@ export class HudView {
     this.object(right - DIGITS * DIGIT_SPACING - 3, MARGIN, OBJECT_FRAMES.coin[0]);
 
     const bottom = SCREEN.height - MARGIN;
+    this.muted = addItem(scene, { x: right, y: bottom }, 'muted')
+      .setScrollFactor(0)
+      .setDepth(HUD_DEPTH);
     const hint = (x: number, items: readonly ('sword' | 'spaceKey' | 'bow' | 'xKey')[]) =>
       items.map((item, index) =>
         addItem(scene, { x: x + index * ICON_SPACING, y: bottom }, item)
@@ -45,7 +49,8 @@ export class HudView {
     };
   }
 
-  render({ player, score, keys, place }: GameState): void {
+  render({ player, score, keys, place }: GameState, isMuted: boolean): void {
+    this.muted.setVisible(isMuted);
     const { hearts: frames } = OBJECT_FRAMES;
     for (let index = 0; index < player.maxHealth / 2; index++) {
       const heart = (this.hearts[index] ??= this.object(

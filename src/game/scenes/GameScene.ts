@@ -10,6 +10,8 @@ import {
   type GameState,
   type SimulationConfig,
 } from '../../core/simulation';
+import { MusicPlayer } from '../audio/MusicPlayer';
+import { SoundPlayer } from '../audio/SoundPlayer';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { HudView } from '../view/HudView';
 import { CameraView } from '../view/CameraView';
@@ -30,6 +32,8 @@ export class GameScene extends Phaser.Scene {
   private playerView!: PlayerView;
   private cameraView!: CameraView;
   private hudView!: HudView;
+  private sounds!: SoundPlayer;
+  private music!: MusicPlayer;
 
   constructor(config: SimulationConfig, maps: Readonly<Partial<Record<string, PlaceMap>>>) {
     super(SCENE_KEYS.game);
@@ -48,9 +52,15 @@ export class GameScene extends Phaser.Scene {
     this.playerView = new PlayerView(this, combat.swordSeconds);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.hudView = new HudView(this);
+    this.sounds = new SoundPlayer(this.sound);
+    this.music = new MusicPlayer(
+      this,
+      ({ place, scene }) => this.maps[place]?.scenes[scene]?.id ?? '',
+    );
   }
 
   override update(_time: number, deltaMs: number): void {
+    if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
     const command = this.controls.readCommand();
     const alpha = this.clock.advance(deltaMs / 1000, (stepSeconds) => {
       const attack = this.controls.takeAttack();
@@ -66,12 +76,15 @@ export class GameScene extends Phaser.Scene {
       this.current = state;
       events.forEach((event) => {
         this.present(event);
+        this.sounds.present(event);
       });
     });
     this.worldView.render(this.previous, this.current, alpha);
     this.playerView.render(this.previous.player, this.current.player, alpha);
     this.cameraView.render(this.current, this.playerView.sprite);
-    this.hudView.render(this.current);
+    this.hudView.render(this.current, this.sound.mute);
+    this.sounds.render();
+    this.music.render(this.current, deltaMs / 1000);
   }
 
   private present(event: GameEvent): void {
@@ -90,11 +103,16 @@ export class GameScene extends Phaser.Scene {
       case 'chest-opened':
         this.worldView.showTreasure(event.at, event.content);
         break;
+      case 'sword-swung':
+      case 'arrow-shot':
+      case 'monster-alerted':
+      case 'block-pushed':
       case 'player-hurt':
         break;
       case 'door-used':
       case 'player-fainted':
         this.cameraView.fadeIn();
+        this.music.leavePlace();
         break;
     }
   }

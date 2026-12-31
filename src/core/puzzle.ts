@@ -6,6 +6,7 @@ import {
   touches,
   type Area,
   type Direction,
+  type Gate,
   type Place,
   type Point,
   type Treasure,
@@ -92,10 +93,12 @@ export function pushBlock(
   config: SimulationConfig,
   place: Place,
   stepSeconds: number,
-): GameState {
+): StepResult {
   const { player, blocks } = state;
-  const settle = (): GameState =>
-    player.pushing === 0 ? state : { ...state, player: { ...player, pushing: 0 } };
+  const settle = (): StepResult => ({
+    state: player.pushing === 0 ? state : { ...state, player: { ...player, pushing: 0 } },
+    events: [],
+  });
 
   const isStraight = (command.moveX === 0) !== (command.moveY === 0);
   if (!isStraight || blocks.length === 0) return settle();
@@ -109,7 +112,9 @@ export function pushBlock(
   if (!block) return settle();
 
   const pushing = player.pushing + stepSeconds;
-  if (pushing < config.puzzle.pushSeconds) return { ...state, player: { ...player, pushing } };
+  if (pushing < config.puzzle.pushSeconds) {
+    return { state: { ...state, player: { ...player, pushing } }, events: [] };
+  }
 
   const target = { x: block.x + direction.x * tileSize, y: block.y + direction.y * tileSize };
   const isBlocked =
@@ -119,9 +124,12 @@ export function pushBlock(
     state.monsters.some((monster) => touches(monster, tileSize, target, tileSize));
   if (isBlocked) return settle();
   return {
-    ...state,
-    player: { ...player, pushing: 0 },
-    blocks: blocks.map((other, i) => (i === index ? target : other)),
+    state: {
+      ...state,
+      player: { ...player, pushing: 0 },
+      blocks: blocks.map((other, i) => (i === index ? target : other)),
+    },
+    events: [{ type: 'block-pushed', at: target }],
   };
 }
 
@@ -167,20 +175,25 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
   const direction = DIRECTIONS[player.facing];
   const ahead = { x: player.x + direction.x * 4, y: player.y + direction.y * 4 };
 
-  const opened = place.gates.flatMap(({ tiles, opens }, index) => {
+  interface Opened {
+    readonly index: number;
+    readonly at: Point;
+    readonly by: Gate['opens']['by'];
+  }
+  const opened = place.gates.flatMap(({ tiles, opens }, index): Opened[] => {
     if (state.unlocked[state.place]?.includes(index)) return [];
     const at = middle(tiles);
     if (opens.by === 'switches') {
-      return isSolved(place, state, opens.switches) ? [{ index, at }] : [];
+      return isSolved(place, state, opens.switches) ? [{ index, at, by: opens.by }] : [];
     }
     if (opens.by === 'monsters') {
       const isCleared = sceneAt(place, at) === state.scene && state.monsters.length === 0;
-      return isCleared ? [{ index, at }] : [];
+      return isCleared ? [{ index, at, by: opens.by }] : [];
     }
     const isAtDoor = tiles.some((tile) => touches(ahead, config.playerSize, tile, place.tileSize));
     if (keys === 0 || !player.moving || !isAtDoor) return [];
     keys -= 1;
-    return [{ index, at }];
+    return [{ index, at, by: opens.by }];
   });
   if (opened.length === 0) return { state, events: [] };
   return {
@@ -192,7 +205,7 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
         [state.place]: [...(state.unlocked[state.place] ?? []), ...opened.map(({ index }) => index)],
       },
     },
-    events: opened.map(({ at }) => ({ type: 'gate-opened', at })),
+    events: opened.map(({ at, by }) => ({ type: 'gate-opened', at, by })),
   };
 }
 

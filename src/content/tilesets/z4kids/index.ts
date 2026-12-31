@@ -44,4 +44,5 @@ export const ITEM_FRAMES = {
   poof: [9, 10, 11],
   spaceKey: 12,
   xKey: 13,
+  muted: 14,
 } as const;

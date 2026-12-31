@@ -7,6 +7,7 @@
 | WASD oder Pfeiltasten | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
 | Leertaste | Schwert, legt auch Hebel um |
 | X | Bogen, trifft Hebel auch über Wasser |
+| M | Ton aus und an |
 
 Spielen: <https://rostigerloeffel.github.io/z4kids/>
 
@@ -41,11 +42,14 @@ Die Spielregeln liegen in `src/core/` und kennen Phaser nicht. `src/game/` liest
 - [Verzeichnisse im Detail](.claude/skills/game-architecture/references/verzeichnisse.md)
 - [Design-Richtlinien](.claude/skills/game-design/SKILL.md)
 - [Weltbau](.claude/skills/world-building/SKILL.md)
+- [Musik und Klänge](.claude/skills/game-audio/SKILL.md)
 
 ## Prüfung vor dem Push
 
 Der pre-push-Hook führt `npm run check` für den letzten Commit jedes übertragenen Branches aus und bricht den Push bei einem Verstoß ab. Er prüft den Commit, nicht den Arbeitsstand. Dieselbe Prüfung läuft auf GitHub, weil sich ein lokaler Hook mit `--no-verify` überspringen lässt. Ist sie auf `main` grün, wird das Spiel auf GitHub Pages veröffentlicht.
 
-## Grafik
+## Grafik und Ton
 
 Die Tilesets stammen von ArMM1998 und stehen unter CC0: [QUELLE.md](src/content/tilesets/armm1998/QUELLE.md). Monster, Gegenstände und die umgefärbten Länder sind für dieses Projekt entstanden: [QUELLE.md](src/content/tilesets/z4kids/QUELLE.md).
+
+Musik und Klänge stehen unter CC0 und stammen von Aureolus_Omicron, yd, Kistol, Juhani Junkala, rubberduck und artisticdude: [QUELLE.md](src/content/audio/QUELLE.md).

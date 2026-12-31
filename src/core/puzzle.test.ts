@@ -54,7 +54,7 @@ describe('Rätsel', () => {
       low: water,
       switches: [{ kind: 'lever', position: { x: 105, y: 95 } }],
     });
-    expect(run(start, { ...idle, attack: 'sword' }, 0.5).events).toEqual([]);
+    expect(run(start, { ...idle, attack: 'sword' }, 0.5).events).toEqual(['sword-swung']);
     expect(run(start, { ...idle, attack: 'bow' }, 0.5).events).toContain('lever-pulled');
   });
 
@@ -66,7 +66,7 @@ describe('Rätsel', () => {
     });
     const { state, events } = run(start, right, 0.5);
     expect(state.blocks[0]).toEqual({ x: 125, y: 55 });
-    expect(events).toContain('gate-opened');
+    expect(events).toEqual(['block-pushed', 'gate-opened']);
     expect(isGateOpen(field, { ...state, blocks: field.blocks }, 0)).toBe(true);
   });
 

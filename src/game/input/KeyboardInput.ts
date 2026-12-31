@@ -3,11 +3,12 @@ import type { PlayerCommand, Weapon } from '../../core/state';
 
 type MoveKeys = Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
 
-/** Übersetzt Tasten in Befehle: WASD oder Pfeile laufen, Leertaste schlägt, X schießt. */
+/** Übersetzt Tasten in Befehle: WASD oder Pfeile laufen, Leertaste schlägt, X schießt, M schaltet den Ton. */
 export class KeyboardInput {
   private readonly keySets: readonly MoveKeys[];
   /** Bleibt gemerkt, bis ein Rechenschritt sie verbraucht. */
   private pendingAttack?: Weapon;
+  private pendingMute = false;
 
   constructor(scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
@@ -24,6 +25,9 @@ export class KeyboardInput {
     keyboard.addKey('X').on('down', () => {
       this.pendingAttack = 'bow';
     });
+    keyboard.addKey('M').on('down', () => {
+      this.pendingMute = !this.pendingMute;
+    });
   }
 
   /** Liefert einen Tastendruck genau einmal. */
@@ -31,6 +35,13 @@ export class KeyboardInput {
     const attack = this.pendingAttack;
     this.pendingAttack = undefined;
     return attack;
+  }
+
+  /** Wahr, wenn der Ton umgeschaltet werden soll. */
+  takeMute(): boolean {
+    const mute = this.pendingMute;
+    this.pendingMute = false;
+    return mute;
   }
 
   readCommand(): PlayerCommand {

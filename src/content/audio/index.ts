@@ -1,0 +1,142 @@
+import { DUNGEONS } from '../world/dungeons';
+import type { MonsterKind } from '../../core/place';
+import autumnUrl from './music/autumn.ogg';
+import battleUrl from './music/battle.ogg';
+import caveUrl from './music/cave.ogg';
+import coastUrl from './music/coast.ogg';
+import desertUrl from './music/desert.ogg';
+import forestUrl from './music/forest.ogg';
+import meadowUrl from './music/meadow.ogg';
+import mountainsUrl from './music/mountains.ogg';
+import snowUrl from './music/snow.ogg';
+import templeBattleUrl from './music/temple-battle.ogg';
+import templeUrl from './music/temple.ogg';
+import villageUrl from './music/village.ogg';
+import arrowStoppedUrl from './sounds/arrow-stopped.ogg';
+import batUrl from './sounds/bat.wav';
+import blockUrl from './sounds/block.ogg';
+import bowUrl from './sounds/bow.wav';
+import coinUrl from './sounds/coin.wav';
+import coinsUrl from './sounds/coins.wav';
+import crabUrl from './sounds/crab.ogg';
+import doorUrl from './sounds/door.wav';
+import frostlingUrl from './sounds/frostling.ogg';
+import fullHeartUrl from './sounds/full-heart.wav';
+import gateUrl from './sounds/gate.ogg';
+import heartUrl from './sounds/heart.wav';
+import keyUrl from './sounds/key.wav';
+import leverUrl from './sounds/lever.ogg';
+import lockUrl from './sounds/lock.ogg';
+import logUrl from './sounds/log.ogg';
+import monsterDefeatedUrl from './sounds/monster-defeated.wav';
+import monsterHitUrl from './sounds/monster-hit.wav';
+import playerFaintedUrl from './sounds/player-fainted.wav';
+import playerHurtUrl from './sounds/player-hurt.wav';
+import scorpionUrl from './sounds/scorpion.ogg';
+import slimeUrl from './sounds/slime.wav';
+import solvedUrl from './sounds/solved.wav';
+import stonelingUrl from './sounds/stoneling.ogg';
+import sword1Url from './sounds/sword-1.wav';
+import sword2Url from './sounds/sword-2.wav';
+import sword3Url from './sounds/sword-3.wav';
+
+export interface AudioClip {
+  readonly url: string;
+  /** Gleicht unterschiedlich laute Aufnahmen aus. 1 ist unverändert. */
+  readonly volume: number;
+}
+
+/** Musik läuft in Schleife und wird erst geladen, wenn sie gebraucht wird. */
+export const MUSIC = {
+  meadow: { url: meadowUrl, volume: 0.22 },
+  coast: { url: coastUrl, volume: 0.26 },
+  forest: { url: forestUrl, volume: 0.22 },
+  mountains: { url: mountainsUrl, volume: 0.3 },
+  snow: { url: snowUrl, volume: 0.6 },
+  desert: { url: desertUrl, volume: 1.9 },
+  autumn: { url: autumnUrl, volume: 0.28 },
+  village: { url: villageUrl, volume: 0.25 },
+  cave: { url: caveUrl, volume: 0.26 },
+  temple: { url: templeUrl, volume: 0.25 },
+  battle: { url: battleUrl, volume: 0.28 },
+  templeBattle: { url: templeBattleUrl, volume: 0.3 },
+} as const satisfies Record<string, AudioClip>;
+
+export type MusicName = keyof typeof MUSIC;
+
+export const MUSIC_TIMING = {
+  /** Kampfmusik setzt schnell ein, alles andere wechselt sanft. */
+  battleFadeSeconds: 0.3,
+  fadeSeconds: 1.2,
+  /** So lange klingt der Kampf nach. Sonst springt die Musik bei jeder kurzen Flucht hin und her. */
+  battleLingerSeconds: 3,
+} as const;
+
+/** Klang eines Ortes. Gilt für alle Szenen, die in `SCENE_MUSIC` fehlen. */
+const PLACE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
+  overworld: 'meadow',
+  snow: 'snow',
+  desert: 'desert',
+  autumn: 'autumn',
+  'castle-hall': 'mountains',
+  'crystal-cave': 'cave',
+  ...Object.fromEntries(Object.keys(DUNGEONS).map((id) => [id, 'cave'])),
+  'ice-temple': 'temple',
+  'sand-temple': 'temple',
+};
+
+const SCENE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
+  village: 'village',
+  'snow-village': 'village',
+  'caravan-camp': 'village',
+  'autumn-hamlet': 'village',
+  'north-forest': 'forest',
+  'deep-forest': 'forest',
+  'mountain-lake': 'mountains',
+  waterfall: 'mountains',
+  castle: 'mountains',
+  'fishing-bay': 'coast',
+  'river-mouth': 'coast',
+  'cliff-beach': 'coast',
+};
+
+/** Häuser klingen wie ein Dorf. */
+export function musicFor(place: string, scene: string): MusicName {
+  return SCENE_MUSIC[scene] ?? PLACE_MUSIC[place] ?? 'village';
+}
+
+export function battleMusicFor(music: MusicName): MusicName {
+  return music === 'temple' ? 'templeBattle' : 'battle';
+}
+
+export const SOUNDS = {
+  sword1: { url: sword1Url, volume: 0.45 },
+  sword2: { url: sword2Url, volume: 0.45 },
+  sword3: { url: sword3Url, volume: 0.45 },
+  bow: { url: bowUrl, volume: 0.5 },
+  arrowStopped: { url: arrowStoppedUrl, volume: 0.45 },
+  monsterHit: { url: monsterHitUrl, volume: 0.28 },
+  monsterDefeated: { url: monsterDefeatedUrl, volume: 0.18 },
+  playerHurt: { url: playerHurtUrl, volume: 0.45 },
+  playerFainted: { url: playerFaintedUrl, volume: 0.25 },
+  coin: { url: coinUrl, volume: 0.26 },
+  coins: { url: coinsUrl, volume: 0.25 },
+  heart: { url: heartUrl, volume: 0.18 },
+  fullHeart: { url: fullHeartUrl, volume: 0.15 },
+  key: { url: keyUrl, volume: 0.28 },
+  lever: { url: leverUrl, volume: 0.6 },
+  lock: { url: lockUrl, volume: 0.8 },
+  gate: { url: gateUrl, volume: 0.6 },
+  block: { url: blockUrl, volume: 0.5 },
+  solved: { url: solvedUrl, volume: 0.2 },
+  door: { url: doorUrl, volume: 0.6 },
+  slime: { url: slimeUrl, volume: 0.6 },
+  log: { url: logUrl, volume: 0.4 },
+  crab: { url: crabUrl, volume: 0.9 },
+  stoneling: { url: stonelingUrl, volume: 0.45 },
+  bat: { url: batUrl, volume: 0.17 },
+  frostling: { url: frostlingUrl, volume: 0.5 },
+  scorpion: { url: scorpionUrl, volume: 1.1 },
+} as const satisfies Record<string, AudioClip> & Record<MonsterKind, AudioClip>;
+
+export type SoundName = keyof typeof SOUNDS;

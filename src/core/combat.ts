@@ -19,16 +19,31 @@ import type {
   Weapon,
 } from './state';
 
-export function startAttack(state: GameState, weapon: Weapon, config: SimulationConfig): GameState {
+/** Hat ein Monster dieser Szene die Figur im Blick? */
+export function isInCombat({ monsters, scene }: Pick<GameState, 'monsters' | 'scene'>): boolean {
+  return monsters.some((monster) => monster.scene === scene && monster.chasing);
+}
+
+export function startAttack(state: GameState, weapon: Weapon, config: SimulationConfig): StepResult {
   const { player } = state;
   const { swordSeconds, bowSeconds, arrowRange } = config.combat;
   const remaining = weapon === 'sword' ? swordSeconds : bowSeconds;
   const acting = { ...player, moving: false, pushing: 0, action: { weapon, remaining } };
-  if (weapon === 'sword') return { ...state, player: acting };
+  if (weapon === 'sword') {
+    return { state: { ...state, player: acting }, events: [{ type: 'sword-swung' }] };
+  }
 
   const { x, y, facing } = player;
   const arrow: Arrow = { id: state.nextId, x, y, direction: facing, range: arrowRange };
-  return { ...state, player: acting, arrows: [...state.arrows, arrow], nextId: state.nextId + 1 };
+  return {
+    state: {
+      ...state,
+      player: acting,
+      arrows: [...state.arrows, arrow],
+      nextId: state.nextId + 1,
+    },
+    events: [{ type: 'arrow-shot' }],
+  };
 }
 
 /** Solange der Hieb dauert, trifft er alles vor der Figur. */
