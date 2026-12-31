@@ -13,12 +13,14 @@
   - `fixtures.ts`: kleine Orte und Startwerte für Tests
   - `gear.ts`: Waffen und Items besitzen, ausrüsten, tauschen
   - `save.ts`: Spielstand aus dem Zustand und zurück. Truhen, Tore und Münzen stehen darin als Kachel, nicht als Index, damit alte Stände neue Welten überstehen
+  - `story.ts`, `guide.ts`: aktuelles Kapitel des Handlungsfadens und der Weg dorthin durch alle Orte
   - `falling.ts`: Abgründe, brechender Boden, Landung
   - `place.ts`: Ort mit Szenen, Türen und festen Kacheln, Bewegung mit Kollision
   - `fixed-step.ts`: gleich lange Zeitschritte, lange Frames werden gekürzt
 - `content/`: Daten ohne Abläufe. Die Typen für Spielwerte stehen in `core`.
   - `balancing.ts`: Geschwindigkeiten, Größen, Dauern
   - `people.ts`: Bewohner mit Namen, Texten und Aufgaben
+  - `story.ts`: Handlungsfaden mit Zielen und Texten
   - `world/`: Außenwelt, Regionen, Innenräume und ihre Prüfung (`solver.ts` spielt sie durch), Aufbau in den Skills `world-building` und `dungeon-design`
   - `audio/`: Tondateien, `QUELLE.md` mit Lizenz, `index.ts` mit Zuordnung und Lautstärke
   - `tilesets/<paket>/`: Bilder, `QUELLE.md` mit Lizenz, `index.ts` mit Rastermaßen, `terrain.ts` mit Bodenübergängen, `props.ts` mit Gegenständen
