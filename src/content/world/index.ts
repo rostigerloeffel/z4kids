@@ -163,9 +163,15 @@ function createPlace(id: string, map: PlaceMap): Place {
     drops: map.drops.map(({ scene, landing }) => ({ scene, landing: center(landing) })),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     breakables: map.breakables.map(({ kind, tile }) => ({ kind, position: center(tile) })),
-    villagers: map.figures.map(({ person, column, row }) => {
+    villagers: map.figures.map(({ person, column, row, facing, stays }) => {
       const { quest } = personOf(person);
-      return { id: person, position: center([column, row]), ...(quest && { quest }) };
+      return {
+        id: person,
+        position: center([column, row]),
+        facing,
+        roams: !stays,
+        ...(quest && { quest }),
+      };
     }),
   };
 }
@@ -193,6 +199,7 @@ export function spotInScene(id: string): Spot | undefined {
         ({ solid, column, row }) =>
           !solid &&
           !isCracked(column, row) &&
+          !map.figures.some((figure) => figure.column === column && figure.row === row) &&
           column > area.column &&
           column < area.column + area.columns - 1 &&
           row > area.row &&

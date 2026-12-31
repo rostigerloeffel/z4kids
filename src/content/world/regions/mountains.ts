@@ -1,6 +1,6 @@
 import { castleWall, PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
-import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
+import { bushGroup, flowerField, flowerPatch, flowerRow, hedgeRing, rockGroup } from '../groups';
 
 /** Mountains in the north: barren at the walls, green by the water. From the lake past the spring to the castle. */
 export const MOUNTAINS: readonly SceneContent[] = [
@@ -96,8 +96,9 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...at(PROPS.castleSteps, [15, 12]),
       ...at(PROPS.banner, [13, 8], [20, 8]),
       ...at(PROPS.statue, [9, 13], [23, 13]),
-      ...at(PROPS.hedge, [23, 18], [25, 18], [23, 22], [25, 22]),
-      ...flowerField([24, 19]),
+      // Secret garden: the hedge has no gate.
+      ...hedgeRing(23, 18, 4, 3),
+      ...flowerField([24, 18]),
       ...flowerRow([8, 17], [26, 15]),
       ...at(PROPS.flowerPot, [14, 13], [19, 13]),
       ...rockGroup([26, 11]),
@@ -105,9 +106,9 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...flowerPatch([10, 22], [2, 16]),
     ],
     figures: [
-      { person: 'kuno', facing: 'down', column: 13, row: 14 },
-      { person: 'udo', facing: 'down', column: 20, row: 14 },
+      { person: 'kuno', facing: 'down', column: 13, row: 14, stays: true },
+      { person: 'udo', facing: 'down', column: 20, row: 14, stays: true },
     ],
-    coins: [[27, 20], [27, 8], [4, 18]],
+    coins: [[23, 19], [26, 20], [23, 20], [27, 8], [4, 18]],
   },
 ];

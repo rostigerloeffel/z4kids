@@ -69,6 +69,7 @@ function blend(x, y, red, green, blue, alpha) {
 
 /** Draws a frame with its top left corner on a map pixel. */
 function draw(sheet, frame, x, y) {
+  if (frame < 0) return;
   const image = sheetImage(sheet);
   const perRow = Math.floor(image.width / sheet.frameWidth);
   const left = (frame % perRow) * sheet.frameWidth;
@@ -111,7 +112,7 @@ const items = [
     depth: (figure.row + 0.5) * TILE,
     draw: () => {
       const [x, y] = [figure.column * TILE, figure.row * TILE];
-      draw(SHEETS.villagers, PEOPLE[figure.person].look * 4 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
+      draw(SHEETS.villagers, PEOPLE[figure.person].look * 16 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
     },
   })),
   ...map.coins.map(([column, row]) => ({

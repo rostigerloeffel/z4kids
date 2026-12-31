@@ -104,8 +104,27 @@ export interface SimulationConfig {
   readonly combat: CombatConfig;
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
+  readonly roaming: RoamingConfig;
   readonly fall: FallConfig;
   readonly breaking: BreakingConfig;
+}
+
+/** Villagers on their walks. */
+export interface RoamingConfig {
+  /** Units per second. */
+  readonly speed: number;
+  /** Distance from home in tiles. */
+  readonly radius: number;
+  /** Usual length of a break. */
+  readonly restSeconds: number;
+}
+
+export interface VillagerState extends Point {
+  readonly facing: Direction;
+  /** Center of the tile the villager walks to. */
+  readonly target?: Point;
+  /** Time left until the next walk. */
+  readonly remaining: number;
 }
 
 /** Intention of the player for one step. Each axis lies between -1 and 1. */
@@ -230,6 +249,8 @@ export interface GameState {
   readonly helped: readonly string[];
   /** Blocks in the current place. After a door they are back at the start, so there is no dead end. */
   readonly blocks: readonly Point[];
+  /** In the order of `Place.villagers`. After a door they are back home. */
+  readonly villagers: readonly VillagerState[];
   readonly monsters: readonly MonsterState[];
   /** Indices of the defeated monsters. After a door they are back. */
   readonly defeated: readonly number[];

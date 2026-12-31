@@ -1,15 +1,15 @@
 import { DIRECTIONS, touches, type Place, type Quest } from './place';
 import { receive } from './puzzle';
+import { headingTo } from './roaming';
 import type { GameState, PlayerCommand, SimulationConfig, StepResult, Talk } from './state';
 
 /** Index of the villager in front of the player, otherwise -1. */
 export function villagerAhead(
-  { player }: Pick<GameState, 'player'>,
+  { player, villagers }: Pick<GameState, 'player' | 'villagers'>,
   { talk }: Pick<SimulationConfig, 'talk'>,
-  { villagers }: Pick<Place, 'villagers'>,
 ): number {
   const { x: dx, y: dy } = DIRECTIONS[player.facing];
-  return villagers.findIndex(({ position }) => {
+  return villagers.findIndex((position) => {
     const [x, y] = [position.x - player.x, position.y - player.y];
     const ahead = x * dx + y * dy;
     const aside = Math.abs(x * dy) + Math.abs(y * dx);
@@ -30,6 +30,10 @@ export function startTalk(
     state: {
       ...state,
       player: { ...state.player, moving: false, pushing: 0 },
+      // It is polite to look at each other.
+      villagers: state.villagers.map((other, index) =>
+        index === villager ? { ...other, facing: headingTo(other, state.player) } : other,
+      ),
       talk: { villager, part, remaining: config.talk.holdSeconds },
     },
     events: [{ type: 'talk-started', part }],
@@ -49,7 +53,8 @@ export function continueTalk(
     const remaining = Math.max(0, talk.remaining - stepSeconds);
     return { state: { ...state, talk: { ...talk, remaining } }, events: [] };
   }
-  const { id, quest, position } = place.villagers[talk.villager] ?? {};
+  const { id, quest } = place.villagers[talk.villager] ?? {};
+  const position = state.villagers[talk.villager];
   if (id === undefined || !position || !quest || talk.part !== 'ask' || !canSolve(state, quest)) {
     return { state: { ...state, talk: undefined }, events: [] };
   }
@@ -62,7 +67,7 @@ export function continueTalk(
   };
   return {
     state: receive(given, reward),
-    events: [{ type: 'quest-solved', at: position, reward }],
+    events: [{ type: 'quest-solved', at: { x: position.x, y: position.y }, reward }],
   };
 }
 

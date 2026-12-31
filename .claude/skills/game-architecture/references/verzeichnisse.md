@@ -8,6 +8,7 @@
   - `combat.ts`, `monsters.ts`: Waffen, Treffer, Verhalten der Monster
   - `puzzle.ts`: Schalter, Tore, Blöcke, Schlüssel, Truhen
   - `villagers.ts`: Gespräche, Aufgaben, Mitbringsel
+  - `roaming.ts`: Spaziergänge der Bewohner
   - `fixtures.ts`: kleine Orte und Startwerte für Tests
   - `falling.ts`: Abgründe, brechender Boden, Landung
   - `place.ts`: Ort mit Szenen, Türen und festen Kacheln, Bewegung mit Kollision

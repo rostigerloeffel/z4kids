@@ -98,3 +98,63 @@ describe('Goods', () => {
     expect(state).toMatchObject({ bag: { fish: 1 }, taken: { field: [0] } });
   });
 });
+
+describe('Roaming villagers', () => {
+  const ben: Villager = { id: 'ben', position: { x: 35, y: 45 }, roams: true };
+  const other: Villager = { id: 'eva', position: { x: 55, y: 45 }, roams: true };
+
+  it('walk around but stay near their home and apart from each other', () => {
+    const { start, run } = setup({ villagers: [ben, other] });
+    const visited = new Set<string>();
+    let state = start;
+    for (let i = 0; i < 300; i++) {
+      state = run(state, idle, 0.2).state;
+      const [a, b] = state.villagers;
+      if (!a || !b) throw new Error('villager missing');
+      visited.add(`${String(Math.floor(a.x / 10))},${String(Math.floor(a.y / 10))}`);
+      expect(Math.max(Math.abs(a.x - 35), Math.abs(a.y - 45))).toBeLessThanOrEqual(20.01);
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(7);
+    }
+    expect(visited.size).toBeGreaterThan(4);
+  });
+
+  it('stop and look when the player is near, and block the way', () => {
+    const { start, run } = setup({ villagers: [{ ...ben, position: { x: 115, y: 55 } }] });
+    const { state } = run(start, idle, 5);
+    expect(state.villagers[0]).toMatchObject({ x: 115, y: 55, facing: 'left' });
+    expect(run(start, { moveX: 1, moveY: 0 }, 2).state.player.x).toBeLessThanOrEqual(105);
+  });
+
+  it('finish their step after a talk that turned them around', () => {
+    const { start, run } = setup({ villagers: [ben] });
+    const target = { x: 115, y: 65 };
+    const walking = { ...start, villagers: [{ x: 108, y: 65, facing: 'right', target, remaining: 0 } as const] };
+    const talking = run({ ...walking, player: { ...start.player, x: 108, y: 50 } }, press, 0.5).state;
+    expect(talking.villagers[0]).toMatchObject({ x: 108, facing: 'up' });
+    const after = run(talking, press, 1).state;
+    expect(after.talk).toBeUndefined();
+    expect(after.villagers[0]).toMatchObject(target);
+  });
+
+  it('never stop on something to pick up', () => {
+    const [coin, fish] = [{ x: 45, y: 45 }, { x: 35, y: 35 }];
+    const { start, run } = setup({ villagers: [ben], coins: [coin], goods: [{ kind: 'fish', position: fish }] });
+    let state = start;
+    for (let i = 0; i < 300; i++) {
+      state = run(state, idle, 0.2).state;
+      expect(state.villagers[0]?.target).not.toEqual(coin);
+      expect(state.villagers[0]?.target).not.toEqual(fish);
+    }
+  });
+
+  it('stand still without `roams`', () => {
+    const { start, run } = setup({ villagers: [{ ...ben, roams: false }] });
+    expect(run(start, idle, 10).state.villagers).toEqual(start.villagers);
+  });
+
+  it('are found where they are, not where they live', () => {
+    const { start, run } = setup({ villagers: [ben] });
+    const moved = { ...start, villagers: [{ x: 100, y: 63, facing: 'up', remaining: 1 } as const] };
+    expect(run(moved, press).events).toEqual(['talk-started']);
+  });
+});

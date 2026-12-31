@@ -55,13 +55,13 @@ export class WorldView {
       this.cracks = new CracksView(this.scene, place, map.sheet);
       this.puzzle = new PuzzleView(this.scene, place);
       this.goods = new GoodsView(this.scene, place);
-      this.villagers = new VillagersView(this.scene, place);
+      this.villagers = new VillagersView(this.scene, place, map);
     }
     this.coins?.render(state.coins[state.place] ?? []);
     this.cracks?.render(state);
     this.puzzle?.render(state);
     this.goods?.render(state);
-    this.villagers?.render(state, this.config, isTouch);
+    this.villagers?.render(previous, state, alpha, this.config, isTouch);
     this.monsters.render(previous.monsters, state.monsters, alpha);
     this.items.render(previous, state, alpha);
 
@@ -92,6 +92,9 @@ export class WorldView {
         this.sceneViews.set(index, new SceneView(this.scene, map, area, place.tileSize));
       }
     }
+    this.sceneViews.forEach((view) => {
+      view.render();
+    });
   }
 
   /** `hero` is the drawn position of the player. */

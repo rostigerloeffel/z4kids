@@ -13,6 +13,7 @@ import {
   type Spot,
 } from './place';
 import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates, walkSolid } from './puzzle';
+import { moveVillagers, spawnVillagers } from './roaming';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
 import type {
@@ -85,7 +86,7 @@ export function step(
     // Whoever stands in front of someone talks instead of striking.
     const facing = turn(state.player.facing, command);
     const turned = { ...rested, player: { ...rested.player, facing } };
-    const villager = villagerAhead(turned, config, place);
+    const villager = villagerAhead(turned, config);
     if (villager >= 0) return startTalk(turned, villager, config, place);
   }
 
@@ -107,6 +108,7 @@ export function step(
     const transition = { kind: 'fall', remaining: config.fall.fallSeconds } as const;
     return { state: { ...next, player, transition }, events: [...events, { type: 'player-fell' }] };
   }
+  next = moveVillagers(next, config, place, stepSeconds);
   next = apply(moveMonsters(next, config, place, stepSeconds));
   next = apply(swingSword(next, config, place));
   next = apply(flyArrows(next, config, place, stepSeconds));
@@ -317,7 +319,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'monsters' | 'defeated' | 'arrows' | 'loot' | 'breaking' | 'broken' | 'thrown'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'loot' | 'breaking' | 'broken' | 'thrown'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -335,6 +337,7 @@ function appearAt(
       pushing: 0,
     },
     blocks: place.blocks,
+    villagers: spawnVillagers(place, config),
     monsters: spawnMonsters(place, scene, defeated, config),
     defeated,
     arrows: [],

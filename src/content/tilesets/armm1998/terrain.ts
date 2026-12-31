@@ -55,6 +55,8 @@ function transition(ring: number, bend: number): TransitionFrames {
 /** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass. Frames from `overworld`. */
 export const OVERWORLD_TERRAIN: TerrainRules = {
   fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215 },
+  // Mostly the turned tile, now and then a tuft of grass or a stone
+  variants: { p: { frames: [1390, 1391, 1392, 1390, 1391, 1392, 1393, 1390, 1391, 1392, 1394, 1395], share: 0.8 } },
   transitions: [
     { base: '.', other: '~', frames: transition(242, 362) },
     { base: '.', other: 'p', frames: transition(1160, 1280) },
@@ -63,6 +65,9 @@ export const OVERWORLD_TERRAIN: TerrainRules = {
     { base: 's', other: '~', frames: transition(255, 375) },
   ],
 };
+
+/** Small wave on open water, eight pictures. */
+export const WAVE_FRAMES = [40, 41, 42, 43, 80, 81, 82, 83] as const;
 
 /** Wall tops have the same frames in `cave` and `interior`: the darkness borders the room. */
 const WALL_TOP: TransitionFrames = {

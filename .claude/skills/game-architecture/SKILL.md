@@ -31,6 +31,7 @@ Faustregel: Beeinflusst es den Spielverlauf, gehört es in `core`. Sieht oder h�
 
 ## Was kein Werkzeug prüft
 
+- **Sprache**: Bezeichner, Kommentare, Testnamen und Meldungen sind englisch. Deutsch sind nur Texte im Spiel und die Dokumentation.
 - **Zustand** liegt nur im Kern und ist serialisierbar. Kopien in Szenen, Sprites oder der Phaser-Registry laufen auseinander.
 - **Ereignisse** melden Einmaliges (`coin-collected`). Dauerhaftes steht im Zustand.
 - **Zeit**: Abklingzeiten sind Restzeiten im Zustand, verringert um `stepSeconds`. Phaser-Timer und Tweens steuern nur Optik.

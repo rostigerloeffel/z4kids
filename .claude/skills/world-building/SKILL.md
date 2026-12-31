@@ -9,7 +9,15 @@ Eine Welt wirkt echt, wenn jedes Detail einen Grund eine Ebene höher hat: Der F
 
 Bei kleinen Änderungen genügt es, die Ebenen darüber zu lesen und einzuhalten.
 
-Wirkt eine Szene leer oder langweilig, fehlt meist ein Ort mit Anlass (Steg, Rastplatz, Altarm), selten Dekoration. Also bei Ebene 3 beginnen.
+Wirkt eine Szene leer oder langweilig, fehlt meist ein Ort mit Anlass (Steg, Rastplatz, Altarm), selten Dekoration. Also bei Ebene 3 beginnen. Ideen dafür: [references/schauplaetze.md](references/schauplaetze.md).
+
+## Natur oder Menschenhand
+
+Frage bei jeder Kante: **Hat das jemand gebaut?** Wenn nein, verläuft sie nicht gerade. Das gilt für Waldrand, Ufer, Strand, Klippe, Bergfuß, Trampelpfad und auch für den Rand einer Szene. Gleiche Kacheln nebeneinander sind in Ordnung, eine lange Flucht ist es nicht.
+
+- **Gewachsen**: Buchten, Vorsprünge, Lücken, wechselnde Tiefe. Einzelne Bäume treten aus der Reihe.
+- **Gebaut**: Haus, Zaun, Beet, Acker, Obstgarten, Pflaster, Brücke, Burg. Hier darf und soll es gerade sein, denn die Ordnung erzählt von Menschen.
+- **Keine Schablone**: Wiederholt sich eine Gruppe erkennbar (immer ein kleiner Busch über drei großen), braucht sie Varianten.
 
 ## 1. Welt
 
@@ -20,7 +28,7 @@ Gelände zuerst, dann was daraus folgt:
 - **Bewuchs**: Wald an Hängen und Rändern, offenes Land am Fluss.
 - **Siedlungen** liegen, wo es Wasser, Ackerland und eine Furt oder Brücke gibt. Felder grenzen an sie, Burgen stehen erhöht.
 - **Straßen** verbinden Siedlungen und Übergänge auf dem bequemsten Weg.
-- **Weltrand**: Meer, Gebirge oder dichter Wald, nie eine unsichtbare Wand.
+- **Weltrand**: Meer, Gebirge oder dichter Wald, nie eine unsichtbare Wand. Wo es nicht weitergeht, sieht man das, auch an Szenengrenzen.
 
 Jede Region bekommt einen eigenen Charakter und eine Landmarke, die man wiedererkennt. Wege bilden Schleifen statt Sackgassen. Abseits liegt etwas, das Neugier belohnt.
 
@@ -38,9 +46,12 @@ Erst aufschreiben, dann platzieren:
 
 1. **Bestand**: Wer lebt hier, wovon, was braucht es dafür? Weiler 2 bis 3 Häuser, Dorf 5 bis 8 mit Platz, Brunnen und Laden. Ein Hof hat Haus, Lager, Feld und Zaun.
 2. **Landmarke** in die Nähe der Mitte oder ans Ende einer Blickachse.
-3. **Wege** von Ausgang zu Ausgang, über die Landmarke. Hauptwege als Streifen von 3 Kacheln planen, Nebenwege von 2. Der sichtbare Pfad darin ist schmaler und unregelmäßig.
+3. **Wege** von Ausgang zu Ausgang, über die Landmarke. Hauptwege als Streifen von 3 Kacheln planen, Nebenwege von 2. Der sichtbare Pfad darin ist ein Trampelpfad: schmal, geschwungen, stellenweise zugewachsen.
 4. **Gebäude** mit der Tür zum Weg, 2 bis 4 Kacheln Abstand, leicht versetzt statt im Raster.
 5. **Rahmen**: Bäume, Felsen oder Wasser an den Rändern, Platz in der Mitte.
+6. **Etwas zu tun**: Büsche zum Ernten, eine Hecke mit Versteck, Vasen am Haus. Aus vorhandenen Teilen wird so ein Schauplatz.
+
+Ein **Platz** lebt von Menschen, nicht von brauner Fläche: Pflaster um den Brunnen, eingezäunte Beete, Bänke, vier oder mehr Leute, die umhergehen.
 
 ## 4. Dekoration
 
@@ -65,4 +76,5 @@ Prüffragen am fertigen Bild:
 
 - Lässt sich für jedes Haus, jeden Weg und jeden Fluss sagen, warum er dort ist?
 - Erkennt man die Szene an ihrer Landmarke?
+- Läuft irgendwo Natur in gerader Flucht, vor allem am Szenenrand und am Ufer?
 - Gibt es leere Flächen über einen halben Bildschirm oder Stellen, die überladen sind?

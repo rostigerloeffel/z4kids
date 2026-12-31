@@ -1,3 +1,4 @@
+import { villagerTiles } from './villager-tiles';
 import { standingObstacles } from './breakables';
 import {
   DIRECTIONS,
@@ -71,6 +72,7 @@ export function currentSolid(place: Place, state: GameState): Grid {
     ...gates.flatMap(({ tiles }) => tiles),
     ...state.blocks,
     ...standingObstacles(place, state),
+    ...villagerTiles(place, state),
   ]);
 }
 
@@ -81,6 +83,7 @@ export function monsterSolid(place: Place, state: GameState): Grid {
     ...place.gates.flatMap(({ tiles }) => tiles),
     ...state.blocks,
     ...standingObstacles(place, state),
+    ...villagerTiles(place, state),
     ...holes,
   ]);
 }

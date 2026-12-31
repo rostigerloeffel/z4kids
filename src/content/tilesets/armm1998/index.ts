@@ -31,7 +31,7 @@ export const SHEETS = {
   heroSword: { key: 'hero-sword', url: characterUrl, frameWidth: 32, frameHeight: 32 },
   /** Blank for further characters: walk. 4 columns. */
   npc: { key: 'npc', url: npcUrl, frameWidth: 16, frameHeight: 32 },
-  /** Villagers, standing. One person per row, columns follow `VILLAGER_COLUMNS`. */
+  /** Villagers: walk. One person per row, 4 pictures per direction from `VILLAGER_COLUMNS` on. */
   villagers: { key: 'villagers', url: villagersUrl, frameWidth: 16, frameHeight: 32 },
   /** Log enemy: walk, sleep, wake up. 6 columns. */
   log: { key: 'log', url: logUrl, frameWidth: 32, frameHeight: 32 },
@@ -65,7 +65,9 @@ export const HERO_SWORD_FRAMES = {
   left: [56, 57, 58, 59],
 } as const;
 
-export const VILLAGER_COLUMNS = { down: 0, right: 1, up: 2, left: 3 } as const;
+export const VILLAGER_COLUMNS = { down: 0, right: 4, up: 8, left: 12 } as const;
+/** Pictures of a walk per direction, the first one stands. */
+export const VILLAGER_STEPS = 4;
 
 /** Frames from `objects`. Hearts from full to empty. */
 export const OBJECT_FRAMES = {

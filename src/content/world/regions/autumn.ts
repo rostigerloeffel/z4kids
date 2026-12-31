@@ -1,6 +1,6 @@
 import { fence, PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
-import { bushGroup, rockGroup } from '../groups';
+import { bushField, bushGroup, rockGroup } from '../groups';
 import { Terrain } from '../terrain';
 
 /**
@@ -110,11 +110,13 @@ export const AUTUMN: readonly SceneContent[] = [
       ...at(PROPS.cabbageCrate, [25, 9]),
       ...at(PROPS.flowerPot, [32, 10]),
       ...at(PROPS.pot, [33, 12], [33, 13]),
+      // Pumpkins behind the house
+      ...bushField(27, 14, 5, 1),
       ...at(fence(5), [27, 16]),
       ...bushGroup([13, 12], [30, 18]),
       ...at(PROPS.bench, [17, 11]),
     ],
-    figures: [{ person: 'knut', facing: 'down', column: 31, row: 13 }],
+    figures: [{ person: 'knut', facing: 'down', column: 25, row: 13 }],
     coins: [[18, 14], [33, 15], [19, 6], [28, 19]],
   },
   {

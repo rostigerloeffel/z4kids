@@ -7,8 +7,8 @@ Das Paket `armm1998` (CC0) liegt in `src/content/tilesets/armm1998/`. Rastermaß
 Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim Suchen. Vor der Verwendung das Bild ansehen und den Frame dort benennen.
 
 - `overworld.png` (40 Spalten)
-  - Gras 0, Blumen 320, Busch 562, Weg 1201 mit Rand rundherum (1160 bis 1242)
-  - Wasser 283 mit Ufer (242 bis 324), Holzhaus 6 bis 170, Zaun 680 bis 762
+  - Gras 0, Blumen 320, Busch 562, Weg 1201 mit Rand rundherum (1160 bis 1242), Wegvarianten 1390 bis 1395, Pflaster ab 455
+  - Wasser 283 mit Ufer (242 bis 324), Wellen in acht Bildern (`WAVE_FRAMES`), Holzhaus 6 bis 170, Zaun 680 bis 762
   - Klippen 404 bis 606, Höhleneingang 487, Burg und Türme ab 840
 - `cave.png` (40 Spalten): Boden 0, 40, 127, Wand 121 bis 203, Abgrund 171 bis 253, Wasser 280 bis 362
 - `interior.png` (40 Spalten): Holzboden 40, Wände 121 bis 203, Betten 56 bis 141, Teppich 280 bis 362, Regale 480 bis 565
@@ -18,7 +18,7 @@ Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim S
   - Sprechblasen 200 und 201, Ausrufezeichen 266, Fragezeichen 267, Ziffern 467 bis 534
 - `character.png`: Held. Gehen, aufheben und tragen im Raster 16 x 32 (`hero`), Schwerthieb im Raster 32 x 32 (`heroSword`)
 - `npc.png`: ungefärbter Rohling, gleiche Richtungsfolge wie der Held
-- `villagers.png`: vier umgefärbte Dorfbewohner, stehend, je Zeile eine Person
+- `villagers.png`: vier umgefärbte Dorfbewohner, je Zeile eine Person mit vier Gehbildern je Richtung
 - `log.png` (6 Spalten): Baumstamm-Gegner. Gehen 0 bis 3, 6 bis 9, 12 bis 15 und 18 bis 21, schlafen 4, 10, 16 und 22
 - `font.png`: Dialograhmen (`PANEL`) und eine Schrift ohne Umlaute. Für Texte `letters.png` nehmen.
 
@@ -37,6 +37,8 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `letters.png`: weiße Schrift mit ä, ö, ü und ß zum Einfärben. Zeichen und Breiten stehen in `LETTERS` und `LETTER_WIDTHS`.
 
 `src/content/tilesets/index.ts` fasst beide Pakete zusammen.
+
+Was sich im Wind wiegt, steht in `SWAYING_PROPS`. Das zweite Bild erzeugt `game/view/wind.ts` beim Start, im Tileset ist dafür nichts zu zeichnen.
 
 ## Lücken
 

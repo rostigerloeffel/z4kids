@@ -20,19 +20,34 @@ export type Rim = readonly [Prop, ...Prop[]];
 export function plantRim({ terrain, isOccupied }: Ground, rim: Rim): PlacedProp[] {
   const { columns, rows } = terrain;
   const spots: Tile[] = [];
-  for (let row = 0; row + 2 <= rows; row += 2) spots.push([0, row], [columns - 2, row]);
-  for (let column = 2; column + 4 <= columns; column += 2) spots.push([column, rows - 2]);
-  return spots
-    .filter((spot) =>
-      square(spot).every(
-        ([column, row]) =>
-          terrain.height(column, row) > 0 &&
-          terrain.wallRow(column, row) === 0 &&
-          terrain.at(column, row) === '.' &&
-          !isOccupied([column, row]),
-      ),
-    )
-    .map((spot) => ({ prop: pick(rim, spot), column: spot[0], row: spot[1] }));
+  // Every now and then one steps out of line, but never two in a row: the edge stays closed.
+  const isFree = (spot: Tile): boolean =>
+    square(spot).every(
+      ([column, row]) =>
+        terrain.wallRow(column, row) === 0 &&
+        terrain.at(column, row) === '.' &&
+        !isOccupied([column, row]),
+    );
+  const canStand = (spot: Tile): boolean =>
+    isFree(spot) && square(spot).every(([column, row]) => terrain.height(column, row) > 0);
+  const add = (index: number, seed: number, [column, row]: Tile, [inX, inY]: Tile): void => {
+    const stepped: Tile = [column + inX, row + inY];
+    const [alongX, alongY] = [2 * Math.abs(inY), 2 * Math.abs(inX)];
+    const isHeld =
+      canStand([column - alongX, row - alongY]) && canStand([column + alongX, row + alongY]) && isFree(stepped);
+    if (!canStand([column, row])) return;
+    spots.push(index % 2 === 1 && isHeld && scatter(index, seed) < 0.75 ? stepped : [column, row]);
+  };
+  for (let row = 0; row + 2 <= rows; row += 2) {
+    // The corners belong to the row in the south.
+    const inward = row + 6 <= rows ? 1 : 0;
+    add(row / 2, 1, [0, row], [inward, 0]);
+    add(row / 2, 2, [columns - 2, row], [-inward, 0]);
+  }
+  for (let column = 2; column + 4 <= columns; column += 2) {
+    add((column - 2) / 2, 3, [column, rows - 2], [0, -1]);
+  }
+  return spots.map((spot) => ({ prop: pick(rim, spot), column: spot[0], row: spot[1] }));
 }
 
 /**

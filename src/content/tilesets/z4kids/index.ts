@@ -78,6 +78,10 @@ export function breakableFrames(row: string): {
   return { tuft: first, stubble: first + 1, pieces: [first + 2, first + 3, first + 4] };
 }
 
+export function tuftFrames(): number[] {
+  return Object.keys(BREAKABLE_ROWS).map((row) => breakableFrames(row).tuft);
+}
+
 export const GOODS_FRAMES: Readonly<Record<GoodsKind, number>> = {
   fish: 0,
   apple: 1,

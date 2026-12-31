@@ -53,6 +53,26 @@ export const PEOPLE = {
     look: 2,
     greeting: 'Pst! Meine Rüben schlafen noch.',
   },
+  greta: {
+    name: 'Greta',
+    look: 0,
+    greeting: 'Der Brunnen flüstert. Hör mal: Blubb!',
+  },
+  otto: {
+    name: 'Opa Otto',
+    look: 3,
+    greeting: 'Ich warte auf Oma Hilde. Seit gestern!',
+  },
+  jule: {
+    name: 'Jule',
+    look: 2,
+    greeting: 'Wer zuerst am Brunnen ist! Oh, gewonnen.',
+  },
+  paul: {
+    name: 'Paul',
+    look: 1,
+    greeting: 'Schneid ruhig die Büsche. Die wachsen nach!',
+  },
   frieda: {
     name: 'Frieda',
     look: 2,
@@ -93,7 +113,7 @@ export const PEOPLE = {
   lina: {
     name: 'Lina',
     look: 0,
-    greeting: 'Schleime mögen keine Zäune. Ich auch nicht!',
+    greeting: 'Die Beeren sind reif! Ernte sie mit dem Schwert.',
   },
   emil: {
     name: 'Bergmann Emil',

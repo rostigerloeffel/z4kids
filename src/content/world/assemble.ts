@@ -5,9 +5,11 @@ import type { SheetName } from '../tilesets';
 import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
 import { closeGaps, plantRim, type Ground, type Rim } from './borders';
-import { scatter, type Terrain, type Tile, type TileArea } from './terrain';
+import { noise2, scatter, type Terrain, type Tile, type TileArea } from './terrain';
 import { carveHills } from './hills';
+import { roughenShores } from './shores';
 import { layTrails, type TrailSurroundings } from './trails';
+import { growWood } from './woods';
 
 export type { PlacedProp };
 
@@ -15,15 +17,16 @@ export type { PlacedProp };
 const BREAKABLE_PROPS = new Map<Prop, BreakableKind>([
   [PROPS.bush, 'bush'],
   [PROPS.hedge, 'bush'],
+  [PROPS.tallBush, 'bush'],
   [PROPS.pot, 'pot'],
   [PROPS.urn, 'pot'],
   [PROPS.flowerPot, 'pot'],
   [PROPS.flowerVase, 'pot'],
   [PROPS.leafPot, 'pot'],
 ]);
-/** Share of the clumps of 2 x 2 tiles in which grass grows: on dark grass and in `grass`. */
-const MEADOW_DENSITY = 0.35;
-const GRASS_DENSITY = 0.65;
+/** Share of the ground on which grass grows in clumps: on dark grass and in `grass`. */
+const MEADOW_DENSITY = 0.42;
+const GRASS_DENSITY = 0.6;
 
 export const TILE_SIZE = 16;
 
@@ -34,6 +37,8 @@ export interface Figure {
   /** Name, looks and texts live in `people.ts`. */
   readonly person: PersonId;
   readonly facing: Direction;
+  /** Is busy here and does not walk around. */
+  readonly stays?: boolean;
 }
 
 /** Group of one monster kind. */
@@ -151,12 +156,20 @@ export function assemble(
   rim?: Rim,
 ): PlaceMap {
   const surroundings = surroundingsOf(scenes);
-  carveHills(terrain, surroundings.isOccupied);
+  const things = placeThings(scenes);
+  const isKept = keptAround(surroundings, things);
+  carveHills(terrain, surroundings.isOccupied, isKept);
   for (const { area, fields = [] } of scenes) {
     fields.forEach((field) => {
       terrain.fill(shift(field, area), 'p');
     });
   }
+  // Right at the border of a scene the shore keeps its course, otherwise it would end there abruptly.
+  const isAtBorder = ([column, row]: Tile): boolean =>
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].some(
+      ([dx = 0, dy = 0]) => surroundings.sceneOf([column + dx, row + dy]) !== surroundings.sceneOf([column, row]),
+    );
+  if (rim) roughenShores(terrain, (tile) => isKept(tile) || isAtBorder(tile));
   layTrails(terrain, surroundings);
   terrain.smooth(rules);
   layMeadows(terrain, rules, scenes);
@@ -172,7 +185,8 @@ export function assemble(
     );
   });
   const figures = scenes.flatMap((scene) =>
-    (scene.figures ?? []).map((figure) => shift(figure, scene.area)),
+    // Only outside there is room to walk around.
+    (scene.figures ?? []).map((figure) => ({ stays: !rim, ...shift(figure, scene.area) })),
   );
 
   const solid = Array.from({ length: terrain.rows }, (_, row) =>
@@ -215,7 +229,6 @@ export function assemble(
     if ('xy'.includes(symbol) && isOpen) pits.push([column, row]);
     if (symbol === '%') cracks.push([column, row]);
   });
-  const things = placeThings(scenes);
   const reserve = ([column, row]: Tile): void => {
     occupied.add(key(column, row));
   };
@@ -252,6 +265,11 @@ export function assemble(
     grow(added);
   }
   if (rim) breakables.push(...growGrass(sheet, scenes, ground));
+  // Whoever walks around blocks the tile only while standing on it, the core takes care of that.
+  figures.forEach(({ column, row, stays }) => {
+    const line = solid[row];
+    if (line && !stays) line[column] = false;
+  });
 
   return {
     sheet,
@@ -269,6 +287,20 @@ export function assemble(
     ...things,
     breakables,
   };
+}
+
+/** Whatever stands somewhere keeps its ground and one tile around it. */
+function keptAround(
+  { isOccupied, yards }: TrailSurroundings,
+  { coins, monsters, goods, chests }: ReturnType<typeof placeThings>,
+): (tile: Tile) => boolean {
+  const kept = new Set(
+    [...yards, ...coins, ...[...monsters, ...goods, ...chests].map(({ tile }) => tile)].map((tile) => key(...tile)),
+  );
+  return ([column, row]) =>
+    [-1, 0, 1].some((dy) =>
+      [-1, 0, 1].some((dx) => isOccupied([column + dx, row + dy]) || kept.has(key(column + dx, row + dy))),
+    );
 }
 
 function surroundingsOf(scenes: readonly SceneContent[]): TrailSurroundings {
@@ -325,8 +357,7 @@ function growGrass(
         row < area.row + area.rows,
     );
     const density = isPlanted ? GRASS_DENSITY : symbol === 'd' ? MEADOW_DENSITY : 0;
-    const isClump = scatter(Math.floor(column / 2) + 0.5, Math.floor(row / 2)) < density;
-    // Without gaps the clumps look like a grid.
+    const isClump = noise2(column / 2.2, row / 2.2, 17) < density;
     if (!isClump || scatter(column, row + 0.5) < 0.25 || !'.d'.includes(symbol)) return;
     if (solid[row]?.[column] !== false || isOccupied([column, row])) return;
     tufts.push({ kind: 'grass', sheet: 'breakables', frame: tuft, tile: [column, row] });
@@ -386,14 +417,14 @@ function layMeadows(terrain: Terrain, rules: TerrainRules, scenes: readonly Scen
       for (const [column, row] of free) {
         const x = (column - area.column - center[0]) / radiusX;
         const y = (row - area.row - center[1]) / radiusY;
-        // Below 1, otherwise a single tile sticks out on every side.
-        if (x ** 2 + y ** 2 < 0.97) terrain.set(column, row, 'd');
+        // The edge of the ellipse wavers, otherwise the patch looks mown.
+        if (x ** 2 + y ** 2 < 0.45 + noise2(column / 2.5, row / 2.5, 13)) terrain.set(column, row, 'd');
       }
     }
   }
 }
 
-/** Plants trees in staggered rows, one tile away from paths and water. */
+/** Plants the trees of a scene, one tile away from paths and water. */
 function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<string>): PlacedProp[] {
   const { area, woods = [], clearings = [] } = scene;
   const trees: PlacedProp[] = [];
@@ -418,17 +449,14 @@ function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<stri
   };
 
   for (const { density, tree = PROPS.forestTree, plateau = false, ...local } of woods) {
-    const wood = shift(local, area);
     const heights = plateau ? [1, 2] : [0];
-    for (let row = wood.row; row + 2 <= wood.row + wood.rows; row += 2) {
-      const offset = ((row - wood.row) / 2) % 2;
-      for (let column = wood.column + offset; column + 2 <= wood.column + wood.columns; column += 2) {
-        if (scatter(column, row) < density && heights.some((height) => isFree(column, row, height))) {
-          trees.push({ prop: tree, column, row });
-          for (const [c, r] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
-            taken.add(key(column + c, row + r));
-          }
-        }
+    const spots = growWood(shift(local, area), area, terrain, density, ([column, row]) =>
+      heights.some((height) => isFree(column, row, height)),
+    );
+    for (const [column, row] of spots) {
+      trees.push({ prop: tree, column, row });
+      for (const [c, r] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+        taken.add(key(column + c, row + r));
       }
     }
   }

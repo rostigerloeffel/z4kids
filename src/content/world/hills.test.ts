@@ -35,14 +35,14 @@ describe('Hills', () => {
     expect([11, 12, 13].map((column) => terrain.height(column, 16))).toEqual([1, 1, 1]);
   });
 
-  it.each(lands)('$id: never grow beyond their plan', ({ create }) => {
+  it.each(lands)('$id: only grow at the sides of the world', ({ create }) => {
     const [plan, terrain] = [create(), create()];
     carveHills(terrain, nothing);
     const grown: string[] = [];
     let missing = 0;
     terrain.each((column, row) => {
       const difference = terrain.height(column, row) - plan.height(column, row);
-      if (difference > 0) grown.push(`${String(column)},${String(row)}`);
+      if (difference > 0 && Math.min(column, terrain.columns - 1 - column) > 12) grown.push(`${String(column)},${String(row)}`);
       if (difference < 0) missing++;
     });
     expect(grown).toEqual([]);

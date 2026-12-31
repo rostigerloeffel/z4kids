@@ -6,6 +6,7 @@ import { potAhead } from '../../core/breakables';
 import { sceneAt, type BreakableKind, type Place, type Point } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { showEffect, talkKeyFrame } from './sprites';
+import { sway } from './wind';
 
 const HINT_OFFSET = 17;
 /** Distance of the carried pot to the feet of the hero. */
@@ -47,7 +48,9 @@ export class BreakablesView {
         const { stubble } = breakableFrames(this.map.sheet);
         shown.setTexture(SHEETS.breakables.key, stubble).setDepth(0);
       } else {
-        this.dress(shown, index);
+        const { tuft } = breakableFrames(this.map.sheet);
+        if (kind === 'grass') sway(shown, SHEETS.breakables.key, tuft, this.scene.time.now / 1000);
+        else this.dress(shown, index);
         shown.setDepth(y + this.place.tileSize / 2);
       }
     });

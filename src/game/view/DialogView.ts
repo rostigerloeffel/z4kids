@@ -50,7 +50,7 @@ export class DialogView {
     if (key !== this.shown) {
       this.clear();
       this.shown = key;
-      if (villager) this.open(state, villager.id, toOverlayY(villager.position.y));
+      if (villager) this.open(state, villager.id, toOverlayY(state.villagers[talk.villager]?.y ?? villager.position.y));
     }
     this.next?.setFrame(talkKeyFrame(isTouch)).setVisible(talk?.remaining === 0);
   }

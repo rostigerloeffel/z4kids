@@ -20,6 +20,7 @@ Vor Schritt 3 [references/bausteine.md](references/bausteine.md) lesen: Planzeic
 ## Wiedererkennbar
 
 - **Umriss**: Kreuz, Herz, Schnecke, Trichter, Nische, Felsblock in der Mitte. Höchstens jeder vierte Raum darf rechteckig sein, dann trägt die Mitte das Merkmal.
+- **Gewachsen oder gebaut**: Höhlen haben krumme Wände und unregelmäßige Ufer, nur Tempel und Minen dürfen gerade Kanten zeigen.
 - **Ein Merkmal je Raum**, groß genug für ein Viertel der Fläche: See, Schlucht, Podest, gepflasterter Weg, Gleise oder ein einzelner riesiger Gegenstand. Kerzen und Kiesel sind kein Merkmal, viele kleine Pilze auch nicht.
 - **Nachbarn unterscheiden sich** in Umriss, Boden und Dichte. Auf einen vollen Raum folgt ein ruhiger.
 - **Der Umriss dient der Aufgabe**: Die Engstelle zeigt zum Tor, die Nische birgt die Truhe, die Treppe führt zum Schatz.

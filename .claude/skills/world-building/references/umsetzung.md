@@ -7,14 +7,14 @@ Alles liegt in `src/content/world/`. Beispiele stehen in den vorhandenen Dateien
 | 1 Welt | `overworld.ts` | Höhen, Küste, Fluss, Seen, Straßen in Weltkoordinaten. Der Kommentar oben beschreibt die Welt in Worten. |
 | 2 Region | `regions/<region>.ts` | Eine Datei je Region, Liste ihrer Szenen mit `area` (Lage in der Welt) und Themensatz |
 | 3 Szene | dort: `paths`, `fields`, `props`, `woods`, `clearings`, `figures`, `goods` | Kacheln zählen ab der Ecke der Szene |
-| 4 Dekoration | dort: `meadows`, Gruppen aus `groups.ts` | `flowerPatch`, `flowerField`, `flowerRow`, `rockGroup`, `bushGroup` |
+| 4 Dekoration | dort: `meadows`, Gruppen aus `groups.ts` | `flowerPatch`, `flowerField`, `flowerRow`, `rockGroup`, `bushGroup` (wechselnde Vorlagen), `bushField` (Büsche zum Ernten, auf einen Acker aus `fields`), `hedgeRing` (Hecke um ein Versteck, hinein kommt man mit dem Schwert) |
 | Monster | dort: `monsters` | Gruppen je Art, Regeln in [monster.md](monster.md) |
 | Andere Länder | `regions/snow.ts`, `desert.ts`, `autumn.ts` | Eigene Karten mit Gelände und Szenen, eingetragen in `LANDS` in `index.ts` |
 | Häuser | `interiors.ts` | Räume als Rechtecke, Wände entstehen von selbst |
 | Dungeons | `dungeons.ts` | Räume im Raster mit Verbindungen, Regeln im Skill `dungeon-design` |
 | Türen | `index.ts`, `PASSAGES` | Türkachel außen und Ausgang innen |
 
-Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen.
+Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen. In variabler Größe gibt es `fence`, `fencedBed` (Beet mit Zaun und Tor im Süden, Büsche und Blumen kommen als eigene Props hinein) und `paving` (Kopfsteinpflaster).
 
 ## Ansehen
 
@@ -30,8 +30,10 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 
 - Übergänge zwischen Gras, Weg, Wasser, Sand und dunklem Gras. Stellen ohne passende Kachel werden aufgefüllt.
 - Berge plant `raise(...)` als Rechteck, `hills.ts` rundet die Ecken und frisst Buchten in die Kanten. Sie werden dabei nur kleiner. Wo ein Gegenstand an der Wand lehnt, etwa ein Höhleneingang, bleibt sie stehen. Hügel ab 8 x 6 Kacheln planen, kleinere bleiben kastig.
+- Ufer und Strände bekommen Buchten (`shores.ts`), außer an Straßen, Klippen und Szenengrenzen.
+- Die Wegkachel wechselt mit Kieseln und Grasflecken (`variants` in `terrain.ts` des Tilesets).
 - Klippenwände: Unter jeder Kante liegen zwei Reihen Wand.
-- `woods` hält eine Kachel Abstand zu Wegen und Wasser und weicht Gegenständen aus. Dichte 1 ist undurchdringlich, 0,5 ein lichter Hain. `plateau: true` bewaldet Hochflächen.
+- `woods` hält eine Kachel Abstand zu Wegen und Wasser und weicht Gegenständen aus. Dichte 1 ist undurchdringlich, 0,5 ein lichter Hain. `plateau: true` bewaldet Hochflächen. Der Rand franst aus, an Szenengrenzen stehen lückige, versetzte Bäume (`woods.ts`).
 - Am Kartenrand steht auf jeder Hochfläche eine Reihe Bäume oder Felsen, denn von hinten ist eine Klippe nur eine dünne Linie. An Szenengrenzen bekommt jedes Hindernis ein Gegenstück auf der sichtbaren Seite (`borders.ts`, letztes Argument von `assemble`).
 - `meadows` hält zwei Kacheln Abstand zu anderem Boden. Bleibt ein Fleck aus, fehlt der Platz.
 
@@ -44,7 +46,7 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 - Ein Wasserfall beginnt auf der letzten Reihe der Hochfläche, der Fluss läuft darüber weiter. Eine Schlucht ist die Lücke zwischen zwei `raise`.
 - Zwischen zwei Böden, etwa Weg und Beet oder Weg und Ufer, mindestens zwei Kacheln Gras lassen. Eine einzelne wird aufgefüllt.
 - Büsche, Hecken, Töpfe, Krüge und Blumentöpfe aus `PROPS` sind überall zerstörbar oder tragbar, das regelt `assemble.ts`. Sie sperren den Weg nur, bis das Kind sie wegräumt, taugen also nicht als Grenze. Zwei Kacheln Abstand zur Szenengrenze, eine zu Türen. Hohes Gras wächst auf dunklem Gras von selbst und sonst in `grass`. Jede Außenszene hat mindestens acht solche Dinge.
-- `figures` nennt eine Person aus `content/people.ts`, jede steht genau einmal in der Welt. Wünscht sie sich etwas, liegt es als `goods` an einem Ort, an dem es wächst oder verloren ging und den ihr Text nennt. Die Tests prüfen Menge und Erreichbarkeit.
+- `figures` nennt eine Person aus `content/people.ts`, jede steht genau einmal in der Welt. Wünscht sie sich etwas, liegt es als `goods` an einem Ort, an dem es wächst oder verloren ging und den ihr Text nennt. Die Tests prüfen Menge und Erreichbarkeit. Draußen gehen alle in einem Umkreis von zwei Kacheln umher, außer mit `stays: true` (Wache, Angler). Sie betreten nur Kacheln, um die herum alles frei ist. Wer in einer Ecke steht, bleibt also dort.
 - An Brücken muss der Fluss gerade sein. Beide Enden liegen auf dem Ufer und schließen an den Weg an, sonst scheint die Brücke zu schweben. `stoneBridge` überspannt drei Kacheln Wasser von West nach Ost: Prop eine Spalte vor dem Ufer und eine Zeile über dem Weg, danach `stoneRampWest` eine Spalte links und `stoneRampEast` vier Spalten rechts davon, beide eine Zeile tiefer. `woodenBridge(n)` führt von Nord nach Süd und beginnt und endet auf dem Ufer. `jetty(n)` ist ein Steg, der im Wasser auf Pfosten endet. Seine letzte Reihe ist nur halb gezeichnet, Figuren und Münzen gehören eine Reihe höher.
 - Klippenkanten alle 5 bis 12 Kacheln um 1 bis 3 Reihen versetzen, darüber eine zweite Stufe und Bäume.
 - `house` hat eine offene Tür und braucht einen Innenraum in `PASSAGES`. `closedHouse` ist Kulisse.
@@ -59,5 +61,6 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 - **Unsichtbare Wand**: Hinter der Szenengrenze steht ein Hindernis, davor sperrt etwas Belegtes (Münze, Figur, Weg) die Lücke. Den Gegenstand verschieben.
 - **Rand offen**: Wald, Klippe oder Wasser bis an den Rand ziehen.
 - **Münze oder Szene nicht erreichbar**: mit `--solid` ansehen, meist versperrt ein Baum oder eine Einzelkachel zwischen Hindernissen.
+- **`organic.test.ts`**: Wald, Klippe oder Ufer verläuft zu lange gerade. Den Verlauf im Gelände versetzen, nicht die Grenze anheben.
 - **Straße versperrt**: Gegenstand verschieben, nicht die Straße.
 - **Dekoration auf falschem Boden**: Blumen liegen im Wasser oder Seerosen auf Land.

@@ -5,4 +5,4 @@
 - **Lizenz**: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), keine Namensnennung nötig
 - **Abgerufen**: 30.12.2026, Archiv `gfx_3.zip`
 
-Die Bilder sind unverändert, nur die Dateinamen sind vereinheitlicht. Ausnahme: `villagers.png` entstand aus `character.png` durch Umfärben von Haaren und Kleidung.
+Die Dateinamen sind vereinheitlicht, die Bilder bis auf zwei unverändert: `villagers.png` entstand aus den Gehbildern in `character.png` durch Umfärben von Haaren und Kleidung. In `overworld.png` sind die Frames 1390 bis 1395 ergänzt, siehe `z4kids/QUELLE.md`.

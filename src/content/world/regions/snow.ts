@@ -1,6 +1,6 @@
 import { PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
-import { rockGroup } from '../groups';
+import { hedgeRing, rockGroup } from '../groups';
 import { Terrain } from '../terrain';
 
 /**
@@ -140,10 +140,12 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.barrels, [24, 10]),
       ...at(PROPS.pot, [23, 12], [24, 13]),
       ...at(PROPS.bench, [15, 14]),
-      ...rockGroup([5, 13]),
+      // Snow fort of the children, with their treasure inside
+      ...hedgeRing(5, 14, 3, 3),
+      ...at(PROPS.pot, [6, 14]),
     ],
     figures: [{ person: 'ida', facing: 'down', column: 29, row: 14 }],
-    coins: [[4, 17], [20, 11], [33, 16], [30, 20]],
+    coins: [[5, 15], [7, 15], [6, 16], [20, 11], [33, 16], [30, 20]],
   },
   {
     // Cold lake with island stones. Landmark: the water itself.

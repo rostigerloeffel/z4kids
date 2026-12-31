@@ -66,6 +66,38 @@ export function fence(columns: number): Prop {
   };
 }
 
+/** Bed with a fence around it, at least 5 x 3 tiles. In the south a gap of one tile leads inside. */
+export function fencedBed(columns: number, rows: number): Prop {
+  const inner = columns - 2;
+  const gate = Math.floor(columns / 2);
+  const top = [682, ...Array.from({ length: inner }, () => 684), 683];
+  const side = [724, ...Array.from({ length: inner }, () => -1), 724];
+  const bottom = Array.from({ length: columns }, (_, column) => {
+    if (column === 0) return 722;
+    if (column === columns - 1) return 723;
+    if (column === gate) return -1;
+    return column === gate - 1 ? 761 : column === gate + 1 ? 760 : 684;
+  });
+  const frames = [top, ...Array.from({ length: rows - 2 }, () => side), bottom];
+  return {
+    sheet: 'overworld',
+    frames,
+    footprint: frames.map((tiles) => tiles.map((frame) => (frame < 0 ? '.' : '#')).join('')),
+  };
+}
+
+/** Cobbled ground, at least 3 x 3 tiles. Its edge frays into the ground around it. */
+export function paving(columns: number, rows: number): Prop {
+  const part = (index: number, length: number): number => (index === 0 ? 0 : index === length - 1 ? 2 : 1);
+  return {
+    sheet: 'overworld',
+    frames: Array.from({ length: rows }, (_, row) =>
+      Array.from({ length: columns }, (__, column) => 455 + 40 * part(row, rows) + part(column, columns)),
+    ),
+    flat: true,
+  };
+}
+
 const line = (first: number, length: number): number[] => Array.from({ length }, (_, i) => first + i);
 
 /** Bridge from north to south, two tiles wide between its railings. Both ends rest on land. */
@@ -148,6 +180,7 @@ export const PROPS = {
   smallCactus: block('nature', 10, 1, 1, 0),
   bush: block('overworld', 562, 1, 1, 0),
   hedge: block('overworld', 640, 2, 1, 0),
+  tallBush: block('overworld', 560, 1, 2, 0),
   stump: block('overworld', 151, 2, 2, 0),
   trunk: block('overworld', 203, 3, 1, 0),
   rocks: block('overworld', 44, 2, 2, 1),
@@ -260,4 +293,11 @@ export function castleWall(columns: number): Prop {
   };
 }
 
-
+/** Bend in the wind. */
+export const SWAYING_PROPS: readonly Prop[] = [
+  PROPS.flowers,
+  PROPS.flower,
+  PROPS.flowersDense,
+  PROPS.flowersSmall,
+  PROPS.flowersPair,
+];

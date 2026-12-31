@@ -1,6 +1,6 @@
 import { fence, PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
-import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
+import { bushField, bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 import type { Tile } from '../terrain';
 
 /** Bed in rows, the plants change every two rows. */
@@ -24,7 +24,7 @@ function field(column: number, row: number, columns: number): SceneContent['prop
 /** Farmland in the east: flat fields by the river, stony hills with a mine towards the south. */
 export const FARMLAND: readonly SceneContent[] = [
   {
-    // A farm with a barn, two fields and a market stall by the road. Landmark: the market stall.
+    // A farm with a barn, a bed, a berry field to harvest and a market stall by the road. Landmark: the market stall.
     id: 'farm',
     area: { column: 76, row: 28, columns: 36, rows: 32 },
     paths: [
@@ -53,7 +53,8 @@ export const FARMLAND: readonly SceneContent[] = [
       ...at(PROPS.sack, [28, 12], [28, 13]),
       ...flowerRow([19, 10]),
       ...field(4, 21, 8),
-      ...field(22, 21, 8),
+      // Berry bushes, ripe for the sword
+      ...bushField(22, 21, 8, 6),
       ...at(fence(10), [3, 19], [21, 19], [3, 28], [21, 28]),
       ...at(PROPS.tree, [1, 9], [1, 23], [30, 23]),
       ...flowerField([4, 3]),

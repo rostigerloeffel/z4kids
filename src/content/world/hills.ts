@@ -22,7 +22,11 @@ interface Plan {
  * into their edges. They only get smaller, so nothing in front of them is ever buried. A cliff
  * keeps its place wherever an object leans against it, like the entrance of a cave.
  */
-export function carveHills(terrain: Terrain, isOccupied: (tile: Tile) => boolean): void {
+export function carveHills(
+  terrain: Terrain,
+  isOccupied: (tile: Tile) => boolean,
+  isKept = isOccupied,
+): void {
   const wasCliff = new Set<string>();
   terrain.each((column, row) => {
     if (terrain.isCliff(column, row)) wasCliff.add(key([column, row]));
@@ -55,6 +59,61 @@ export function carveHills(terrain: Terrain, isOccupied: (tile: Tile) => boolean
     }
   }
   uncover(terrain, wasCliff);
+  growLedges(terrain, isKept);
+}
+
+interface Ledge {
+  readonly rows: number;
+  /** Columns it steps out of the rock. */
+  readonly reach: number;
+}
+
+/** Still fits between things that stand close to the rock. */
+const SMALL_LEDGE: Ledge = { rows: 2, reach: 2 };
+
+/** Along the sides of the world the rock would be one long line, so ledges step out of it. */
+function growLedges(terrain: Terrain, isKept: (tile: Tile) => boolean): void {
+  const isFree = (column: number, row: number): boolean =>
+    terrain.at(column, row) === '.' &&
+    !terrain.isCliff(column, row) &&
+    !terrain.isRoad(column, row) &&
+    !isKept([column, row]);
+  for (const inward of [1, -1] as const) {
+    const border = inward > 0 ? 0 : terrain.columns - 1;
+    for (let row = 4; row + 6 < terrain.rows; row++) {
+      const edge = edgeOfRock(terrain, border, row, inward);
+      // Where forest or sea bounds the world there is no rock to step out.
+      if (edge === border) continue;
+      const large: Ledge = {
+        rows: 3 + Math.floor(scatter(row, inward + 5) * 4),
+        reach: 2 + Math.floor(scatter(row, inward + 9) * 2),
+      };
+      const fits = ({ rows, reach }: Ledge): boolean =>
+        Array.from({ length: rows + 4 }, (_, i) => row - 1 + i).every(
+          (near) =>
+            edgeOfRock(terrain, border, near, inward) === edge &&
+            // The wall below the ledge takes two rows, in front of it one can still walk.
+            Array.from({ length: reach + 1 }, (_, i) => edge + inward * i).every((column) => isFree(column, near)),
+        );
+      const ledge = [large, SMALL_LEDGE].find(fits);
+      if (!ledge) continue;
+      const { rows, reach } = ledge;
+      for (let i = 0; i < rows * reach; i++) {
+        const [out, down] = [i % reach, Math.floor(i / reach)];
+        // The outermost column is shorter, that rounds the ledge.
+        if (out === 2 && (down === 0 || down === rows - 1)) continue;
+        terrain.lift(edge + inward * out, row + down, 1);
+      }
+      row += rows + 4 + Math.floor(scatter(row, inward + 13) * 5);
+    }
+  }
+}
+
+/** First column without rock, seen from the border of the world. */
+function edgeOfRock(terrain: Terrain, border: number, row: number, inward: 1 | -1): number {
+  let column = border;
+  while (terrain.height(column, row) > 0 && Math.abs(column - border) < 12) column += inward;
+  return column;
 }
 
 function cutsOf(hill: Hill, plan: Plan, isOccupied: (tile: Tile) => boolean): Cuts {
@@ -80,7 +139,10 @@ function cutsOf(hill: Hill, plan: Plan, isOccupied: (tile: Tile) => boolean): Cu
           Math.min(roundOff(x, radius), west),
           Math.min(roundOff(columns - 1 - x, radius), east),
         );
-        const bay = Math.floor(noise((column + x) / BULGE, seed) * (step > 0 ? 1.8 : 2.6));
+        const wind = noise((column + x) / BULGE, seed);
+        // A thin ridge has room for one tile only, there the bays have to alternate.
+        const isBay = wind + 0.4 * Math.sin((column + x) / 0.9 + seed) > 0.5;
+        const bay = depth > 1 ? Math.floor(wind * (step > 0 ? 1.8 : 2.6)) : Number(isBay);
         return isKept(x) ? 0 : Math.min(corner + bay, depth);
       }),
       isKept,

@@ -92,10 +92,14 @@ export interface Quest {
   readonly reward: Exclude<Treasure, { readonly kind: 'key' }>;
 }
 
-/** Villager one can talk to. Stands on a solid tile. */
+/** Villager one can talk to. Whoever does not roam stands on a solid tile. */
 export interface Villager {
   readonly id: string;
+  /** Home, roaming villagers stay close to it. */
   readonly position: Point;
+  /** Looks down without it. */
+  readonly facing?: Direction;
+  readonly roams?: boolean;
   readonly quest?: Quest;
 }
 

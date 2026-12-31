@@ -1,4 +1,4 @@
-import { fence, PROPS, jetty, woodenBridge } from '../../tilesets/armm1998/props';
+import { fence, fencedBed, jetty, paving, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 
@@ -37,6 +37,7 @@ export const VALLEY: readonly SceneContent[] = [
     ],
     clearings: [{ column: 38, row: 5, columns: 4, rows: 5 }],
     props: [
+      ...at(paving(9, 7), [14, 12]),
       ...at(PROPS.fountain, [17, 14]),
       ...at(PROPS.stoneBridge, [31, 13]),
       ...at(PROPS.stoneRampWest, [30, 14]),
@@ -55,9 +56,18 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.crates, [20, 6]),
       ...at(PROPS.sack, [27, 9]),
       // Square
-      ...at(PROPS.bench, [13, 12], [21, 12]),
-      ...at(PROPS.flowerPot, [12, 18], [24, 18], [24, 11]),
-      ...bushGroup([26, 11]),
+      ...at(PROPS.bench, [13, 11], [21, 11]),
+      ...at(PROPS.flowerPot, [14, 18], [22, 17], [24, 11], [12, 11]),
+      // Beds around the square, tended by the whole village
+      ...at(fencedBed(6, 3), [4, 11]),
+      ...at(PROPS.bush, [5, 12], [6, 12], [8, 12]),
+      ...at(PROPS.flowersDense, [7, 12]),
+      ...at(fencedBed(5, 4), [25, 10]),
+      ...at(PROPS.bush, [26, 11], [28, 11], [26, 12], [28, 12]),
+      ...at(PROPS.flower, [27, 11]),
+      ...at(fencedBed(5, 4), [20, 18]),
+      ...at(PROPS.bush, [21, 19], [22, 19], [23, 19], [21, 20]),
+      ...at(PROPS.flowersPair, [22, 20]),
       // South side with garden
       ...at(PROPS.cabbages, [11, 21], [12, 21]),
       ...at(PROPS.tomatoes, [13, 21], [14, 21]),
@@ -66,8 +76,8 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.sack, [10, 22]),
       ...flowerRow([8, 24], [22, 24]),
       ...at(PROPS.barrels, [30, 22]),
-      ...at(PROPS.tree, [21, 21], [8, 12], [28, 29], [21, 0], [15, 0]),
-      ...flowerPatch([5, 12], [28, 1], [30, 28]),
+      ...at(PROPS.tree, [28, 29], [21, 0], [15, 0]),
+      ...flowerPatch([28, 1], [30, 28]),
       // River bank and east side
       ...at(PROPS.waterStone, [33, 8]),
       ...at(PROPS.lily, [33, 24], [34, 26]),
@@ -80,6 +90,10 @@ export const VALLEY: readonly SceneContent[] = [
       { person: 'rosa', facing: 'right', column: 15, row: 23 },
       { person: 'hilde', facing: 'left', column: 26, row: 15 },
       { person: 'ben', facing: 'down', column: 8, row: 10 },
+      { person: 'greta', facing: 'right', column: 15, row: 13 },
+      { person: 'otto', facing: 'down', column: 21, row: 15 },
+      { person: 'jule', facing: 'up', column: 16, row: 19 },
+      { person: 'paul', facing: 'up', column: 23, row: 22 },
     ],
     coins: [[1, 12], [30, 5], [41, 8], [9, 27], [26, 27]],
   },
@@ -136,12 +150,12 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(jetty(3), [34, 21]),
       ...at(PROPS.sack, [37, 20]),
       ...bushGroup([26, 18]),
-      ...flowerPatch([35, 18], [35, 26]),
+      ...flowerPatch([35, 18], [35, 25]),
       ...at(PROPS.lilies, [31, 21]),
       ...at(PROPS.lilySmall, [32, 22]),
       ...at(PROPS.lily, [40, 22], [39, 23]),
     ],
-    figures: [{ person: 'finn', facing: 'down', column: 36, row: 22 }],
+    figures: [{ person: 'finn', facing: 'down', column: 36, row: 22, stays: true }],
     monsters: [{ kind: 'slime', tiles: [[15, 9], [17, 12], [13, 11]] }, { kind: 'slime', tiles: [[14, 22], [17, 24]] }],
     goods: [{ kind: 'ball', tiles: [[19, 25]] }, { kind: 'flower', tiles: [[22, 5], [37, 13], [30, 4]] }],
     coins: [[18, 11], [35, 22], [17, 26], [22, 5]],

@@ -315,6 +315,18 @@ export function noise(position: number, seed: number): number {
   return scatter(start, seed + 0.1) * (1 - eased) + scatter(start + 1, seed + 0.1) * eased;
 }
 
+/** Smooth value from 0 to 1 on a plane. */
+export function noise2(x: number, y: number, seed: number): number {
+  const [left, top] = [Math.floor(x), Math.floor(y)];
+  const ease = (share: number): number => share * share * (3 - 2 * share);
+  const [right, down] = [ease(x - left), ease(y - top)];
+  const value = (column: number, row: number): number => scatter(column + seed * 7.3, row + seed * 3.1);
+  return (
+    (value(left, top) * (1 - right) + value(left + 1, top) * right) * (1 - down) +
+    (value(left, top + 1) * (1 - right) + value(left + 1, top + 1) * right) * down
+  );
+}
+
 function end(left: boolean, right: boolean): 0 | 1 | 2 {
   return left ? 0 : right ? 2 : 1;
 }

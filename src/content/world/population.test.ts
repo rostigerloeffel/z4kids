@@ -3,6 +3,7 @@ import { isSameTile, sceneAt, type MonsterKind, type Place, type Point } from '.
 import { BALANCING } from '../balancing';
 import { isCave } from '../tilesets';
 import { CAVE_SHEETS } from '../tilesets/z4kids';
+import { createInitialState, step } from '../../core/simulation';
 import { MAPS, PLACES } from './index';
 
 type Tile = readonly [column: number, row: number];
@@ -370,5 +371,26 @@ describe('Monsters', () => {
       return isNearDoor || place.solid[row]?.[column] !== false;
     });
     expect(wrong.map(({ position }) => key(tileOf(place, position)))).toEqual([]);
+  });
+});
+
+describe('Villagers outside', () => {
+  const strollers = Object.entries(PLACES).flatMap(([id, place]) =>
+    (place?.villagers ?? []).flatMap((villager, index) => (place && villager.roams ? [{ id, place, villager, index }] : [])),
+  );
+
+  it.each(strollers)('$villager.id has room to walk around', ({ id, place, villager: { position }, index }) => {
+    const { x = 0, y = 0 } = place.scenes[sceneAt(place, position)] ?? {};
+    // The player waits in a corner of the scene, far away from everybody.
+    const start = { place: id, position: { x: x + 8, y: y + 8 }, facing: 'down' } as const;
+    const config = { ...BALANCING, places: PLACES, start };
+    let state = createInitialState(config);
+    const visited = new Set<string>();
+    for (let i = 0; i < 60 * 40; i++) {
+      state = step(state, { moveX: 0, moveY: 0 }, config, 1 / 60).state;
+      const now = state.villagers[index];
+      if (now) visited.add(`${String(Math.floor(now.x / place.tileSize))},${String(Math.floor(now.y / place.tileSize))}`);
+    }
+    expect(visited.size).toBeGreaterThan(2);
   });
 });
