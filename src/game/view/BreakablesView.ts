@@ -13,6 +13,7 @@ import { sway } from './wind';
 const LEAVES_STUBBLE: readonly BreakableKind[] = ['bush', 'grass'];
 /** From the feet of the hero to the middle of the blades. */
 const FEET_OFFSET = 1;
+/** The key is above the pot, or below it when the hero stands above and would be covered. */
 const HINT_OFFSET = 17;
 /** Distance of the carried pot to the feet of the hero. */
 const CARRY_HEIGHT = 21;
@@ -125,7 +126,7 @@ export class BreakablesView {
     const { x, y } = target.position;
     this.hint
       .setTexture(SHEETS.items.key, talkKeyFrame(isTouch))
-      .setPosition(x, y - HINT_OFFSET)
+      .setPosition(x, state.player.facing === 'down' ? y + HINT_OFFSET : y - HINT_OFFSET)
       .setDepth(y + 2 * this.place.tileSize);
   }
 

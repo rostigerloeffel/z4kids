@@ -9,7 +9,8 @@ import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
 import { talkKeyFrame } from './sprites';
 
-const KEY_OFFSET = 21;
+/** The key is above the head, or below the feet when the hero stands above and would be covered. */
+const KEY_OFFSET = { above: -21, below: 13 };
 const BUBBLE_OFFSET = 25;
 /** The tail of the bubble is below the wish. */
 const WISH_OFFSET = BUBBLE_OFFSET + 1;
@@ -65,7 +66,7 @@ export class VillagersView {
       const depth = villager.y + 2 * this.place.tileSize;
       talkKey
         .setFrame(talkKeyFrame(isTouch))
-        .setPosition(x, y - KEY_OFFSET)
+        .setPosition(x, y + (state.player.facing === 'down' ? KEY_OFFSET.below : KEY_OFFSET.above))
         .setDepth(depth)
         .setVisible(!state.talk && isAhead);
       const isWishing = !state.talk && isOpen && !isAhead;
