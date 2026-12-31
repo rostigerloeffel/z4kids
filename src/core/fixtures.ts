@@ -19,6 +19,8 @@ export function createPlace(place: Partial<Place> = {}): Place {
     gates: [],
     blocks: [],
     chests: [],
+    goods: [],
+    villagers: [],
     ...place,
   };
 }
@@ -77,6 +79,7 @@ export function createConfig(
         scorpion: TRAITS,
       },
     },
+    talk: { reach: 16, width: 10, holdSeconds: 0.2 },
     puzzle: { pushSeconds: 0.2, revealSeconds: 0.5 },
   };
 }

@@ -32,8 +32,9 @@ export const COAST: readonly SceneContent[] = [
       ...at(PROPS.trunk, [24, 14]),
       ...flowerPatch([23, 6]),
     ],
-    figures: [{ look: 3, facing: 'down', column: 18, row: 14 }],
+    figures: [{ person: 'ole', facing: 'down', column: 18, row: 14 }],
     monsters: [{ kind: 'crab', tiles: [[6, 13], [8, 15], [10, 13]] }],
+    goods: [{ kind: 'shell', tiles: [[24, 11], [12, 15]] }],
     coins: [[20, 21], [5, 12], [30, 12], [26, 16]],
   },
   {
@@ -91,6 +92,7 @@ export const COAST: readonly SceneContent[] = [
       ...at(PROPS.crates, [8, 11]),
     ],
     monsters: [{ kind: 'crab', tiles: [[22, 14], [25, 14], [20, 16]] }],
+    goods: [{ kind: 'shell', tiles: [[10, 15]] }],
     coins: [[30, 14], [29, 14], [5, 15], [20, 7]],
   },
 ];

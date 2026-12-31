@@ -20,7 +20,7 @@ Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim S
 - `npc.png`: ungefärbter Rohling, gleiche Richtungsfolge wie der Held
 - `villagers.png`: vier umgefärbte Dorfbewohner, stehend, je Zeile eine Person
 - `log.png` (6 Spalten): Baumstamm-Gegner. Gehen 0 bis 3, 6 bis 9, 12 bis 15 und 18 bis 21, schlafen 4, 10, 16 und 22
-- `font.png`: Dialograhmen ab y = 96 und eine Schrift ohne Umlaute, Buchstaben 8 x 16
+- `font.png`: Dialograhmen (`PANEL`) und eine Schrift ohne Umlaute. Für Texte `letters.png` nehmen.
 
 ## Eigenes Paket `z4kids`
 
@@ -30,12 +30,13 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
 - `nature.png`: Tanne und Kakteen
+- `goods.png`: Mitbringsel, zugleich Piktogramme in Texten, und das Häkchen
+- `letters.png`: weiße Schrift mit ä, ö, ü und ß zum Einfärben. Zeichen und Breiten stehen in `LETTERS` und `LETTER_WIDTHS`.
 
 `src/content/tilesets/index.ts` fasst beide Pakete zusammen.
 
 ## Lücken
 
-- **Schrift**: Für deutsche Texte fehlt eine Pixelschrift mit ä, ö, ü und ß. Vor dem ersten Dialog eine frei lizenzierte auswählen, statt Umlaute zu umschreiben.
 - **Ton**: Das Paket enthält keinen.
 
 ## Karten

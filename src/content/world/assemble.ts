@@ -1,4 +1,5 @@
-import type { Direction, MonsterKind, Point, Treasure } from '../../core/place';
+import type { Direction, GoodsKind, MonsterKind, Point, Treasure } from '../../core/place';
+import type { PersonId } from '../people';
 import type { SheetName } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
@@ -16,7 +17,8 @@ export interface PlacedProp {
 export interface Figure {
   readonly column: number;
   readonly row: number;
-  readonly look: 0 | 1 | 2 | 3;
+  /** Name, Aussehen und Texte stehen in `people.ts`. */
+  readonly person: PersonId;
   readonly facing: Direction;
 }
 
@@ -57,6 +59,8 @@ export interface SceneContent {
   readonly figures?: readonly Figure[];
   readonly coins?: readonly Tile[];
   readonly monsters?: readonly Pack[];
+  /** Was Bewohner sich wünschen. */
+  readonly goods?: readonly { readonly kind: GoodsKind; readonly tiles: readonly Tile[] }[];
   /** Schalternamen gelten für die ganze Karte. */
   readonly levers?: Readonly<Record<string, Tile>>;
   readonly plates?: Readonly<Record<string, Tile>>;
@@ -80,6 +84,7 @@ export interface PlaceMap {
   readonly low: readonly (readonly boolean[])[];
   readonly coins: readonly Tile[];
   readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile }[];
+  readonly goods: readonly { readonly kind: GoodsKind; readonly tile: Tile }[];
   readonly switches: readonly {
     readonly id: string;
     readonly kind: 'lever' | 'plate';
@@ -159,7 +164,7 @@ export function assemble(
     if (line) line[column] = true;
   };
   things.coins.forEach(reserve);
-  things.monsters.forEach(({ tile }) => {
+  [...things.monsters, ...things.goods].forEach(({ tile }) => {
     reserve(tile);
   });
   things.chests.forEach(({ tile }) => {
@@ -191,7 +196,7 @@ export function assemble(
 /** Rechnet alles Bewegliche und Benutzbare auf Kacheln der Karte um. */
 function placeThings(
   scenes: readonly SceneContent[],
-): Pick<PlaceMap, 'coins' | 'monsters' | 'switches' | 'gates' | 'blocks' | 'chests'> {
+): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests'> {
   const collect = <T>(pick: (scene: SceneContent, move: (tile: Tile) => Tile) => readonly T[]): T[] =>
     scenes.flatMap((scene) =>
       pick(scene, ([column, row]) => [scene.area.column + column, scene.area.row + row]),
@@ -202,6 +207,9 @@ function placeThings(
     coins: collect(({ coins = [] }, move) => coins.map(move)),
     monsters: collect(({ monsters = [] }, move) =>
       monsters.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),
+    ),
+    goods: collect(({ goods = [] }, move) =>
+      goods.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),
     ),
     switches: collect(({ levers, plates }, move) =>
       [...named('lever', levers), ...named('plate', plates)].map((item) => ({

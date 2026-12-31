@@ -45,7 +45,7 @@ export const INTERIORS = {
       ...at(PROPS.sack, [11, 9]),
       ...at(PROPS.leafPot, [2, 11]),
     ],
-    figures: [{ look: 2, facing: 'down', column: 6, row: 5 }],
+    figures: [{ person: 'frieda', facing: 'down', column: 9, row: 7 }],
     coins: [[11, 11]],
   }),
   // Haus der Ältesten: Bücher, Pflanzen und Bilder.
@@ -61,7 +61,7 @@ export const INTERIORS = {
       ...at(PROPS.rug, [9, 7]),
       ...at(PROPS.plant, [2, 10], [13, 10]),
     ],
-    figures: [{ look: 3, facing: 'down', column: 8, row: 5 }],
+    figures: [{ person: 'alwin', facing: 'down', column: 8, row: 5 }],
     coins: [[2, 5]],
   }),
   // Bauernhaus: großer Tisch, Vorräte, zwei Betten.
@@ -112,7 +112,7 @@ export const INTERIORS = {
       ...at(PROPS.plant, [16, 17], [3, 18]),
       ...at(PROPS.flowerPot, [7, 3], [12, 3]),
     ],
-    figures: [{ look: 0, facing: 'down', column: 9, row: 4 }],
+    figures: [{ person: 'theo', facing: 'down', column: 9, row: 4 }],
     coins: [[4, 14], [15, 14]],
     }],
   }),
@@ -149,7 +149,8 @@ export const INTERIORS = {
           ...at(PROPS.caveWaterStone, [22, 10]),
           ...at(PROPS.pot, [6, 3], [12, 3]),
         ],
-        coins: [[7, 5], [11, 5], [31, 17], [21, 22]],
+        goods: [{ kind: 'crown', tiles: [[9, 5]] }],
+    coins: [[7, 5], [11, 5], [31, 17], [21, 22]],
         monsters: [
           { kind: 'bat', tiles: [[22, 16], [29, 18], [25, 20]] },
           { kind: 'bat', tiles: [[5, 15], [11, 17]] },
@@ -175,7 +176,7 @@ export const INTERIORS = {
       ...at(PROPS.stool, [9, 8]),
       ...at(PROPS.barrels, [2, 9]),
     ],
-    figures: [{ look: 1, facing: 'down', column: 4, row: 5 }],
+    figures: [{ person: 'nils', facing: 'down', column: 4, row: 5 }],
     coins: [[13, 11]],
   }),
   // Haus der Karawane: Waren an den Wänden, in der Mitte der Teppich.
@@ -190,7 +191,7 @@ export const INTERIORS = {
       ...at(PROPS.crates, [12, 8]),
       ...at(PROPS.leafPot, [13, 4]),
     ],
-    figures: [{ look: 2, facing: 'down', column: 7, row: 5 }],
+    figures: [{ person: 'amira', facing: 'down', column: 7, row: 5 }],
     coins: [[12, 11]],
   }),
   // Haus der Kräuterfrau: Pflanzen, Bücher, kleiner Tisch.
@@ -205,7 +206,7 @@ export const INTERIORS = {
       ...at(PROPS.table, [4, 6]),
       ...at(PROPS.stool, [7, 7]),
     ],
-    figures: [{ look: 3, facing: 'left', column: 9, row: 6 }],
+    figures: [{ person: 'mila', facing: 'left', column: 9, row: 6 }],
     coins: [[5, 11]],
   }),
 } as const satisfies Record<string, Interior>;

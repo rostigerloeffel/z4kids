@@ -13,6 +13,7 @@ import {
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { KeyboardInput } from '../input/KeyboardInput';
+import { DialogView } from '../view/DialogView';
 import { HudView } from '../view/HudView';
 import { CameraView } from '../view/CameraView';
 import { PlayerView } from '../view/PlayerView';
@@ -32,6 +33,7 @@ export class GameScene extends Phaser.Scene {
   private playerView!: PlayerView;
   private cameraView!: CameraView;
   private hudView!: HudView;
+  private dialogView!: DialogView;
   private sounds!: SoundPlayer;
   private music!: MusicPlayer;
 
@@ -48,10 +50,11 @@ export class GameScene extends Phaser.Scene {
     this.current = createInitialState(this.config);
     this.previous = this.current;
     this.controls = new KeyboardInput(this);
-    this.worldView = new WorldView(this, places, this.maps);
+    this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, combat.swordSeconds);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.hudView = new HudView(this);
+    this.dialogView = new DialogView(this);
     this.sounds = new SoundPlayer(this.sound);
     this.music = new MusicPlayer(
       this,
@@ -83,6 +86,7 @@ export class GameScene extends Phaser.Scene {
     this.playerView.render(this.previous.player, this.current.player, alpha);
     this.cameraView.render(this.current, this.playerView.sprite);
     this.hudView.render(this.current, this.sound.mute);
+    this.dialogView.render(this.current, this.config);
     this.sounds.render();
     this.music.render(this.current, deltaMs / 1000);
   }
@@ -103,6 +107,13 @@ export class GameScene extends Phaser.Scene {
       case 'chest-opened':
         this.worldView.showTreasure(event.at, event.content);
         break;
+      case 'goods-collected':
+        this.worldView.showGoods(event.at, event.kind);
+        break;
+      case 'quest-solved':
+        this.worldView.showTreasure(event.at, event.reward);
+        break;
+      case 'talk-started':
       case 'sword-swung':
       case 'arrow-shot':
       case 'monster-alerted':

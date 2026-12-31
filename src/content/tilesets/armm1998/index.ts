@@ -39,6 +39,9 @@ export const SHEETS = {
   font: { key: 'font', url: fontUrl, frameWidth: 8, frameHeight: 8 },
 } as const satisfies Record<string, Sheet>;
 
+/** Dialograhmen in `font`, in Pixeln. */
+export const PANEL = { x: 0, y: 48, width: 240, height: 72 } as const;
+
 export const HERO_WALK_FRAMES = {
   down: [0, 1, 2, 3],
   right: [17, 18, 19, 20],

@@ -1,40 +1,43 @@
 import type Phaser from 'phaser';
 import type { PlaceMap } from '../../content/world/assemble';
 import { SHEETS } from '../../content/tilesets';
-import { sceneAt, type Place, type Point, type Treasure } from '../../core/place';
-import type { GameState } from '../../core/state';
+import { sceneAt, type Place, type GoodsKind, type Point, type Treasure } from '../../core/place';
+import type { GameState, SimulationConfig } from '../../core/state';
 import { CoinsView } from './CoinsView';
+import { GoodsView } from './GoodsView';
 import { ItemsView } from './ItemsView';
 import { MonstersView } from './MonstersView';
 import { PuzzleView } from './PuzzleView';
 import { SceneView } from './SceneView';
+import { VillagersView } from './VillagersView';
 
-type Places = Readonly<Partial<Record<string, Place>>>;
 type Maps = Readonly<Partial<Record<string, PlaceMap>>>;
 
 /** Zeichnet den aktuellen Ort. Gegenstände entstehen nur für die Szenen, die zu sehen sind. */
 export class WorldView {
   private readonly scene: Phaser.Scene;
-  private readonly places: Places;
+  private readonly config: SimulationConfig;
   private readonly maps: Maps;
   private readonly sceneViews = new Map<number, SceneView>();
   private place?: string;
   private tilemaps: Phaser.Tilemaps.Tilemap[] = [];
   private coins?: CoinsView;
   private puzzle?: PuzzleView;
+  private goods?: GoodsView;
+  private villagers?: VillagersView;
   private readonly monsters: MonstersView;
   private readonly items: ItemsView;
 
-  constructor(scene: Phaser.Scene, places: Places, maps: Maps) {
+  constructor(scene: Phaser.Scene, config: SimulationConfig, maps: Maps) {
     this.scene = scene;
-    this.places = places;
+    this.config = config;
     this.maps = maps;
     this.monsters = new MonstersView(scene);
     this.items = new ItemsView(scene);
   }
 
   render(previous: GameState, state: GameState, alpha: number): void {
-    const place = this.places[state.place];
+    const place = this.config.places[state.place];
     const map = this.maps[state.place];
     if (!place || !map) return;
 
@@ -44,9 +47,13 @@ export class WorldView {
       this.tilemaps = map.layers.map((layer) => this.drawLayer(layer, map, place));
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
       this.puzzle = new PuzzleView(this.scene, place);
+      this.goods = new GoodsView(this.scene, place);
+      this.villagers = new VillagersView(this.scene, place);
     }
     this.coins?.render(state.coins[state.place] ?? []);
     this.puzzle?.render(state);
+    this.goods?.render(state);
+    this.villagers?.render(state, this.config);
     this.monsters.render(previous.monsters, state.monsters, alpha);
     this.items.render(previous, state, alpha);
 
@@ -71,6 +78,10 @@ export class WorldView {
     this.puzzle?.showTreasure(at, content);
   }
 
+  showGoods(at: Point, kind: GoodsKind): void {
+    this.goods?.showFound(at, kind);
+  }
+
   private clear(): void {
     this.sceneViews.forEach((view) => {
       view.destroy();
@@ -81,6 +92,8 @@ export class WorldView {
     });
     this.coins?.destroy();
     this.puzzle?.destroy();
+    this.goods?.destroy();
+    this.villagers?.destroy();
     this.monsters.destroy();
     this.items.destroy();
   }

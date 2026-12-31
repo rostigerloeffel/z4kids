@@ -81,6 +81,7 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.cactus, [5, 26], [29, 25]),
       ...rockGroup([13, 26]),
     ],
+    goods: [{ kind: 'date', tiles: [[11, 10], [26, 10], [12, 17]] }],
     coins: [[18, 7], [10, 13], [27, 13], [15, 25], [24, 26]],
     monsters: [{ kind: 'scorpion', tiles: [[8, 26], [20, 26], [25, 25]] }],
   },
@@ -146,8 +147,8 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.waterRocks, [22, 26]),
     ],
     figures: [
-      { look: 2, facing: 'down', column: 13, row: 8 },
-      { look: 0, facing: 'left', column: 25, row: 9 },
+      { person: 'samira', facing: 'down', column: 13, row: 8 },
+      { person: 'tarik', facing: 'left', column: 25, row: 9 },
     ],
     coins: [[5, 9], [31, 8], [20, 19], [6, 19]],
   },

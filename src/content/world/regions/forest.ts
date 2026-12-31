@@ -65,6 +65,7 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.stones, [28, 11]),
     ],
     monsters: [{ kind: 'log', tiles: [[23, 7], [26, 10], [24, 12]] }, { kind: 'log', tiles: [[10, 10], [19, 15]] }],
+    goods: [{ kind: 'mushroom', tiles: [[22, 5], [18, 18]] }],
     coins: [[25, 11], [27, 9], [28, 8], [17, 16]],
   },
 ];

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCING } from '../balancing';
+import { PEOPLE } from '../people';
 import { contains, type Area, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
@@ -85,6 +86,19 @@ describe('Karten', () => {
   it.each(places)('$id: Alle Münzen sind erreichbar', ({ id, place }) => {
     const lost = place.coins.map((coin) => tileAt(place, coin)).filter((tile) => !isReached(id, tile));
     expect(lost).toEqual([]);
+  });
+
+  it.each(places)('$id: Alle Bewohner lassen sich ansprechen', ({ id, place }) => {
+    const alone = place.villagers.filter(({ position }) => {
+      const [column, row] = tileAt(place, position);
+      return !(
+        isReached(id, [column + 1, row]) ||
+        isReached(id, [column - 1, row]) ||
+        isReached(id, [column, row + 1]) ||
+        isReached(id, [column, row - 1])
+      );
+    });
+    expect(alone.map(({ id: villager }) => villager)).toEqual([]);
   });
 
   it.each(maps)('$id: Gegenstände bleiben in ihrer Szene', ({ map }) => {
@@ -215,5 +229,37 @@ describe('Türen', () => {
     });
     expect(back.place).toBe(from);
     expect(Math.hypot(back.player.x - trigger.x, back.player.y - trigger.y)).toBeLessThan(48);
+  });
+});
+
+// Dass sich Tore vor einem Mitbringsel öffnen lassen, prüft der Löser in `population.test.ts`.
+describe('Aufgaben der Bewohner', () => {
+  const villagers = places.flatMap(({ place }) => place.villagers);
+  const goods = places.flatMap(({ id, place }) =>
+    place.goods.map(({ kind, position }) => ({ id, kind, tile: tileAt(place, position) })),
+  );
+  const quests = villagers.flatMap(({ id, quest }) => (quest ? [{ id, ...quest }] : []));
+
+  it('gehören zu Bewohnern, die genau einmal in der Welt stehen', () => {
+    expect(villagers.map(({ id }) => id).sort()).toEqual(Object.keys(PEOPLE).sort());
+  });
+
+  it.each(quests)('$id: Es liegt genug davon bereit', ({ kind }) => {
+    const wanted = quests.filter((quest) => quest.kind === kind).reduce((sum, { amount }) => sum + amount, 0);
+    const found = goods.filter((item) => item.kind === kind && isReached(item.id, item.tile));
+    expect(found.length).toBeGreaterThanOrEqual(wanted);
+  });
+
+  it.each(quests)('$id: Die Belohnung ist klein, aber nicht leer', ({ reward }) => {
+    const amount = reward.kind === 'coins' ? reward.amount : 1;
+    expect(amount).toBeGreaterThan(0);
+    expect(amount).toBeLessThanOrEqual(20);
+  });
+
+  it('kommen ohne Mitbringsel aus, die niemand braucht oder die unerreichbar liegen', () => {
+    const useless = goods.filter(
+      ({ id, kind, tile }) => !isReached(id, tile) || !quests.some((quest) => quest.kind === kind),
+    );
+    expect(useless).toEqual([]);
   });
 });

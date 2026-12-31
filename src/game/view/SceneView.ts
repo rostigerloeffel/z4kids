@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { personOf } from '../../content/people';
 import type { Figure, PlacedProp, PlaceMap } from '../../content/world/assemble';
 import { SHEETS, sheetOf, type SheetName } from '../../content/tilesets';
 import { VILLAGER_COLUMNS } from '../../content/tilesets/armm1998';
@@ -70,7 +71,7 @@ export class SceneView {
     const x = (figure.column + 0.5) * this.tileSize;
     const y = (figure.row + 0.5) * this.tileSize;
     const columns = Object.keys(VILLAGER_COLUMNS).length;
-    const frame = figure.look * columns + VILLAGER_COLUMNS[figure.facing];
+    const frame = personOf(figure.person).look * columns + VILLAGER_COLUMNS[figure.facing];
     this.sprites.push(
       this.scene.add
         .sprite(x, y, SHEETS.villagers.key, frame)

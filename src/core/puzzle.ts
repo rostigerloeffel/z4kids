@@ -227,7 +227,8 @@ export function openChests(state: GameState, config: SimulationConfig, place: Pl
   return { state: next, events };
 }
 
-function receive(state: GameState, content: Treasure): GameState {
+/** Schreibt der Figur eine Belohnung gut. */
+export function receive(state: GameState, content: Treasure): GameState {
   switch (content.kind) {
     case 'coins':
       return { ...state, score: state.score + content.amount };

@@ -23,6 +23,7 @@ import doorUrl from './sounds/door.wav';
 import frostlingUrl from './sounds/frostling.ogg';
 import fullHeartUrl from './sounds/full-heart.wav';
 import gateUrl from './sounds/gate.ogg';
+import goodsUrl from './sounds/goods.wav';
 import heartUrl from './sounds/heart.wav';
 import keyUrl from './sounds/key.wav';
 import leverUrl from './sounds/lever.ogg';
@@ -39,6 +40,8 @@ import stonelingUrl from './sounds/stoneling.ogg';
 import sword1Url from './sounds/sword-1.wav';
 import sword2Url from './sounds/sword-2.wav';
 import sword3Url from './sounds/sword-3.wav';
+import rewardUrl from './sounds/reward.wav';
+import talkUrl from './sounds/talk.wav';
 
 export interface AudioClip {
   readonly url: string;
@@ -130,6 +133,9 @@ export const SOUNDS = {
   block: { url: blockUrl, volume: 0.5 },
   solved: { url: solvedUrl, volume: 0.2 },
   door: { url: doorUrl, volume: 0.6 },
+  talk: { url: talkUrl, volume: 0.16 },
+  goods: { url: goodsUrl, volume: 0.3 },
+  reward: { url: rewardUrl, volume: 0.3 },
   slime: { url: slimeUrl, volume: 0.6 },
   log: { url: logUrl, volume: 0.4 },
   crab: { url: crabUrl, volume: 0.9 },

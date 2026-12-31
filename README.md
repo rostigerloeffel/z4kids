@@ -1,11 +1,11 @@
 # z4kids
 
-2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Testwelt hat 72 Szenen in vier Ländern: Flusstal, Frosttal, Wüste und Herbsthöhen. Höhlen und Dungeons mit Hebeln, Blöcken und Schlüsseln verbinden sie.
+2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Testwelt hat 72 Szenen in vier Ländern: Flusstal, Frosttal, Wüste und Herbsthöhen. Höhlen und Dungeons mit Hebeln, Blöcken und Schlüsseln verbinden sie. 23 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen oder Herzen.
 
 | Taste | Wirkung |
 | --- | --- |
 | WASD oder Pfeiltasten | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
-| Leertaste | Schwert, legt auch Hebel um |
+| Leertaste | reden, wenn jemand vor einem steht, sonst Schwert, legt auch Hebel um |
 | X | Bogen, trifft Hebel auch über Wasser |
 | M | Ton aus und an |
 

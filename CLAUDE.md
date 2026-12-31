@@ -5,4 +5,4 @@
 - Lade vor Arbeit an `src/` den Skill `game-architecture`. Lade `game-design`, sobald es um Sichtbares, Hörbares, Texte, Level oder Spielgefühl geht, auch bei Konzepten. Für Welt, Karten, Szenen und Innenräume kommt `world-building` dazu, für Musik und Klänge `game-audio`. Ein Hook blockiert Änderungen an `src/`, solange der passende Skill fehlt.
 - Führe `npm run check` aus, bevor du eine Aufgabe als fertig meldest.
 - Umgehe den pre-push-Hook nicht und lockere keine Prüfregel ohne ausdrückliche Zustimmung.
-- Texte, Kommentare und Testnamen sind deutsch, Bezeichner englisch.
+- Code ist durchgehend englisch: Bezeichner, Kommentare, Testnamen und Meldungen. Deutsch sind nur Texte im Spiel und die Dokumentation.

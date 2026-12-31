@@ -23,11 +23,18 @@ if (!target) {
 }
 
 const TILE = 16;
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const server = await createServer({
+  server: { middlewareMode: true, hmr: false, ws: false },
+  // Sonst legt jeder Aufruf Pakete im Zwischenspeicher des Dev-Servers ab.
+  optimizeDeps: { noDiscovery: true },
+  appType: 'custom',
+  logLevel: 'error',
+});
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, ITEM_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
 
 const found = Object.entries(MAPS).flatMap(([id, map]) => [
@@ -98,13 +105,19 @@ const items = [
     depth: (figure.row + 0.5) * TILE,
     draw: () => {
       const [x, y] = [figure.column * TILE, figure.row * TILE];
-      draw(SHEETS.villagers, figure.look * 4 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
+      draw(SHEETS.villagers, PEOPLE[figure.person].look * 4 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
     },
   })),
   ...map.coins.map(([column, row]) => ({
     depth: (row + 0.5) * TILE,
     draw: () => {
       draw(SHEETS.objects, 132, column * TILE, row * TILE);
+    },
+  })),
+  ...map.goods.map(({ kind, tile: [column, row] }) => ({
+    depth: (row + 0.5) * TILE,
+    draw: () => {
+      draw(SHEETS.goods, GOODS_FRAMES[kind], column * TILE, row * TILE);
     },
   })),
   ...map.monsters.map(({ kind, tile: [column, row] }) => ({

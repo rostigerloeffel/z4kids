@@ -147,6 +147,10 @@ function solve(place: Place, entry: Tile): string[][] {
         .map((coin) => tileOf(place, coin))
         .filter((tile) => !reached.has(key(tile)))
         .map((tile) => `Münze ${key(tile)}`),
+      ...place.goods
+        .map(({ position }) => tileOf(place, position))
+        .filter((tile) => !reached.has(key(tile)))
+        .map((tile) => `Mitbringsel ${key(tile)}`),
     ];
     return [lost];
   };

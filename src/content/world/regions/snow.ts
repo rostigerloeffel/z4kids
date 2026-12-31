@@ -121,7 +121,7 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.bench, [15, 14]),
       ...rockGroup([5, 13]),
     ],
-    figures: [{ look: 0, facing: 'down', column: 29, row: 14 }],
+    figures: [{ person: 'ida', facing: 'down', column: 29, row: 14 }],
     coins: [[4, 17], [20, 11], [33, 16], [30, 20]],
   },
   {
@@ -141,6 +141,7 @@ export const SNOW: readonly SceneContent[] = [
       ...rockGroup([28, 17], [6, 17]),
       ...at(PROPS.trunk, [8, 7]),
     ],
+    goods: [{ kind: 'fish', tiles: [[13, 20]] }],
     coins: [[18, 6], [8, 10], [28, 12], [24, 21]],
     monsters: [
       { kind: 'frostling', tiles: [[12, 6], [15, 6], [23, 6]] },

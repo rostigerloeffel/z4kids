@@ -21,6 +21,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 - Ohne Lesen spielbar: Ziele, Tasten und Hinweise als Symbol oder vorgemacht. Text ergänzt nur.
 - Text ist deutsch, höchstens zwei Zeilen mit kurzen, bekannten Wörtern. Er bleibt stehen, bis das Kind weiterdrückt.
+- Worum es in einer Aufgabe geht, steht als Bild im Text (`{goal}`, `{reward}`), nie nur als Wort. Bewohner, Texte und Aufgaben: `content/people.ts`.
 - HUD: Herzen und höchstens zwei weitere Angaben, am Rand, mit Symbolen.
 - Gleiches sieht gleich aus und verhält sich gleich. Neues wird zuerst gefahrlos gezeigt, dann geübt, dann kombiniert.
 

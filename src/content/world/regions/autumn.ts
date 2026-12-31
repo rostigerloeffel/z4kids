@@ -100,7 +100,7 @@ export const AUTUMN: readonly SceneContent[] = [
       ...bushGroup([13, 12], [30, 18]),
       ...at(PROPS.bench, [17, 11]),
     ],
-    figures: [{ look: 3, facing: 'down', column: 31, row: 13 }],
+    figures: [{ person: 'knut', facing: 'down', column: 31, row: 13 }],
     coins: [[18, 14], [33, 15], [19, 6], [28, 19]],
   },
   {
@@ -120,6 +120,7 @@ export const AUTUMN: readonly SceneContent[] = [
       ...at(PROPS.stump, [25, 10]),
       ...bushGroup([22, 7], [8, 9]),
     ],
+    goods: [{ kind: 'herb', tiles: [[13, 19], [25, 8], [7, 12]] }],
     coins: [[17, 8], [9, 12], [31, 12], [31, 22]],
     monsters: [
       { kind: 'slime', tiles: [[11, 11], [10, 14], [13, 8]] },

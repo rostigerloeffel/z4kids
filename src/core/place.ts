@@ -66,6 +66,31 @@ export type Treasure =
   /** Heilt die Figur vollständig. */
   | { readonly kind: 'heart' };
 
+/** Was sich Bewohner bringen lassen. */
+export type GoodsKind =
+  | 'fish' | 'apple' | 'flower' | 'mushroom' | 'shell'
+  | 'egg' | 'date' | 'herb' | 'ball' | 'crown';
+
+/** Liegt in der Welt und kommt beim Berühren in die Tasche. */
+export interface Goods {
+  readonly kind: GoodsKind;
+  readonly position: Point;
+}
+
+/** „Bring mir etwas“, dafür gibt es eine kleine Belohnung. */
+export interface Quest {
+  readonly kind: GoodsKind;
+  readonly amount: number;
+  readonly reward: Exclude<Treasure, { readonly kind: 'key' }>;
+}
+
+/** Bewohner, mit dem man reden kann. Er steht auf einer festen Kachel. */
+export interface Villager {
+  readonly id: string;
+  readonly position: Point;
+  readonly quest?: Quest;
+}
+
 /** Eine zusammenhängende Karte: die Außenwelt, ein Haus oder eine Höhle. Maße in Pixeln. */
 export interface Place {
   readonly tileSize: number;
@@ -83,6 +108,8 @@ export interface Place {
   /** Startplätze der Blöcke, die sich schieben lassen. */
   readonly blocks: readonly Point[];
   readonly chests: readonly Chest[];
+  readonly goods: readonly Goods[];
+  readonly villagers: readonly Villager[];
 }
 
 export const DIRECTIONS: Readonly<Record<Direction, Point>> = {

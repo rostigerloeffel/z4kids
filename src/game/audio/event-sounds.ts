@@ -35,5 +35,11 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return [({ coins: 'coins', key: 'key', heart: 'fullHeart' } as const)[event.content.kind]];
     case 'door-used':
       return ['door'];
+    case 'goods-collected':
+      return ['goods'];
+    case 'talk-started':
+      return ['talk'];
+    case 'quest-solved':
+      return ['reward'];
   }
 }

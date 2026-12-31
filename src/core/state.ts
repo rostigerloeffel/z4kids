@@ -1,4 +1,14 @@
-import type { Direction, Gate, MonsterKind, Place, Point, Spot, Treasure } from './place';
+import type {
+  Direction,
+  Gate,
+  GoodsKind,
+  MonsterKind,
+  Place,
+  Point,
+  Quest,
+  Spot,
+  Treasure,
+} from './place';
 
 export type Weapon = 'sword' | 'bow';
 
@@ -52,6 +62,14 @@ export interface PuzzleConfig {
   readonly revealSeconds: number;
 }
 
+export interface TalkConfig {
+  /** So weit vor der Figur steht jemand noch in Hörweite. */
+  readonly reach: number;
+  readonly width: number;
+  /** So lange lässt sich ein Text nicht wegdrücken, damit ihn niemand aus Versehen überspringt. */
+  readonly holdSeconds: number;
+}
+
 /** Startwerte einer Simulation. Kommen aus `content/`, nie aus dem Kern selbst. */
 export interface SimulationConfig {
   readonly places: Readonly<Partial<Record<string, Place>>>;
@@ -69,6 +87,7 @@ export interface SimulationConfig {
   readonly doorSeconds: number;
   readonly combat: CombatConfig;
   readonly puzzle: PuzzleConfig;
+  readonly talk: TalkConfig;
 }
 
 /** Absicht des Spielers für einen Schritt. Jede Achse liegt zwischen -1 und 1. */
@@ -133,6 +152,18 @@ export type Transition =
   /** Das Bild zeigt kurz, was ein Hebel bewirkt hat. */
   | { readonly kind: 'reveal'; readonly at: Point; readonly remaining: number };
 
+/**
+ * Laufendes Gespräch, solange steht die Welt still. `greet` ist ein Gruß, `ask` die Bitte,
+ * `thanks` die Übergabe und `after` ein Gruß nach erledigter Aufgabe.
+ */
+export interface Talk {
+  /** Nummer in `Place.villagers`. */
+  readonly villager: number;
+  readonly part: 'greet' | 'ask' | 'thanks' | 'after';
+  /** Restzeit, bis sich der Text wegdrücken lässt. */
+  readonly remaining: number;
+}
+
 type PerPlace<T> = Readonly<Partial<Record<string, readonly T[]>>>;
 
 export interface GameState {
@@ -143,6 +174,7 @@ export interface GameState {
   readonly entry: Spot;
   readonly player: PlayerState;
   readonly transition?: Transition;
+  readonly talk?: Talk;
   /** Punktestand: gesammelte Münzen. */
   readonly score: number;
   /** Kleine Schlüssel. Sie passen nur an dem Ort, an dem sie gefunden wurden. */
@@ -155,6 +187,12 @@ export interface GameState {
   readonly pulled: PerPlace<number>;
   /** Nummern der geöffneten Truhen. */
   readonly opened: PerPlace<number>;
+  /** Tasche mit Mitbringseln. */
+  readonly bag: Readonly<Partial<Record<GoodsKind, number>>>;
+  /** Nummern der aufgehobenen Mitbringsel. */
+  readonly taken: PerPlace<number>;
+  /** Bewohner, deren Aufgabe erledigt ist. */
+  readonly helped: readonly string[];
   /** Blöcke am aktuellen Ort. Nach einer Tür stehen sie wieder am Start, so gibt es keine Sackgasse. */
   readonly blocks: readonly Point[];
   readonly monsters: readonly MonsterState[];
@@ -182,6 +220,9 @@ export type GameEvent =
   | { readonly type: 'block-pushed'; readonly at: Point }
   | { readonly type: 'gate-opened'; readonly at: Point; readonly by: Gate['opens']['by'] }
   | { readonly type: 'chest-opened'; readonly at: Point; readonly content: Treasure }
+  | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: GoodsKind }
+  | { readonly type: 'talk-started'; readonly part: Talk['part'] }
+  | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Quest['reward'] }
   | { readonly type: 'player-hurt' }
   | { readonly type: 'player-fainted' }
   | { readonly type: 'door-used' };

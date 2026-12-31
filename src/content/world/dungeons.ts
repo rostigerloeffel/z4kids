@@ -24,7 +24,7 @@ export const DUNGEONS = {
           ...at(PROPS.barrels, [12, 3]),
           ...at(PROPS.cavePebbles, [4, 10]),
         ],
-        figures: [{ look: 1, facing: 'down', column: 10, row: 10 }],
+        figures: [{ person: 'emil', facing: 'down', column: 10, row: 10 }],
         coins: [[2, 11]],
       },
       'mine-west': {

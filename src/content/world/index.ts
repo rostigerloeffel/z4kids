@@ -1,4 +1,5 @@
 import type { Door, Place, Point, Spot } from '../../core/place';
+import { personOf } from '../people';
 import { OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { assemble, TILE_SIZE, tileCenter, type PlaceMap } from './assemble';
 import { DUNGEONS } from './dungeons';
@@ -156,6 +157,11 @@ function createPlace(id: string, map: PlaceMap): Place {
     })),
     blocks: map.blocks.map(center),
     chests: map.chests.map(({ tile, content }) => ({ position: center(tile), content })),
+    goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
+    villagers: map.figures.map(({ person, column, row }) => {
+      const { quest } = personOf(person);
+      return { id: person, position: center([column, row]), ...(quest && { quest }) };
+    }),
   };
 }
 

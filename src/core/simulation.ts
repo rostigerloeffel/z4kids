@@ -11,6 +11,7 @@ import {
   type Spot,
 } from './place';
 import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates } from './puzzle';
+import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
 import type {
   GameEvent,
   GameState,
@@ -37,6 +38,9 @@ export function createInitialState(config: SimulationConfig): GameState {
     unlocked: {},
     pulled: {},
     opened: {},
+    bag: {},
+    taken: {},
+    helped: [],
     nextId: 0,
     seed: FIRST_SEED,
   };
@@ -53,6 +57,7 @@ export function step(
     return { state: continueTransition(state, state.transition, config, stepSeconds), events: [] };
   }
   const place = findPlace(config, state.place);
+  if (state.talk) return continueTalk(state, state.talk, command, config, place, stepSeconds);
   const rested = tickPlayer(state, stepSeconds);
   const { action, knock } = rested.player;
 
@@ -73,6 +78,14 @@ export function step(
     };
   }
 
+  if (command.attack === 'sword' && !action && !knock) {
+    // Wer vor jemandem steht, redet, statt zuzuschlagen.
+    const facing = turn(state.player.facing, command);
+    const turned = { ...rested, player: { ...rested.player, facing } };
+    const villager = villagerAhead(turned, config, place);
+    if (villager >= 0) return startTalk(turned, villager, config, place);
+  }
+
   const events: GameEvent[] = [];
   const apply = ({ state: next, events: more }: StepResult): GameState => {
     events.push(...more);
@@ -85,6 +98,7 @@ export function step(
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(hurtPlayer(next, config));
   next = apply(collectCoins(next, config));
+  next = apply(collectGoods(next, config, place));
   next = apply(collectHearts(next, config, stepSeconds));
   next = apply(openChests(next, config, place));
   next = apply(unlockGates(next, config, place));
@@ -245,7 +259,10 @@ function appearAt(
   { health, maxHealth }: Pick<PlayerState, 'health' | 'maxHealth'>,
   defeated: readonly number[],
   config: SimulationConfig,
-): Omit<GameState, 'coins' | 'score' | 'keys' | 'unlocked' | 'pulled' | 'opened' | 'nextId' | 'seed' | 'transition'> {
+): Pick<
+  GameState,
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'monsters' | 'defeated' | 'arrows' | 'hearts'
+> {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
   return {
