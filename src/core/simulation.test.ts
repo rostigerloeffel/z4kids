@@ -27,17 +27,17 @@ const down = { moveX: 0, moveY: 1 };
 const up = { moveX: 0, moveY: -1 };
 
 describe('step', () => {
-  it('bewegt die Figur mit der eingestellten Geschwindigkeit', () => {
+  it('moves the player at the configured speed', () => {
     const { state } = step(createInitialState(config), { moveX: 1, moveY: 0 }, config, 0.5);
     expect(state.player).toMatchObject({ x: 130, y: 50 });
   });
 
-  it('bewegt die Figur diagonal nicht schneller', () => {
+  it('does not move the player faster diagonally', () => {
     const { state } = step(createInitialState(config), { moveX: 1, moveY: 1 }, config, 0.1);
     expect(Math.hypot(state.player.x - 100, state.player.y - 50)).toBeCloseTo(6);
   });
 
-  it('dreht die Figur in Laufrichtung und behält sie im Stand bei', () => {
+  it('turns the player in the walking direction and keeps it when standing', () => {
     const left = step(createInitialState(config), { moveX: -1, moveY: 0 }, config, 0.1).state;
     const idle = step(left, { moveX: 0, moveY: 0 }, config, 0.1).state;
 
@@ -45,7 +45,7 @@ describe('step', () => {
     expect(idle.player).toMatchObject({ facing: 'left', moving: false });
   });
 
-  it('wechselt bei diagonaler Bewegung die Blickrichtung nicht unnötig', () => {
+  it('does not change the facing needlessly on diagonal movement', () => {
     const start = step(createInitialState(config), up, config, 0.1).state;
     const upRight = step(start, { moveX: 1, moveY: -1 }, config, 0.1).state;
     const downRight = step(start, { moveX: 1, moveY: 1 }, config, 0.1).state;
@@ -54,7 +54,7 @@ describe('step', () => {
     expect(downRight.player.facing).toBe('right');
   });
 
-  it('sammelt eine Münze in Reichweite genau einmal ein', () => {
+  it('collects a coin within reach exactly once', () => {
     const right = { moveX: 1, moveY: 0 };
     const before = step(createInitialState(config), right, config, 0.6);
     const reached = step(before.state, right, config, 0.1);
@@ -67,11 +67,11 @@ describe('step', () => {
     expect(after.state.score).toBe(1);
   });
 
-  it('rückt an der Grenze in die Nachbarszene und trägt die Figur hinein', () => {
+  it('moves on to the neighbouring scene at the border and carries the player inside', () => {
     const crossed = step(createInitialState(config), down, config, 0.2).state;
     expect(crossed).toMatchObject({ scene: 1, transition: { kind: 'scroll', fromScene: 0 } });
 
-    // Eingaben wirken währenddessen nicht.
+    // Input has no effect meanwhile.
     const middle = step(crossed, up, config, 0.25).state;
     expect(middle.player).toMatchObject({ x: 100, y: 66, facing: 'down' });
 
@@ -80,7 +80,7 @@ describe('step', () => {
     expect(done.transition).toBeUndefined();
   });
 
-  it('benutzt eine Tür nur in ihrer Richtung', () => {
+  it('uses a door only in its direction', () => {
     const atDoor = step(createInitialState(config), up, config, 0.7).state;
     expect(step(atDoor, down, config, 0.01).state.place).toBe('field');
 
@@ -89,7 +89,7 @@ describe('step', () => {
     expect(state).toMatchObject({ place: 'house', scene: 0, player: { x: 50, y: 80 } });
   });
 
-  it('merkt sich Eingesammeltes beim Wechsel des Ortes', () => {
+  it('remembers collected things when the place changes', () => {
     const start = createInitialState(config);
     const taken = { ...start, coins: { ...start.coins, field: [] } };
     const atDoor = step(taken, up, config, 0.7).state;

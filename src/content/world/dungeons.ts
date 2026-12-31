@@ -7,12 +7,12 @@ const KEY = { kind: 'key' } as const;
 const HEART = { kind: 'heart' } as const;
 
 /**
- * Jeder Dungeon führt eine Idee ein und verbindet sie mit den früheren:
- * Bergwerk Hebel und Schlüssel, Strandhöhle Block und Platte, Wurzelhöhle Schlüssel und Kampf,
- * Eistempel und Sandtempel alles zusammen. Räume sind im Spiel einen Bildschirm groß.
+ * Every dungeon introduces one idea and combines it with the earlier ones:
+ * mine levers and keys, beach cave block and plate, root cave key and combat,
+ * ice temple and sand temple everything together. Rooms are one screen large in the game.
  */
 export const DUNGEONS = {
-  // Der Weg in die Herbsthöhen. Zwei Hebel links und rechts öffnen das Tor in der Mitte.
+  // The way to the autumn heights. Two levers left and right open the gate in the middle.
   mine: dungeon({
     rooms: {
       mine: {
@@ -52,7 +52,7 @@ export const DUNGEONS = {
         levers: { 'mine-east': [12, 4] },
         coins: [[2, 4]],
       },
-      // Erst räumen, dann geht es weiter.
+      // Clear it first, then the way continues.
       'mine-hall': {
         cell: [1, 0],
         props: [
@@ -108,7 +108,7 @@ export const DUNGEONS = {
     exits: ['mine', 'mine-gate'],
   }),
 
-  // Der Weg in die Wüste. Ein Block hält die Platte unten, während man durchs Tor geht.
+  // The way to the desert. A block holds the plate down while one walks through the gate.
   'beach-cave': dungeon({
     rooms: {
       'beach-cave': {
@@ -174,7 +174,7 @@ export const DUNGEONS = {
     exits: ['beach-cave', 'sand-gate'],
   }),
 
-  // Kurzer Weg durchs Gebirge ins Frosttal, ohne Rätsel.
+  // Short way through the mountains to the frost valley, without puzzles.
   'frost-tunnel': dungeon({
     rooms: {
       'frost-tunnel': {
@@ -203,7 +203,7 @@ export const DUNGEONS = {
     exits: ['frost-tunnel', 'frost-exit'],
   }),
 
-  // Unter dem Aussichtsfelsen: Schlüssel holen, Tür öffnen, Nest räumen.
+  // Below the lookout rock: fetch the key, open the door, clear the nest.
   'root-cave': dungeon({
     rooms: {
       'root-cave': {
@@ -253,7 +253,7 @@ export const DUNGEONS = {
     exits: ['root-cave'],
   }),
 
-  // Eistempel. Ein Schlüssel links (Block), einer rechts (Pfeil), oben zwei Blöcke für zwei Platten.
+  // Ice temple. One key on the left (block), one on the right (arrow), two blocks for two plates on top.
   'ice-temple': dungeon({
     rooms: {
       'ice-temple': {
@@ -289,7 +289,7 @@ export const DUNGEONS = {
         monsters: [{ kind: 'frostling', tiles: [[6, 6], [9, 6], [7, 9], [4, 10]] }],
         coins: [[2, 11], [13, 11]],
       },
-      // Der Hebel steht hinter dem Schmelzwasser.
+      // The lever stands behind the meltwater.
       'ice-lake': {
         cell: [2, 1],
         water: [{ column: 10, row: 3, columns: 2, rows: 10 }],
@@ -344,7 +344,7 @@ export const DUNGEONS = {
     exits: ['ice-temple'],
   }),
 
-  // Sandtempel. Links Kampf, rechts Bogen, beide Hebel öffnen die Mitte.
+  // Sand temple. Combat on the left, bow on the right, both levers open the middle.
   'sand-temple': dungeon({
     rooms: {
       'sand-temple': {

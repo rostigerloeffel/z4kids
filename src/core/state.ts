@@ -12,28 +12,28 @@ import type {
 
 export type Weapon = 'sword' | 'bow';
 
-/** Wesen und Stärke einer Monsterart. Alle folgen demselben Ablauf: ruhen, ausholen, laufen. */
+/** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
 export interface MonsterTraits {
   readonly size: number;
   readonly health: number;
   readonly speed: number;
-  /** Tempo, wenn es die Figur gesehen hat. */
+  /** Speed after it has seen the player. */
   readonly chaseSpeed: number;
   readonly sight: number;
   readonly restSeconds: number;
-  /** Sichtbare Ankündigung vor jedem Angriff. */
+  /** Visible announcement before every attack. */
   readonly windupSeconds: number;
   readonly walkSeconds: number;
-  /** `straight` läuft nur gerade, `sideways` fast nur seitwärts. */
+  /** `straight` only walks straight, `sideways` almost only sideways. */
   readonly movement: 'any' | 'straight' | 'sideways';
-  /** Schläft, bis die Figur in Sichtweite kommt, und ist dabei harmlos. */
+  /** Sleeps until the player comes into sight and is harmless meanwhile. */
   readonly sleeps: boolean;
 }
 
-/** Zeiten in Sekunden, Strecken in Pixeln, Gesundheit in halben Herzen. */
+/** Times in seconds, distances in pixels, health in half hearts. */
 export interface CombatConfig {
   readonly maxHealth: number;
-  /** Trefferfläche der Figur, kleiner als ihr Bild. */
+  /** Hit area of the player, smaller than the picture. */
   readonly playerHitSize: number;
   readonly invulnerableSeconds: number;
   readonly knockSeconds: number;
@@ -47,54 +47,54 @@ export interface CombatConfig {
   readonly arrowRange: number;
   readonly monsterHurtSeconds: number;
   readonly monsterKnockSpeed: number;
-  /** So weit entfernt sich ein Monster höchstens von seinem Platz. */
+  /** Maximum distance of a monster from its place. */
   readonly leash: number;
-  /** Wahrscheinlichkeit von 0 bis 1, dass ein besiegtes Monster ein Herz hinterlässt. */
+  /** Probability from 0 to 1 that a defeated monster leaves a heart. */
   readonly heartChance: number;
   readonly heartSeconds: number;
   readonly monsters: Readonly<Record<MonsterKind, MonsterTraits>>;
 }
 
 export interface PuzzleConfig {
-  /** So lange drückt die Figur, bis ein Block rutscht. */
+  /** How long the player pushes until a block slides. */
   readonly pushSeconds: number;
-  /** So lange zeigt das Bild nach einem Hebel das Tor. */
+  /** How long the picture shows the gate after a lever. */
   readonly revealSeconds: number;
 }
 
 export interface TalkConfig {
-  /** So weit vor der Figur steht jemand noch in Hörweite. */
+  /** How far in front of the player someone is still within earshot. */
   readonly reach: number;
   readonly width: number;
-  /** So lange lässt sich ein Text nicht wegdrücken, damit ihn niemand aus Versehen überspringt. */
+  /** How long a text cannot be dismissed so that nobody skips it by accident. */
   readonly holdSeconds: number;
 }
 
-/** Startwerte einer Simulation. Kommen aus `content/`, nie aus dem Kern selbst. */
+/** Start values of a simulation. They come from `content/`, never from the core itself. */
 export interface SimulationConfig {
   readonly places: Readonly<Partial<Record<string, Place>>>;
   readonly start: Spot;
   readonly playerSize: number;
-  /** Einheiten pro Sekunde. */
+  /** Units per second. */
   readonly playerSpeed: number;
-  /** Abstand, ab dem Münzen und Herzen eingesammelt sind. */
+  /** Distance at which coins and hearts are collected. */
   readonly coinReach: number;
-  /** Dauer, in der das Bild zur Nachbarszene weiterrückt. */
+  /** Duration in which the picture moves on to the neighbouring scene. */
   readonly scrollSeconds: number;
-  /** Strecke, die die Figur dabei von selbst in die neue Szene läuft. */
+  /** Distance the player walks into the new scene on their own meanwhile. */
   readonly scrollDistance: number;
-  /** Pause nach einer Tür, bis die Figur wieder läuft. */
+  /** Pause after a door until the player walks again. */
   readonly doorSeconds: number;
   readonly combat: CombatConfig;
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
 }
 
-/** Absicht des Spielers für einen Schritt. Jede Achse liegt zwischen -1 und 1. */
+/** Intention of the player for one step. Each axis lies between -1 and 1. */
 export interface PlayerCommand {
   readonly moveX: number;
   readonly moveY: number;
-  /** Gilt für genau einen Schritt. */
+  /** Valid for exactly one step. */
   readonly attack?: Weapon;
 }
 
@@ -103,17 +103,17 @@ export interface PlayerState extends Point {
   readonly moving: boolean;
   readonly health: number;
   readonly maxHealth: number;
-  /** Restzeit nach einem Treffer, in der nichts mehr schadet. */
+  /** Time left after a hit in which nothing hurts. */
   readonly invulnerable: number;
   readonly action?: { readonly weapon: Weapon; readonly remaining: number };
-  /** Rückstoß nach einem Treffer. */
+  /** Knockback after a hit. */
   readonly knock?: { readonly direction: Point; readonly remaining: number };
-  /** So lange drückt die Figur schon gegen einen Block. */
+  /** How long the player has been pushing against a block. */
   readonly pushing: number;
 }
 
 export interface MonsterState extends Point {
-  /** Nummer in `Place.monsters`. */
+  /** Index in `Place.monsters`. */
   readonly id: number;
   readonly kind: MonsterKind;
   readonly scene: number;
@@ -121,7 +121,7 @@ export interface MonsterState extends Point {
   readonly facing: Direction;
   readonly health: number;
   readonly mood: 'sleep' | 'rest' | 'windup' | 'walk';
-  /** Restzeit der aktuellen Stimmung. */
+  /** Time left in the current mood. */
   readonly remaining: number;
   readonly heading: Point;
   readonly chasing: boolean;
@@ -131,7 +131,7 @@ export interface MonsterState extends Point {
 export interface Arrow extends Point {
   readonly id: number;
   readonly direction: Direction;
-  /** Strecke, die er noch fliegt. */
+  /** Distance it still flies. */
   readonly range: number;
 }
 
@@ -140,7 +140,7 @@ export interface HeartDrop extends Point {
   readonly remaining: number;
 }
 
-/** Solange ein Übergang läuft, wirken keine Eingaben. */
+/** While a transition runs, input has no effect. */
 export type Transition =
   | {
       readonly kind: 'scroll';
@@ -149,18 +149,18 @@ export type Transition =
       readonly remaining: number;
     }
   | { readonly kind: 'door'; readonly remaining: number }
-  /** Das Bild zeigt kurz, was ein Hebel bewirkt hat. */
+  /** The picture briefly shows what a lever has done. */
   | { readonly kind: 'reveal'; readonly at: Point; readonly remaining: number };
 
 /**
- * Laufendes Gespräch, solange steht die Welt still. `greet` ist ein Gruß, `ask` die Bitte,
- * `thanks` die Übergabe und `after` ein Gruß nach erledigter Aufgabe.
+ * Current talk, the world stands still meanwhile. `greet` is a greeting, `ask` the request,
+ * `thanks` the handover and `after` a greeting once the quest is solved.
  */
 export interface Talk {
-  /** Nummer in `Place.villagers`. */
+  /** Index in `Place.villagers`. */
   readonly villager: number;
   readonly part: 'greet' | 'ask' | 'thanks' | 'after';
-  /** Restzeit, bis sich der Text wegdrücken lässt. */
+  /** Time left until the text can be dismissed. */
   readonly remaining: number;
 }
 
@@ -168,50 +168,50 @@ type PerPlace<T> = Readonly<Partial<Record<string, readonly T[]>>>;
 
 export interface GameState {
   readonly place: string;
-  /** Nummer der sichtbaren Szene in `places[place].scenes`. */
+  /** Index of the visible scene in `places[place].scenes`. */
   readonly scene: number;
-  /** Hier geht es weiter, wenn die Figur keine Herzen mehr hat. */
+  /** The game continues here when the player runs out of hearts. */
   readonly entry: Spot;
   readonly player: PlayerState;
   readonly transition?: Transition;
   readonly talk?: Talk;
-  /** Punktestand: gesammelte Münzen. */
+  /** Score: collected coins. */
   readonly score: number;
-  /** Kleine Schlüssel. Sie passen nur an dem Ort, an dem sie gefunden wurden. */
+  /** Small keys. They only fit in the place where they were found. */
   readonly keys: Readonly<Partial<Record<string, number>>>;
-  /** Nummern der Tore, die für immer offen sind (Schlüssel oder besiegte Monster). */
+  /** Indices of the gates that are open forever (key or defeated monsters). */
   readonly unlocked: PerPlace<number>;
-  /** Münzen, die noch liegen. */
+  /** Coins still lying around. */
   readonly coins: PerPlace<Point>;
-  /** Nummern der umgelegten Hebel. */
+  /** Indices of the pulled levers. */
   readonly pulled: PerPlace<number>;
-  /** Nummern der geöffneten Truhen. */
+  /** Indices of the opened chests. */
   readonly opened: PerPlace<number>;
-  /** Tasche mit Mitbringseln. */
+  /** Bag with goods. */
   readonly bag: Readonly<Partial<Record<GoodsKind, number>>>;
-  /** Nummern der aufgehobenen Mitbringsel. */
+  /** Indices of the goods picked up. */
   readonly taken: PerPlace<number>;
-  /** Bewohner, deren Aufgabe erledigt ist. */
+  /** Villagers whose quest is solved. */
   readonly helped: readonly string[];
-  /** Blöcke am aktuellen Ort. Nach einer Tür stehen sie wieder am Start, so gibt es keine Sackgasse. */
+  /** Blocks in the current place. After a door they are back at the start, so there is no dead end. */
   readonly blocks: readonly Point[];
   readonly monsters: readonly MonsterState[];
-  /** Nummern der besiegten Monster. Nach einer Tür sind sie wieder da. */
+  /** Indices of the defeated monsters. After a door they are back. */
   readonly defeated: readonly number[];
   readonly arrows: readonly Arrow[];
   readonly hearts: readonly HeartDrop[];
-  /** Fortlaufende Nummer für Pfeile und Herzen. */
+  /** Running number for arrows and hearts. */
   readonly nextId: number;
   readonly seed: number;
 }
 
-/** Einmalige Vorkommnisse, auf die die Darstellung reagieren kann. */
+/** One-time occurrences the view can react to. */
 export type GameEvent =
   | { readonly type: 'coin-collected'; readonly at: Point }
   | { readonly type: 'heart-collected'; readonly at: Point }
   | { readonly type: 'sword-swung' }
   | { readonly type: 'arrow-shot' }
-  /** Ein Monster hat die Figur entdeckt und holt aus. */
+  /** A monster has spotted the player and winds up. */
   | { readonly type: 'monster-alerted'; readonly at: Point; readonly kind: MonsterKind }
   | { readonly type: 'monster-hit'; readonly at: Point }
   | { readonly type: 'monster-defeated'; readonly at: Point }
@@ -227,7 +227,7 @@ export type GameEvent =
   | { readonly type: 'player-fainted' }
   | { readonly type: 'door-used' };
 
-/** Zwischenergebnis der Teilschritte. */
+/** Intermediate result of the partial steps. */
 export interface StepResult {
   readonly state: GameState;
   readonly events: readonly GameEvent[];

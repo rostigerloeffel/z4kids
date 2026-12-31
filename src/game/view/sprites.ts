@@ -5,7 +5,7 @@ import type { Point } from '../../core/place';
 
 const EFFECT_FPS = 12;
 
-/** Spielt Frames auf einem Sprite ab. `repeat` -1 läuft endlos. */
+/** Plays frames on a sprite. `repeat` -1 loops forever. */
 export function play(
   sprite: Phaser.GameObjects.Sprite,
   sheet: SheetName,
@@ -23,7 +23,7 @@ export function play(
   sprite.anims.play('play');
 }
 
-/** Kurzer Effekt, der sich danach selbst entfernt. */
+/** Short effect that removes itself afterwards. */
 export function showEffect(
   scene: Phaser.Scene,
   { x, y }: Point,
@@ -45,7 +45,7 @@ export function addItem(
   return scene.add.image(x, y, SHEETS.items.key, ITEM_FRAMES[item]);
 }
 
-/** Gleicht Sprites mit einer Liste ab: Neues entsteht, Verschwundenes wird entfernt. */
+/** Syncs sprites with a list: new ones are created, vanished ones are removed. */
 export function syncSprites<Item extends { readonly id: number }, Sprite extends { destroy(): void }>(
   sprites: Map<number, Sprite>,
   items: readonly Item[],

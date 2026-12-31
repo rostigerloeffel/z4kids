@@ -5,7 +5,7 @@ export const EMPTY_GRID: Place['solid'] = Array.from({ length: 10 }, () =>
   Array.from({ length: 20 }, () => false),
 );
 
-/** Leerer Ort mit 20 x 10 Kacheln zu 10 Pixeln. */
+/** Empty place with 20 x 10 tiles of 10 pixels. */
 export function createPlace(place: Partial<Place> = {}): Place {
   return {
     tileSize: 10,

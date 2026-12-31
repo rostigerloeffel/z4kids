@@ -10,14 +10,14 @@ export interface Area extends Point {
   readonly height: number;
 }
 
-/** Bringt die Figur an einen anderen Ort, sobald sie im Auslöser in die Richtung läuft. */
+/** Takes the player to another place as soon as they walk in the direction inside the trigger. */
 export interface Door {
   readonly trigger: Area;
   readonly direction: Direction;
   readonly target: Spot;
 }
 
-/** Eine Stelle, an der die Figur erscheinen kann. */
+/** A spot where the player can appear. */
 export interface Spot {
   readonly place: string;
   readonly position: Point;
@@ -32,26 +32,26 @@ export interface MonsterSpawn {
 }
 
 /**
- * Ein Hebel bleibt umgelegt, sobald Schwert oder Pfeil ihn trifft.
- * Eine Platte wirkt nur, solange die Figur oder ein Block darauf steht.
+ * A lever stays pulled once a sword or arrow hits it.
+ * A plate only works while the player or a block stands on it.
  */
 export interface Switch {
   readonly kind: 'lever' | 'plate';
   readonly position: Point;
 }
 
-/** Versperrt seine Kacheln, bis die Bedingung erfüllt ist. */
+/** Blocks its tiles until the condition is met. */
 export interface Gate {
   readonly tiles: readonly Point[];
   readonly opens:
     | {
         readonly by: 'switches';
-        /** Nummern in `Place.switches`. Alle müssen an sein. */
+        /** Indices in `Place.switches`. All of them must be on. */
         readonly switches: readonly number[];
       }
-    /** Ein kleiner Schlüssel aus demselben Ort. Er wird dabei verbraucht. */
+    /** A small key from the same place. It is used up. */
     | { readonly by: 'key' }
-    /** Alle Monster der Szene, in der das Tor steht, sind besiegt. */
+    /** All monsters of the scene with the gate are defeated. */
     | { readonly by: 'monsters' };
 }
 
@@ -63,49 +63,49 @@ export interface Chest {
 export type Treasure =
   | { readonly kind: 'coins'; readonly amount: number }
   | { readonly kind: 'key' }
-  /** Heilt die Figur vollständig. */
+  /** Heals the player completely. */
   | { readonly kind: 'heart' };
 
-/** Was sich Bewohner bringen lassen. */
+/** What villagers ask for. */
 export type GoodsKind =
   | 'fish' | 'apple' | 'flower' | 'mushroom' | 'shell'
   | 'egg' | 'date' | 'herb' | 'ball' | 'crown';
 
-/** Liegt in der Welt und kommt beim Berühren in die Tasche. */
+/** Lies in the world and goes into the bag when touched. */
 export interface Goods {
   readonly kind: GoodsKind;
   readonly position: Point;
 }
 
-/** „Bring mir etwas“, dafür gibt es eine kleine Belohnung. */
+/** "Bring me something", with a small reward in return. */
 export interface Quest {
   readonly kind: GoodsKind;
   readonly amount: number;
   readonly reward: Exclude<Treasure, { readonly kind: 'key' }>;
 }
 
-/** Bewohner, mit dem man reden kann. Er steht auf einer festen Kachel. */
+/** Villager one can talk to. Stands on a solid tile. */
 export interface Villager {
   readonly id: string;
   readonly position: Point;
   readonly quest?: Quest;
 }
 
-/** Eine zusammenhängende Karte: die Außenwelt, ein Haus oder eine Höhle. Maße in Pixeln. */
+/** A connected map: the overworld, a house or a cave. Measures in pixels. */
 export interface Place {
   readonly tileSize: number;
-  /** `solid[zeile][spalte]`: Hier kommt niemand durch. */
+  /** `solid[row][column]`: nobody gets through here. */
   readonly solid: readonly (readonly boolean[])[];
-  /** Feste Kacheln, über die Pfeile hinwegfliegen, also Wasser. */
+  /** Solid tiles that arrows fly over, i.e. water. */
   readonly low: readonly (readonly boolean[])[];
-  /** Ausschnitte, die die Kamera nacheinander zeigt. Zusammen decken sie die Karte ab. */
+  /** Sections the camera shows one after another. Together they cover the map. */
   readonly scenes: readonly Area[];
   readonly coins: readonly Point[];
   readonly doors: readonly Door[];
   readonly monsters: readonly MonsterSpawn[];
   readonly switches: readonly Switch[];
   readonly gates: readonly Gate[];
-  /** Startplätze der Blöcke, die sich schieben lassen. */
+  /** Start positions of the blocks that can be pushed. */
   readonly blocks: readonly Point[];
   readonly chests: readonly Chest[];
   readonly goods: readonly Goods[];
@@ -119,7 +119,7 @@ export const DIRECTIONS: Readonly<Record<Direction, Point>> = {
   right: { x: 1, y: 0 },
 };
 
-/** Liegen beide Punkte auf derselben Kachel? */
+/** Are both points on the same tile? */
 export function isSameTile(a: Point, b: Point, tileSize: number): boolean {
   return (
     Math.floor(a.x / tileSize) === Math.floor(b.x / tileSize) &&
@@ -127,7 +127,7 @@ export function isSameTile(a: Point, b: Point, tileSize: number): boolean {
   );
 }
 
-/** Berühren sich zwei Quadrate, die um ihren Mittelpunkt liegen? */
+/** Do two squares around their centers touch? */
 export function touches(a: Point, sizeA: number, b: Point, sizeB: number): boolean {
   const reach = (sizeA + sizeB) / 2;
   return Math.abs(a.x - b.x) < reach && Math.abs(a.y - b.y) < reach;
@@ -137,14 +137,14 @@ export function contains(area: Area, { x, y }: Point): boolean {
   return x >= area.x && x < area.x + area.width && y >= area.y && y < area.y + area.height;
 }
 
-/** Nummer der Szene an dieser Stelle, -1 außerhalb. */
+/** Index of the scene at this position, -1 outside. */
 export function sceneAt({ scenes }: Pick<Place, 'scenes'>, point: Point): number {
   return scenes.findIndex((scene) => contains(scene, point));
 }
 
 /**
- * Verschiebt ein Quadrat, bis es an eine feste Kachel oder den Rand stößt.
- * Die Achsen sind getrennt, damit es an Hindernissen entlanggleitet.
+ * Moves a square until it hits a solid tile or the edge.
+ * The axes are separate so that it slides along obstacles.
  */
 export function moveInPlace(
   from: Point,
@@ -154,7 +154,7 @@ export function moveInPlace(
 ): Point {
   const half = size / 2;
 
-  // Die Kante selbst zählt nicht zur nächsten Kachel, sonst klebt die Figur an der Wand.
+  // The edge itself does not belong to the next tile, otherwise the player sticks to the wall.
   const isFree = (x: number, y: number): boolean => {
     const lastRow = Math.ceil((y + half) / tileSize) - 1;
     const lastColumn = Math.ceil((x + half) / tileSize) - 1;
@@ -171,7 +171,7 @@ export function moveInPlace(
   const slide = (start: number, distance: number, free: (value: number) => boolean): number => {
     const direction = Math.sign(distance);
     let value = start;
-    // Höchstens eine Kachel auf einmal, damit auch weite Schritte nichts überspringen.
+    // One tile at most at a time so that wide steps skip nothing.
     for (let rest = Math.abs(distance); rest > 0; rest -= tileSize) {
       const next = value + direction * Math.min(rest, tileSize);
       if (!free(next)) {

@@ -2,10 +2,10 @@ import { fence, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 
-/** Küste im Süden: ein Strand über die ganze Breite, gerahmt von zwei Klippen. */
+/** Coast in the south: a beach across the whole width, framed by two cliffs. */
 export const COAST: readonly SceneContent[] = [
   {
-    // Hütte zwischen Wald und Meer. Landmarke: der Steg.
+    // Hut between forest and sea. Landmark: the pier.
     id: 'fishing-bay',
     area: { column: 0, row: 88, columns: 32, rows: 28 },
     meadows: [{ center: [25, 5], radiusX: 5, radiusY: 2.5 }],
@@ -38,7 +38,7 @@ export const COAST: readonly SceneContent[] = [
     coins: [[20, 21], [5, 12], [30, 12], [26, 16]],
   },
   {
-    // Der Fluss erreicht das Meer. Landmarke: die breite Mündung, hinüber kommt man nur weiter oben.
+    // The river reaches the sea. Landmark: the wide mouth, which can only be crossed further up.
     id: 'river-mouth',
     area: { column: 32, row: 88, columns: 44, rows: 28 },
     meadows: [
@@ -69,7 +69,7 @@ export const COAST: readonly SceneContent[] = [
     coins: [[6, 15], [31, 15], [42, 11], [17, 13]],
   },
   {
-    // Ende der Oststraße. Landmarke: die Klippe mit der Strandhöhle.
+    // End of the east road. Landmark: the cliff with the beach cave.
     id: 'cliff-beach',
     area: { column: 76, row: 88, columns: 36, rows: 28 },
     meadows: [{ center: [6, 5], radiusX: 6, radiusY: 3 }],

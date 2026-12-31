@@ -4,10 +4,10 @@ import { rockGroup } from '../groups';
 import { Terrain } from '../terrain';
 
 /**
- * Glutsand, die Wüste im Südosten. Das Gebirge hält den Regen ab, deshalb wächst fast nichts.
- * Man kommt aus der Strandhöhle an der Küste an. Im Westen liegen Tafelberge, in der Mitte
- * speist Grundwasser eine Oase, dort und an der Küste führt der Karawanenweg vorbei.
- * Im Nordosten steht der Sandtempel im Fels. Klippen und Meer begrenzen das Land.
+ * Glowsand, the desert in the southeast. The mountains keep the rain away, so almost nothing grows.
+ * One arrives from the beach cave at the coast. Mesas lie in the west, groundwater feeds an oasis
+ * in the middle, and the caravan route passes there and along the coast.
+ * The sand temple stands in the rock in the northeast. Cliffs and the sea bound the land.
  */
 export function createDesert(): Terrain {
   const terrain = new Terrain(108, 60, '.');
@@ -19,11 +19,11 @@ export function createDesert(): Terrain {
   terrain.raise({ column: 85, row: 0, columns: 11, rows: 5 }, 2);
   terrain.raise({ column: 0, row: 0, columns: 4, rows: 60 });
   terrain.raise({ column: 104, row: 0, columns: 4, rows: 60 });
-  // Tafelberge der Schlucht
+  // Mesas of the canyon
   terrain.raise({ column: 8, row: 10, columns: 8, rows: 5 });
   terrain.raise({ column: 10, row: 10, columns: 4, rows: 2 }, 2);
   terrain.raise({ column: 23, row: 10, columns: 7, rows: 6 });
-  // Klippe mit der Strandhöhle
+  // Cliff with the beach cave
   terrain.raise({ column: 4, row: 31, columns: 13, rows: 6 });
   terrain.raise({ column: 82, row: 32, columns: 6, rows: 4 });
   terrain.each((column, row) => {
@@ -33,7 +33,7 @@ export function createDesert(): Terrain {
     else if (row >= shore - 6) terrain.set(column, row, 's');
   });
   terrain.ellipse([54, 13], 6, 3.8, '~');
-  // Karawanenweg
+  // Caravan route
   terrain.band('p', 2, [10, 39], [10, 42], [20, 41], [32, 42], [50, 41], [64, 42], [78, 40], [91, 41], [92, 32], [90, 22], [78, 21], [64, 22], [52, 21], [38, 22], [26, 21], [18, 23], [19, 32], [20, 41]);
   terrain.band('p', 2, [90, 11], [90, 22]);
   return terrain;
@@ -43,7 +43,7 @@ const tree = PROPS.cactus;
 
 export const DESERT: readonly SceneContent[] = [
   {
-    // Zwischen Tafelbergen. Landmarke: der gestufte Tafelberg.
+    // Between mesas. Landmark: the stepped mesa.
     id: 'canyon',
     area: { column: 0, row: 0, columns: 36, rows: 30 },
     meadows: [{ center: [10, 24], radiusX: 5, radiusY: 2.6 }],
@@ -62,7 +62,7 @@ export const DESERT: readonly SceneContent[] = [
     ],
   },
   {
-    // Der einzige grüne Fleck. Landmarke: der Teich unter Bäumen.
+    // The only green spot. Landmark: the pond under trees.
     id: 'oasis',
     area: { column: 36, row: 0, columns: 36, rows: 30 },
     meadows: [
@@ -86,7 +86,7 @@ export const DESERT: readonly SceneContent[] = [
     monsters: [{ kind: 'scorpion', tiles: [[8, 26], [20, 26], [25, 25]] }],
   },
   {
-    // Vorplatz des Sandtempels. Landmarke: der Eingang zwischen Statuen im roten Fels.
+    // Forecourt of the sand temple. Landmark: the entrance between statues in the red rock.
     id: 'sand-temple-gate',
     area: { column: 72, row: 0, columns: 36, rows: 30 },
     paths: [{ column: 14, row: 13, columns: 10, rows: 4 }],
@@ -107,7 +107,7 @@ export const DESERT: readonly SceneContent[] = [
     ],
   },
   {
-    // Ankunft an der Küste. Landmarke: die Klippe mit der Höhle und der Steg.
+    // Arrival at the coast. Landmark: the cliff with the cave and the pier.
     id: 'dune-coast',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
     props: [
@@ -129,7 +129,7 @@ export const DESERT: readonly SceneContent[] = [
     ],
   },
   {
-    // Lager der Karawane am Weg. Landmarke: Haus und Marktstand.
+    // Camp of the caravan by the route. Landmark: house and market stall.
     id: 'caravan-camp',
     area: { column: 36, row: 30, columns: 36, rows: 30 },
     paths: [{ column: 9, row: 8, columns: 19, rows: 4 }],
@@ -153,7 +153,7 @@ export const DESERT: readonly SceneContent[] = [
     coins: [[5, 9], [31, 8], [20, 19], [6, 19]],
   },
   {
-    // Kakteen, soweit man sieht. Landmarke: der einzelne Fels im Feld.
+    // Cacti as far as one can see. Landmark: the single rock in the field.
     id: 'cactus-field',
     area: { column: 72, row: 30, columns: 36, rows: 30 },
     woods: [

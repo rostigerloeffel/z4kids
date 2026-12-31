@@ -15,7 +15,7 @@ import type { GameEvent, GameState, PlayerCommand, SimulationConfig, StepResult 
 
 type Grid = Place['solid'];
 
-/** Abstand der Blöcke vom Rand der Szene in Kacheln. */
+/** Distance of the blocks from the edge of the scene in tiles. */
 const BLOCK_MARGIN = 2;
 
 export function isSwitchOn(place: Place, state: GameState, index: number): boolean {
@@ -33,13 +33,13 @@ export function isGateOpen(place: Place, state: GameState, index: number): boole
   return opens?.by === 'switches' && opens.switches.every((id) => isSwitchOn(place, state, id));
 }
 
-/** Gelöst ist ein Rätsel erst ohne die Figur auf der Platte. Dann bleibt das Tor für immer offen. */
+/** A puzzle only counts as solved without the player on the plate. Then the gate stays open forever. */
 function isSolved(place: Place, state: GameState, switches: readonly number[]): boolean {
   const away = { ...state, player: { ...state.player, x: -1, y: -1 } };
   return switches.every((id) => isSwitchOn(place, away, id));
 }
 
-/** Ein verschobener Block steht beim nächsten Betreten wieder an seinem Platz, außer auf einer Platte. */
+/** A moved block is back at its place on the next visit, unless it lies on a plate. */
 export function resetBlocks(state: GameState, place: Place, scene: number): readonly Point[] {
   return state.blocks.map((block, index) => {
     const home = place.blocks[index];
@@ -50,7 +50,7 @@ export function resetBlocks(state: GameState, place: Place, scene: number): read
   });
 }
 
-/** Blöcke bleiben vom Rand weg, damit sie keinen Durchgang versperren. */
+/** Blocks stay away from the edge so that they do not block a passage. */
 function isNearBorder(place: Place, from: Point, target: Point): boolean {
   const area = place.scenes[sceneAt(place, from)];
   const margin = BLOCK_MARGIN * place.tileSize;
@@ -63,13 +63,13 @@ function isNearBorder(place: Place, from: Point, target: Point): boolean {
   );
 }
 
-/** Hindernisse der Karte samt Blöcken und geschlossenen Toren. */
+/** Obstacles of the map including blocks and closed gates. */
 export function currentSolid(place: Place, state: GameState): Grid {
   const gates = place.gates.filter((_, index) => !isGateOpen(place, state, index));
   return withObstacles(place, [...gates.flatMap(({ tiles }) => tiles), ...state.blocks]);
 }
 
-/** Wie `currentSolid`, aber Tore gelten immer als zu: Monster bleiben, wo sie hingehören. */
+/** Like `currentSolid`, but gates always count as closed: monsters stay where they belong. */
 export function monsterSolid(place: Place, state: GameState): Grid {
   return withObstacles(place, [...place.gates.flatMap(({ tiles }) => tiles), ...state.blocks]);
 }
@@ -86,7 +86,7 @@ function withObstacles({ solid, tileSize }: Place, obstacles: readonly Point[]):
   return solid.map((line, row) => rows.get(row) ?? line);
 }
 
-/** Schiebt einen Block um eine Kachel, wenn die Figur lange genug gerade dagegen läuft. */
+/** Pushes a block by one tile when the player walks straight against it long enough. */
 export function pushBlock(
   state: GameState,
   command: PlayerCommand,
@@ -133,7 +133,7 @@ export function pushBlock(
   };
 }
 
-/** Legt alle Hebel um, deren Kachel die Fläche berührt, und zeigt danach das Tor. */
+/** Pulls all levers whose tile touches the area and then shows the gate. */
 export function pullLevers(
   state: GameState,
   hit: Area,
@@ -168,7 +168,7 @@ export function pullLevers(
   };
 }
 
-/** Hält gelöste Tore offen. Öffnet Türen, vor denen die Figur mit Schlüssel steht, und Tore geräumter Szenen. */
+/** Keeps solved gates open. Opens doors in front of a player with a key, and gates of cleared scenes. */
 export function unlockGates(state: GameState, config: SimulationConfig, place: Place): StepResult {
   let keys = state.keys[state.place] ?? 0;
   const { player } = state;
@@ -209,7 +209,7 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
   };
 }
 
-/** Eine berührte Truhe öffnet sich und gibt ihren Inhalt sofort her. */
+/** A touched chest opens and gives its content at once. */
 export function openChests(state: GameState, config: SimulationConfig, place: Place): StepResult {
   const events: GameEvent[] = [];
   let next = state;
@@ -227,7 +227,7 @@ export function openChests(state: GameState, config: SimulationConfig, place: Pl
   return { state: next, events };
 }
 
-/** Schreibt der Figur eine Belohnung gut. */
+/** Credits a reward to the player. */
 export function receive(state: GameState, content: Treasure): GameState {
   switch (content.kind) {
     case 'coins':
@@ -242,7 +242,7 @@ export function receive(state: GameState, content: Treasure): GameState {
   }
 }
 
-/** Bewegt etwas in der Szene, ohne dass es sie verlässt. */
+/** Moves something within the scene without leaving it. */
 export function moveInScene(
   from: Point,
   delta: Point,

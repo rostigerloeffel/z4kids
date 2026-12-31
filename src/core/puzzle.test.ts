@@ -9,7 +9,7 @@ const idle = { moveX: 0, moveY: 0 };
 const right = { moveX: 1, moveY: 0 };
 const GATE = [{ x: 155, y: 55 }];
 
-/** Ein Raum mit einer Wand in Spalte 15. Die Lücke in Zeile 5 füllt das Tor. */
+/** A room with a wall in column 15. The gate fills the gap in row 5. */
 const walled = EMPTY_GRID.map((line, row) =>
   line.map((_, column) => column === 15 && row !== 5),
 );
@@ -31,8 +31,8 @@ function setup(place: Partial<Place>) {
   return { field, start: createInitialState(config), run };
 }
 
-describe('Rätsel', () => {
-  it('öffnet das Tor erst, wenn alle Hebel umgelegt sind', () => {
+describe('Puzzles', () => {
+  it('opens the gate only when all levers are pulled', () => {
     const { field, start, run } = setup({
       switches: [
         { kind: 'lever', position: { x: 105, y: 75 } },
@@ -47,7 +47,7 @@ describe('Rätsel', () => {
     expect(isGateOpen(field, second, 0)).toBe(true);
   });
 
-  it('legt Hebel hinter Wasser mit einem Pfeil um', () => {
+  it('pulls levers behind water with an arrow', () => {
     const water = EMPTY_GRID.map((line, row) => line.map(() => row === 7));
     const { start, run } = setup({
       solid: water,
@@ -58,7 +58,7 @@ describe('Rätsel', () => {
     expect(run(start, { ...idle, attack: 'bow' }, 0.5).events).toContain('lever-pulled');
   });
 
-  it('schiebt einen Block auf die Platte und lässt das Tor danach offen', () => {
+  it('pushes a block onto the plate and leaves the gate open afterwards', () => {
     const { field, start, run } = setup({
       blocks: [{ x: 115, y: 55 }],
       switches: [{ kind: 'plate', position: { x: 125, y: 55 } }],
@@ -70,7 +70,7 @@ describe('Rätsel', () => {
     expect(isGateOpen(field, { ...state, blocks: field.blocks }, 0)).toBe(true);
   });
 
-  it('schließt das Tor wieder, wenn nur die Figur auf der Platte stand', () => {
+  it('closes the gate again if only the player stood on the plate', () => {
     const { field, start, run } = setup({
       switches: [{ kind: 'plate', position: { x: 105, y: 55 } }],
       gates: [{ tiles: GATE, opens: { by: 'switches', switches: [0] } }],
@@ -79,12 +79,12 @@ describe('Rätsel', () => {
     expect(isGateOpen(field, run(start, right, 0.4).state, 0)).toBe(false);
   });
 
-  it('schiebt Blöcke nicht bis an den Rand, damit kein Weg zugeht', () => {
+  it('does not push blocks up to the edge so that no way gets blocked', () => {
     const { start, run } = setup({ solid: EMPTY_GRID, blocks: [{ x: 115, y: 55 }] });
     expect(run(start, right, 10).state.blocks[0]).toEqual({ x: 175, y: 55 });
   });
 
-  it('stellt verschobene Blöcke beim nächsten Betreten zurück', () => {
+  it('puts moved blocks back on the next visit', () => {
     const { start, run } = setup({
       solid: EMPTY_GRID,
       scenes: [
@@ -100,7 +100,7 @@ describe('Rätsel', () => {
     expect(run(away, right, 1.2).state.blocks[0]).toEqual({ x: 115, y: 55 });
   });
 
-  it('holt einen Schlüssel aus der Truhe und verbraucht ihn an der Tür', () => {
+  it('takes a key from the chest and uses it up at the door', () => {
     const { start, run } = setup({
       chests: [{ position: { x: 105, y: 68 }, content: { kind: 'key' } }],
       gates: [{ tiles: GATE, opens: { by: 'key' } }],
@@ -118,7 +118,7 @@ describe('Rätsel', () => {
     expect(through.state.player.x).toBeGreaterThan(155);
   });
 
-  it('füllt aus Truhen Münzen und Herzen auf', () => {
+  it('adds coins and hearts from chests', () => {
     const { start, run } = setup({
       chests: [
         { position: { x: 105, y: 65 }, content: { kind: 'coins', amount: 5 } },
@@ -131,7 +131,7 @@ describe('Rätsel', () => {
     expect(state.player.health).toBe(6);
   });
 
-  it('öffnet ein Tor, sobald die Szene geräumt ist', () => {
+  it('opens a gate as soon as the scene is cleared', () => {
     const { field, start, run } = setup({
       monsters: [{ kind: 'slime', position: { x: 100, y: 71 } }],
       gates: [{ tiles: GATE, opens: { by: 'monsters' } }],

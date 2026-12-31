@@ -10,19 +10,19 @@ import natureUrl from './nature.png';
 import snowUrl from './snow.png';
 
 export const SHEETS = {
-  /** Umgefärbte Fassungen von `overworld` mit denselben Framenummern. */
+  /** Recolored versions of `overworld` with the same frame numbers. */
   snow: { key: 'snow', url: snowUrl, frameWidth: 16, frameHeight: 16 },
   desert: { key: 'desert', url: desertUrl, frameWidth: 16, frameHeight: 16 },
   autumn: { key: 'autumn', url: autumnUrl, frameWidth: 16, frameHeight: 16 },
-  /** Je Zeile eine Monsterart mit zwei Bildern. */
+  /** One monster kind per row with two pictures. */
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
-  /** Waffen, Tore, Block, Lampen, Anzeige. 16 Spalten. */
+  /** Weapons, gates, block, lamps, HUD. 16 columns. */
   items: { key: 'items', url: itemsUrl, frameWidth: 16, frameHeight: 16 },
-  /** Tanne und Kakteen. 6 Spalten. */
+  /** Fir and cacti. 6 columns. */
   nature: { key: 'nature', url: natureUrl, frameWidth: 16, frameHeight: 16 },
-  /** Mitbringsel, Reihenfolge wie `GOODS_FRAMES`. */
+  /** Goods, in the order of `GOODS_FRAMES`. */
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
-  /** Weiße Schrift mit Umlauten zum Einfärben, linksbündig. 16 Spalten, siehe `LETTERS`. */
+  /** White font with umlauts for tinting, left-aligned. 16 columns, see `LETTERS`. */
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;
 
@@ -39,16 +39,16 @@ export const GOODS_FRAMES: Readonly<Record<GoodsKind, number>> = {
   crown: 9,
 };
 
-/** Häkchen für das, was schon in der Tasche ist, aus `goods`. */
+/** Check mark for what is already in the bag, from `goods`. */
 export const CHECK_FRAME = 10;
 
-/** Zeichen in der Reihenfolge der Frames und ihre Breiten in Pixeln. */
+/** Characters in frame order and their widths in pixels. */
 export const LETTERS =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß0123456789.,!?-:'";
 export const LETTER_WIDTHS =
   '8777667666668866666888866866566566256385666644567554868665574656666662226422';
 
-/** Frames aus `monsters`. Der Baumstamm kommt aus `armm1998`. */
+/** Frames from `monsters`. The log comes from `armm1998`. */
 export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readonly [number, number]>> = {
   slime: [0, 1],
   crab: [2, 3],
@@ -58,7 +58,7 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readon
   scorpion: [10, 11],
 };
 
-/** Frames aus `items`. Pfeil und Bogen zeigen nach rechts. */
+/** Frames from `items`. Arrow and bow point to the right. */
 export const ITEM_FRAMES = {
   arrow: 0,
   bow: 1,

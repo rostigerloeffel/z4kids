@@ -21,7 +21,7 @@ function tileOf({ tileSize }: Place, { x, y }: Point): Tile {
   return [Math.floor(x / tileSize), Math.floor(y / tileSize)];
 }
 
-/** Von allen Startkacheln aus erreichbare Kacheln. */
+/** Tiles reachable from all start tiles. */
 function flood(starts: readonly Tile[], isFree: (tile: Tile) => boolean): Set<string> {
   const seen = new Set<string>();
   const open = starts.filter(isFree);
@@ -36,7 +36,7 @@ function flood(starts: readonly Tile[], isFree: (tile: Tile) => boolean): Set<st
   return seen;
 }
 
-/** Sucht, ob sich in einem Raum alle Platten mit Blöcken belegen lassen. */
+/** Searches whether all plates of a room can be covered with blocks. */
 function canCoverPlates(place: Place, plates: readonly Tile[], entry: Tile): boolean {
   const scene = place.scenes.find(({ x, y, width, height }) => {
     const [column, row] = [(plates[0]?.[0] ?? 0) * 16, (plates[0]?.[1] ?? 0) * 16];
@@ -72,7 +72,7 @@ function canCoverPlates(place: Place, plates: readonly Tile[], entry: Tile): boo
   return false;
 }
 
-/** Trifft ein Pfeil aus erreichbarer Entfernung den Hebel? */
+/** Does an arrow hit the lever from a reachable distance? */
 function canShoot(place: Place, lever: Tile, reached: ReadonlySet<string>): boolean {
   const range = Math.floor(BALANCING.combat.arrowRange / place.tileSize) - 1;
   return near([0, 0]).some(([dx, dy]) => {
@@ -86,8 +86,8 @@ function canShoot(place: Place, lever: Tile, reached: ReadonlySet<string>): bool
 }
 
 /**
- * Spielt einen Ort von einer Tür aus in jeder Reihenfolge der Schlüsseltüren durch.
- * Liefert für jedes Ende, was unerreicht blieb.
+ * Plays a place from a door in every order of the key doors.
+ * Returns for every ending what stayed unreached.
  */
 function solve(place: Place, entry: Tile): string[][] {
   const gateTiles = place.gates.map(({ tiles }) => tiles.map((tile) => tileOf(place, tile)));
@@ -95,7 +95,7 @@ function solve(place: Place, entry: Tile): string[][] {
 
   const play = (opened: ReadonlySet<number>): string[][] => {
     const closed = new Set(gateTiles.flatMap((tiles, index) => (opened.has(index) ? [] : tiles.map(key))));
-    // Blöcke stehen beim Betreten an ihrem Platz und versperren höchstens sich selbst.
+    // On entering, blocks stand at their place and block at most themselves.
     const blocks = new Set(place.blocks.map((block) => key(tileOf(place, block))));
     const reached = flood(
       [entry],
@@ -141,24 +141,24 @@ function solve(place: Place, entry: Tile): string[][] {
       return locked.flatMap((index) => play(new Set([...opened, index])));
     }
     const lost = [
-      ...place.gates.flatMap((_, index) => (opened.has(index) ? [] : [`Tor ${String(index)}`])),
-      ...chests.filter(({ tile }) => !touches(tile)).map(({ tile }) => `Truhe ${key(tile)}`),
+      ...place.gates.flatMap((_, index) => (opened.has(index) ? [] : [`Gate ${String(index)}`])),
+      ...chests.filter(({ tile }) => !touches(tile)).map(({ tile }) => `Chest ${key(tile)}`),
       ...place.coins
         .map((coin) => tileOf(place, coin))
         .filter((tile) => !reached.has(key(tile)))
-        .map((tile) => `Münze ${key(tile)}`),
+        .map((tile) => `Coin ${key(tile)}`),
       ...place.goods
         .map(({ position }) => tileOf(place, position))
         .filter((tile) => !reached.has(key(tile)))
-        .map((tile) => `Mitbringsel ${key(tile)}`),
+        .map((tile) => `Goods ${key(tile)}`),
     ];
     return [lost];
   };
   return play(new Set());
 }
 
-describe('Welt', () => {
-  it('hat mindestens 50 Szenen', () => {
+describe('World', () => {
+  it('has at least 50 scenes', () => {
     expect(scenes.length).toBeGreaterThanOrEqual(50);
   });
 });
@@ -167,12 +167,12 @@ describe('Dungeons', () => {
   const dungeons = places
     .filter(({ place }) => place.gates.length > 0)
     .flatMap(({ id, place }) => {
-      // Die erste Tür nach draußen ist der Weg, auf dem man den Ort findet.
+      // The first door to the outside is the way on which the place is found.
       const door = place.doors[0];
       return door ? [{ id, place, door }] : [];
     });
 
-  it.each(dungeons)('$id lässt sich in jeder Reihenfolge ganz lösen', ({ place, door }) => {
+  it.each(dungeons)('$id can be solved completely in every order', ({ place, door }) => {
     const { x, y, width } = door.trigger;
     const [column, row] = tileOf(place, { x: x + width / 2 - 1, y: y - 1 });
     solve(place, [column, row]).forEach((lost) => {
@@ -180,12 +180,12 @@ describe('Dungeons', () => {
     });
   });
 
-  it.each(dungeons)('$id hat so viele Schlüssel wie Schlüsseltüren', ({ place }) => {
+  it.each(dungeons)('$id has as many keys as key doors', ({ place }) => {
     const keys = place.chests.filter(({ content }) => content.kind === 'key').length;
     expect(keys).toBe(place.gates.filter(({ opens }) => opens.by === 'key').length);
   });
 
-  it.each(dungeons)('$id: Räume mit Kampftor haben Monster', ({ id, place }) => {
+  it.each(dungeons)('$id: rooms with a combat gate have monsters', ({ id, place }) => {
     const map = MAPS[id];
     map?.gates
       .filter(({ lock }) => lock === 'monsters')
@@ -209,7 +209,7 @@ describe('Dungeons', () => {
   });
 });
 
-describe('Monster', () => {
+describe('Monsters', () => {
   const HABITATS: Readonly<Record<MonsterKind, readonly string[]>> = {
     slime: ['overworld', 'autumn', 'cave'],
     log: ['overworld', 'autumn', 'snow'],
@@ -233,14 +233,14 @@ describe('Monster', () => {
     ),
   }));
 
-  it('leben nur in ihrem Lebensraum', () => {
+  it('only live in their habitat', () => {
     const lost = populated.flatMap(({ id, sheet, monsters }) =>
       monsters.filter(({ kind }) => !HABITATS[kind].includes(sheet)).map(({ kind }) => `${id}: ${kind}`),
     );
     expect(lost).toEqual([]);
   });
 
-  it('leben in Gruppen', () => {
+  it('live in groups', () => {
     const alone = populated.flatMap(({ id, monsters }) =>
       [...new Set(monsters.map(({ kind }) => kind))]
         .filter((kind) => monsters.filter((monster) => monster.kind === kind).length < 2)
@@ -249,14 +249,14 @@ describe('Monster', () => {
     expect(alone).toEqual([]);
   });
 
-  it('meiden Siedlungen und Häuser', () => {
+  it('avoid settlements and houses', () => {
     const intruders = populated.filter(
       ({ id, sheet, monsters }) => monsters.length > 0 && (SAFE.includes(id) || sheet === 'interior'),
     );
     expect(intruders.map(({ id }) => id)).toEqual([]);
   });
 
-  it('halten Abstand vom Rand der Szene', () => {
+  it('keep their distance from the edge of the scene', () => {
     const close = populated.flatMap(({ id, area, monsters }) =>
       monsters
         .filter(
@@ -271,7 +271,7 @@ describe('Monster', () => {
     expect(close).toEqual([]);
   });
 
-  it.each(places)('$id: stehen auf freiem Boden und nicht an einer Tür', ({ place }) => {
+  it.each(places)('$id: stand on free ground and not at a door', ({ place }) => {
     const wrong = place.monsters.filter(({ position }) => {
       const [column, row] = tileOf(place, position);
       const isNearDoor = place.doors.some(

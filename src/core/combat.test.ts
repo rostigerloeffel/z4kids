@@ -14,7 +14,7 @@ function setup(place: Partial<Place>, change: Partial<SimulationConfig['combat']
     let current = state;
     const events: string[] = [];
     for (let i = 0; i < Math.round(seconds / STEP); i++) {
-      // Ein Tastendruck gilt nur für den ersten Schritt.
+      // A key press only counts for the first step.
       const input = i === 0 ? command : { moveX: command.moveX, moveY: command.moveY };
       const result = step(current, input, config, STEP);
       current = result.state;
@@ -27,48 +27,48 @@ function setup(place: Partial<Place>, change: Partial<SimulationConfig['combat']
 
 const slime = (x: number, y: number) => ({ kind: 'slime', position: { x, y } }) as const;
 
-describe('Kampf', () => {
-  it('besiegt mit dem Schwert, was vor der Figur steht, aber nichts dahinter', () => {
+describe('Combat', () => {
+  it('defeats with the sword what stands in front of the player, but nothing behind', () => {
     const { start, run } = setup({ monsters: [slime(100, 66), slime(100, 30)] });
     const { state, events } = run(start, { ...idle, attack: 'sword' }, 0.2);
     expect(events).toEqual(['sword-swung', 'monster-defeated']);
     expect(state.monsters.map(({ id }) => id)).toEqual([1]);
   });
 
-  it('zählt einen Hieb nur einmal', () => {
+  it('counts a swing only once', () => {
     const { start, run } = setup({ monsters: [{ kind: 'stoneling', position: { x: 100, y: 66 } }] });
     const { state, events } = run(start, { ...idle, attack: 'sword' }, 0.19);
     expect(events).toEqual(['sword-swung', 'monster-hit']);
     expect(state.monsters[0]?.health).toBe(2);
   });
 
-  it('trifft mit dem Pfeil aus der Entfernung', () => {
+  it('hits with the arrow from a distance', () => {
     const { start, run } = setup({ monsters: [{ kind: 'log', position: { x: 100, y: 95 } }] });
     const { events } = run(start, { ...idle, attack: 'bow' }, 0.3);
     expect(events).toEqual(['arrow-shot', 'monster-alerted', 'monster-hit']);
   });
 
-  it('kostet bei Berührung ein halbes Herz und schützt danach kurz', () => {
+  it('costs half a heart on contact and protects for a moment afterwards', () => {
     const { start, run } = setup({ monsters: [slime(100, 56)] });
     const { state, events } = run(start, idle, 0.5);
     expect(events).toEqual(['player-hurt']);
     expect(state.player.health).toBe(5);
   });
 
-  it('weckt schlafende Monster erst in Sichtweite', () => {
+  it('wakes sleeping monsters only within sight', () => {
     const { start, run } = setup({ monsters: [{ kind: 'log', position: { x: 20, y: 50 } }] });
     expect(run(start, idle, 3).state.monsters[0]).toMatchObject({ mood: 'sleep', x: 20 });
     expect(run(start, { moveX: -1, moveY: 0 }, 0.5).state.monsters[0]?.mood).toBe('windup');
   });
 
-  it('kündigt jeden Angriff mit einer Pause an', () => {
+  it('announces every attack with a pause', () => {
     const { start, run } = setup({ monsters: [slime(100, 90)] });
     const { state, events } = run(start, idle, 0.6);
     expect(state.monsters[0]).toMatchObject({ mood: 'windup', chasing: true, y: 90 });
     expect(events).toEqual(['monster-alerted']);
   });
 
-  it('gilt als Kampf, solange ein Monster der Szene die Figur im Blick hat', () => {
+  it('counts as combat while a monster of the scene watches the player', () => {
     const { start, run } = setup({ monsters: [slime(100, 90)] });
     const { state } = run(start, idle, 0.6);
     expect(isInCombat(start)).toBe(false);
@@ -76,7 +76,7 @@ describe('Kampf', () => {
     expect(isInCombat({ ...state, scene: 1 })).toBe(false);
   });
 
-  it('beginnt ohne Herzen am Eingang mit voller Gesundheit und behält Münzen', () => {
+  it('restarts at the entrance with full health when out of hearts and keeps coins', () => {
     const { start, run } = setup({ monsters: [slime(100, 56)] });
     const weak = { ...start, score: 7, player: { ...start.player, health: 1 } };
     const { state, events } = run(weak, idle, 0.05);
@@ -84,7 +84,7 @@ describe('Kampf', () => {
     expect(state).toMatchObject({ score: 7, player: { x: 100, y: 50, health: 6 } });
   });
 
-  it('lässt Herzen fallen, die beim Einsammeln heilen', () => {
+  it('drops hearts that heal when picked up', () => {
     const { start, run } = setup({ monsters: [slime(100, 60)] }, { heartChance: 1 });
     const hurt = { ...start, player: { ...start.player, health: 2 } };
     const { state, events } = run(hurt, { ...idle, attack: 'sword' }, 0.1);
@@ -92,7 +92,7 @@ describe('Kampf', () => {
     expect(state.player.health).toBe(4);
   });
 
-  it('hält Monster in ihrer Szene', () => {
+  it('keeps monsters in their scene', () => {
     const { start, run } = setup({
       scenes: [
         { x: 0, y: 0, width: 200, height: 70 },

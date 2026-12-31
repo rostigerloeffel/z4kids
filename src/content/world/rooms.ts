@@ -2,7 +2,7 @@ import { CAVE_TERRAIN, type TerrainRules } from '../tilesets/armm1998/terrain';
 import { assemble, type Lock, type PlaceMap, type SceneContent } from './assemble';
 import { Terrain, type Tile, type TileArea } from './terrain';
 
-/** Ausgang nach unten: Öffnung in der Mauer unter dem Raum. */
+/** Exit to the south: opening in the wall below the room. */
 export interface Exit {
   readonly column: number;
   readonly row: number;
@@ -14,16 +14,16 @@ export interface Interior {
   readonly exits: readonly Exit[];
 }
 
-/** Inhalt eines Raums. Gelände wie Wege und Wälder gibt es drinnen nicht. */
+/** Content of a room. There is no terrain like paths and forests indoors. */
 export type RoomContent = Omit<SceneContent, 'id' | 'area' | 'paths' | 'woods' | 'meadows' | 'clearings'>;
 
 interface Plan {
   readonly rules: TerrainRules;
   readonly size: Tile;
-  /** Räume und Gänge. Die oberen beiden Reihen werden zur Wand. */
+  /** Rooms and corridors. Their upper two rows become the wall. */
   readonly rooms: readonly TileArea[];
   readonly water?: readonly TileArea[];
-  /** Fels, der in einem Raum stehen bleibt. */
+  /** Rock that remains standing inside a room. */
   readonly rock?: readonly TileArea[];
   readonly exits: readonly Exit[];
   readonly scenes: readonly SceneContent[];
@@ -58,7 +58,7 @@ export function build({ rules, size, rooms, water = [], rock = [], exits, scenes
 
   const sheet = rules === CAVE_TERRAIN ? 'cave' : 'interior';
   const map = assemble(sheet, terrain, rules, '#wv~', scenes);
-  // Unter einem Ausgang bleibt es dunkel, ein Mauerrand sähe verschlossen aus.
+  // Below an exit it stays dark, the edge of a wall would look closed.
   const layers = map.layers.map((layer, index) =>
     index > 0
       ? layer
@@ -78,19 +78,19 @@ export function build({ rules, size, rooms, water = [], rock = [], exits, scenes
   return { map: { ...map, layers }, exits };
 }
 
-/** Ein Raum füllt einen Bildschirm. Innen sind die Spalten 1 bis 14 und die Zeilen 3 bis 12 frei. */
+/** A room fills one screen. Inside, columns 1 to 14 and rows 3 to 12 are free. */
 const ROOM = { columns: 16, rows: 14 } as const;
 
 interface DungeonRoom extends RoomContent {
-  /** Platz im Raster der Räume. */
+  /** Position in the grid of rooms. */
   readonly cell: Tile;
   readonly water?: readonly TileArea[];
-  /** Fels im Raum. Die unteren beiden Reihen darunter werden zur Wand. */
+  /** Rock in the room. The two rows below it become the wall. */
   readonly rock?: readonly TileArea[];
 }
 
 interface Link<Id extends string> {
-  /** In diesem Raum steht das Tor. */
+  /** The gate stands in this room. */
   readonly from: Id;
   readonly to: Id;
   readonly lock?: Lock;
@@ -100,13 +100,13 @@ interface DungeonPlan<Id extends string> {
   readonly rules?: TerrainRules;
   readonly rooms: Readonly<Record<Id, DungeonRoom>>;
   readonly links: readonly Link<Id>[];
-  /** Räume der untersten Reihe, aus denen es nach draußen geht. */
+  /** Rooms of the lowest row that lead outside. */
   readonly exits: readonly Id[];
 }
 
 /**
- * Dungeon aus Räumen im Raster. Verbindungen zwischen Nachbarn sind zwei Kacheln breit:
- * nach oben und unten in den Spalten 7 und 8, zur Seite in den Zeilen 7 und 8.
+ * Dungeon made of rooms in a grid. Connections between neighbours are two tiles wide:
+ * up and down in columns 7 and 8, sideways in rows 7 and 8.
  */
 export function dungeon<Id extends string>(plan: DungeonPlan<Id>): Interior {
   const { rules = CAVE_TERRAIN, rooms, links, exits } = plan;
@@ -127,7 +127,7 @@ export function dungeon<Id extends string>(plan: DungeonPlan<Id>): Interior {
     const [a, b] = [rooms[from], rooms[to]];
     const [dx, dy] = [b.cell[0] - a.cell[0], b.cell[1] - a.cell[1]];
     if (Math.abs(dx) + Math.abs(dy) !== 1) {
-      throw new Error(`"${from}" und "${to}" liegen nicht nebeneinander.`);
+      throw new Error(`"${from}" and "${to}" are not next to each other.`);
     }
     const first = dx + dy > 0 ? a : b;
     const area = place(
@@ -147,7 +147,7 @@ export function dungeon<Id extends string>(plan: DungeonPlan<Id>): Interior {
     column: cell[0] * ROOM.columns,
     row: cell[1] * ROOM.rows,
     columns: ROOM.columns,
-    // Unter der letzten Reihe bleibt Platz für die Mauer.
+    // Below the last row there is space for the wall.
     rows: ROOM.rows + (cell[1] === height - 1 ? 1 : 0),
   });
 

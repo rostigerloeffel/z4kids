@@ -1,7 +1,7 @@
-// Zeichnet Karten als PNG, um sie ohne Spiel zu begutachten.
-//   npm run render -- <ziel.png> [ort oder szene] [--grid] [--solid] [--scale 2]
-// Ohne Ort entsteht die ganze Außenwelt. --grid beschriftet jede fünfte Kachel ab der Ecke des
-// Ausschnitts, --solid färbt Hindernisse rot.
+// Draws maps as PNG to review them without the game.
+//   npm run render -- <target.png> [place or scene] [--grid] [--solid] [--scale 2]
+// Without a place it draws the whole overworld. --grid labels every fifth tile from the corner of
+// the section, --solid tints obstacles red.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -18,14 +18,14 @@ const { values, positionals } = parseArgs({
 });
 const [target, wanted = 'overworld'] = positionals;
 if (!target) {
-  console.error('Aufruf: npm run render -- <ziel.png> [ort oder szene] [--grid] [--solid] [--scale 2]');
+  console.error('Usage: npm run render -- <target.png> [place or scene] [--grid] [--solid] [--scale 2]');
   process.exit(1);
 }
 
 const TILE = 16;
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, ws: false },
-  // Sonst legt jeder Aufruf Pakete im Zwischenspeicher des Dev-Servers ab.
+  // Otherwise every call leaves packages in the cache of the dev server.
   optimizeDeps: { noDiscovery: true },
   appType: 'custom',
   logLevel: 'error',
@@ -43,7 +43,7 @@ const found = Object.entries(MAPS).flatMap(([id, map]) => [
 ])[0];
 if (!found) {
   const names = Object.values(MAPS).flatMap(({ scenes }) => scenes.map(({ id }) => id));
-  console.error(`"${wanted}" gibt es nicht. Szenen: overworld, ${names.join(', ')}`);
+  console.error(`"${wanted}" does not exist. Scenes: overworld, ${names.join(', ')}`);
   process.exit(1);
 }
 const { map, area } = found;
@@ -67,7 +67,7 @@ function blend(x, y, red, green, blue, alpha) {
   });
 }
 
-/** Zeichnet einen Frame mit der linken oberen Ecke auf ein Kartenpixel. */
+/** Draws a frame with its top left corner on a map pixel. */
 function draw(sheet, frame, x, y) {
   const image = sheetImage(sheet);
   const perRow = Math.floor(image.width / sheet.frameWidth);
@@ -194,4 +194,4 @@ for (let y = 0; y < scaled.height; y++) {
 }
 mkdirSync(path.dirname(path.resolve(target)), { recursive: true });
 writeFileSync(target, encodePng(scaled));
-console.log(`${wanted}: ${scaled.width} x ${scaled.height} Pixel -> ${target}`);
+console.log(`${wanted}: ${scaled.width} x ${scaled.height} pixels -> ${target}`);

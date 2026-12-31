@@ -3,12 +3,12 @@ import { SOUNDS, type SoundName } from '../../content/audio';
 import type { GameEvent } from '../../core/state';
 import { soundsFor } from './event-sounds';
 
-/** Mehrere Aufnahmen desselben Klangs, damit er beim Wiederholen nicht ermüdet. */
+/** Several recordings of the same sound so that it does not tire when repeated. */
 const VARIANTS: Readonly<Partial<Record<SoundName, readonly SoundName[]>>> = {
   sword1: ['sword1', 'sword2', 'sword3'],
 };
 
-/** Spielt Klänge zu Ereignissen. Gleiches klingt je Bild höchstens einmal. */
+/** Plays sounds for events. The same sound plays at most once per frame. */
 export class SoundPlayer {
   private readonly sound: Phaser.Sound.BaseSoundManager;
   private readonly waiting = new Set<SoundName>();

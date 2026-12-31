@@ -26,7 +26,7 @@ jobs:
         with:
           path: dist
 
-  # Veröffentlicht nur main, sonst überschriebe jeder Zweig die Seite.
+  # Only main is published, otherwise every branch would overwrite the page.
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build

@@ -1,4 +1,4 @@
-/** Merkt sich, ob der Kampf noch nachklingt. */
+/** Remembers whether combat still lingers. */
 export class BattleMood {
   private readonly lingerSeconds: number;
   private remaining = 0;
@@ -12,7 +12,7 @@ export class BattleMood {
     return this.remaining > 0;
   }
 
-  /** Nach einer Tür oder Ohnmacht ist der Kampf sofort vorbei. */
+  /** After a door or fainting, combat is over at once. */
   reset(): void {
     this.remaining = 0;
   }

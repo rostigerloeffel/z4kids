@@ -1,6 +1,6 @@
 /**
- * Architekturregeln. Erlaubt ist nur, was hier ausdrücklich steht.
- * Erläuterung: .claude/skills/game-architecture/SKILL.md
+ * Architecture rules. Only what is listed here is allowed.
+ * Explanation: .claude/skills/game-architecture/SKILL.md
  */
 const TEST = '[.]test[.]ts$';
 const KNOWN_PLACES = '^src/(core|content|game|platform)/|^src/main[.]ts$';
@@ -10,91 +10,91 @@ module.exports = {
   forbidden: [
     {
       name: 'core-ist-eigenstaendig',
-      comment: 'core darf nur core importieren: kein Phaser, keine npm-Pakete, keine anderen Schichten.',
+      comment: 'core may only import core: no Phaser, no npm packages, no other layers.',
       severity: 'error',
       from: { path: '^src/core/', pathNot: TEST },
       to: { pathNot: '^src/core/' },
     },
     {
       name: 'content-kennt-nur-core',
-      comment: 'content enthält reine Daten und darf außer content nur core importieren.',
+      comment: 'content holds plain data and may only import core besides content.',
       severity: 'error',
       from: { path: '^src/content/', pathNot: TEST },
       to: { pathNot: '^src/(content|core)/' },
     },
     {
       name: 'platform-kennt-nur-core',
-      comment: 'platform kapselt Browser-Dienste und darf außer platform nur core importieren.',
+      comment: 'platform wraps browser services and may only import core besides platform.',
       severity: 'error',
       from: { path: '^src/platform/', pathNot: TEST },
       to: { pathNot: '^src/(platform|core)/' },
     },
     {
       name: 'game-kennt-nur-core-content-phaser',
-      comment: 'game darf außer game nur core, content und Phaser importieren.',
+      comment: 'game may only import core, content and Phaser besides game.',
       severity: 'error',
       from: { path: '^src/game/', pathNot: TEST },
       to: { pathNot: '^src/(game|core|content|platform)/|node_modules/phaser/' },
     },
     {
       name: 'game-nutzt-platform-nur-als-typ',
-      comment: 'Die Instanz eines Plattformdienstes übergibt main.ts. game importiert nur den Typ.',
+      comment: 'main.ts passes in the instance of a platform service. game only imports the type.',
       severity: 'error',
       from: { path: '^src/game/', pathNot: TEST },
       to: { path: '^src/platform/', dependencyTypesNot: ['type-only'] },
     },
     {
       name: 'main-ist-einstieg',
-      comment: 'main.ts verdrahtet alles und wird selbst nirgends importiert.',
+      comment: 'main.ts wires everything up and is not imported anywhere.',
       severity: 'error',
       from: {},
       to: { path: '^src/main[.]ts$' },
     },
     {
       name: 'nur-bekannte-verzeichnisse',
-      comment: 'Code liegt in core, content, game, platform oder main.ts.',
+      comment: 'Code lives in core, content, game, platform or main.ts.',
       severity: 'error',
       from: {},
       to: { path: '^src/', pathNot: KNOWN_PLACES },
     },
     {
       name: 'nur-bekannte-verzeichnisse-quelle',
-      comment: 'Code liegt in core, content, game, platform oder main.ts.',
+      comment: 'Code lives in core, content, game, platform or main.ts.',
       severity: 'error',
       from: { path: '^src/', pathNot: KNOWN_PLACES },
       to: {},
     },
     {
       name: 'keine-zyklen',
-      comment: 'Zyklische Importe machen Module untrennbar.',
+      comment: 'Cyclic imports make modules inseparable.',
       severity: 'error',
       from: {},
       to: { circular: true },
     },
     {
       name: 'keine-verwaisten-dateien',
-      comment: 'Die Datei wird von nichts benutzt und benutzt selbst nichts.',
+      comment: 'Nothing uses this file and it uses nothing itself.',
       severity: 'error',
       from: { orphan: true, pathNot: '[.]d[.]ts$' },
       to: {},
     },
     {
       name: 'nichts-unaufloesbares',
-      comment: 'Der Import lässt sich nicht auflösen.',
+      comment: 'The import cannot be resolved.',
       severity: 'error',
       from: {},
       to: { couldNotResolve: true },
     },
     {
       name: 'keine-tests-im-spielcode',
-      comment: 'Spielcode darf keine Testdateien importieren.',
+      comment: 'Game code must not import test files.',
       severity: 'error',
       from: { pathNot: TEST },
       to: { path: TEST },
     },
     {
       name: 'keine-dev-pakete-im-spielcode',
-      comment: 'Spielcode darf keine devDependencies oder nicht eingetragenen Pakete importieren.',
+      comment: 'Game code must not import devDependencies or unlisted packages.',
       severity: 'error',
       from: { path: '^src/', pathNot: TEST },
       to: { dependencyTypes: ['npm-dev', 'npm-no-pkg', 'npm-unknown'] },
@@ -103,7 +103,7 @@ module.exports = {
   options: {
     doNotFollow: { path: 'node_modules' },
     tsConfig: { fileName: 'tsconfig.json' },
-    // Erfasst auch reine Typ-Importe, sonst bliebe `import type Phaser` im Kern unbemerkt.
+    // Also covers type-only imports, otherwise `import type Phaser` in the core would go unnoticed.
     tsPreCompilationDeps: true,
     enhancedResolveOptions: {
       exportsFields: ['exports'],

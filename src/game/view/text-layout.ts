@@ -5,7 +5,7 @@ import type { GoodsKind } from '../../core/place';
 import type { Talk } from '../../core/state';
 
 export const LINE_HEIGHT = 18;
-/** So breit darf eine Zeile im Dialograhmen sein. */
+/** Maximum width of a line in the dialog panel. */
 export const TEXT_WIDTH = 214;
 export const MAX_LINES = 2;
 
@@ -17,7 +17,7 @@ export interface Glyph {
   readonly sheet: 'letters' | 'goods' | 'objects';
   readonly frame: number;
   readonly width: number;
-  /** Wievieltes der gewünschten Dinge, damit Vorhandenes ein Häkchen bekommt. */
+  /** Position among the wanted items, so that carried ones get a check mark. */
   readonly wish?: number;
 }
 
@@ -26,7 +26,7 @@ export interface PlacedGlyph extends Glyph {
   readonly line: number;
 }
 
-/** Der Text zum Stand des Gesprächs. */
+/** The text for the current part of the talk. */
 export function textOf(id: PersonId, part: Talk['part']): string {
   const { greeting, quest } = personOf(id);
   if (quest && part === 'ask') return quest.ask;
@@ -34,7 +34,7 @@ export function textOf(id: PersonId, part: Talk['part']): string {
   return greeting;
 }
 
-/** Ersetzt Platzhalter durch Bilder und bricht zwischen Wörtern um. */
+/** Replaces placeholders with pictures and wraps between words. */
 export function layoutText(text: string, id: PersonId): PlacedGlyph[] {
   const placed: PlacedGlyph[] = [];
   let [x, line] = [0, 0];
@@ -63,7 +63,7 @@ function glyphsOf(word: string, id: PersonId): Glyph[] {
 
 function letter(char: string): Glyph {
   const frame = LETTERS.indexOf(char);
-  if (frame < 0) throw new Error(`Das Zeichen "${char}" fehlt in der Schrift.`);
+  if (frame < 0) throw new Error(`The font has no character "${char}".`);
   return { sheet: 'letters', frame, width: Number(LETTER_WIDTHS[frame]) };
 }
 
@@ -83,7 +83,7 @@ function pictures(name: string, id: PersonId): Glyph[] {
     ];
   }
   if (isGoods(name)) return [goods(name)];
-  throw new Error(`Den Platzhalter "${name}" gibt es nicht.`);
+  throw new Error(`Unknown placeholder "${name}".`);
 }
 
 function isGoods(name: string): name is GoodsKind {

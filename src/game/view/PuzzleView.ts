@@ -13,13 +13,13 @@ const BLOCK_SLIDE = 0.25;
 const TREASURE_RISE = 18;
 const TREASURE_MS = 900;
 
-/** Hebel, Platten, Tore, Blöcke und Truhen eines Ortes. */
+/** Levers, plates, gates, blocks and chests of a place. */
 export class PuzzleView {
   private readonly scene: Phaser.Scene;
   private readonly place: Place;
   private readonly switches: Phaser.GameObjects.Image[];
   private readonly gates: Phaser.GameObjects.Image[][];
-  /** Je Tor mit mehreren Schaltern ein Licht pro Schalter. */
+  /** One lamp per switch for every gate with several switches. */
   private readonly lamps: { image: Phaser.GameObjects.Image; index: number }[];
   private readonly blocks: Phaser.GameObjects.Image[];
   private readonly chests: Phaser.GameObjects.Image[];
@@ -76,7 +76,7 @@ export class PuzzleView {
     this.blocks.forEach((image, index) => {
       const target = state.blocks[index];
       if (!target) return;
-      // Im Kern springt der Block um eine Kachel, im Bild rutscht er.
+      // In the core the block jumps by one tile, in the picture it slides.
       const slide = (from: number, to: number): number =>
         Math.abs(to - from) < 1 ? to : from + (to - from) * BLOCK_SLIDE;
       image.setPosition(slide(image.x, target.x), slide(image.y, target.y));
@@ -88,7 +88,7 @@ export class PuzzleView {
     });
   }
 
-  /** Der Inhalt steigt sichtbar aus der Truhe auf. */
+  /** The content visibly rises from the chest. */
   showTreasure({ x, y }: Point, { kind }: Treasure): void {
     const image =
       kind === 'key'

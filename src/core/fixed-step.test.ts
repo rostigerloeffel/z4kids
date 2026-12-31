@@ -10,13 +10,13 @@ function countSteps(clock: FixedStepClock, frameSeconds: number): number {
 }
 
 describe('FixedStepClock', () => {
-  it('sammelt kurze Frames, bis ein ganzer Schritt fällig ist', () => {
+  it('collects short frames until a whole step is due', () => {
     const clock = new FixedStepClock();
     expect(countSteps(clock, STEP_SECONDS * 0.6)).toBe(0);
     expect(countSteps(clock, STEP_SECONDS * 0.6)).toBe(1);
   });
 
-  it('begrenzt die Schritte nach einem langen Ruckler', () => {
+  it('limits the steps after a long stutter', () => {
     const steps = countSteps(new FixedStepClock(), 60);
     expect(steps).toBeLessThanOrEqual(MAX_FRAME_SECONDS / STEP_SECONDS);
   });

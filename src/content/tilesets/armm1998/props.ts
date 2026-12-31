@@ -1,25 +1,25 @@
 import type { SheetName } from '../index';
 
-/** Ein Gegenstand aus einer oder mehreren Kacheln. */
+/** An object made of one or more tiles. */
 export interface Prop {
   readonly sheet: SheetName;
-  /** Frames je Zeile. */
+  /** Frames per row. */
   readonly frames: readonly (readonly number[])[];
   /**
-   * Je Zeile ein Zeichen pro Spalte: `#` fest, `o` begehbar trotz Untergrund, `.` wie der Untergrund.
-   * Ohne Angabe liegt der Gegenstand flach am Boden. Hinter Zeilen mit `.` kann man stehen.
+   * One character per column in each row: `#` solid, `o` walkable despite the ground, `.` like the ground.
+   * Without it the object lies flat on the ground. One can stand behind rows with `.`.
    */
   readonly footprint?: readonly string[];
-  /** Liegt unter den Figuren, obwohl ein `footprint` angegeben ist, z. B. eine Brücke. */
+  /** Lies below the characters although it has a `footprint`, e.g. a bridge. */
   readonly flat?: boolean;
-  /** Abstand der Frames zwischen den Bildern einer Animation. */
+  /** Frame distance between the pictures of an animation. */
   readonly animation?: readonly number[];
 }
 
 const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
-/** Zusammenhängender Ausschnitt. Ab Zeile `solidFrom` ist er fest, ohne Angabe liegt er flach. */
+/** Connected section. Solid from row `solidFrom` on, flat without it. */
 function block(
   sheet: BlockSheet,
   first: number,
@@ -39,7 +39,7 @@ function block(
       };
 }
 
-/** Haus ohne eingezeichnete Tür mit geschlossener Holztür. */
+/** House without a drawn door, with a closed wooden door. */
 function closedHouse(): Prop {
   const { frames, ...rest } = block('overworld', 11, 5, 5, 1);
   return {
@@ -50,7 +50,7 @@ function closedHouse(): Prop {
   };
 }
 
-/** Durchgehender Zaun aus mindestens zwei Kacheln. */
+/** Continuous fence of at least two tiles. */
 export function fence(columns: number): Prop {
   return {
     sheet: 'overworld',
@@ -59,7 +59,7 @@ export function fence(columns: number): Prop {
   };
 }
 
-/** Holzsteg von Norden nach Süden, zwei Kacheln breit begehbar, mit Geländer auf jeder Seite. */
+/** Wooden bridge from north to south, two walkable tiles wide, with a railing on each side. */
 export function woodenBridge(rows: number): Prop {
   const line = (first: number): number[] => [first, first + 1, first + 1, first + 2];
   return {
@@ -74,7 +74,7 @@ export const PROPS = {
   house: block('overworld', 6, 5, 5, 1),
   closedHouse: closedHouse(),
   tower: block('overworld', 840, 3, 7, 1),
-  /** Steht vor einer `castleWall`, die ihn schon fest macht. */
+  /** Stands in front of a `castleWall`, which already makes it solid. */
   castleGate: block('overworld', 1244, 4, 3, 3),
   castleSteps: block('overworld', 1364, 4, 1),
   banner: block('overworld', 1085, 1, 2, 2),
@@ -90,7 +90,7 @@ export const PROPS = {
     footprint: ['###', '###', '###', '...'],
     flat: true,
   },
-  /** Von Westen nach Osten. Die Fahrbahn liegt in Zeile 2 und 3. */
+  /** From west to east. The roadway lies in rows 2 and 3. */
   stoneBridge: {
     ...block('overworld', 905, 5, 7),
     footprint: ['.....', '#####', 'ooooo', 'ooooo', '#...#', '#...#', '.....'],
@@ -98,7 +98,7 @@ export const PROPS = {
   },
 
   tree: block('overworld', 645, 2, 2, 1),
-  /** Für dichten Wald: Zwischen den Kronen gibt es kein Durchkommen. */
+  /** For dense forest: there is no way through between the crowns. */
   forestTree: block('overworld', 645, 2, 2, 0),
   magicTree: block('objects', 412, 2, 2, 0),
   pine: block('nature', 0, 2, 2, 0),
@@ -170,7 +170,7 @@ export const PROPS = {
   landscape: block('interior', 12, 2, 1),
 } as const satisfies Record<string, Prop>;
 
-/** Burgmauer mit Zinnen und Wehrgang. */
+/** Castle wall with battlements and walkway. */
 export function castleWall(columns: number): Prop {
   const rows = [23, 63, 103, 143, 183, 223];
   return {

@@ -2,10 +2,10 @@ import { PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, rockGroup } from '../groups';
 
-/** Wald im Westen: am Rand licht und freundlich, nach Süden dichter und geheimnisvoll. */
+/** Forest in the west: light and friendly at the edge, denser and more mysterious towards the south. */
 export const FOREST: readonly SceneContent[] = [
   {
-    // Rundweg um eine Lichtung. Landmarke: großer Baumstumpf, daneben schläft ein Baumstamm.
+    // Circular path around a clearing. Landmark: large tree stump with a sleeping log next to it.
     id: 'north-forest',
     area: { column: 0, row: 28, columns: 32, rows: 32 },
     meadows: [
@@ -37,7 +37,7 @@ export const FOREST: readonly SceneContent[] = [
     coins: [[12, 16], [23, 5], [30, 24], [25, 22]],
   },
   {
-    // Alte Lichtung mit Statue zwischen türkisen Bäumen. Von hier führt ein versteckter Pfad nach Osten.
+    // Old clearing with a statue between turquoise trees. A hidden trail leads east from here.
     id: 'deep-forest',
     area: { column: 0, row: 60, columns: 32, rows: 28 },
     paths: [{ column: 11, row: 11, columns: 8, rows: 7 }],

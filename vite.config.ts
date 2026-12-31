@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Relative Pfade, damit der Build auch in Unterverzeichnissen läuft (z. B. itch.io).
+  // Relative paths so that the build also runs in subdirectories (e.g. itch.io).
   base: './',
   build: {
-    // Bilder bleiben eigene Dateien, statt als data:-URL im Code zu landen.
+    // Images stay separate files instead of ending up in the code as data: URLs.
     assetsInlineLimit: 0,
-    // Phaser allein überschreitet das Standardlimit von 500 kB.
+    // Phaser alone exceeds the default limit of 500 kB.
     chunkSizeWarningLimit: 2000,
   },
 });

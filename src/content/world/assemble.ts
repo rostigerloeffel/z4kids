@@ -13,55 +13,55 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-/** Dorfbewohner, der an seinem Platz steht. */
+/** Villager who stands at a fixed spot. */
 export interface Figure {
   readonly column: number;
   readonly row: number;
-  /** Name, Aussehen und Texte stehen in `people.ts`. */
+  /** Name, looks and texts live in `people.ts`. */
   readonly person: PersonId;
   readonly facing: Direction;
 }
 
-/** Gruppe einer Monsterart. */
+/** Group of one monster kind. */
 export interface Pack {
   readonly kind: MonsterKind;
   readonly tiles: readonly Tile[];
 }
 
-/** `key` braucht einen Schlüssel, `monsters` eine geräumte Szene, eine Liste nennt Schalter. */
+/** `key` needs a key, `monsters` a cleared scene, a list names switches. */
 export type Lock = 'key' | 'monsters' | readonly string[];
 
-/** Mit Bäumen gefüllte Fläche. `density` 1 ist undurchdringlich, 0.3 ein lichter Hain. */
+/** Area filled with trees. `density` 1 is impenetrable, 0.3 a light grove. */
 export interface Wood extends TileArea {
   readonly density: number;
   readonly tree?: Prop;
-  /** Bewaldet die Hochflächen statt des begehbaren Bodens. */
+  /** Plants the plateaus instead of the walkable ground. */
   readonly plateau?: boolean;
 }
 
-/** Inhalt einer Szene. Alle Kacheln zählen ab der linken oberen Ecke der Szene. */
+/** Content of a scene. All tiles count from the top left corner of the scene. */
 export interface SceneContent {
   readonly id: string;
-  /** Lage auf der Karte. */
+  /** Position on the map. */
   readonly area: TileArea;
-  /** Plätze, Höfe, Beete und kurze Wege, die nur diese Szene betreffen. */
+  /** Squares, yards, beds and short paths that only concern this scene. */
   readonly paths?: readonly TileArea[];
-  /** Flecken aus dunklem Gras. Sie halten von selbst Abstand zu Wegen und Wasser. */
+  /** Patches of dark grass. They keep their distance to paths and water on their own. */
   readonly meadows?: readonly {
     readonly center: Tile;
     readonly radiusX: number;
     readonly radiusY: number;
   }[];
   readonly woods?: readonly Wood[];
-  /** Flächen, die beim Pflanzen der Wälder frei bleiben. */
+  /** Areas that stay free when the forests are planted. */
   readonly clearings?: readonly TileArea[];
   readonly props: readonly PlacedProp[];
   readonly figures?: readonly Figure[];
   readonly coins?: readonly Tile[];
   readonly monsters?: readonly Pack[];
-  /** Was Bewohner sich wünschen. */
+  /** What villagers wish for. */
   readonly goods?: readonly { readonly kind: GoodsKind; readonly tiles: readonly Tile[] }[];
-  /** Schalternamen gelten für die ganze Karte. */
+  /** Switch names are valid for the whole map. */
   readonly levers?: Readonly<Record<string, Tile>>;
   readonly plates?: Readonly<Record<string, Tile>>;
   readonly blocks?: readonly Tile[];
@@ -69,18 +69,18 @@ export interface SceneContent {
   readonly gates?: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
 }
 
-/** Fertige Karte: Bilder für die Darstellung, Hindernisse für den Kern. */
+/** Finished map: pictures for the view, obstacles for the core. */
 export interface PlaceMap {
   readonly sheet: SheetName;
   readonly columns: number;
   readonly rows: number;
-  /** Frames je Ebene, Zeile und Spalte, -1 ist leer. */
+  /** Frames per layer, row and column, -1 is empty. */
   readonly layers: readonly (readonly (readonly number[])[])[];
   readonly scenes: readonly { readonly id: string; readonly area: TileArea }[];
   readonly props: readonly PlacedProp[];
   readonly figures: readonly Figure[];
   readonly solid: readonly (readonly boolean[])[];
-  /** Feste Kacheln, über die Pfeile fliegen. */
+  /** Solid tiles that arrows fly over. */
   readonly low: readonly (readonly boolean[])[];
   readonly coins: readonly Tile[];
   readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile }[];
@@ -103,7 +103,7 @@ export function tileCenter(column: number, row: number): Point {
   return { x: (column + 0.5) * TILE_SIZE, y: (row + 0.5) * TILE_SIZE };
 }
 
-/** Setzt Gelände und Szenen zusammen. `solidGround` nennt die Bodenzeichen, die fest sind. */
+/** Combines terrain and scenes. `solidGround` names the ground characters that are solid. */
 export function assemble(
   sheet: PlaceMap['sheet'],
   terrain: Terrain,
@@ -193,7 +193,7 @@ export function assemble(
   };
 }
 
-/** Rechnet alles Bewegliche und Benutzbare auf Kacheln der Karte um. */
+/** Converts everything movable and usable to tiles of the map. */
 function placeThings(
   scenes: readonly SceneContent[],
 ): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests'> {
@@ -227,7 +227,7 @@ function placeThings(
   };
 }
 
-/** Dunkles Gras braucht zwei Kacheln Abstand, sonst treffen zwei Übergänge auf eine Kachel. */
+/** Dark grass needs two tiles of distance, otherwise two transitions meet on one tile. */
 function layMeadows(terrain: Terrain, scenes: readonly SceneContent[]): void {
   const free: Tile[] = [];
   terrain.each((column, row) => {
@@ -249,7 +249,7 @@ function layMeadows(terrain: Terrain, scenes: readonly SceneContent[]): void {
   }
 }
 
-/** Pflanzt Bäume versetzt in Reihen, mit einer Kachel Abstand zu Wegen und Wasser. */
+/** Plants trees in staggered rows, one tile away from paths and water. */
 function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<string>): PlacedProp[] {
   const { area, woods = [], clearings = [] } = scene;
   const trees: PlacedProp[] = [];
@@ -261,7 +261,7 @@ function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<stri
       for (let c = column - 1; c <= column + 2; c++) {
         const inside = r >= row && r < row + 2 && c >= column && c < column + 2;
         if (!'.d'.includes(terrain.at(c, r))) return false;
-        // Auf Hochflächen bleibt die Kante frei, unten nur die Klippe selbst.
+        // On plateaus the edge stays free, below only the cliff itself.
         if ((inside || height > 0) && terrain.height(c, r) !== height) return false;
         if (inside && (terrain.wallRow(c, r) > 0 || taken.has(key(c, r)))) return false;
         if (inside && occupied.has(key(c, r))) return false;
@@ -291,7 +291,7 @@ function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<stri
   return trees;
 }
 
-/** Fester, unregelmäßig wirkender Wert von 0 bis 1 je Kachel. */
+/** Fixed, irregular looking value from 0 to 1 per tile. */
 function scatter(column: number, row: number): number {
   const value = Math.sin(column * 12.9898 + row * 78.233) * 43758.5453;
   return value - Math.floor(value);

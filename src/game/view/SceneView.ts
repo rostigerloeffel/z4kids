@@ -9,7 +9,7 @@ import { play } from './sprites';
 const PROP_FPS = 6;
 const VILLAGER_ORIGIN_Y = 0.625;
 
-/** Gegenstände und Figuren einer Szene. Die Tiefe entspricht der Unterkante. */
+/** Objects and characters of a scene. The depth equals the lower edge. */
 export class SceneView {
   private readonly scene: Phaser.Scene;
   private readonly tileSize: number;
@@ -43,7 +43,7 @@ export class SceneView {
   private addProp({ prop, column, row }: PlacedProp): void {
     const sheet = sheetOf(prop.sheet, this.sheet);
     const { key } = SHEETS[sheet];
-    // Flaches liegt am Boden, alles andere kann die Figur verdecken.
+    // Flat things lie on the ground, everything else can cover the player.
     const isFlat = prop.flat ?? !prop.footprint;
     const depth = isFlat ? 0 : (row + prop.frames.length) * this.tileSize;
 

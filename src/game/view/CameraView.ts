@@ -4,7 +4,7 @@ import type { GameState } from '../../core/state';
 
 const FADE_MS = 300;
 
-/** Folgt der Figur innerhalb der Szene und schwenkt beim Übergang in die nächste. */
+/** Follows the player within the scene and pans to the next one on a transition. */
 export class CameraView {
   private readonly camera: Phaser.Cameras.Scene2D.Camera;
   private readonly places: Readonly<Partial<Record<string, Place>>>;
@@ -20,7 +20,7 @@ export class CameraView {
     this.scrollSeconds = scrollSeconds;
   }
 
-  /** `focus` ist die gezeichnete Position der Figur, damit Bild und Figur nicht zittern. */
+  /** `focus` is the drawn position of the player so that picture and player do not jitter. */
   render({ place, scene, transition }: GameState, focus: Point): void {
     const scenes = this.places[place]?.scenes;
     const target = scenes?.[scene];
@@ -55,7 +55,7 @@ function sceneOf(scenes: readonly Area[], point: Point): Area | undefined {
   return scenes.find((scene) => contains(scene, point));
 }
 
-/** Ist die Szene kleiner als das Bild, steht sie in der Mitte. */
+/** If the scene is smaller than the picture, it is centered. */
 function within(value: number, min: number, max: number): number {
   return max < min ? (min + max) / 2 : Phaser.Math.Clamp(value, min, max);
 }

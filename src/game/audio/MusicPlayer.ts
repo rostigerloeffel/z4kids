@@ -6,21 +6,21 @@ import { BattleMood } from './battle-mood';
 
 type Track = Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | Phaser.Sound.NoAudioSound;
 
-/** So viele entpackte Stücke bleiben im Speicher. Jedes belegt rund 40 MB. */
+/** This many decoded tracks stay in memory. Each takes about 40 MB. */
 const MAX_LOADED = 4;
 
 /**
- * Blendet zwischen den Stücken über. Die Musik des Ortes pausiert im Kampf
- * und geht danach an derselben Stelle weiter.
+ * Fades between tracks. The music of the place pauses during combat
+ * and continues at the same position afterwards.
  */
 export class MusicPlayer {
   private readonly scene: Phaser.Scene;
   private readonly sceneName: (state: GameState) => string;
   private readonly mood = new BattleMood(MUSIC_TIMING.battleLingerSeconds);
-  /** Zuletzt gebrauchte Stücke stehen hinten. */
+  /** Recently used tracks are at the end. */
   private readonly tracks = new Map<MusicName, Track>();
   private readonly loading = new Set<MusicName>();
-  /** Lautstärke von 0 bis 1, noch ohne den Ausgleich je Stück. */
+  /** Volume from 0 to 1, without the gain per track. */
   private readonly levels = new Map<MusicName, number>();
 
   constructor(scene: Phaser.Scene, sceneName: (state: GameState) => string) {
@@ -33,7 +33,7 @@ export class MusicPlayer {
     });
   }
 
-  /** Nach einem Ortswechsel ist der Kampf vorbei. */
+  /** After a change of place combat is over. */
   leavePlace(): void {
     this.mood.reset();
   }
@@ -44,7 +44,7 @@ export class MusicPlayer {
     const isFighting = this.mood.update(isInCombat(state), seconds);
 
     this.request(region);
-    // Schon laden, wenn Monster in der Nähe sind, damit der Wechsel sofort hörbar ist.
+    // Load early when monsters are near so that the change is audible at once.
     if (isFighting || state.monsters.length > 0) this.request(battle);
 
     const wanted = isFighting && this.tracks.has(battle) ? battle : region;
@@ -77,7 +77,7 @@ export class MusicPlayer {
       this.tracks.set(name, known);
       return;
     }
-    // Ein Stück, das sich nicht laden lässt, bleibt hier stehen: Dann ist es still, das Spiel läuft.
+    // A track that fails to load stays here: it is silent, but the game runs.
     if (this.loading.has(name)) return;
     this.loading.add(name);
     const { load, sound } = this.scene;

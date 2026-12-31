@@ -45,11 +45,11 @@ import talkUrl from './sounds/talk.wav';
 
 export interface AudioClip {
   readonly url: string;
-  /** Gleicht unterschiedlich laute Aufnahmen aus. 1 ist unverändert. */
+  /** Evens out recordings of different loudness. 1 is unchanged. */
   readonly volume: number;
 }
 
-/** Musik läuft in Schleife und wird erst geladen, wenn sie gebraucht wird. */
+/** Music loops and is loaded only when needed. */
 export const MUSIC = {
   meadow: { url: meadowUrl, volume: 0.22 },
   coast: { url: coastUrl, volume: 0.26 },
@@ -68,14 +68,14 @@ export const MUSIC = {
 export type MusicName = keyof typeof MUSIC;
 
 export const MUSIC_TIMING = {
-  /** Kampfmusik setzt schnell ein, alles andere wechselt sanft. */
+  /** Battle music starts quickly, everything else changes gently. */
   battleFadeSeconds: 0.3,
   fadeSeconds: 1.2,
-  /** So lange klingt der Kampf nach. Sonst springt die Musik bei jeder kurzen Flucht hin und her. */
+  /** How long combat lingers. Otherwise the music would flip on every short escape. */
   battleLingerSeconds: 3,
 } as const;
 
-/** Klang eines Ortes. Gilt für alle Szenen, die in `SCENE_MUSIC` fehlen. */
+/** Music of a place. Applies to all scenes missing from `SCENE_MUSIC`. */
 const PLACE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
   overworld: 'meadow',
   snow: 'snow',
@@ -103,7 +103,7 @@ const SCENE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
   'cliff-beach': 'coast',
 };
 
-/** Häuser klingen wie ein Dorf. */
+/** Houses sound like a village. */
 export function musicFor(place: string, scene: string): MusicName {
   return SCENE_MUSIC[scene] ?? PLACE_MUSIC[place] ?? 'village';
 }

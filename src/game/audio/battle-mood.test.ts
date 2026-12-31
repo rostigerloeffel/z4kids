@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BattleMood } from './battle-mood';
 
-describe('Kampfstimmung', () => {
-  it('beginnt sofort und klingt nach', () => {
+describe('Battle mood', () => {
+  it('starts at once and lingers', () => {
     const mood = new BattleMood(3);
     expect(mood.update(false, 1)).toBe(false);
     expect(mood.update(true, 0.1)).toBe(true);
@@ -10,7 +10,7 @@ describe('Kampfstimmung', () => {
     expect(mood.update(false, 1)).toBe(false);
   });
 
-  it('hält an, wenn ein Monster die Figur wieder entdeckt', () => {
+  it('continues when a monster spots the player again', () => {
     const mood = new BattleMood(3);
     mood.update(true, 0.1);
     mood.update(false, 2);
@@ -18,7 +18,7 @@ describe('Kampfstimmung', () => {
     expect(mood.update(false, 2)).toBe(true);
   });
 
-  it('endet an einer Tür', () => {
+  it('ends at a door', () => {
     const mood = new BattleMood(3);
     mood.update(true, 0.1);
     mood.reset();

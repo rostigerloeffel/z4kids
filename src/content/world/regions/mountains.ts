@@ -2,10 +2,10 @@ import { castleWall, PROPS } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 
-/** Bergland im Norden: karg an den Wänden, grün am Wasser. Vom See über die Quelle zur Burg. */
+/** Mountains in the north: barren at the walls, green by the water. From the lake past the spring to the castle. */
 export const MOUNTAINS: readonly SceneContent[] = [
   {
-    // Stiller See im Talkessel, daneben der Eingang zur Kristallhöhle.
+    // Quiet lake in the basin, next to it the entrance to the crystal cave.
     id: 'mountain-lake',
     area: { column: 0, row: 0, columns: 32, rows: 28 },
     meadows: [
@@ -36,7 +36,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
     coins: [[4, 13], [18, 24], [28, 18]],
   },
   {
-    // Der Fluss stürzt ins Tal. Landmarke: Wasserfall mit Becken.
+    // The river drops into the valley. Landmark: waterfall with basin.
     id: 'waterfall',
     area: { column: 32, row: 0, columns: 44, rows: 28 },
     meadows: [
@@ -73,7 +73,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
     coins: [[38, 10], [6, 11], [15, 20], [41, 22]],
   },
   {
-    // Burg mit Vorplatz und Garten. Landmarke: zwei Türme mit Tor in der Mitte.
+    // Castle with forecourt and garden. Landmark: two towers with the gate in between.
     id: 'castle',
     area: { column: 76, row: 0, columns: 36, rows: 28 },
     paths: [{ column: 12, row: 13, columns: 10, rows: 4 }],

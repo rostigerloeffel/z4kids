@@ -8,7 +8,7 @@ import type { GameState, SimulationConfig } from '../../core/state';
 import { addItem } from './sprites';
 import { layoutText, LINE_HEIGHT, textOf, type PlacedGlyph } from './text-layout';
 
-/** Liegt über der Anzeige am Rand. */
+/** Lies above the HUD. */
 const DIALOG_DEPTH = 200_000;
 const MARGIN = 6;
 const PADDING = 13;
@@ -17,11 +17,11 @@ const NAME_COLOR = 0xa03c28;
 const TEXT_COLOR = 0x46343a;
 const PANEL_FRAME = 'panel';
 
-/** Rahmen mit Namen und Text. Bleibt stehen, bis das Kind weiterdrückt. */
+/** Panel with name and text. Stays until the child continues. */
 export class DialogView {
   private readonly scene: Phaser.Scene;
   private images: Phaser.GameObjects.Image[] = [];
-  /** Fordert zum Weiterdrücken auf, sobald es geht. */
+  /** Prompts to continue as soon as that is possible. */
   private next?: Phaser.GameObjects.Image;
   private shown?: string;
 
@@ -50,7 +50,7 @@ export class DialogView {
     if (!talk || !isPersonId(id)) return;
     const { name, quest } = personOf(id);
     const left = (SCREEN.width - PANEL.width) / 2;
-    // Der Rahmen verdeckt nie, wer gerade spricht.
+    // The panel never covers the one who is speaking.
     const isLow = villagerY - this.scene.cameras.main.scrollY > SCREEN.height / 2;
     const top = isLow ? MARGIN : SCREEN.height - PANEL.height - MARGIN;
     this.add(left, top, SHEETS.font.key, PANEL_FRAME);

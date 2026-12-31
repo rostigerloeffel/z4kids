@@ -46,7 +46,7 @@ export function createInitialState(config: SimulationConfig): GameState {
   };
 }
 
-/** Rechnet genau einen Zeitschritt. Gleiche Eingaben ergeben immer das gleiche Ergebnis. */
+/** Computes exactly one time step. The same input always gives the same result. */
 export function step(
   state: GameState,
   command: PlayerCommand,
@@ -79,7 +79,7 @@ export function step(
   }
 
   if (command.attack === 'sword' && !action && !knock) {
-    // Wer vor jemandem steht, redet, statt zuzuschlagen.
+    // Whoever stands in front of someone talks instead of striking.
     const facing = turn(state.player.facing, command);
     const turned = { ...rested, player: { ...rested.player, facing } };
     const villager = villagerAhead(turned, config, place);
@@ -160,7 +160,7 @@ function movePlayer(
     return startAttack({ ...state, player: { ...player, facing } }, command.attack, config);
   }
 
-  // Diagonale Bewegung darf nicht schneller sein als gerade.
+  // Diagonal movement must not be faster than straight movement.
   const length = Math.max(1, Math.hypot(command.moveX, command.moveY));
   const distance = (config.playerSpeed * stepSeconds) / length;
   const position = moveInPlace(
@@ -190,7 +190,7 @@ function collectCoins(state: GameState, config: SimulationConfig): StepResult {
   };
 }
 
-/** Beginnt den Übergang, sobald die Figur die Grenze zur Nachbarszene überschritten hat. */
+/** Starts the transition as soon as the player has crossed the border to the neighbouring scene. */
 function enterScene(state: GameState, place: Place, config: SimulationConfig): GameState {
   const scene = sceneAt(place, state.player);
   const from = place.scenes[state.scene];
@@ -206,7 +206,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     ...state,
     scene,
     blocks: resetBlocks(state, place, scene),
-    // Beim Schwenk sind beide Szenen zu sehen, also auch die Monster beider Szenen.
+    // Both scenes are visible while panning, so are the monsters of both.
     monsters: [...state.monsters, ...spawnMonsters(place, scene, state.defeated, config)],
     arrows: [],
     hearts: [],
@@ -253,7 +253,7 @@ function continueTransition(
   };
 }
 
-/** Alles, was an einer Stelle neu beginnt. Gesammeltes und gelöste Rätsel gehören nicht dazu. */
+/** Everything that starts anew at a position. Collected things and solved puzzles are not part of it. */
 function appearAt(
   spot: Spot,
   { health, maxHealth }: Pick<PlayerState, 'health' | 'maxHealth'>,
@@ -289,7 +289,7 @@ function appearAt(
 function findPlace(config: SimulationConfig, id: string): Place {
   const place = config.places[id];
   if (!place) {
-    throw new Error(`Den Ort "${id}" gibt es nicht.`);
+    throw new Error(`The place "${id}" does not exist.`);
   }
   return place;
 }
@@ -299,7 +299,7 @@ function isHeading({ moveX, moveY }: PlayerCommand, direction: Direction): boole
   return moveX * x + moveY * y > 0;
 }
 
-/** Bei diagonaler Bewegung bleibt die Blickrichtung stehen, solange sie noch passt. */
+/** On diagonal movement the facing stays as long as it still fits. */
 function turn(facing: Direction, { moveX, moveY }: PlayerCommand): Direction {
   const horizontal = moveX > 0 ? 'right' : moveX < 0 ? 'left' : undefined;
   const vertical = moveY > 0 ? 'down' : moveY < 0 ? 'up' : undefined;

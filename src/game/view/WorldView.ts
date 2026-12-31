@@ -13,7 +13,7 @@ import { VillagersView } from './VillagersView';
 
 type Maps = Readonly<Partial<Record<string, PlaceMap>>>;
 
-/** Zeichnet den aktuellen Ort. Gegenstände entstehen nur für die Szenen, die zu sehen sind. */
+/** Draws the current place. Objects are only created for the visible scenes. */
 export class WorldView {
   private readonly scene: Phaser.Scene;
   private readonly config: SimulationConfig;
@@ -110,9 +110,9 @@ export class WorldView {
     });
     const tileset = tilemap.addTilesetImage(SHEETS[sheet].key);
     if (!tileset) {
-      throw new Error(`Das Tileset "${sheet}" ist nicht geladen.`);
+      throw new Error(`The tileset "${sheet}" is not loaded.`);
     }
-    // Boden und Klippenrand liegen unter allem, was Tiefe 0 oder mehr hat.
+    // Ground and cliff edge lie below everything with a depth of 0 or more.
     tilemap.createLayer(0, tileset).setDepth(-1);
     return tilemap;
   }

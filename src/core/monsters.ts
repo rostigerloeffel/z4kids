@@ -10,7 +10,7 @@ import type {
   StepResult,
 } from './state';
 
-/** Monster einer Szene an ihren Plätzen, ohne die schon besiegten. */
+/** Monsters of a scene at their places, without the ones already defeated. */
 export function spawnMonsters(
   place: Place,
   scene: number,
@@ -30,7 +30,7 @@ export function spawnMonsters(
         facing: 'down',
         health,
         mood: sleeps ? 'sleep' : 'rest',
-        // Versetzt beginnen, damit eine Gruppe nicht im Gleichschritt läuft.
+        // Start staggered so that a group does not move in lockstep.
         remaining: restSeconds * (1 + (id % 3) / 3),
         heading: { x: 0, y: 0 },
         chasing: false,
@@ -111,14 +111,14 @@ function changeMood(
         ? { ...monster, mood: 'windup', chasing: true, remaining: traits.windupSeconds }
         : monster;
     case 'walk':
-      // Wer schlafen kann und niemanden mehr sieht, schläft wieder ein.
+      // Whoever can sleep and sees nobody any more falls asleep again.
       return traits.sleeps && !seesPlayer && !isTooFar
         ? { ...monster, mood: 'sleep', chasing: false, remaining: 0 }
         : {
             ...monster,
             mood: 'rest',
             remaining: traits.restSeconds,
-            // Wer geradeaus anstürmt, holt vor jedem Angriff neu aus. Die anderen bleiben dran.
+            // Whoever charges straight ahead winds up before every attack. The others keep chasing.
             chasing: monster.chasing && seesPlayer && traits.movement !== 'straight',
           };
     case 'rest':

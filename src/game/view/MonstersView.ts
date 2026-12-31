@@ -11,7 +11,7 @@ import { syncSprites } from './sprites';
 
 const WALK_MS = 150;
 const SLEEP_MS = 500;
-/** Die Position im Kern ist die Mitte der Trefferfläche, also etwas über den Füßen. */
+/** The position in the core is the center of the hit area, i.e. slightly above the feet. */
 const SMALL_ORIGIN_Y = 0.6;
 const LOG_ORIGIN_Y = 0.75;
 const ALERT_OFFSET = 18;
@@ -19,7 +19,7 @@ const HURT_ALPHA = 0.5;
 
 interface MonsterSprite {
   readonly body: Phaser.GameObjects.Sprite;
-  /** Ausrufezeichen, wenn das Monster zum Angriff ausholt. */
+  /** Exclamation mark when the monster winds up for an attack. */
   readonly alert: Phaser.GameObjects.Image;
   destroy(): void;
 }
@@ -84,7 +84,7 @@ export class MonstersView {
       return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
     }
     const frames = MONSTER_FRAMES[kind];
-    // Fledermäuse flattern immer, die anderen bewegen sich nur beim Laufen.
+    // Bats always flutter, the others only move while walking.
     return frames[mood === 'walk' || kind === 'bat' ? beat(WALK_MS, 2) : 0] ?? frames[0];
   }
 }

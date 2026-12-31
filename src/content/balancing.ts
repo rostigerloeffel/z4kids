@@ -1,6 +1,6 @@
 import type { SimulationConfig } from '../core/simulation';
 
-/** Sichtbarer Ausschnitt in Pixeln: 16 x 14 Kacheln. */
+/** Visible section in pixels: 16 x 14 tiles. */
 export const SCREEN = { width: 256, height: 224 } as const;
 
 export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
@@ -29,12 +29,12 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     heartChance: 0.35,
     heartSeconds: 12,
     monsters: {
-      // Hüpft gemächlich, das erste Monster auf den Wiesen am Dorf.
+      // Hops along slowly, the first monster on the meadows near the village.
       slime: {
         size: 12, health: 1, speed: 30, chaseSpeed: 42, sight: 56,
         restSeconds: 0.8, windupSeconds: 0.5, walkSeconds: 0.45, movement: 'any', sleeps: false,
       },
-      // Schläft im Wald. Wer Abstand hält, wird in Ruhe gelassen.
+      // Sleeps in the forest. Whoever keeps a distance is left alone.
       log: {
         size: 14, health: 2, speed: 28, chaseSpeed: 40, sight: 44,
         restSeconds: 0.2, windupSeconds: 0.7, walkSeconds: 0.7, movement: 'any', sleeps: true,
@@ -43,7 +43,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         size: 12, health: 1, speed: 36, chaseSpeed: 62, sight: 64,
         restSeconds: 0.7, windupSeconds: 0.5, walkSeconds: 0.7, movement: 'sideways', sleeps: false,
       },
-      // Stürmt geradeaus, danach ist er kurz langsam.
+      // Charges straight ahead and is slow for a moment afterwards.
       stoneling: {
         size: 14, health: 3, speed: 18, chaseSpeed: 84, sight: 80,
         restSeconds: 1.1, windupSeconds: 0.7, walkSeconds: 0.7, movement: 'straight', sleeps: false,

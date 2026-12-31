@@ -1,16 +1,16 @@
-/** Dauer eines Simulationsschritts in Sekunden. */
+/** Duration of a simulation step in seconds. */
 export const STEP_SECONDS = 1 / 60;
 
-/** Längere Frames werden gekürzt, damit nach einem Ruckler keine Flut von Schritten folgt. */
+/** Longer frames are cut so that no flood of steps follows a stutter. */
 export const MAX_FRAME_SECONDS = 0.25;
 
-/** Übersetzt schwankende Frame-Zeiten in gleich lange Simulationsschritte. */
+/** Turns varying frame times into simulation steps of equal length. */
 export class FixedStepClock {
   private accumulator = 0;
 
   /**
-   * Führt alle fälligen Schritte aus.
-   * @returns Anteil (0 bis 1) des angefangenen Schritts, zum Interpolieren der Darstellung.
+   * Runs all due steps.
+   * @returns fraction (0 to 1) of the started step, for interpolating the view.
    */
   advance(frameSeconds: number, runStep: (stepSeconds: number) => void): number {
     this.accumulator += Math.min(frameSeconds, MAX_FRAME_SECONDS);

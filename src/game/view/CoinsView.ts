@@ -6,7 +6,7 @@ import { play } from './sprites';
 
 const SPIN_FPS = 6;
 
-/** Zeigt die Münzen, die noch liegen. */
+/** Shows the coins still lying around. */
 export class CoinsView {
   private readonly sprites = new Map<Point, Phaser.GameObjects.Sprite>();
 

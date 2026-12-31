@@ -1,4 +1,4 @@
-/** Nächste Zufallszahl von 0 bis 1 und der Startwert für die übernächste. */
+/** Next random number from 0 to 1 and the seed for the one after. */
 export function nextRandom(seed: number): { readonly value: number; readonly seed: number } {
   const next = (seed + 0x6d2b79f5) | 0;
   let mixed = Math.imul(next ^ (next >>> 15), 1 | next);

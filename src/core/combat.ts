@@ -19,7 +19,7 @@ import type {
   Weapon,
 } from './state';
 
-/** Hat ein Monster dieser Szene die Figur im Blick? */
+/** Does a monster of this scene watch the player? */
 export function isInCombat({ monsters, scene }: Pick<GameState, 'monsters' | 'scene'>): boolean {
   return monsters.some((monster) => monster.scene === scene && monster.chasing);
 }
@@ -46,7 +46,7 @@ export function startAttack(state: GameState, weapon: Weapon, config: Simulation
   };
 }
 
-/** Solange der Hieb dauert, trifft er alles vor der Figur. */
+/** While the swing lasts, it hits everything in front of the player. */
 export function swingSword(state: GameState, config: SimulationConfig, place: Place): StepResult {
   const { player } = state;
   if (player.action?.weapon !== 'sword') return { state, events: [] };
@@ -112,7 +112,7 @@ function hitMonsters(
   direction: Point,
   config: SimulationConfig,
 ): StepResult {
-  // Wer gerade getroffen wurde, ist kurz unverwundbar. So zählt ein Hieb nur einmal.
+  // Whoever was just hit is invulnerable for a moment. So a swing only counts once.
   const hit = struck.filter(({ hurt }) => !hurt);
   if (hit.length === 0) return { state, events: [] };
   const { monsterHurtSeconds, heartChance, heartSeconds } = config.combat;
@@ -146,7 +146,7 @@ function hitMonsters(
   return { state: { ...state, monsters, hearts, defeated, seed, nextId }, events };
 }
 
-/** Berührt ein waches Monster die Figur, kostet das ein halbes Herz und stößt sie zurück. */
+/** If an awake monster touches the player, it costs half a heart and pushes the player back. */
 export function hurtPlayer(state: GameState, config: SimulationConfig): StepResult {
   const { player } = state;
   const { playerHitSize, invulnerableSeconds, knockSeconds, monsters } = config.combat;

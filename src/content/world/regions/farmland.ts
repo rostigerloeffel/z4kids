@@ -3,7 +3,7 @@ import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 import type { Tile } from '../terrain';
 
-/** Beet in Reihen, die Pflanzen wechseln je zwei Zeilen. */
+/** Bed in rows, the plants change every two rows. */
 function crops(column: number, row: number, columns: number): readonly Tile[][] {
   return [0, 2, 4].map((offset) =>
     [0, 1].flatMap((line) =>
@@ -21,10 +21,10 @@ function field(column: number, row: number, columns: number): SceneContent['prop
   ];
 }
 
-/** Bauernland im Osten: flache Felder am Fluss, nach Süden steinige Hügel mit Bergwerk. */
+/** Farmland in the east: flat fields by the river, stony hills with a mine towards the south. */
 export const FARMLAND: readonly SceneContent[] = [
   {
-    // Ein Hof mit Scheune, zwei Feldern und Marktstand an der Straße. Landmarke: der Marktstand.
+    // A farm with a barn, two fields and a market stall by the road. Landmark: the market stall.
     id: 'farm',
     area: { column: 76, row: 28, columns: 36, rows: 32 },
     paths: [
@@ -68,7 +68,7 @@ export const FARMLAND: readonly SceneContent[] = [
     coins: [[8, 24], [26, 24], [2, 5], [30, 18]],
   },
   {
-    // Obstgarten am Weg, dahinter steigt der Boden zum Bergwerk an. Landmarke: der Stollen im Hügel.
+    // Orchard by the path, behind it the ground rises to the mine. Landmark: the tunnel in the hill.
     id: 'hills',
     area: { column: 76, row: 60, columns: 36, rows: 28 },
     paths: [{ column: 25, row: 11, columns: 6, rows: 3 }],
@@ -92,7 +92,7 @@ export const FARMLAND: readonly SceneContent[] = [
       ...rockGroup([28, 16], [5, 19]),
       ...at(PROPS.boulder, [22, 17], [10, 20]),
       ...at(PROPS.stones, [25, 18]),
-      // Obstgarten: Hier hat jemand in Reihen gepflanzt.
+      // Orchard: someone planted in rows here.
       ...at(PROPS.tree, [2, 3], [6, 3], [10, 3], [2, 7], [6, 7], [10, 7]),
       ...at(fence(12), [1, 11]),
       ...at(PROPS.cornCrate, [12, 5]),

@@ -3,7 +3,7 @@ import { CASTLE_TERRAIN, CAVE_TERRAIN, HOUSE_TERRAIN } from '../tilesets/armm199
 import { at } from './assemble';
 import { build, type Interior, type RoomContent } from './rooms';
 
-/** Ein Haus füllt genau einen Bildschirm. */
+/** A house fills exactly one screen. */
 function house({ id, ...content }: RoomContent & { readonly id: string }): Interior {
   return build({
     rules: HOUSE_TERRAIN,
@@ -15,7 +15,7 @@ function house({ id, ...content }: RoomContent & { readonly id: string }): Inter
 }
 
 export const INTERIORS = {
-  // Zuhause: Bett, Kamin und gedeckter Tisch.
+  // Home: bed, fireplace and a laid table.
   home: house({
     id: 'home',
     props: [
@@ -32,7 +32,7 @@ export const INTERIORS = {
     ],
     coins: [[13, 10]],
   }),
-  // Laden: Tresen vorn, Regale an der Wand, Vorräte in der Ecke.
+  // Shop: counter in front, shelves on the wall, supplies in the corner.
   shop: house({
     id: 'shop',
     props: [
@@ -48,7 +48,7 @@ export const INTERIORS = {
     figures: [{ person: 'frieda', facing: 'down', column: 9, row: 7 }],
     coins: [[11, 11]],
   }),
-  // Haus der Ältesten: Bücher, Pflanzen und Bilder.
+  // House of the elder: books, plants and pictures.
   elder: house({
     id: 'elder',
     props: [
@@ -64,7 +64,7 @@ export const INTERIORS = {
     figures: [{ person: 'alwin', facing: 'down', column: 8, row: 5 }],
     coins: [[2, 5]],
   }),
-  // Bauernhaus: großer Tisch, Vorräte, zwei Betten.
+  // Farmhouse: large table, supplies, two beds.
   farmhouse: house({
     id: 'farmhouse',
     props: [
@@ -80,7 +80,7 @@ export const INTERIORS = {
     ],
     coins: [[13, 11]],
   }),
-  // Fischerhütte: karg, mit Vorräten für die nächste Fahrt.
+  // Fishing hut: sparse, with supplies for the next trip.
   hut: house({
     id: 'hut',
     props: [
@@ -95,7 +95,7 @@ export const INTERIORS = {
     ],
     coins: [[3, 11]],
   }),
-  // Burgsaal: langer Teppich zwischen Statuen.
+  // Castle hall: long carpet between statues.
   'castle-hall': build({
     rules: CASTLE_TERRAIN,
     size: [20, 22],
@@ -116,8 +116,8 @@ export const INTERIORS = {
     coins: [[4, 14], [15, 14]],
     }],
   }),
-  // Verbindet Bergsee und Wasserfall. Die Schatzkammer öffnet ein Hebel jenseits des Wassers:
-  // Hin kommt nur ein Pfeil. Zwei Wächterstatuen zeigen, von wo man schießt.
+  // Connects mountain lake and waterfall. A lever beyond the water opens the treasure chamber:
+  // only an arrow gets there. Two guardian statues show where to shoot from.
   'crystal-cave': build({
     rules: CAVE_TERRAIN,
     size: [36, 28],
@@ -164,7 +164,7 @@ export const INTERIORS = {
       },
     ],
   }),
-  // Schutzhütte im Frosttal: Kamin und zwei Betten für Reisende.
+  // Shelter in the frost valley: fireplace and two beds for travellers.
   'snow-lodge': house({
     id: 'snow-lodge',
     props: [
@@ -179,7 +179,7 @@ export const INTERIORS = {
     figures: [{ person: 'nils', facing: 'down', column: 4, row: 5 }],
     coins: [[13, 11]],
   }),
-  // Haus der Karawane: Waren an den Wänden, in der Mitte der Teppich.
+  // House of the caravan: goods along the walls, the carpet in the middle.
   'caravan-house': house({
     id: 'caravan-house',
     props: [
@@ -194,7 +194,7 @@ export const INTERIORS = {
     figures: [{ person: 'amira', facing: 'down', column: 7, row: 5 }],
     coins: [[12, 11]],
   }),
-  // Haus der Kräuterfrau: Pflanzen, Bücher, kleiner Tisch.
+  // House of the herbalist: plants, books, small table.
   'herb-house': house({
     id: 'herb-house',
     props: [

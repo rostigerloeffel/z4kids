@@ -10,7 +10,7 @@ const musicIn = (scene: string): MusicName | undefined => {
   return found && musicFor(found.place, found.id);
 };
 
-describe('Musik', () => {
+describe('Music', () => {
   it.each([
     ['village', 'village'],
     ['snow-village', 'village'],
@@ -23,17 +23,17 @@ describe('Musik', () => {
     ['cactus-field', 'desert'],
     ['golden-wood', 'autumn'],
     ['crystal-cave', 'cave'],
-  ])('passt in "%s" zum Ort', (scene, music) => {
+  ])('fits the place in "%s"', (scene, music) => {
     expect(musicIn(scene)).toBe(music);
   });
 
-  it('unterscheidet Höhlen und Tempel, auch im Kampf', () => {
+  it('tells caves and temples apart, also in combat', () => {
     expect(musicFor('mine', '')).toBe('cave');
     expect(musicFor('ice-temple', '')).toBe('temple');
     expect(battleMusicFor('temple')).not.toBe(battleMusicFor('cave'));
   });
 
-  it('lässt nur Häuser auf die Dorfmusik zurückfallen', () => {
+  it('falls back to village music only for houses', () => {
     const quiet = scenes.filter(({ place, id }) => musicFor(place, id) === 'village');
     expect(new Set(quiet.map(({ id }) => id))).toEqual(
       new Set([

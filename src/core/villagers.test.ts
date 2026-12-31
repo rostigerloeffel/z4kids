@@ -29,8 +29,8 @@ function setup(place: Partial<Place>) {
   return { start: createInitialState(config), run };
 }
 
-describe('Bewohner', () => {
-  it('reden, statt vom Schwert getroffen zu werden', () => {
+describe('Villagers', () => {
+  it('talk instead of being hit by the sword', () => {
     const { start, run } = setup({ villagers: [{ id: 'ben', position: { x: 100, y: 63 } }] });
     const { state, events } = run(start, press);
     expect(events).toEqual(['talk-started']);
@@ -38,13 +38,13 @@ describe('Bewohner', () => {
     expect(state.player.action).toBeUndefined();
   });
 
-  it('hören nur, wer vor ihnen steht und sie ansieht', () => {
+  it('only listen to someone who stands in front of them and faces them', () => {
     const { start, run } = setup({ villagers: [{ id: 'ben', position: { x: 100, y: 37 } }] });
     expect(run(start, press).events).toEqual(['sword-swung']);
     expect(run(start, { ...press, moveY: -1 }).events).toEqual(['talk-started']);
   });
 
-  it('lassen die Welt warten, bis weitergedrückt wird, aber nicht zu früh', () => {
+  it('make the world wait until the player continues, but not too early', () => {
     const { start, run } = setup({
       villagers: [{ id: 'ben', position: { x: 100, y: 63 } }],
       monsters: [{ kind: 'slime', position: { x: 60, y: 50 } }],
@@ -58,7 +58,7 @@ describe('Bewohner', () => {
     expect(run(waited, press).state.talk).toBeUndefined();
   });
 
-  it('bitten, solange etwas fehlt, und geben dann genau einmal eine Belohnung', () => {
+  it('keep asking while something is missing and then give a reward exactly once', () => {
     const { start, run } = setup({ villagers: [jonas] });
     const asked = run(start, press, 0.5).state;
     expect(asked.talk?.part).toBe('ask');
@@ -78,7 +78,7 @@ describe('Bewohner', () => {
     expect(run(after, press, 0.5).state.score).toBe(5);
   });
 
-  it('heilen mit einem Herz als Belohnung', () => {
+  it('heal when the reward is a heart', () => {
     const healer: Villager = {
       ...jonas,
       quest: { kind: 'ball', amount: 1, reward: { kind: 'heart' } },
@@ -90,8 +90,8 @@ describe('Bewohner', () => {
   });
 });
 
-describe('Mitbringsel', () => {
-  it('kommen beim Berühren einmal in die Tasche', () => {
+describe('Goods', () => {
+  it('go into the bag once when touched', () => {
     const { start, run } = setup({ goods: [{ kind: 'fish', position: { x: 125, y: 50 } }] });
     const { state, events } = run(start, { moveX: 1, moveY: 0 }, 0.5);
     expect(events).toEqual(['goods-collected']);

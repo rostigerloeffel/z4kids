@@ -17,13 +17,13 @@ import type { Tile } from './terrain';
 
 export const OVERWORLD = 'overworld';
 
-/** Alles, wohin eine Tür oder ein Höhleneingang führt. */
+/** Everything a door or cave entrance leads to. */
 const INDOORS = { ...INTERIORS, ...DUNGEONS };
 
-/** Verbindet eine Türkachel draußen mit dem Ausgang eines Innenraums. */
+/** Connects a door tile outside with the exit of an interior. */
 interface Passage {
   readonly scene: string;
-  /** Türkachel, gezählt ab der Ecke der Szene. Betreten wird sie von unten. */
+  /** Door tile, counted from the corner of the scene. It is entered from below. */
   readonly column: number;
   readonly row: number;
   readonly columns: number;
@@ -42,7 +42,7 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'waterfall', column: 9, row: 8, columns: 1, interior: 'crystal-cave', exit: 1 },
   { scene: 'hills', column: 27, row: 9, columns: 1, interior: 'mine', exit: 0 },
   { scene: 'cliff-beach', column: 28, row: 8, columns: 1, interior: 'beach-cave', exit: 0 },
-  // Übergänge in die anderen Länder
+  // Passages to the other lands
   { scene: 'waterfall', column: 38, row: 9, columns: 1, interior: 'frost-tunnel', exit: 0 },
   { scene: 'snow-village', column: 12, row: 10, columns: 1, interior: 'frost-tunnel', exit: 1 },
   { scene: 'dune-coast', column: 10, row: 8, columns: 1, interior: 'beach-cave', exit: 1 },
@@ -55,7 +55,7 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'lookout', column: 14, row: 16, columns: 1, interior: 'root-cave', exit: 0 },
 ];
 
-/** Jedes Land ist eine eigene Karte mit eigenem Klima. Dazwischen liegt immer ein Berg. */
+/** Every land is its own map with its own climate. There is always a mountain in between. */
 const LANDS: Readonly<Record<string, PlaceMap>> = {
   [OVERWORLD]: assemble(OVERWORLD, createOverworld(), OVERWORLD_TERRAIN, '~', [
     ...MOUNTAINS,
@@ -74,9 +74,9 @@ export const MAPS: Readonly<Partial<Record<string, PlaceMap>>> = {
   ...Object.fromEntries(Object.entries(INDOORS).map(([id, { map }]) => [id, map])),
 };
 
-/** Tiefe des Streifens vor einer Tür, in dem sie auslöst. */
+/** Depth of the strip in front of a door in which it triggers. */
 const TRIGGER_DEPTH = TILE_SIZE / 2;
-/** So weit darf man neben der Tür stehen. */
+/** How far next to the door one may stand. */
 const TRIGGER_MARGIN = 3;
 
 function doorsOf(id: string): Door[] {
@@ -87,7 +87,7 @@ function doorsOf(id: string): Door[] {
         .find(([, area]) => area) ?? [];
     const inside = INDOORS[interior].exits[exit];
     if (!land || !origin || !inside) {
-      throw new Error(`Der Durchgang von "${scene}" nach "${interior}" hat kein Ziel.`);
+      throw new Error(`The passage from "${scene}" to "${interior}" has no target.`);
     }
     const outside = {
       column: origin.column + local.column,
@@ -131,7 +131,7 @@ function createPlace(id: string, map: PlaceMap): Place {
   const center = ([column, row]: Tile): Point => tileCenter(column, row);
   const switchIndex = (name: string): number => {
     const index = map.switches.findIndex((item) => item.id === name);
-    if (index < 0) throw new Error(`Den Schalter "${name}" gibt es in "${id}" nicht.`);
+    if (index < 0) throw new Error(`The switch "${name}" does not exist in "${id}".`);
     return index;
   };
   return {
@@ -169,10 +169,10 @@ export const PLACES: Readonly<Partial<Record<string, Place>>> = Object.fromEntri
   Object.entries(MAPS).flatMap(([id, map]) => (map ? [[id, createPlace(id, map)]] : [])),
 );
 
-/** Das Spiel beginnt vor dem eigenen Haus. */
+/** The game starts in front of the own house. */
 export const START: Spot = { place: OVERWORLD, position: tileCenter(37, 37), facing: 'down' };
 
-/** Freie Stelle nahe der Mitte einer Szene, zum direkten Ansehen beim Entwickeln. */
+/** Free spot near the middle of a scene, for viewing it directly during development. */
 export function spotInScene(id: string): Spot | undefined {
   for (const [place, map] of Object.entries(MAPS)) {
     const area = map?.scenes.find((scene) => scene.id === id)?.area;

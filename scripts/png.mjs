@@ -1,11 +1,11 @@
-// Kleiner PNG-Leser und -Schreiber für 8-Bit-Bilder ohne Interlacing.
+// Small PNG reader and writer for 8-bit images without interlacing.
 import { Buffer } from 'node:buffer';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const CHANNELS = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 
-/** @returns {{ width: number, height: number, data: Uint8Array }} RGBA, 4 Bytes je Pixel */
+/** @returns {{ width: number, height: number, data: Uint8Array }} RGBA, 4 bytes per pixel */
 export function decodePng(file) {
   let header;
   let palette;
@@ -23,7 +23,7 @@ export function decodePng(file) {
     offset += length + 12;
   }
   const { width, height, depth, color, interlace } = header;
-  if (interlace || (depth !== 8 && color !== 3)) throw new Error('Dieses PNG-Format wird nicht unterstützt.');
+  if (interlace || (depth !== 8 && color !== 3)) throw new Error('This PNG format is not supported.');
 
   const raw = inflateSync(Buffer.concat(compressed));
   const size = CHANNELS[color];

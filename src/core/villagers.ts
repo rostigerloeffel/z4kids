@@ -2,7 +2,7 @@ import { DIRECTIONS, touches, type Place, type Quest } from './place';
 import { receive } from './puzzle';
 import type { GameState, PlayerCommand, SimulationConfig, StepResult, Talk } from './state';
 
-/** Nummer des Bewohners, der vor der Figur steht, sonst -1. */
+/** Index of the villager in front of the player, otherwise -1. */
 export function villagerAhead(
   { player }: Pick<GameState, 'player'>,
   { talk }: Pick<SimulationConfig, 'talk'>,
@@ -36,7 +36,7 @@ export function startTalk(
   };
 }
 
-/** Ein Tastendruck geht weiter: Wer alles dabei hat, übergibt es nach der Bitte. */
+/** One key press continues. Whoever carries everything hands it over after the request. */
 export function continueTalk(
   state: GameState,
   talk: Talk,
@@ -70,7 +70,7 @@ function canSolve({ bag }: Pick<GameState, 'bag'>, { kind, amount }: Quest): boo
   return (bag[kind] ?? 0) >= amount;
 }
 
-/** Mitbringsel lassen sich auch aufheben, bevor jemand danach gefragt hat. */
+/** Goods can be picked up before anyone has asked for them. */
 export function collectGoods(state: GameState, config: SimulationConfig, place: Place): StepResult {
   const taken = state.taken[state.place] ?? [];
   const found = place.goods.flatMap(({ kind, position }, index) =>

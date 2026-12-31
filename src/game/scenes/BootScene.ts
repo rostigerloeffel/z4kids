@@ -4,7 +4,7 @@ import { SHEETS } from '../../content/tilesets';
 import { soundKey } from '../audio/SoundPlayer';
 import { SCENE_KEYS } from './scene-keys';
 
-/** Lädt Bilder und Klänge und startet danach das Spiel. */
+/** Loads images and sounds, then starts the game. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super(SCENE_KEYS.boot);

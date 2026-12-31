@@ -4,9 +4,9 @@ import { bushGroup, rockGroup } from '../groups';
 import { Terrain } from '../terrain';
 
 /**
- * Die Herbsthöhen östlich des Bauernlands. Der Stollen des Bergwerks endet bei einem Weiler.
- * Ein Rundweg führt am Laubteich vorbei zum Aussichtsfelsen, unter dem die Wurzelhöhle liegt,
- * und durch den Goldwald zurück. Felskanten schließen das Hochland ab.
+ * The autumn heights east of the farmland. The tunnel of the mine ends at a hamlet.
+ * A circular path leads past the leaf pond to the lookout rock with the root cave below it
+ * and back through the golden forest. Rock edges close off the highland.
  */
 export function createAutumn(): Terrain {
   const terrain = new Terrain(72, 60, '.');
@@ -17,7 +17,7 @@ export function createAutumn(): Terrain {
   terrain.raise({ column: 69, row: 0, columns: 3, rows: 60 });
   terrain.raise({ column: 0, row: 57, columns: 72, rows: 3 });
   terrain.raise({ column: 5, row: 33, columns: 12, rows: 5 });
-  // Aussichtsfelsen mit zweiter Stufe
+  // Lookout rock with a second step
   terrain.raise({ column: 44, row: 7, columns: 14, rows: 8 });
   terrain.raise({ column: 47, row: 7, columns: 7, rows: 3 }, 2);
   terrain.ellipse([53, 43], 5.5, 3.6, '~');
@@ -28,7 +28,7 @@ export function createAutumn(): Terrain {
 
 export const AUTUMN: readonly SceneContent[] = [
   {
-    // Bunter Wald mit zwei Lichtungen. Landmarke: der umgestürzte Riese am Weg.
+    // Colorful forest with two clearings. Landmark: the fallen giant by the path.
     id: 'golden-wood',
     area: { column: 0, row: 0, columns: 36, rows: 30 },
     woods: [{ column: 3, row: 3, columns: 33, rows: 27, density: 0.93 }],
@@ -51,7 +51,7 @@ export const AUTUMN: readonly SceneContent[] = [
     ],
   },
   {
-    // Freie Höhe mit Fels. Landmarke: der Aussichtsfelsen, darunter der Höhleneingang.
+    // Open height with rock. Landmark: the lookout rock with the cave entrance below.
     id: 'lookout',
     area: { column: 36, row: 0, columns: 36, rows: 30 },
     meadows: [
@@ -78,7 +78,7 @@ export const AUTUMN: readonly SceneContent[] = [
     ],
   },
   {
-    // Kleiner Weiler der Kräuterfrau. Landmarke: ihr Haus mit dem Garten.
+    // Small hamlet of the herbalist. Landmark: her house with the garden.
     id: 'autumn-hamlet',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
     paths: [
@@ -104,7 +104,7 @@ export const AUTUMN: readonly SceneContent[] = [
     coins: [[18, 14], [33, 15], [19, 6], [28, 19]],
   },
   {
-    // Teich voller Laub. Landmarke: das Wasser zwischen roten Bäumen.
+    // Pond full of leaves. Landmark: the water between red trees.
     id: 'leaf-pond',
     area: { column: 36, row: 30, columns: 36, rows: 30 },
     woods: [

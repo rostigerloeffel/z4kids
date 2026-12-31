@@ -5,7 +5,7 @@ import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import type { GameState, Weapon } from '../../core/state';
 import { addItem } from './sprites';
 
-/** Liegt über allem, was in der Welt vorkommt. */
+/** Lies above everything in the world. */
 const HUD_DEPTH = 100_000;
 const MARGIN = 10;
 const HEART_SPACING = 14;
@@ -14,8 +14,8 @@ const DIGITS = 3;
 const ICON_SPACING = 15;
 
 /**
- * Herzen links, Münzstand und Schlüssel rechts. Unten stehen die Waffen mit ihren Tasten,
- * bis man sie einmal benutzt hat, und der Lautsprecher, solange der Ton aus ist.
+ * Hearts on the left, coins and keys on the right. The weapons with their keys are at the bottom
+ * until they have been used once, and the speaker while the sound is off.
  */
 export class HudView {
   private readonly scene: Phaser.Scene;

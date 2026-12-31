@@ -1,7 +1,7 @@
 import type { SoundName } from '../../content/audio';
 import type { GameEvent } from '../../core/state';
 
-/** Welche Klänge zu einem Ereignis gehören. */
+/** Which sounds belong to an event. */
 export function soundsFor(event: GameEvent): readonly SoundName[] {
   switch (event.type) {
     case 'sword-swung':
@@ -29,7 +29,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'block-pushed':
       return ['block'];
     case 'gate-opened':
-      // Eine Schlosstür klackt, gelöste Rätsel und geräumte Räume klingen nach Erfolg.
+      // A key door clicks, solved puzzles and cleared rooms sound like success.
       return event.by === 'key' ? ['lock', 'gate'] : ['gate', 'solved'];
     case 'chest-opened':
       return [({ coins: 'coins', key: 'key', heart: 'fullHeart' } as const)[event.content.kind]];

@@ -6,7 +6,7 @@ export default defineConfig(
   globalIgnores(['dist/', '.push-check/', '.claude/skills/']),
   {
     linterOptions: {
-      // Kommentare wie eslint-disable bleiben wirkungslos. Ausnahmen stehen sichtbar in dieser Datei.
+      // Comments like eslint-disable have no effect. Exceptions are listed visibly in this file.
       noInlineConfig: true,
       reportUnusedDisableDirectives: 'error',
     },
@@ -29,37 +29,37 @@ export default defineConfig(
     },
   },
   {
-    // Der Kern muss bei gleichen Eingaben immer dasselbe Ergebnis liefern.
-    // Browser-Globals fängt zusätzlich tsconfig.core.json ab.
+    // The core must always return the same result for the same input.
+    // tsconfig.core.json additionally catches browser globals.
     files: ['src/core/**/*.ts', 'src/content/**/*.ts'],
     ignores: ['**/*.test.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
-        { name: 'Date', message: 'Zeit kommt als stepSeconds in den Kern.' },
+        { name: 'Date', message: 'Time enters the core as stepSeconds.' },
         ...['window', 'document', 'globalThis', 'localStorage', 'sessionStorage', 'navigator',
           'performance', 'fetch', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'crypto',
-        ].map((name) => ({ name, message: 'Browser-Dienste gehören nach src/platform oder src/game.' })),
+        ].map((name) => ({ name, message: 'Browser services belong in src/platform or src/game.' })),
       ],
       'no-restricted-properties': [
         'error',
         {
           object: 'Math',
           property: 'random',
-          message: 'Zufall kommt aus einem Generator mit Startwert, der im Spielzustand liegt.',
+          message: 'Randomness comes from a seeded generator kept in the game state.',
         },
       ],
     },
   },
   {
-    // Speicherzugriffe laufen über platform, damit Spielstände versioniert bleiben.
+    // Storage goes through platform so that saves stay versioned.
     files: ['src/game/**/*.ts', 'src/main.ts'],
     rules: {
       'no-restricted-globals': [
         'error',
         ...['localStorage', 'sessionStorage', 'indexedDB'].map((name) => ({
           name,
-          message: 'Speichern läuft über src/platform.',
+          message: 'Saving goes through src/platform.',
         })),
       ],
       'no-restricted-properties': [
@@ -68,7 +68,7 @@ export default defineConfig(
           ['window', 'globalThis'].map((object) => ({
             object,
             property,
-            message: 'Speichern läuft über src/platform.',
+            message: 'Saving goes through src/platform.',
           })),
         ),
       ],

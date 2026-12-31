@@ -4,13 +4,13 @@ import { rockGroup } from '../groups';
 import { Terrain } from '../terrain';
 
 /**
- * Das Frosttal, ein Hochtal nördlich des Gebirges. Man kommt aus dem Tunnel bei der Schutzhütte an.
- * In der Mitte liegt ein kalter See, im Osten steht Tannenwald, im Norden ragen Gletscher auf.
- * An ihrem Fuß liegt der Eistempel. Ein Rundweg verbindet alles, ringsum schließen Felswände ab.
+ * The frost valley, a high valley north of the mountains. One arrives from the tunnel at the shelter.
+ * A cold lake lies in the middle, fir forest stands in the east, glaciers rise in the north.
+ * The ice temple lies at their foot. A circular path connects everything, rock walls close it off.
  */
 export function createSnow(): Terrain {
   const terrain = new Terrain(108, 60, '.');
-  // Gletscherkante mit Vorsprüngen, darüber eine zweite Stufe
+  // Glacier edge with ledges, above it a second step
   terrain.raise({ column: 0, row: 0, columns: 108, rows: 4 });
   terrain.raise({ column: 0, row: 0, columns: 14, rows: 8 });
   terrain.raise({ column: 24, row: 0, columns: 14, rows: 6 });
@@ -20,17 +20,17 @@ export function createSnow(): Terrain {
   terrain.raise({ column: 4, row: 0, columns: 8, rows: 4 }, 2);
   terrain.raise({ column: 49, row: 0, columns: 11, rows: 4 }, 2);
   terrain.raise({ column: 94, row: 0, columns: 9, rows: 5 }, 2);
-  // Seiten und Süden
+  // Sides and south
   terrain.raise({ column: 0, row: 0, columns: 3, rows: 60 });
   terrain.raise({ column: 105, row: 0, columns: 3, rows: 60 });
   terrain.raise({ column: 0, row: 57, columns: 108, rows: 3 });
-  // Hügel mit dem Tunnel, Felsnadeln in den Zacken
+  // Hill with the tunnel, rock needles in the crags
   terrain.raise({ column: 7, row: 34, columns: 11, rows: 5 });
   terrain.raise({ column: 77, row: 21, columns: 6, rows: 4 });
   terrain.raise({ column: 96, row: 17, columns: 6, rows: 4 });
   terrain.ellipse([54, 44], 9, 5.5, '~');
   terrain.ellipse([10, 21], 4, 2.6, '~');
-  // Rundweg
+  // Circular path
   terrain.band('p', 2, [12, 41], [12, 47], [20, 47], [30, 49], [38, 52], [48, 54], [62, 53], [68, 49], [76, 47], [87, 47], [88, 38], [87, 29], [89, 17], [76, 15], [62, 17], [54, 16], [44, 17], [34, 15], [22, 17], [21, 27], [23, 36], [20, 47]);
   terrain.band('p', 2, [54, 10], [54, 16]);
   return terrain;
@@ -40,7 +40,7 @@ const tree = PROPS.pine;
 
 export const SNOW: readonly SceneContent[] = [
   {
-    // Ende des Gletschers mit einem Schmelzsee. Landmarke: der See unter der Eiswand.
+    // End of the glacier with a melt lake. Landmark: the lake below the ice wall.
     id: 'glacier',
     area: { column: 0, row: 0, columns: 36, rows: 30 },
     woods: [
@@ -62,7 +62,7 @@ export const SNOW: readonly SceneContent[] = [
     ],
   },
   {
-    // Platz vor dem Eistempel. Landmarke: der Eingang zwischen zwei Statuen.
+    // Square in front of the ice temple. Landmark: the entrance between two statues.
     id: 'ice-temple-gate',
     area: { column: 36, row: 0, columns: 36, rows: 30 },
     paths: [{ column: 14, row: 12, columns: 10, rows: 4 }],
@@ -82,7 +82,7 @@ export const SNOW: readonly SceneContent[] = [
     monsters: [{ kind: 'frostling', tiles: [[15, 21], [19, 21], [18, 23]] }],
   },
   {
-    // Enge Zacken im Nordosten, karg und steil. Landmarke: zwei Felsnadeln am Weg.
+    // Narrow crags in the northeast, barren and steep. Landmark: two rock needles by the path.
     id: 'ice-peaks',
     area: { column: 72, row: 0, columns: 36, rows: 30 },
     woods: [
@@ -102,7 +102,7 @@ export const SNOW: readonly SceneContent[] = [
     ],
   },
   {
-    // Rast für Reisende aus dem Tunnel. Landmarke: die Schutzhütte mit Brennholz.
+    // Rest for travellers from the tunnel. Landmark: the shelter with firewood.
     id: 'snow-village',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
     paths: [{ column: 25, row: 12, columns: 6, rows: 3 }],
@@ -125,7 +125,7 @@ export const SNOW: readonly SceneContent[] = [
     coins: [[4, 17], [20, 11], [33, 16], [30, 20]],
   },
   {
-    // Kalter See mit Inselsteinen. Landmarke: das Wasser selbst.
+    // Cold lake with island stones. Landmark: the water itself.
     id: 'frozen-lake',
     area: { column: 36, row: 30, columns: 36, rows: 30 },
     woods: [
@@ -149,7 +149,7 @@ export const SNOW: readonly SceneContent[] = [
     ],
   },
   {
-    // Dichter Tannenwald mit einer Lichtung. Landmarke: der Stumpf mitten darin.
+    // Dense fir forest with a clearing. Landmark: the stump in the middle of it.
     id: 'pine-forest',
     area: { column: 72, row: 30, columns: 36, rows: 30 },
     woods: [{ column: 0, row: 0, columns: 33, rows: 27, density: 0.95, tree }],

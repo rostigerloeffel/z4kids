@@ -11,24 +11,24 @@ const texts = ids.flatMap((id) =>
   })),
 );
 
-describe('Texte der Bewohner', () => {
-  it.each(texts)('$id, $part: passt in den Rahmen', ({ glyphs }) => {
+describe('Villager texts', () => {
+  it.each(texts)('$id, $part: fits into the panel', ({ glyphs }) => {
     expect(Math.max(...glyphs.map(({ line }) => line))).toBeLessThan(MAX_LINES);
     expect(Math.max(...glyphs.map(({ x, width }) => x + width))).toBeLessThanOrEqual(TEXT_WIDTH);
   });
 
-  it.each(ids.filter((id) => personOf(id).quest))('%s: zeigt Wunsch und Belohnung als Bild', (id) => {
+  it.each(ids.filter((id) => personOf(id).quest))('%s: shows wish and reward as pictures', (id) => {
     const { quest } = personOf(id);
     const wishes = layoutText(textOf(id, 'ask'), id).filter(({ wish }) => wish !== undefined);
     expect(wishes).toHaveLength(quest?.amount ?? 0);
     expect(layoutText(textOf(id, 'thanks'), id).some(({ sheet }) => sheet === 'objects')).toBe(true);
   });
 
-  it('meldet Zeichen, die in der Schrift fehlen', () => {
+  it('reports characters missing from the font', () => {
     expect(() => layoutText('5 €', 'ben')).toThrow('€');
   });
 
-  it('kennt jeden Namen nur einmal', () => {
+  it('uses every name only once', () => {
     const names = ids.map((id) => personOf(id).name);
     expect(new Set(names).size).toBe(names.length);
   });

@@ -7,10 +7,10 @@ import { addItem, play, syncSprites } from './sprites';
 
 const HEART_FPS = 6;
 
-/** Der Pfeil ist nach rechts gezeichnet. */
+/** The arrow is drawn pointing right. */
 export const ANGLES: Readonly<Record<Direction, number>> = { right: 0, down: 90, left: 180, up: -90 };
 
-/** Fliegende Pfeile und Herzen, die am Boden liegen. */
+/** Flying arrows and hearts lying on the ground. */
 export class ItemsView {
   private readonly scene: Phaser.Scene;
   private readonly arrows = new Map<number, Phaser.GameObjects.Image>();

@@ -2,30 +2,30 @@ export type Side = 'n' | 'e' | 's' | 'w';
 export type Diagonal = 'ne' | 'se' | 'sw' | 'nw';
 
 /**
- * Übergang von einem Grundboden zu einem anderen. Der Rand liegt auf der Kachel des Grundbodens.
- * Die Namen sagen, auf welcher Seite der andere Boden liegt.
+ * Transition from a base ground to another one. The edge lies on the tile of the base ground.
+ * The names tell on which side the other ground lies.
  */
 export interface TransitionFrames {
   readonly edge: Readonly<Record<Side, number>>;
-  /** Der andere Boden berührt die Kachel nur an einer Ecke. */
+  /** The other ground touches the tile only at a corner. */
   readonly corner: Readonly<Record<Diagonal, number>>;
-  /** Der andere Boden umschließt die Kachel an zwei Seiten. */
+  /** The other ground encloses the tile on two sides. */
   readonly bend: Readonly<Record<Diagonal, number>>;
 }
 
 export interface TerrainRules {
-  /** Gefüllte Kachel je Bodenzeichen. */
+  /** Fill tile per ground character. */
   readonly fill: Readonly<Partial<Record<string, number>>>;
-  /** Je Grundboden die Böden mit eigenem Übergang. Der erste Treffer gewinnt. */
+  /** Grounds with their own transition, per base ground. The first match wins. */
   readonly transitions: readonly {
     readonly base: string;
-    /** Ein oder mehrere Zeichen. Das erste füllt Stellen ohne passenden Übergang. */
+    /** One or more characters. The first one fills spots without a matching transition. */
     readonly other: string;
     readonly frames: TransitionFrames;
   }[];
 }
 
-/** Rand und Ecken aus einem 3x3-Block um den anderen Boden, Biegungen aus einem 2x2-Block. */
+/** Edge and corners from a 3x3 block around the other ground, bends from a 2x2 block. */
 function transition(ring: number, bend: number): TransitionFrames {
   const [middle, bottom] = [ring + 40, ring + 80];
   return {
@@ -35,7 +35,7 @@ function transition(ring: number, bend: number): TransitionFrames {
   };
 }
 
-/** `.` Gras, `~` Wasser, `p` Weg und Acker, `s` Sand, `d` dunkles Gras. Frames aus `overworld`. */
+/** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass. Frames from `overworld`. */
 export const OVERWORLD_TERRAIN: TerrainRules = {
   fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215 },
   transitions: [
@@ -47,14 +47,14 @@ export const OVERWORLD_TERRAIN: TerrainRules = {
   ],
 };
 
-/** Mauerkronen haben in `cave` und `interior` dieselben Frames: Das Dunkel grenzt an den Raum. */
+/** Wall tops have the same frames in `cave` and `interior`: the darkness borders the room. */
 const WALL_TOP: TransitionFrames = {
   edge: { s: 82, e: 43, w: 41, n: 2 },
   corner: { se: 4, sw: 5, ne: 44, nw: 45 },
   bend: { nw: 1, ne: 3, sw: 81, se: 83 },
 };
 
-/** `#` Dunkel, `.` Boden, `~` Wasser, `w` und `v` obere und untere Reihe der Wand. */
+/** `#` darkness, `.` floor, `~` water, `w` and `v` upper and lower row of the wall. */
 export const CAVE_TERRAIN: TerrainRules = {
   fill: { '#': 42, '.': 0, '~': 321, w: 122, v: 202 },
   transitions: [
@@ -73,7 +73,7 @@ export const CASTLE_TERRAIN: TerrainRules = {
   transitions: [{ base: '#', other: '.wv', frames: WALL_TOP }],
 };
 
-/** Klippen aus `overworld`, jeweils linkes Ende, Mitte, rechtes Ende. */
+/** Cliffs from `overworld`, each with left end, middle, right end. */
 export const CLIFF_FRAMES = {
   top: [440, 441, 442],
   side: [404, 0, 406],

@@ -23,7 +23,7 @@ function overlaps(a: Area, b: Area): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
-/** Alle Kacheln, die vom Start aus zu Fuß und durch Türen erreichbar sind, je Ort. */
+/** All tiles reachable from the start on foot and through doors, per place. */
 function explore(): Map<string, Set<string>> {
   const reached = new Map(places.map(({ id }) => [id, new Set<string>()]));
   const open: { id: string; tile: Tile }[] = [];
@@ -60,21 +60,21 @@ function explore(): Map<string, Set<string>> {
 const reached = explore();
 const isReached = (id: string, tile: Tile): boolean => reached.get(id)?.has(name(tile)) ?? false;
 
-describe('Karten', () => {
-  it.each(places)('$id: Szenen decken die Karte ohne Lücke und Überlappung ab', ({ id, place }) => {
+describe('Maps', () => {
+  it.each(places)('$id: scenes cover the map without gaps and overlaps', ({ id, place }) => {
     const { scenes, solid, tileSize } = place;
     const covering = solid.flatMap((line, row) =>
       line.map((isSolid, column) => {
         const point = { x: column * tileSize, y: row * tileSize };
         const count = scenes.filter((scene) => contains(scene, point)).length;
-        // Im Raster eines Dungeons darf ein Platz ohne Raum bleiben, wenn dort nur Fels ist.
+        // In the grid of a dungeon a cell may stay without a room if there is only rock.
         return count === 0 && isSolid && id in DUNGEONS ? 1 : count;
       }),
     );
     expect(new Set(covering)).toEqual(new Set([1]));
   });
 
-  it.each(places)('$id: Der Rand ist geschlossen', ({ id, place }) => {
+  it.each(places)('$id: the edge is closed', ({ id, place }) => {
     const [columns, rows] = [place.solid[0]?.length ?? 0, place.solid.length];
     const open = [...(reached.get(id) ?? [])].filter((tile) => {
       const [column = 0, row = 0] = tile.split(',').map(Number);
@@ -83,12 +83,12 @@ describe('Karten', () => {
     expect(open).toEqual([]);
   });
 
-  it.each(places)('$id: Alle Münzen sind erreichbar', ({ id, place }) => {
+  it.each(places)('$id: all coins are reachable', ({ id, place }) => {
     const lost = place.coins.map((coin) => tileAt(place, coin)).filter((tile) => !isReached(id, tile));
     expect(lost).toEqual([]);
   });
 
-  it.each(places)('$id: Alle Bewohner lassen sich ansprechen', ({ id, place }) => {
+  it.each(places)('$id: all villagers can be talked to', ({ id, place }) => {
     const alone = place.villagers.filter(({ position }) => {
       const [column, row] = tileAt(place, position);
       return !(
@@ -101,7 +101,7 @@ describe('Karten', () => {
     expect(alone.map(({ id: villager }) => villager)).toEqual([]);
   });
 
-  it.each(maps)('$id: Gegenstände bleiben in ihrer Szene', ({ map }) => {
+  it.each(maps)('$id: objects stay in their scene', ({ map }) => {
     const leaving = map.props.filter(
       ({ prop, column, row }) =>
         !map.scenes.some(
@@ -115,7 +115,7 @@ describe('Karten', () => {
     expect(leaving.map(({ column, row }) => name([column, row]))).toEqual([]);
   });
 
-  it.each(maps)('$id: Feste Gegenstände und Figuren überlappen nicht', ({ map }) => {
+  it.each(maps)('$id: solid objects and characters do not overlap', ({ map }) => {
     const taken = new Set<string>();
     const twice: string[] = [];
     const take = (tile: string): void => {
@@ -135,7 +135,7 @@ describe('Karten', () => {
     expect(twice).toEqual([]);
   });
 
-  it.each(maps)('$id: Flache Dekoration liegt auf dem passenden Boden', ({ map }) => {
+  it.each(maps)('$id: flat decoration lies on the matching ground', ({ map }) => {
     const water = map.sheet === 'cave' ? CAVE_TERRAIN.fill['~'] : OVERWORLD_TERRAIN.fill['~'];
     const floating = new Set<Prop>([
       PROPS.lily,
@@ -159,7 +159,7 @@ describe('Karten', () => {
     expect(misplaced.map(({ column, row }) => name([column, row]))).toEqual([]);
   });
 
-  it('Auf Straßen stehen nur Landmarken, um die man herumgeht', () => {
+  it('Only landmarks to walk around stand on roads', () => {
     const roads = createOverworld();
     const blocking = maps
       .filter(({ id }) => id === OVERWORLD)
@@ -176,14 +176,14 @@ describe('Karten', () => {
   });
 });
 
-describe('Szenen', () => {
+describe('Scenes', () => {
   const scenes = maps.flatMap(({ id, map }) => map.scenes.map((scene) => ({ place: id, ...scene })));
 
-  it('haben eindeutige Namen', () => {
+  it('have unique names', () => {
     expect(new Set(scenes.map(({ id }) => id)).size).toBe(scenes.length);
   });
 
-  it.each(scenes)('$id ist erreichbar', ({ place, area }) => {
+  it.each(scenes)('$id is reachable', ({ place, area }) => {
     const inside = [...(reached.get(place) ?? [])].filter((tile) => {
       const [column = 0, row = 0] = tile.split(',').map(Number);
       return contains({ x: area.column, y: area.row, width: area.columns, height: area.rows }, { x: column, y: row });
@@ -191,21 +191,21 @@ describe('Szenen', () => {
     expect(inside.length).toBeGreaterThan(20);
   });
 
-  it.each(scenes)('$id lässt sich zum Ansehen direkt öffnen', ({ id, place }) => {
+  it.each(scenes)('$id can be opened directly for viewing', ({ id, place }) => {
     const spot = spotInScene(id);
     const target = PLACES[place];
     expect(spot && target && isReached(place, tileAt(target, spot.position))).toBe(true);
   });
 });
 
-describe('Türen', () => {
+describe('Doors', () => {
   const config = { ...BALANCING, places: PLACES, start: START };
   const doors = places.flatMap(({ id, place }) =>
     place.doors.map((door) => ({ from: id, to: door.target.place, door })),
   );
 
-  it.each(doors)('$from nach $to: führt hin und auf demselben Weg zurück', ({ from, door }) => {
-    // Vor die Tür stellen und in ihre Richtung laufen, bis sie auslöst.
+  it.each(doors)('$from to $to: leads there and back on the same way', ({ from, door }) => {
+    // Stand in front of the door and walk in its direction until it triggers.
     const pass = (direction: 1 | -1, start: typeof START): ReturnType<typeof createInitialState> => {
       let state = createInitialState({ ...config, start });
       for (let i = 0; i < 60 && state.place === start.place; i++) {
@@ -232,31 +232,31 @@ describe('Türen', () => {
   });
 });
 
-// Dass sich Tore vor einem Mitbringsel öffnen lassen, prüft der Löser in `population.test.ts`.
-describe('Aufgaben der Bewohner', () => {
+// The solver in `population.test.ts` checks that gates in front of goods can be opened.
+describe('Quests of the villagers', () => {
   const villagers = places.flatMap(({ place }) => place.villagers);
   const goods = places.flatMap(({ id, place }) =>
     place.goods.map(({ kind, position }) => ({ id, kind, tile: tileAt(place, position) })),
   );
   const quests = villagers.flatMap(({ id, quest }) => (quest ? [{ id, ...quest }] : []));
 
-  it('gehören zu Bewohnern, die genau einmal in der Welt stehen', () => {
+  it('belong to villagers who stand in the world exactly once', () => {
     expect(villagers.map(({ id }) => id).sort()).toEqual(Object.keys(PEOPLE).sort());
   });
 
-  it.each(quests)('$id: Es liegt genug davon bereit', ({ kind }) => {
+  it.each(quests)('$id: enough of it lies around', ({ kind }) => {
     const wanted = quests.filter((quest) => quest.kind === kind).reduce((sum, { amount }) => sum + amount, 0);
     const found = goods.filter((item) => item.kind === kind && isReached(item.id, item.tile));
     expect(found.length).toBeGreaterThanOrEqual(wanted);
   });
 
-  it.each(quests)('$id: Die Belohnung ist klein, aber nicht leer', ({ reward }) => {
+  it.each(quests)('$id: the reward is small but not empty', ({ reward }) => {
     const amount = reward.kind === 'coins' ? reward.amount : 1;
     expect(amount).toBeGreaterThan(0);
     expect(amount).toBeLessThanOrEqual(20);
   });
 
-  it('kommen ohne Mitbringsel aus, die niemand braucht oder die unerreichbar liegen', () => {
+  it('need no goods that nobody wants or that are unreachable', () => {
     const useless = goods.filter(
       ({ id, kind, tile }) => !isReached(id, tile) || !quests.some((quest) => quest.kind === kind),
     );

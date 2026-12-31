@@ -8,7 +8,7 @@ import { villagerAhead } from '../../core/villagers';
 
 const BUBBLE_OFFSET = 21;
 
-/** Über den Köpfen: ein Ausrufezeichen bei offenen Bitten, die Leertaste, wenn man reden kann. */
+/** Above the heads: an exclamation mark for open requests, the space key when talking is possible. */
 export class VillagersView {
   private readonly place: Place;
   private readonly bubbles: Phaser.GameObjects.Image[];

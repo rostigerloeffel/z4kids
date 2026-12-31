@@ -21,7 +21,7 @@ import { showEffect } from '../view/sprites';
 import { WorldView } from '../view/WorldView';
 import { SCENE_KEYS } from './scene-keys';
 
-/** Verbindet Eingabe, Simulation und Darstellung. Enthält selbst keine Spielregeln. */
+/** Connects input, simulation and view. Contains no game rules itself. */
 export class GameScene extends Phaser.Scene {
   private readonly config: SimulationConfig;
   private readonly maps: Readonly<Partial<Record<string, PlaceMap>>>;
@@ -43,7 +43,7 @@ export class GameScene extends Phaser.Scene {
     this.maps = maps;
   }
 
-  // Phaser verwendet die Instanz bei jedem Neustart wieder, deshalb entsteht der Zustand hier.
+  // Phaser reuses the instance on every restart, so the state is created here.
   create(): void {
     const { places, scrollSeconds, combat } = this.config;
     this.clock = new FixedStepClock();
@@ -73,7 +73,7 @@ export class GameScene extends Phaser.Scene {
         this.config,
         stepSeconds,
       );
-      // Zwischen zwei Orten gibt es keinen Weg, über den sich die Figur bewegen könnte.
+      // Between two places there is no path along which the player could move.
       const isJump = events.some(({ type }) => type === 'door-used' || type === 'player-fainted');
       this.previous = isJump ? state : this.current;
       this.current = state;

@@ -3,17 +3,17 @@ import type { PlayerCommand, Weapon } from '../../core/state';
 
 type MoveKeys = Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
 
-/** Übersetzt Tasten in Befehle: WASD oder Pfeile laufen, Leertaste schlägt, X schießt, M schaltet den Ton. */
+/** Turns keys into commands: WASD or arrows walk, space strikes or talks, X shoots, M toggles the sound. */
 export class KeyboardInput {
   private readonly keySets: readonly MoveKeys[];
-  /** Bleibt gemerkt, bis ein Rechenschritt sie verbraucht. */
+  /** Remembered until a simulation step uses it up. */
   private pendingAttack?: Weapon;
   private pendingMute = false;
 
   constructor(scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
     if (!keyboard) {
-      throw new Error('Tastatureingabe ist in der Spielkonfiguration deaktiviert.');
+      throw new Error('Keyboard input is disabled in the game config.');
     }
     this.keySets = [
       keyboard.addKeys({ up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT' }) as MoveKeys,
@@ -30,14 +30,14 @@ export class KeyboardInput {
     });
   }
 
-  /** Liefert einen Tastendruck genau einmal. */
+  /** Returns a key press exactly once. */
   takeAttack(): Weapon | undefined {
     const attack = this.pendingAttack;
     this.pendingAttack = undefined;
     return attack;
   }
 
-  /** Wahr, wenn der Ton umgeschaltet werden soll. */
+  /** True if the sound should be toggled. */
   takeMute(): boolean {
     const mute = this.pendingMute;
     this.pendingMute = false;

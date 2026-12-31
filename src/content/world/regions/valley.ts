@@ -2,25 +2,25 @@ import { fence, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
 
-/** Flusstal in der Mitte: das Dorf an der Kreuzung der Straßen, darunter offene Auen. */
+/** River valley in the middle: the village at the crossroads, open meadows below. */
 export const VALLEY: readonly SceneContent[] = [
   {
-    // Dorf für rund 20 Leute: fünf Häuser um einen Platz, Laden an der Hauptstraße, Gemüsegarten.
-    // Landmarke: Springbrunnen auf der Straßenkreuzung.
+    // Village for about 20 people: five houses around a square, shop by the main road, vegetable garden.
+    // Landmark: fountain on the crossroads.
     id: 'village',
     area: { column: 32, row: 28, columns: 44, rows: 32 },
     paths: [
       { column: 12, row: 11, columns: 13, rows: 8 },
-      // Nordgasse mit Stichwegen zu den Türen
+      // Northern lane with branches to the doors
       { column: 4, row: 9, columns: 22, rows: 2 },
       { column: 4, row: 8, columns: 3, rows: 1 },
       { column: 11, row: 7, columns: 3, rows: 2 },
       { column: 23, row: 8, columns: 3, rows: 1 },
-      // Südgasse
+      // Southern lane
       { column: 5, row: 25, columns: 24, rows: 2 },
       { column: 5, row: 24, columns: 3, rows: 1 },
       { column: 26, row: 24, columns: 3, rows: 1 },
-      // Gemüsegarten
+      // Vegetable garden
       { column: 11, row: 21, columns: 4, rows: 2 },
     ],
     meadows: [
@@ -41,22 +41,22 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.stoneBridge, [31, 13]),
       ...at(PROPS.house, [3, 3], [22, 3], [4, 19]),
       ...at(PROPS.closedHouse, [10, 2], [25, 19]),
-      // Heldenhaus
+      // House of the hero
       ...flowerRow([7, 8]),
       ...at(PROPS.barrels, [8, 6]),
       ...at(PROPS.bush, [2, 7]),
-      // Nachbarhaus
+      // House of the neighbour
       ...at(PROPS.flowerPot, [10, 7], [14, 7]),
-      // Laden mit Ware vor der Tür
+      // Shop with goods in front of the door
       ...at(PROPS.cornCrate, [27, 6]),
       ...at(PROPS.tomatoCrate, [28, 6]),
       ...at(PROPS.crates, [20, 6]),
       ...at(PROPS.sack, [27, 9]),
-      // Platz
+      // Square
       ...at(PROPS.bench, [13, 12], [21, 12]),
       ...at(PROPS.flowerPot, [12, 18], [24, 18], [24, 11]),
       ...bushGroup([26, 11]),
-      // Südseite mit Garten
+      // South side with garden
       ...at(PROPS.cabbages, [11, 21], [12, 21]),
       ...at(PROPS.tomatoes, [13, 21], [14, 21]),
       ...at(PROPS.corn, [11, 22], [12, 22], [13, 22], [14, 22]),
@@ -66,7 +66,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.barrels, [30, 22]),
       ...at(PROPS.tree, [21, 21], [8, 12], [28, 29], [21, 0], [15, 0]),
       ...flowerPatch([5, 12], [28, 1], [30, 28]),
-      // Ufer und Ostseite
+      // River bank and east side
       ...at(PROPS.waterStone, [33, 8]),
       ...at(PROPS.lily, [33, 24], [34, 26]),
       ...rockGroup([36, 10]),
@@ -82,8 +82,8 @@ export const VALLEY: readonly SceneContent[] = [
     coins: [[1, 12], [30, 5], [41, 8], [9, 27], [26, 27]],
   },
   {
-    // Der Fluss macht einen Bogen und hat im Osten einen Altarm zurückgelassen. Hier wird gerastet
-    // und geangelt, gebaut wird wegen des Hochwassers nicht. Landmarke: Holzbrücke zwischen den Wiesen.
+    // The river bends and has left an oxbow in the east. People rest and fish here,
+    // nobody builds because of the floods. Landmark: wooden bridge between the meadows.
     id: 'river-meadows',
     area: { column: 32, row: 60, columns: 44, rows: 28 },
     meadows: [
@@ -97,40 +97,40 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 28, row: 24, columns: 16, rows: 4, density: 0.7 },
       { column: 37, row: 0, columns: 7, rows: 13, density: 0.55 },
     ],
-    // Lücke im Uferwald, sonst stehen die Bäume in einer geraden Reihe
+    // Gap in the riverside forest, otherwise the trees stand in a straight row
     clearings: [{ column: 35, row: 26, columns: 2, rows: 2 }],
     props: [
       ...at(woodenBridge(5), [25, 6]),
-      // Hain in der Weggabel
+      // Grove in the fork of the path
       ...at(PROPS.tree, [12, 5], [14, 6], [17, 4]),
       ...flowerPatch([19, 5]),
-      // Rastplatz am Brückenkopf
+      // Resting place at the bridgehead
       ...at(PROPS.bench, [31, 11]),
       ...at(PROPS.tree, [34, 10]),
       ...bushGroup([36, 11], [28, 2]),
       ...flowerPatch([36, 3]),
       ...at(PROPS.waterRocks, [32, 7]),
       ...at(PROPS.waterPebbles, [31, 8]),
-      // Blumenwiese am Westufer, davor Seerosen im ruhigen Innenbogen
+      // Flower meadow on the west bank, water lilies in the calm inner bend
       ...flowerField([14, 9]),
       ...at(PROPS.tree, [16, 13]),
       ...at(PROPS.lilies, [20, 13]),
       ...at(PROPS.lily, [19, 14]),
       ...at(PROPS.lilySmall, [20, 15]),
       ...at(PROPS.waterStone, [23, 8]),
-      // Gefällter Baum zum Rasten
+      // Felled tree to rest on
       ...at(PROPS.stump, [14, 17]),
       ...at(PROPS.trunk, [15, 19]),
       ...at(PROPS.flowersSmall, [16, 18]),
-      // Blühende Ecke im Südwesten
+      // Blooming corner in the southwest
       ...flowerField([15, 22]),
       ...bushGroup([14, 25]),
-      // Steiniges Ostufer am Prallhang
+      // Stony east bank on the outer bend
       ...rockGroup([25, 20]),
       ...at(PROPS.waterStone, [23, 20]),
       ...at(PROPS.waterPebbles, [24, 21]),
       ...flowerPatch([24, 15]),
-      // Altarm mit Angelsteg
+      // Oxbow with fishing pier
       ...at(woodenBridge(3), [34, 21]),
       ...at(PROPS.sack, [37, 20]),
       ...bushGroup([26, 18]),

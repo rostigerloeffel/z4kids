@@ -1,20 +1,20 @@
 import type { Quest } from '../core/place';
 
 /**
- * Bewohner mit Namen, Eigenart und kleinen Texten. Ein Text füllt höchstens zwei Zeilen.
- * Platzhalter werden zu Bildern: `{fish}` ein Fisch, `{goal}` das Gewünschte so oft wie verlangt,
- * `{reward}` die Belohnung.
+ * Villagers with a name, a quirk and short texts. A text fills two lines at most.
+ * Placeholders become pictures: `{fish}` is a fish, `{goal}` the wanted item as often as requested,
+ * `{reward}` the reward.
  */
 export interface Person {
   readonly name: string;
-  /** Zeile in `villagers`: 0 blond, 1 schwarz, 2 rot, 3 grau. */
+  /** Row in `villagers`: 0 blond, 1 black, 2 red, 3 grey. */
   readonly look: 0 | 1 | 2 | 3;
-  /** Gruß, bei einer Aufgabe erst danach. */
+  /** Greeting. Villagers with a quest use it once the quest is solved. */
   readonly greeting: string;
   readonly quest?: Quest & {
-    /** Enthält `{goal}`. */
+    /** Contains `{goal}`. */
     readonly ask: string;
-    /** Enthält `{reward}`. */
+    /** Contains `{reward}`. */
     readonly thanks: string;
   };
 }
@@ -22,7 +22,7 @@ export interface Person {
 const coins = (amount: number): Quest['reward'] => ({ kind: 'coins', amount });
 
 export const PEOPLE = {
-  // Dorf am Fluss
+  // Village by the river
   jonas: {
     name: 'Jonas',
     look: 0,
@@ -79,7 +79,7 @@ export const PEOPLE = {
     greeting: 'Leise! Gleich beißt ein {fish} an. Ganz bestimmt.',
   },
 
-  // Hof, Hügel und Berge
+  // Farm, hills and mountains
   karl: {
     name: 'Bauer Karl',
     look: 2,
@@ -131,7 +131,7 @@ export const PEOPLE = {
     },
   },
 
-  // Küste
+  // Coast
   ole: {
     name: 'Fischer Ole',
     look: 3,
@@ -143,7 +143,7 @@ export const PEOPLE = {
     },
   },
 
-  // Frosttal
+  // Frost valley
   ida: {
     name: 'Ida',
     look: 0,
@@ -160,7 +160,7 @@ export const PEOPLE = {
     },
   },
 
-  // Wüste
+  // Desert
   samira: {
     name: 'Samira',
     look: 2,
@@ -182,7 +182,7 @@ export const PEOPLE = {
     },
   },
 
-  // Herbsthöhen
+  // Autumn heights
   knut: {
     name: 'Opa Knut',
     look: 3,

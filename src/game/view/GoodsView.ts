@@ -8,7 +8,7 @@ const BOB_MS = 700;
 const RISE = 22;
 const RISE_MS = 900;
 
-/** Mitbringsel, die noch liegen. Sie wippen, damit man sie von Dekoration unterscheidet. */
+/** Goods still lying around. They bob to stand out from decoration. */
 export class GoodsView {
   private readonly scene: Phaser.Scene;
   private readonly images: Phaser.GameObjects.Image[];
@@ -37,7 +37,7 @@ export class GoodsView {
     });
   }
 
-  /** Das Gefundene steigt auf wie der Inhalt einer Truhe. */
+  /** The find rises like the content of a chest. */
   showFound(at: Point, kind: GoodsKind): void {
     const image = this.add(at, kind).setDepth(at.y + 100);
     this.scene.tweens.add({

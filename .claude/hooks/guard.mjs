@@ -1,10 +1,10 @@
-// Claude-Code-Hook: Änderungen an src/ erst nach dem Laden der passenden Skills,
-// kein Push am pre-push-Hook vorbei.
+// Claude Code hook: changes to src/ only after loading the matching skills,
+// no push that bypasses the pre-push hook.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-// Je Pfad unter src/ die Skills, die vor einer Änderung geladen sein müssen.
+// Skills that must be loaded before a change, per path under src/.
 const REQUIRED = [
   { skill: 'game-architecture', path: /^/ },
   { skill: 'game-design', path: /^(content|game)\//i },
@@ -44,18 +44,18 @@ if (event === 'PostToolUse') {
       ({ skill, path: pattern }) => pattern.test(file.slice(src.length)) && !existsSync(marker(skill)),
     ).map(({ skill }) => skill);
     if (missing.length > 0) {
-      deny(`Vor dieser Änderung zuerst laden: Skill ${missing.join(' und ')}. Danach wiederholen.`);
+      deny(`Load first: skill ${missing.join(' and ')}. Then repeat the change.`);
     }
   }
 } else if (tool === 'Bash' || tool === 'PowerShell') {
   const command = String(args.command ?? '');
   const bypasses = [
-    /\bgit\b[^\n;&|]*\bpush\b[^\n;&|]*--no-verify/, // Hook überspringen
-    /\bHUSKY\W{1,5}0\b/, // Husky abschalten
-    /\bcore\.hooksPath(=|[ \t]+[^\s;&|)])/i, // Hook-Verzeichnis umbiegen, Auslesen bleibt erlaubt
+    /\bgit\b[^\n;&|]*\bpush\b[^\n;&|]*--no-verify/, // skips the hook
+    /\bHUSKY\W{1,5}0\b/, // disables husky
+    /\bcore\.hooksPath(=|[ \t]+[^\s;&|)])/i, // redirects the hook directory, reading it stays allowed
     /--unset(-all)?[ \t]+core\.hooksPath/i,
   ];
   if (bypasses.some((pattern) => pattern.test(command))) {
-    deny('Der pre-push-Hook darf nicht umgangen werden. Behebe die Verstöße aus npm run check.');
+    deny('The pre-push hook must not be bypassed. Fix the violations reported by npm run check.');
   }
 }

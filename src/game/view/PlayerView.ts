@@ -7,12 +7,12 @@ import { ANGLES } from './ItemsView';
 import { addItem } from './sprites';
 
 const WALK_FPS = 8;
-/** Die Position im Kern liegt an den Füßen, nicht in der Bildmitte. */
+/** The position in the core is at the feet, not in the center of the picture. */
 const FEET_ORIGIN_Y = 0.625;
 const BOW_DISTANCE = 9;
 const HURT_ALPHA = 0.55;
 
-/** Zeichnet den Helden. Liest den Zustand aus dem Kern und verändert ihn nie. */
+/** Draws the hero. Reads the state from the core and never changes it. */
 export class PlayerView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly bow: Phaser.GameObjects.Image;

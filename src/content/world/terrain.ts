@@ -5,7 +5,7 @@ import {
   type TerrainRules,
 } from '../tilesets/armm1998/terrain';
 
-/** Rechteck in Kacheln. */
+/** Rectangle in tiles. */
 export interface TileArea {
   readonly column: number;
   readonly row: number;
@@ -16,10 +16,10 @@ export interface TileArea {
 export type Tile = readonly [column: number, row: number];
 type Contact = 'none' | 'broken' | Side | Diagonal | `corner-${Diagonal}`;
 
-/** Höhe der Klippenwand in Kacheln. */
+/** Height of the cliff wall in tiles. */
 const WALL_ROWS = CLIFF_FRAMES.wall.length;
 
-/** Boden und Höhe einer Karte. Wird nur beim Zusammenbauen beschrieben. */
+/** Ground and height of a map. Only written while assembling. */
 export class Terrain {
   readonly columns: number;
   readonly rows: number;
@@ -33,7 +33,7 @@ export class Terrain {
     this.heights = Array.from({ length: rows }, () => Array.from({ length: columns }, () => 0));
   }
 
-  /** Außerhalb der Karte setzt sich die Randkachel fort. */
+  /** Outside the map the edge tile continues. */
   at(column: number, row: number): string {
     return clampedGet(this.ground, column, row, '');
   }
@@ -65,7 +65,7 @@ export class Terrain {
     });
   }
 
-  /** Band entlang der Punkte, auch schräg. Punkte nennen die Kachel links oben. */
+  /** Band along the points, also diagonal. Points name the top left tile. */
   band(symbol: string, width: number, ...points: readonly Tile[]): void {
     points.slice(1).forEach((to, index) => {
       const from = points[index] ?? to;
@@ -95,7 +95,7 @@ export class Terrain {
     });
   }
 
-  /** 0 für keine Wand, sonst 1 für die obere und 2 für die untere Reihe. */
+  /** 0 for no wall, otherwise 1 for the upper and 2 for the lower row. */
   wallRow(column: number, row: number): number {
     for (let up = 1; up <= WALL_ROWS; up++) {
       if (this.height(column, row - up) > this.height(column, row)) {
@@ -105,7 +105,7 @@ export class Terrain {
     return 0;
   }
 
-  /** Hochflächen und ihre Wände. */
+  /** Plateaus and their walls. */
   isCliff(column: number, row: number): boolean {
     return this.height(column, row) > 0 || this.wallRow(column, row) > 0;
   }
@@ -114,7 +114,7 @@ export class Terrain {
     const has = (columnOffset: number, rowOffset: number): boolean =>
       other.includes(this.at(column + columnOffset, row + rowOffset));
     const [n, e, s, w] = [has(0, -1), has(1, 0), has(0, 1), has(-1, 0)];
-    // Ecken zählen nur, wenn keine Seite daneben sie schon abdeckt.
+    // Corners only count if no side next to them already covers them.
     const corners: Diagonal[] = [];
     if (!n && !e && has(1, -1)) corners.push('ne');
     if (!s && !e && has(1, 1)) corners.push('se');
@@ -130,7 +130,7 @@ export class Terrain {
     return e ? 'e' : 'w';
   }
 
-  /** Füllt Stellen auf, für die es keine Übergangskachel gibt, bis alles passt. */
+  /** Fills spots that have no transition tile until everything fits. */
   smooth(rules: TerrainRules): void {
     let changed = true;
     while (changed) {
@@ -146,7 +146,7 @@ export class Terrain {
     }
   }
 
-  /** Eine Ebene Boden, darüber eine mit Klippenrand und Schatten. */
+  /** One layer of ground, above it one with cliff edge and shadow. */
   layers(rules: TerrainRules): number[][][] {
     const ground = this.ground.map((line, row) =>
       line.map((_, column) => this.cliffFrame(column, row) ?? this.groundFrame(column, row, rules)),

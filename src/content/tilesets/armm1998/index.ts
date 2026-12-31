@@ -15,31 +15,31 @@ export interface Sheet {
   readonly frameHeight: number;
 }
 
-/** Framenummern zählen ab 0, zeilenweise von links oben. */
+/** Frame numbers count from 0, row by row from the top left. */
 export const SHEETS = {
-  /** Gras, Wege, Wasser, Klippen, Häuser, Burg. 40 Spalten. */
+  /** Grass, paths, water, cliffs, houses, castle. 40 columns. */
   overworld: { key: 'overworld', url: overworldUrl, frameWidth: 16, frameHeight: 16 },
-  /** Höhlenboden, Wände, Abgründe, Wasser. 40 Spalten. */
+  /** Cave floor, walls, chasms, water. 40 columns. */
   cave: { key: 'cave', url: caveUrl, frameWidth: 16, frameHeight: 16 },
-  /** Böden, Wände, Möbel für Innenräume. 40 Spalten. */
+  /** Floors, walls, furniture for interiors. 40 columns. */
   interior: { key: 'interior', url: interiorUrl, frameWidth: 16, frameHeight: 16 },
-  /** Herzen, Truhen, Münzen, Töpfe, Effekte, Sprechblasen. 33 Spalten. */
+  /** Hearts, chests, coins, pots, effects, speech bubbles. 33 columns. */
   objects: { key: 'objects', url: objectsUrl, frameWidth: 16, frameHeight: 16 },
-  /** Held: gehen, aufheben, tragen. 17 Spalten. */
+  /** Hero: walk, lift, carry. 17 columns. */
   hero: { key: 'hero', url: characterUrl, frameWidth: 16, frameHeight: 32 },
-  /** Dieselbe Datei im 32er-Raster für den Schwerthieb. 8 Spalten. */
+  /** The same file on a 32 pixel grid for the sword swing. 8 columns. */
   heroSword: { key: 'hero-sword', url: characterUrl, frameWidth: 32, frameHeight: 32 },
-  /** Rohling für weitere Figuren: gehen. 4 Spalten. */
+  /** Blank for further characters: walk. 4 columns. */
   npc: { key: 'npc', url: npcUrl, frameWidth: 16, frameHeight: 32 },
-  /** Dorfbewohner, stehend. Je Zeile eine Person, Spalten nach `VILLAGER_COLUMNS`. */
+  /** Villagers, standing. One person per row, columns follow `VILLAGER_COLUMNS`. */
   villagers: { key: 'villagers', url: villagersUrl, frameWidth: 16, frameHeight: 32 },
-  /** Gegner Baumstamm: gehen, schlafen, aufwachen. 6 Spalten. */
+  /** Log enemy: walk, sleep, wake up. 6 columns. */
   log: { key: 'log', url: logUrl, frameWidth: 32, frameHeight: 32 },
-  /** Schrift ohne Umlaute (ein Buchstabe ist 8 x 16, also zwei Frames) und Dialograhmen. 30 Spalten. */
+  /** Font without umlauts (a letter is 8 x 16, so two frames) and dialog panel. 30 columns. */
   font: { key: 'font', url: fontUrl, frameWidth: 8, frameHeight: 8 },
 } as const satisfies Record<string, Sheet>;
 
-/** Dialograhmen in `font`, in Pixeln. */
+/** Dialog panel in `font`, in pixels. */
 export const PANEL = { x: 0, y: 48, width: 240, height: 72 } as const;
 
 export const HERO_WALK_FRAMES = {
@@ -49,7 +49,7 @@ export const HERO_WALK_FRAMES = {
   left: [51, 52, 53, 54],
 } as const;
 
-/** Frames aus `heroSword`. */
+/** Frames from `heroSword`. */
 export const HERO_SWORD_FRAMES = {
   down: [32, 33, 34, 35],
   up: [40, 41, 42, 43],
@@ -59,25 +59,25 @@ export const HERO_SWORD_FRAMES = {
 
 export const VILLAGER_COLUMNS = { down: 0, right: 1, up: 2, left: 3 } as const;
 
-/** Frames aus `objects`. Herzen von voll bis leer. */
+/** Frames from `objects`. Hearts from full to empty. */
 export const OBJECT_FRAMES = {
   hearts: [4, 5, 6, 7, 8],
   coin: [132, 133, 134, 135],
   sparkle: [110, 111, 112, 113],
-  /** Herz zum Einsammeln. */
+  /** Heart to pick up. */
   heart: [99, 100, 101, 102],
   exclamation: 266,
-  /** Jeweils aus und an. */
+  /** Off and on. */
   plate: [297, 298],
   lever: [299, 300],
-  /** Zu und offen. */
+  /** Closed and open. */
   chest: [0, 1],
 } as const;
 
-/** Ziffern 0 bis 9 aus `objects`. */
+/** Digits 0 to 9 from `objects`. */
 export const DIGIT_FRAMES = [534, 467, 468, 469, 470, 500, 501, 502, 503, 533] as const;
 
-/** Frames aus `log`. */
+/** Frames from `log`. */
 export const LOG_SLEEP_FRAMES = [4, 10, 16, 22] as const;
 export const LOG_WALK_FRAMES = {
   down: [0, 1, 2, 3],
