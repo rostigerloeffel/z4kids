@@ -15,15 +15,15 @@
 
 | Schild | Beschlossen | Vorschlag | Stand |
 | --- | --- | --- | --- |
-| Holzschild | Monster lassen ihn fallen, wenn der Held keinen hat. Verbrennt bei manchen Monstern | nur Monster mit sichtbarem Feuer verbrennen ihn | offen |
-| Metallschild | wird gefunden | verbrennt nicht | offen |
+| Holzschild | Monster lassen ihn fallen, wenn der Held keinen hat. Verbrennt bei manchen Monstern | nur Monster mit sichtbarem Feuer verbrennen ihn | im Spiel |
+| Metallschild | wird gefunden | verbrennt nicht, abgeprallte Monster sind länger benommen | im Spiel, in `mine-ember` |
 | Spiegelschild | reflektiert auch Lichtstrahlen | lenkt Licht auf Kristalle, die Tore öffnen | offen |
 
 ## Items
 
 | Item | Welt | Monster | Stand |
 | --- | --- | --- | --- |
-| Bogen | trifft Hebel über Wasser und Abgrund | Schaden aus der Ferne | im Spiel, noch ohne Fundort |
+| Bogen | trifft Hebel über Wasser und Abgrund | Schaden aus der Ferne | im Spiel, in `crystal-cave` |
 | Feuerstab | verbrennt Dürres, schmilzt Eiszapfen, zündet Schalen | Schaden mit Explosion | im Spiel |
 | Eisstab | macht Wasser begehbar | friert ein | im Spiel |
 | Erdstab | lässt auf Erde Büsche wachsen | Ranken halten fest | im Spiel |
@@ -45,11 +45,10 @@ Diese Paare kommen sich nahe. Jedes Hindernis gehört genau einem Item, sonst wi
 
 Das Skelett ist eine Spielzeugfigur: runder Kopf mit Knopfaugen, zu großer Topfhelm, wenige dicke Stäbe als Körper, klappert wie ein Xylophon. Nach einem Treffer fällt er zusammen und setzt sich nach 2 Sekunden wieder zusammen. Der Hammer besiegt ihn mit einem Schlag.
 
+## Schild im Kampf
+
+Er hält von selbst alles ab, was von vorn oder schräg vorn kommt, Berührung wie Geschoss. Beim Zuschlagen und Tragen sind die Hände voll, dann schützt er nicht. Man sieht ihn genau so lange am Arm, wie er wirkt. Ein abgeprallter Gegner ist unverletzt, weicht zurück und ist kurz benommen: die Gelegenheit zum Zuschlagen.
+
 ## Holzschild
 
 Ohne Schild lässt jedes Monster mit einem Drittel Wahrscheinlichkeit einen fallen, das dritte sicher. Er verbrennt nur an Monstern mit sichtbarer Flamme, hält diesen Treffer noch ab und kommt danach beim zweiten Monster sicher nach. Wer einen besseren Schild hat, bekommt keinen mehr.
-
-## Offen
-
-- Fundort des Bogens. Bis dahin startet der Held mit ihm. Heutige Rätsel, die ihn verlangen, brauchen vorher einen Weg zum Bogen.
-- Speichern. Mit mehr Funden wird es nötig, bisher beginnt jedes Laden von vorn.
