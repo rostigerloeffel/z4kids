@@ -1,6 +1,7 @@
 import { personOf, type PersonId } from '../../content/people';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
+import { GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
+import { isGear } from '../../core/gear';
 import type { GoodsKind } from '../../core/place';
 import type { Talk } from '../../core/state';
 
@@ -14,7 +15,7 @@ const DIGIT_WIDTH = 11;
 const SPACE_WIDTH = 4;
 
 export interface Glyph {
-  readonly sheet: 'letters' | 'goods' | 'objects';
+  readonly sheet: 'letters' | 'goods' | 'objects' | 'items' | 'magic' | 'gear';
   readonly frame: number;
   readonly width: number;
   /** Position among the wanted items, so that carried ones get a check mark. */
@@ -83,6 +84,7 @@ function pictures(name: string, id: PersonId): Glyph[] {
     ];
   }
   if (isGoods(name)) return [goods(name)];
+  if (isGear(name)) return [{ ...GEAR_ICONS[name], width: ICON_WIDTH }];
   throw new Error(`Unknown placeholder "${name}".`);
 }
 

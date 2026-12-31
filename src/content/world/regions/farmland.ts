@@ -103,7 +103,12 @@ export const FARMLAND: readonly SceneContent[] = [
       ...flowerField([23, 20]),
       ...bushGroup([2, 21], [10, 17]),
     ],
-    figures: [{ person: 'bruno', facing: 'left', column: 29, row: 13 }],
+    // The way to the mine and the autumn hills.
+    obstacles: [{ kind: 'boulder', at: [27, 10] }],
+    figures: [
+      { person: 'emil', facing: 'down', column: 25, row: 12, stays: true },
+      { person: 'bruno', facing: 'left', column: 29, row: 13 },
+    ],
     monsters: [{ kind: 'stoneling', tiles: [[23, 19], [26, 20], [27, 18]] }, { kind: 'slime', tiles: [[4, 6], [8, 6]] }],
     goods: [{ kind: 'apple', tiles: [[5, 5], [9, 6], [12, 9]] }],
     coins: [[4, 9], [8, 5], [30, 19], [21, 8], [12, 22]],

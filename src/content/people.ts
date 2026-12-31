@@ -2,7 +2,7 @@ import type { Quest } from '../core/place';
 
 /**
  * Villagers with a name, a quirk and short texts. A text fills two lines at most.
- * Placeholders become pictures: `{fish}` is a fish, `{goal}` the wanted item as often as requested,
+ * Placeholders become pictures: `{fish}` is a fish, `{bombs}` a bomb, `{goal}` the wanted item as often as requested,
  * `{reward}` the reward.
  */
 export interface Person {
@@ -118,7 +118,7 @@ export const PEOPLE = {
   emil: {
     name: 'Bergmann Emil',
     look: 1,
-    greeting: 'Zwei Hebel, ein Tor! Einer links, einer rechts.',
+    greeting: 'Rumms! Ein Fels liegt vor dem Stollen. Da hilft nur {bombs}',
   },
   bruno: {
     name: 'Bruno',

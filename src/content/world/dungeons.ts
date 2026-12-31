@@ -51,7 +51,6 @@ export const DUNGEONS = {
           ...at(PROPS.coalSmall, [5, 10], [12, 4]),
           ...at(PROPS.barrel, [12, 9], [13, 9]),
         ],
-        figures: [{ person: 'emil', facing: 'down', column: 10, row: 10 }],
         coins: [[1, 10]],
       },
       // A chasm splits the room. The lever stands beyond the bridge.

@@ -38,6 +38,7 @@ describe('Gear', () => {
 
   it.each([
     { needed: 'bow', behind: ['tide-room', 'sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
+    { needed: 'bombs', behind: ['mine', 'mine-gate', 'autumn-hamlet', 'golden-wood', 'root-cave'] },
   ] as const)('$needed opens a new land', ({ needed, behind }) => {
     const without = travel(PLACES, START, { ignored: [needed] });
     const isOpen = ({ reached: tiles }: Journey, room: string): boolean =>
@@ -52,6 +53,26 @@ describe('Gear', () => {
       );
     expect(behind.filter((room) => isOpen(without, room))).toEqual([]);
     expect(behind.filter((room) => !isOpen(everything, room))).toEqual([]);
+  });
+
+  it('nobody squeezes past an obstacle to a door', () => {
+    for (const { id, place } of places) {
+      const config = { places: PLACES, start: START, ...BALANCING };
+      const isFree = ([column, row]: Tile): boolean => place.solid[row]?.[column] === false;
+      const beside = place.obstacles.flatMap(({ tiles }) =>
+        tiles.map((tile) => tileAt(place, tile)).flatMap(([column, row]) =>
+          ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
+            .map(([dx, dy]) => ({ from: [column - dx, row - dy] as Tile, moveX: dx, moveY: dy }))
+            .filter(({ from }) => isFree(from)),
+        ),
+      );
+      for (const { from, moveX, moveY } of beside) {
+        const position = { x: (from[0] + 0.5) * place.tileSize, y: (from[1] + 0.5) * place.tileSize };
+        let state = createInitialState({ ...config, start: { place: id, position, facing: 'down' } });
+        for (let i = 0; i < 60; i++) state = step(state, { moveX, moveY }, config, 1 / 60).state;
+        expect(state, `${id} ${name(from)}`).toMatchObject({ place: id, cleared: {} });
+      }
+    }
   });
 
   it('only bonus rooms need a staff', () => {

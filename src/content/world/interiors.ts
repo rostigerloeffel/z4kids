@@ -220,6 +220,7 @@ export const INTERIORS = {
       ...at(PROPS.crates, [12, 8]),
       ...at(PROPS.leafPot, [13, 4]),
     ],
+    chests: [{ at: [9, 4], content: { kind: 'gear', gear: 'bombs' } }],
     figures: [{ person: 'amira', facing: 'down', column: 7, row: 5 }],
     coins: [[12, 11]],
   }),
