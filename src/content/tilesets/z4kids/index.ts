@@ -77,7 +77,7 @@ export const SHEETS = {
   gates: { key: 'gates', url: gatesUrl, frameWidth: 16, frameHeight: 32 },
   /** Icons of the other gear and what flies or lies around of it. 16 columns. */
   gear: { key: 'gear', url: gearUrl, frameWidth: 16, frameHeight: 16 },
-  /** The hero swinging the weapons of `SWING_ROWS`. 16 columns, see `swingFrames`. */
+  /** The hero swinging the weapons and staffs of `SWING_ROWS`. 16 columns, see `swingFrames`. */
   weapons: { key: 'weapons', url: weaponsUrl, frameWidth: 64, frameHeight: 64 },
   /** What blocks a way, see `OBSTACLE_FRAMES`. 16 columns. */
   obstacles: { key: 'obstacles', url: obstaclesUrl, frameWidth: 16, frameHeight: 16 },
@@ -165,12 +165,15 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readon
 /** What is left of a rattler until it gets up again, from `monsters`. */
 export const HEAP_FRAME = 16;
 
-const SWING_ROWS = { longsword: 0, hammer: 1, axe: 2 } as const;
+const SWING_ROWS = { longsword: 0, hammer: 1, axe: 2, fire: 3, ice: 4, earth: 5 } as const;
+export type SwingKind = keyof typeof SWING_ROWS;
 const SWING_COLUMNS: Readonly<Record<Direction, number>> = { down: 0, up: 4, right: 8, left: 12 };
 
 /** Frames from `weapons`. The sword is part of `character.png` in `armm1998`. */
-export function swingFrames(weapon: keyof typeof SWING_ROWS, facing: Direction): number[] {
-  const first = 16 * SWING_ROWS[weapon] + SWING_COLUMNS[facing];
+export function swingFrames(kind: SwingKind, facing: Direction): number[] {
+  const first = 16 * SWING_ROWS[kind] + SWING_COLUMNS[facing];
+  // A staff goes up only briefly, then it points ahead and its tip shines.
+  if (SWING_ROWS[kind] >= SWING_ROWS.fire) return [first, first + 1, first + 2, first + 2, first + 3, first + 3];
   return [first, first + 1, first + 2, first + 3];
 }
 
@@ -212,8 +215,6 @@ export const TOUCH_IMAGES = {
 export const MAGIC_FRAMES = {
   /** For the HUD and the chest. */
   staff: { fire: 0, ice: 1, earth: 2 },
-  /** Upright in the hand. */
-  held: { fire: 3, ice: 4, earth: 5 },
   swapKey: 7,
   /** Bowl of a torch that does not burn. The burning one is `PROPS.brazier`. */
   coldBowl: 8,

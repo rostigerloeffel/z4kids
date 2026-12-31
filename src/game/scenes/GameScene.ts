@@ -61,7 +61,7 @@ export class GameScene extends Phaser.Scene {
 
   // Phaser reuses the instance on every restart, so the state is created here.
   create(): void {
-    const { places, scrollSeconds, combat } = this.config;
+    const { places, scrollSeconds } = this.config;
     this.clock = new FixedStepClock();
     const saved = this.saves?.load();
     this.current = saved ? restoreGame(saved, this.config) : createInitialState(this.config);
@@ -69,7 +69,7 @@ export class GameScene extends Phaser.Scene {
     this.saved = this.current;
     this.controls = new Controls(this);
     this.worldView = new WorldView(this, this.config, this.maps);
-    this.playerView = new PlayerView(this, combat.weapons);
+    this.playerView = new PlayerView(this, this.config);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.frame = undefined;
     this.screenView = new ScreenView(this, places);

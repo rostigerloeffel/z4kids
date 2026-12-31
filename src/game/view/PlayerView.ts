@@ -3,8 +3,8 @@ import { SHEETS } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
 import { isShieldResting, isStaff, isWeapon } from '../../core/gear';
 import { DIRECTIONS, type Direction, type ShieldKind } from '../../core/place';
-import type { CombatConfig, GameState, PlayerState } from '../../core/state';
-import { GEAR_FRAMES, HELD_SHIELDS, MAGIC_FRAMES, swingFrames } from '../../content/tilesets/z4kids';
+import type { CombatConfig, GameState, PlayerState, SimulationConfig } from '../../core/state';
+import { GEAR_FRAMES, HELD_SHIELDS, swingFrames } from '../../content/tilesets/z4kids';
 import { ANGLES } from './ItemsView';
 import { addItem } from './sprites';
 
@@ -15,7 +15,6 @@ const FEET_ORIGIN_Y = 0.625;
 /** The same feet in the larger pictures of the other weapons. */
 const SWING_ORIGIN_Y = 36 / 64;
 const BOW_DISTANCE = 9;
-const STAFF_DISTANCE = 8;
 /** Where the shield sits on the arm. From behind only its edge looks out. */
 const SHIELD_PLACES: Readonly<Record<Direction, { readonly x: number; readonly y: number }>> = {
   down: { x: 4, y: 1 },
@@ -38,15 +37,15 @@ const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down',
 export class PlayerView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly bow: Phaser.GameObjects.Image;
-  private readonly staff: Phaser.GameObjects.Image;
   private readonly shield: Phaser.GameObjects.Image;
   private readonly lantern: Phaser.GameObjects.Image;
   private readonly weapons: CombatConfig['weapons'];
+  private readonly staffSeconds: number;
 
-  constructor(scene: Phaser.Scene, weapons: CombatConfig['weapons']) {
-    this.weapons = weapons;
+  constructor(scene: Phaser.Scene, { combat, magic }: Pick<SimulationConfig, 'combat' | 'magic'>) {
+    this.weapons = combat.weapons;
+    this.staffSeconds = magic.staffSeconds;
     this.bow = addItem(scene, { x: 0, y: 0 }, 'bow');
-    this.staff = scene.add.image(0, 0, SHEETS.magic.key);
     this.lantern = scene.add.image(0, 0, SHEETS.gear.key, GEAR_FRAMES.heldLantern);
     this.shield = scene.add.image(0, 0, SHEETS.items.key);
     this.sprite = scene.add.sprite(0, 0, SHEETS.hero.key).setOrigin(0.5, FEET_ORIGIN_Y);
@@ -78,15 +77,6 @@ export class PlayerView {
       .setPosition(this.sprite.x + ahead.x * BOW_DISTANCE, this.sprite.y + ahead.y * BOW_DISTANCE - 2)
       .setAngle(ANGLES[facing])
       .setDepth(current.y + (facing === 'up' ? -1 : 1));
-    // The staff is held up straight, whatever the direction.
-    const staff = isStaff(gear.item) ? gear.item : undefined;
-    this.staff.setVisible(action?.tool === 'staff' && staff !== undefined);
-    if (staff) {
-      this.staff
-        .setFrame(MAGIC_FRAMES.held[staff])
-        .setPosition(this.sprite.x + ahead.x * STAFF_DISTANCE, this.sprite.y - 6 + (facing === 'down' ? 5 : 0))
-        .setDepth(current.y + (facing === 'up' ? -1 : 1));
-    }
     this.shield.setVisible(false);
     this.lantern.setVisible(false);
     this.sprite.setCrop();
@@ -103,12 +93,13 @@ export class PlayerView {
     }
     if (action && isWeapon(action.tool)) {
       const { tool, remaining } = action;
-      const frames = tool === 'sword' ? HERO_SWORD_FRAMES[facing] : swingFrames(tool, facing);
       const progress = 1 - remaining / this.weapons[tool].seconds;
-      const frame = frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))];
-      this.sprite.anims.stop();
-      this.sprite.setTexture((tool === 'sword' ? SHEETS.heroSword : SHEETS.weapons).key, frame);
-      if (tool !== 'sword') this.sprite.setOrigin(0.5, SWING_ORIGIN_Y);
+      if (tool === 'sword') this.showAction('heroSword', HERO_SWORD_FRAMES[facing], progress);
+      else this.showAction('weapons', swingFrames(tool, facing), progress);
+      return;
+    }
+    if (action?.tool === 'staff' && isStaff(gear.item)) {
+      this.showAction('weapons', swingFrames(gear.item, facing), 1 - action.remaining / this.staffSeconds);
       return;
     }
     const gait = current.carrying === undefined ? 'walk' : 'carry';
@@ -120,6 +111,13 @@ export class PlayerView {
     }
     if (gear.item === 'lantern' && current.carrying === undefined) this.showLantern(current);
     if (gear.shield && !isShieldResting(gear) && !action && current.carrying === undefined) this.showShield(gear.shield, current);
+  }
+
+  /** What the hero swings is part of the picture. */
+  private showAction(sheet: 'heroSword' | 'weapons', frames: readonly number[], progress: number): void {
+    this.sprite.anims.stop();
+    this.sprite.setTexture(SHEETS[sheet].key, frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))]);
+    if (sheet === 'weapons') this.sprite.setOrigin(0.5, SWING_ORIGIN_Y);
   }
 
   /** Always in the hand while it is chosen. It goes up when it flares. */

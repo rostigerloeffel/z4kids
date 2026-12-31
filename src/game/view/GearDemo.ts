@@ -2,8 +2,8 @@ import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, CRACKED_STONE, CRYSTAL_FRAMES, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME } from '../../content/tilesets/z4kids';
-import type { Area, GearKind, WeaponKind } from '../../core/place';
+import { breakableFrames, CRACKED_STONE, CRYSTAL_FRAMES, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
+import type { Area, GearKind } from '../../core/place';
 import { addRay, showRay } from './sprites';
 
 const TILE = 16;
@@ -34,7 +34,7 @@ interface Demo {
   readonly after?: Picture;
   readonly burst: readonly Picture[];
   /** Weapons are part of the picture of the hero. */
-  readonly swing?: Exclude<WeaponKind, 'sword'>;
+  readonly swing?: SwingKind;
   /** In the hand while acting. */
   readonly held?: Picture;
   readonly flying?: Picture;
@@ -56,7 +56,7 @@ const BUSH: Picture = ['overworld', PROPS.bush.frames[0]?.[0] ?? 0];
 const SLIME: Picture = ['monsters', MONSTER_FRAMES.slime[0]];
 const EMBER: Picture = ['monsters', MONSTER_FRAMES.ember[0]];
 const { stubble, pieces } = breakableFrames('overworld');
-const { spell, burst, held, floes } = MAGIC_FRAMES;
+const { spell, burst, floes } = MAGIC_FRAMES;
 
 /** Everything explains itself with the thing it was made for. */
 const DEMOS: Readonly<Record<GearKind, Demo>> = {
@@ -137,20 +137,20 @@ const DEMOS: Readonly<Record<GearKind, Demo>> = {
   fire: {
     before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],
     burst: pictures('magic', burst.fire),
-    held: ['magic', held.fire],
+    swing: 'fire',
     flying: ['magic', spell.fire[0]],
   },
   ice: {
     after: ['magic', floes[0]],
     burst: pictures('magic', burst.ice),
-    held: ['magic', held.ice],
+    swing: 'ice',
     flying: ['magic', spell.ice[0]],
     ground: 'river',
   },
   earth: {
     after: BUSH,
     burst: pictures('magic', burst.earth),
-    held: ['magic', held.earth],
+    swing: 'earth',
     flying: ['magic', spell.earth[0]],
     ground: 'soil',
   },
