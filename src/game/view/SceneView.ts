@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { PlacedProp, PlaceMap } from '../../content/world/assemble';
 import { isCave, SHEETS, sheetOf, type SheetName } from '../../content/tilesets';
-import { SWAYING_PROPS } from '../../content/tilesets/armm1998/props';
+import { baseOf, SWAYING_PROPS } from '../../content/tilesets/armm1998/props';
 import { OVERWORLD_TERRAIN, WAVE_FRAMES } from '../../content/tilesets/armm1998/terrain';
 import { scatter, type TileArea } from '../../content/world/terrain';
 import { play } from './sprites';
@@ -52,11 +52,9 @@ export class SceneView {
   private addProp({ prop, column, row }: PlacedProp): void {
     const sheet = sheetOf(prop.sheet, this.sheet);
     const { key } = SHEETS[sheet];
-    // Flat things lie on the ground, everything else can cover the player.
-    const isFlat = prop.flat ?? !prop.footprint;
-    const depth = isFlat ? 0 : (row + prop.frames.length) * this.tileSize;
-
     prop.frames.forEach((line, rowOffset) => {
+      // Flat things lie on the ground, everything else can cover the player.
+      const depth = baseOf({ prop, column, row }, rowOffset) * this.tileSize;
       line.forEach((frame, columnOffset) => {
         if (frame < 0) return;
         const sprite = this.scene.add

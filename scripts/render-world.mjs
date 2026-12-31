@@ -35,6 +35,7 @@ const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
 const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
 
@@ -93,18 +94,18 @@ for (const layer of map.layers) {
 }
 
 const items = [
-  ...map.props.map((item) => ({
-    depth: item.prop.footprint && !item.prop.flat ? (item.row + item.prop.frames.length) * TILE : 0,
-    draw: () => {
-      item.prop.frames.forEach((line, row) => {
+  ...map.props.flatMap((item) =>
+    item.prop.frames.map((line, row) => ({
+      depth: baseOf(item, row) * TILE,
+      draw: () => {
         line.forEach((frame, column) => {
           draw(SHEETS[sheetOf(item.prop.sheet, map.sheet)], frame, (item.column + column) * TILE, (item.row + row) * TILE);
         });
-      });
-    },
-  })),
-  ...map.breakables.map(({ sheet, frame, tile: [column, row] }) => ({
-    depth: (row + 1) * TILE,
+      },
+    })),
+  ),
+  ...map.breakables.map(({ kind, sheet, frame, tile: [column, row] }) => ({
+    depth: kind === 'grass' ? 0 : (row + 1) * TILE,
     draw: () => {
       draw(SHEETS[sheetOf(sheet, map.sheet)], frame, column * TILE, row * TILE);
     },

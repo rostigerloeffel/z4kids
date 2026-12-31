@@ -10,6 +10,8 @@ export interface Prop {
    * Without it the object lies flat on the ground. One can stand behind rows with `.`.
    */
   readonly footprint?: readonly string[];
+  /** Every row stands on its own, e.g. a fence around a bed one can enter. Otherwise all rows cover together. */
+  readonly isOpen?: boolean;
   /** Lies below the characters although it has a `footprint`, e.g. a bridge. */
   readonly flat?: boolean;
   /** Marks the tiles on which bushes can grow, one character per column in each row: `#`. */
@@ -27,6 +29,12 @@ export interface PlacedProp {
 
 const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
+
+/** Lower edge of what a row of the object belongs to, in rows of the map. Flat things lie at 0. */
+export function baseOf({ prop, row }: PlacedProp, offset: number): number {
+  if (prop.flat ?? !prop.footprint) return 0;
+  return row + (prop.isOpen ? offset + 1 : prop.frames.length);
+}
 
 /** Connected section. Solid from row `solidFrom` on, flat without it. */
 function block(
@@ -85,6 +93,7 @@ export function fencedBed(columns: number, rows: number): Prop {
     sheet: 'overworld',
     frames,
     footprint: frames.map((tiles) => tiles.map((frame) => (frame < 0 ? '.' : '#')).join('')),
+    isOpen: true,
   };
 }
 
