@@ -30,13 +30,16 @@ import goodsUrl from './sounds/goods.wav';
 import heartUrl from './sounds/heart.wav';
 import keyUrl from './sounds/key.wav';
 import leverUrl from './sounds/lever.ogg';
+import liftUrl from './sounds/lift.wav';
 import lockUrl from './sounds/lock.ogg';
 import logUrl from './sounds/log.ogg';
 import monsterDefeatedUrl from './sounds/monster-defeated.wav';
 import monsterHitUrl from './sounds/monster-hit.wav';
 import playerFaintedUrl from './sounds/player-fainted.wav';
 import playerHurtUrl from './sounds/player-hurt.wav';
+import rustleUrl from './sounds/rustle.wav';
 import scorpionUrl from './sounds/scorpion.ogg';
+import shatterUrl from './sounds/shatter.wav';
 import slimeUrl from './sounds/slime.wav';
 import solvedUrl from './sounds/solved.wav';
 import stonelingUrl from './sounds/stoneling.ogg';
@@ -148,6 +151,9 @@ export const SOUNDS = {
   lock: { url: lockUrl, volume: 0.8 },
   gate: { url: gateUrl, volume: 0.6 },
   block: { url: blockUrl, volume: 0.5 },
+  rustle: { url: rustleUrl, volume: 0.3 },
+  shatter: { url: shatterUrl, volume: 0.4 },
+  lift: { url: liftUrl, volume: 0.14 },
   solved: { url: solvedUrl, volume: 0.2 },
   door: { url: doorUrl, volume: 0.6 },
   crack: { url: crackUrl, volume: 0.6 },

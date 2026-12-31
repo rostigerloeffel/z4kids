@@ -24,6 +24,12 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['coin'];
     case 'heart-collected':
       return ['heart'];
+    case 'object-broken':
+      return [event.kind === 'pot' ? 'shatter' : 'rustle'];
+    case 'pot-lifted':
+      return ['lift'];
+    case 'pot-thrown':
+      return ['sword1'];
     case 'lever-pulled':
       return ['lever'];
     case 'block-pushed':

@@ -98,7 +98,7 @@ export const FARMLAND: readonly SceneContent[] = [
       ...at(PROPS.cornCrate, [12, 5]),
       ...flowerPatch([4, 5], [8, 9]),
       ...flowerField([23, 20]),
-      ...bushGroup([1, 21], [10, 17]),
+      ...bushGroup([2, 21], [10, 17]),
     ],
     figures: [{ person: 'bruno', facing: 'left', column: 29, row: 13 }],
     monsters: [{ kind: 'stoneling', tiles: [[23, 19], [26, 20], [27, 18]] }, { kind: 'slime', tiles: [[4, 6], [8, 6]] }],

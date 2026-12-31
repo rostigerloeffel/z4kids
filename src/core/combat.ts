@@ -1,3 +1,4 @@
+import { cutPlants, shatter } from './breakables';
 import {
   contains,
   DIRECTIONS,
@@ -57,7 +58,8 @@ export function swingSword(state: GameState, config: SimulationConfig, place: Pl
   );
   const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config);
   const levers = pullLevers(hit.state, area, config, place);
-  return { state: levers.state, events: [...hit.events, ...levers.events] };
+  const plants = cutPlants(levers.state, area, config, place);
+  return { state: plants.state, events: [...hit.events, ...levers.events, ...plants.events] };
 }
 
 export function flyArrows(
@@ -106,7 +108,7 @@ export function flyArrows(
   return { state: { ...next, arrows: flying }, events };
 }
 
-function hitMonsters(
+export function hitMonsters(
   state: GameState,
   struck: readonly MonsterState[],
   direction: Point,
@@ -118,7 +120,7 @@ function hitMonsters(
   const { monsterHurtSeconds, heartChance, heartSeconds } = config.combat;
   let { seed, nextId } = state;
   const events: GameEvent[] = [];
-  const hearts = [...state.hearts];
+  const loot = [...state.loot];
   const defeated = [...state.defeated];
 
   const monsters = state.monsters.flatMap((monster) => {
@@ -140,10 +142,12 @@ function hitMonsters(
     defeated.push(monster.id);
     const random = nextRandom(seed);
     seed = random.seed;
-    if (random.value < heartChance) hearts.push({ ...at, id: nextId++, remaining: heartSeconds });
+    if (random.value < heartChance) {
+      loot.push({ ...at, id: nextId++, kind: 'heart', remaining: heartSeconds });
+    }
     return [];
   });
-  return { state: { ...state, monsters, hearts, defeated, seed, nextId }, events };
+  return { state: { ...state, monsters, loot, defeated, seed, nextId }, events };
 }
 
 /** If an awake monster touches the player, it costs half a heart and pushes the player back. */
@@ -164,10 +168,13 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
   const back = DIRECTIONS[player.facing];
   const direction =
     length > 0 ? { x: away.x / length, y: away.y / length } : { x: -back.x, y: -back.y };
-  const { x, y, facing, maxHealth } = player;
+  const { x, y, facing, maxHealth, carrying } = player;
+  // The pot slips out of the hands.
+  const dropped: StepResult =
+    carrying === undefined ? { state, events: [] } : shatter(state, 'pot', player, config);
   return {
     state: {
-      ...state,
+      ...dropped.state,
       player: {
         x,
         y,
@@ -180,32 +187,31 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
         knock: { direction, remaining: knockSeconds },
       },
     },
-    events: [{ type: 'player-hurt' }],
+    events: [{ type: 'player-hurt' }, ...dropped.events],
   };
 }
 
-export function collectHearts(
+export function collectLoot(
   state: GameState,
   config: SimulationConfig,
   stepSeconds: number,
 ): StepResult {
-  if (state.hearts.length === 0) return { state, events: [] };
+  if (state.loot.length === 0) return { state, events: [] };
   const { player } = state;
-  const isTaken = (heart: Point): boolean =>
-    Math.hypot(heart.x - player.x, heart.y - player.y) <= config.coinReach;
-  const taken = state.hearts.filter(isTaken);
+  const isTaken = (item: Point): boolean =>
+    Math.hypot(item.x - player.x, item.y - player.y) <= config.coinReach;
+  const taken = state.loot.filter(isTaken);
+  const hearts = taken.filter(({ kind }) => kind === 'heart').length;
   return {
     state: {
       ...state,
-      player: {
-        ...player,
-        health: Math.min(player.maxHealth, player.health + 2 * taken.length),
-      },
-      hearts: state.hearts
-        .filter((heart) => !isTaken(heart) && heart.remaining > stepSeconds)
-        .map((heart) => ({ ...heart, remaining: heart.remaining - stepSeconds })),
+      score: state.score + taken.length - hearts,
+      player: { ...player, health: Math.min(player.maxHealth, player.health + 2 * hearts) },
+      loot: state.loot
+        .filter((item) => !isTaken(item) && item.remaining > stepSeconds)
+        .map((item) => ({ ...item, remaining: item.remaining - stepSeconds })),
     },
-    events: taken.map(({ x, y }) => ({ type: 'heart-collected', at: { x, y } })),
+    events: taken.map(({ kind, x, y }) => ({ type: `${kind}-collected`, at: { x, y } }) as const),
   };
 }
 

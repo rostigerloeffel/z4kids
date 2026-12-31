@@ -5,16 +5,16 @@ import type { Direction } from '../../core/place';
 import type { GameState } from '../../core/state';
 import { addItem, play, syncSprites } from './sprites';
 
-const HEART_FPS = 6;
+const LOOT_FPS = 6;
 
 /** The arrow is drawn pointing right. */
 export const ANGLES: Readonly<Record<Direction, number>> = { right: 0, down: 90, left: 180, up: -90 };
 
-/** Flying arrows and hearts lying on the ground. */
+/** Flying arrows and hearts and coins that lie around for a while. */
 export class ItemsView {
   private readonly scene: Phaser.Scene;
   private readonly arrows = new Map<number, Phaser.GameObjects.Image>();
-  private readonly hearts = new Map<number, Phaser.GameObjects.Sprite>();
+  private readonly loot = new Map<number, Phaser.GameObjects.Sprite>();
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -22,7 +22,7 @@ export class ItemsView {
 
   render(
     previous: Pick<GameState, 'arrows'>,
-    current: Pick<GameState, 'arrows' | 'hearts'>,
+    current: Pick<GameState, 'arrows' | 'loot'>,
     alpha: number,
   ): void {
     const before = new Map(previous.arrows.map((arrow) => [arrow.id, arrow]));
@@ -41,11 +41,11 @@ export class ItemsView {
       },
     );
     syncSprites(
-      this.hearts,
-      current.hearts,
-      (heart) => {
-        const sprite = this.scene.add.sprite(heart.x, heart.y, SHEETS.objects.key).setDepth(heart.y);
-        play(sprite, 'objects', OBJECT_FRAMES.heart, HEART_FPS);
+      this.loot,
+      current.loot,
+      ({ kind, x, y }) => {
+        const sprite = this.scene.add.sprite(x, y, SHEETS.objects.key).setDepth(y);
+        play(sprite, 'objects', OBJECT_FRAMES[kind], LOOT_FPS);
         return sprite;
       },
       () => undefined,
@@ -53,6 +53,6 @@ export class ItemsView {
   }
 
   destroy(): void {
-    this.render({ arrows: [] }, { arrows: [], hearts: [] }, 1);
+    this.render({ arrows: [] }, { arrows: [], loot: [] }, 1);
   }
 }

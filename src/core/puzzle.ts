@@ -1,3 +1,4 @@
+import { standingObstacles } from './breakables';
 import {
   DIRECTIONS,
   isSameTile,
@@ -66,7 +67,11 @@ function isNearBorder(place: Place, from: Point, target: Point): boolean {
 /** Obstacles of the map including blocks and closed gates. */
 export function currentSolid(place: Place, state: GameState): Grid {
   const gates = place.gates.filter((_, index) => !isGateOpen(place, state, index));
-  return withObstacles(place, [...gates.flatMap(({ tiles }) => tiles), ...state.blocks]);
+  return withObstacles(place, [
+    ...gates.flatMap(({ tiles }) => tiles),
+    ...state.blocks,
+    ...standingObstacles(place, state),
+  ]);
 }
 
 /** Like `currentSolid`, but gates always count as closed: monsters stay where they belong. */
@@ -75,6 +80,7 @@ export function monsterSolid(place: Place, state: GameState): Grid {
   return withObstacles(place, [
     ...place.gates.flatMap(({ tiles }) => tiles),
     ...state.blocks,
+    ...standingObstacles(place, state),
     ...holes,
   ]);
 }

@@ -126,7 +126,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.flowersSmall, [16, 18]),
       // Blooming corner in the southwest
       ...flowerField([15, 22]),
-      ...bushGroup([14, 25]),
+      ...bushGroup([14, 23]),
       // Stony east bank on the outer bend
       ...rockGroup([25, 20]),
       ...at(PROPS.waterStone, [23, 20]),

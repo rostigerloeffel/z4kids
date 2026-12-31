@@ -1,4 +1,5 @@
-import { collectHearts, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
+import { liftPot, potAhead } from './breakables';
+import { collectLoot, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
 import { breakFloor, isOverHole, landing } from './falling';
 import { moveMonsters, spawnMonsters } from './monsters';
 import {
@@ -12,6 +13,7 @@ import {
   type Spot,
 } from './place';
 import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates, walkSolid } from './puzzle';
+import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
 import type {
   GameEvent,
@@ -87,6 +89,11 @@ export function step(
     if (villager >= 0) return startTalk(turned, villager, config, place);
   }
 
+  if (command.attack && !action && !knock) {
+    const hands = useHands(rested, command, config, place);
+    if (hands) return hands;
+  }
+
   const events: GameEvent[] = [];
   const apply = ({ state: next, events: more }: StepResult): GameState => {
     events.push(...more);
@@ -103,10 +110,11 @@ export function step(
   next = apply(moveMonsters(next, config, place, stepSeconds));
   next = apply(swingSword(next, config, place));
   next = apply(flyArrows(next, config, place, stepSeconds));
+  next = apply(flyPot(next, config, place, stepSeconds));
   next = apply(hurtPlayer(next, config));
   next = apply(collectCoins(next, config));
   next = apply(collectGoods(next, config, place));
-  next = apply(collectHearts(next, config, stepSeconds));
+  next = apply(collectLoot(next, config, stepSeconds));
   next = apply(openChests(next, config, place));
   next = apply(unlockGates(next, config, place));
 
@@ -122,6 +130,21 @@ export function step(
     };
   }
   return { state: enterScene(next, place, config), events };
+}
+
+/** With a pot in front or above the head the key lifts or throws instead of striking. */
+function useHands(
+  state: GameState,
+  command: PlayerCommand,
+  config: SimulationConfig,
+  place: Place,
+): StepResult | undefined {
+  const facing = turn(state.player.facing, command);
+  const turned = { ...state, player: { ...state.player, facing } };
+  const { carrying } = state.player;
+  if (carrying !== undefined) return throwPot(turned, carrying, config);
+  const pot = command.attack === 'sword' ? potAhead(turned, config, place) : -1;
+  return pot >= 0 ? liftPot(turned, pot) : undefined;
 }
 
 function tickPlayer(state: GameState, stepSeconds: number): GameState {
@@ -216,7 +239,8 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     // Both scenes are visible while panning, so are the monsters of both.
     monsters: [...state.monsters, ...spawnMonsters(place, scene, state.defeated, config)],
     arrows: [],
-    hearts: [],
+    loot: [],
+    thrown: undefined,
     breaking: [],
     transition: {
       kind: 'scroll',
@@ -293,7 +317,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'monsters' | 'defeated' | 'arrows' | 'hearts' | 'breaking'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'monsters' | 'defeated' | 'arrows' | 'loot' | 'breaking' | 'broken' | 'thrown'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -314,8 +338,10 @@ function appearAt(
     monsters: spawnMonsters(place, scene, defeated, config),
     defeated,
     arrows: [],
-    hearts: [],
+    loot: [],
     breaking: [],
+    broken: [],
+    thrown: undefined,
   };
 }
 

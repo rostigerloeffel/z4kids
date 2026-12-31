@@ -46,6 +46,10 @@ export const DESERT: readonly SceneContent[] = [
     // Between mesas. Landmark: the stepped mesa.
     id: 'canyon',
     area: { column: 0, row: 0, columns: 36, rows: 30 },
+    grass: [
+      { column: 18, row: 19, columns: 8, rows: 4 },
+      { column: 31, row: 9, columns: 3, rows: 5 },
+    ],
     meadows: [{ center: [10, 24], radiusX: 5, radiusY: 2.6 }],
     woods: [{ column: 4, row: 20, columns: 12, rows: 9, density: 0.2, tree }],
     props: [
@@ -110,12 +114,17 @@ export const DESERT: readonly SceneContent[] = [
     // Arrival at the coast. Landmark: the cliff with the cave and the pier.
     id: 'dune-coast',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 18, row: 4, columns: 7, rows: 4 },
+      { column: 28, row: 9, columns: 6, rows: 3 },
+    ],
     props: [
       ...at(PROPS.caveEntrance, [10, 7]),
       ...at(jetty(7), [26, 20]),
       ...rockGroup([6, 9], [14, 9]),
       ...at(PROPS.trunk, [12, 19]),
       ...at(PROPS.crates, [24, 17]),
+      ...at(PROPS.pot, [22, 17], [23, 18]),
       ...at(PROPS.cactus, [26, 4], [30, 6]),
       ...at(PROPS.smallCactus, [28, 8]),
       ...at(PROPS.pebbles, [18, 18], [7, 18]),
@@ -132,12 +141,17 @@ export const DESERT: readonly SceneContent[] = [
     // Camp of the caravan by the route. Landmark: house and market stall.
     id: 'caravan-camp',
     area: { column: 36, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 29, row: 5, columns: 5, rows: 4 },
+      { column: 3, row: 6, columns: 4, rows: 3 },
+    ],
     paths: [{ column: 9, row: 8, columns: 19, rows: 4 }],
     props: [
       ...at(PROPS.house, [20, 3]),
       ...at(PROPS.stall, [11, 2]),
       ...at(PROPS.sack, [17, 7], [18, 7]),
       ...at(PROPS.barrels, [25, 6]),
+      ...at(PROPS.pot, [27, 6], [27, 7], [28, 7]),
       ...at(PROPS.crates, [8, 6]),
       ...at(PROPS.cactus, [30, 3], [4, 4]),
       ...at(PROPS.smallCactus, [32, 6], [6, 7]),
@@ -156,6 +170,10 @@ export const DESERT: readonly SceneContent[] = [
     // Cacti as far as one can see. Landmark: the single rock in the field.
     id: 'cactus-field',
     area: { column: 72, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 12, row: 10, columns: 8, rows: 3 },
+      { column: 26, row: 11, columns: 5, rows: 4 },
+    ],
     woods: [
       { column: 0, row: 1, columns: 17, rows: 8, density: 0.4, tree },
       { column: 23, row: 1, columns: 9, rows: 14, density: 0.45, tree },

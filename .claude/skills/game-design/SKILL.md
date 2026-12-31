@@ -34,6 +34,11 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 - Scheitern kostet wenig: Neustart am Eingang des Raums, Gesammeltes und gelöste Rätsel bleiben. Kein Game over, kein Zeitdruck, keine Sackgassen.
 - Gespeichert wird automatisch.
 
+## Zum Anfassen
+
+- Jede Szene lädt zum Ausprobieren ein: Büsche und Gras schneiden, Vasen heben und werfen. Alles auf der Schwerttaste, über Hebbarem erscheint die Taste.
+- Manchmal steckt ein Herz oder eine Münze darin, nie etwas, das man zum Weiterkommen braucht. Nach einer Tür ist alles wieder da.
+
 ## Kindgerecht
 
 - Besiegte Gegner verpuffen, schlafen ein oder laufen weg. Kein Blut, keine Leichen. Schädel und Knochen aus dem Tileset bleiben ungenutzt.

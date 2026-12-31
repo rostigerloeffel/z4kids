@@ -5,7 +5,7 @@
 | Taste | Auf Telefon und Tablet | Wirkung |
 | --- | --- | --- |
 | WASD oder Pfeiltasten | Steuerkreuz | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
-| Leertaste | Schwert | reden, wenn jemand vor einem steht, sonst Schwert, legt auch Hebel um |
+| Leertaste | Schwert | reden, wenn jemand vor einem steht, Vasen heben und werfen, sonst Schwert, schneidet Büsche und Gras, legt auch Hebel um |
 | X | Bogen | Bogen, trifft Hebel auch über Wasser |
 | M | Lautsprecher | Ton aus und an |
 

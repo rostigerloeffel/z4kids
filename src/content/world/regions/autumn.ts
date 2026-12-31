@@ -31,6 +31,11 @@ export const AUTUMN: readonly SceneContent[] = [
     // Colorful forest with two clearings. Landmark: the fallen giant by the path.
     id: 'golden-wood',
     area: { column: 0, row: 0, columns: 36, rows: 30 },
+    grass: [
+      { column: 8, row: 13, columns: 8, rows: 3 },
+      { column: 27, row: 24, columns: 6, rows: 3 },
+      { column: 16, row: 17, columns: 6, rows: 3 },
+    ],
     woods: [{ column: 3, row: 3, columns: 33, rows: 27, density: 0.93 }],
     clearings: [
       { column: 7, row: 9, columns: 10, rows: 8 },
@@ -54,6 +59,10 @@ export const AUTUMN: readonly SceneContent[] = [
     // Open height with rock. Landmark: the lookout rock with the cave entrance below.
     id: 'lookout',
     area: { column: 36, row: 0, columns: 36, rows: 30 },
+    grass: [
+      { column: 28, row: 20, columns: 5, rows: 5 },
+      { column: 3, row: 16, columns: 4, rows: 3 },
+    ],
     meadows: [
       { center: [7, 13], radiusX: 4, radiusY: 4 },
       { center: [17, 25], radiusX: 6, radiusY: 2.6 },
@@ -81,6 +90,10 @@ export const AUTUMN: readonly SceneContent[] = [
     // Small hamlet of the herbalist. Landmark: her house with the garden.
     id: 'autumn-hamlet',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 14, row: 14, columns: 6, rows: 3 },
+      { column: 29, row: 19, columns: 4, rows: 3 },
+    ],
     paths: [
       { column: 26, row: 11, columns: 7, rows: 3 },
       { column: 24, row: 11, columns: 3, rows: 2 },
@@ -96,6 +109,7 @@ export const AUTUMN: readonly SceneContent[] = [
       ...at(PROPS.house, [27, 6]),
       ...at(PROPS.cabbageCrate, [25, 9]),
       ...at(PROPS.flowerPot, [32, 10]),
+      ...at(PROPS.pot, [33, 12], [33, 13]),
       ...at(fence(5), [27, 16]),
       ...bushGroup([13, 12], [30, 18]),
       ...at(PROPS.bench, [17, 11]),
@@ -107,6 +121,10 @@ export const AUTUMN: readonly SceneContent[] = [
     // Pond full of leaves. Landmark: the water between red trees.
     id: 'leaf-pond',
     area: { column: 36, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 9, row: 19, columns: 8, rows: 3 },
+      { column: 26, row: 8, columns: 5, rows: 4 },
+    ],
     woods: [
       { column: 0, row: 0, columns: 25, rows: 6, density: 0.8 },
       { column: 0, row: 6, columns: 7, rows: 9, density: 0.7 },

@@ -1,5 +1,6 @@
-import type { Direction, GoodsKind, MonsterKind, Point, Treasure } from '../../core/place';
+import type { BreakableKind, Direction, GoodsKind, MonsterKind, Point, Treasure } from '../../core/place';
 import type { PersonId } from '../people';
+import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
 import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
@@ -7,6 +8,20 @@ import { closeGaps, plantRim, type Ground, type Rim } from './borders';
 import { scatter, type Terrain, type Tile, type TileArea } from './terrain';
 
 export type { PlacedProp };
+
+/** What looks like this can be cut or lifted, wherever it stands. */
+const BREAKABLE_PROPS = new Map<Prop, BreakableKind>([
+  [PROPS.bush, 'bush'],
+  [PROPS.hedge, 'bush'],
+  [PROPS.pot, 'pot'],
+  [PROPS.urn, 'pot'],
+  [PROPS.flowerPot, 'pot'],
+  [PROPS.flowerVase, 'pot'],
+  [PROPS.leafPot, 'pot'],
+]);
+/** Share of the clumps of 2 x 2 tiles in which grass grows: on dark grass and in `grass`. */
+const MEADOW_DENSITY = 0.35;
+const GRASS_DENSITY = 0.65;
 
 export const TILE_SIZE = 16;
 
@@ -53,6 +68,8 @@ export interface SceneContent {
     readonly radiusY: number;
   }[];
   readonly woods?: readonly Wood[];
+  /** Areas with high grass. On dark grass it grows on its own. */
+  readonly grass?: readonly TileArea[];
   /** Areas that stay free when the forests are planted. */
   readonly clearings?: readonly TileArea[];
   readonly props: readonly PlacedProp[];
@@ -99,6 +116,14 @@ export interface PlaceMap {
   readonly gates: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
   readonly blocks: readonly Tile[];
   readonly chests: readonly { readonly tile: Tile; readonly content: Treasure }[];
+  readonly breakables: readonly PlacedBreakable[];
+}
+
+export interface PlacedBreakable {
+  readonly kind: BreakableKind;
+  readonly sheet: SheetName;
+  readonly frame: number;
+  readonly tile: Tile;
 }
 
 export function at(prop: Prop, ...positions: readonly Tile[]): PlacedProp[] {
@@ -130,7 +155,15 @@ export function assemble(
   layMeadows(terrain, rules, scenes);
   terrain.smooth(rules);
 
-  const props = scenes.flatMap((scene) => scene.props.map((prop) => shift(prop, scene.area)));
+  const placed = scenes.flatMap((scene) => scene.props.map((prop) => shift(prop, scene.area)));
+  const props = placed.filter(({ prop }) => !BREAKABLE_PROPS.has(prop));
+  const breakables = placed.flatMap(({ prop, column, row }): PlacedBreakable[] => {
+    const kind = BREAKABLE_PROPS.get(prop);
+    if (!kind) return [];
+    return prop.frames.flatMap((line, dy) =>
+      line.map((frame, dx) => ({ kind, sheet: prop.sheet, frame, tile: [column + dx, row + dy] })),
+    );
+  });
   const figures = scenes.flatMap((scene) =>
     (scene.figures ?? []).map((figure) => shift(figure, scene.area)),
   );
@@ -183,6 +216,9 @@ export function assemble(
     const line = solid[row];
     if (line) line[column] = true;
   };
+  breakables.forEach(({ tile }) => {
+    reserve(tile);
+  });
   things.coins.forEach(reserve);
   [...things.monsters, ...things.goods].forEach(({ tile }) => {
     reserve(tile);
@@ -208,6 +244,7 @@ export function assemble(
   for (let added = rim ? closeGaps(ground, rim) : []; rim && added.length > 0; added = closeGaps(ground, rim)) {
     grow(added);
   }
+  if (rim) breakables.push(...growGrass(sheet, scenes, ground));
 
   return {
     sheet,
@@ -223,7 +260,37 @@ export function assemble(
     cracks,
     drops: scenes.flatMap(({ landing }, scene) => (landing ? [{ scene, landing }] : [])),
     ...things,
+    breakables,
   };
+}
+
+/** Clumps look more natural than single tufts. Doors, paths and things stay free. */
+function growGrass(
+  sheet: SheetName,
+  scenes: readonly SceneContent[],
+  { terrain, solid, isOccupied }: Ground,
+): PlacedBreakable[] {
+  const { tuft } = breakableFrames(sheet);
+  const areas = scenes.flatMap(({ area, grass = [] }) =>
+    grass.map((item) => shift(item, area)),
+  );
+  const tufts: PlacedBreakable[] = [];
+  terrain.each((column, row, symbol) => {
+    const isPlanted = areas.some(
+      (area) =>
+        column >= area.column &&
+        column < area.column + area.columns &&
+        row >= area.row &&
+        row < area.row + area.rows,
+    );
+    const density = isPlanted ? GRASS_DENSITY : symbol === 'd' ? MEADOW_DENSITY : 0;
+    const isClump = scatter(Math.floor(column / 2) + 0.5, Math.floor(row / 2)) < density;
+    // Without gaps the clumps look like a grid.
+    if (!isClump || scatter(column, row + 0.5) < 0.25 || !'.d'.includes(symbol)) return;
+    if (solid[row]?.[column] !== false || isOccupied([column, row])) return;
+    tufts.push({ kind: 'grass', sheet: 'breakables', frame: tuft, tile: [column, row] });
+  });
+  return tufts;
 }
 
 /** Converts everything movable and usable to tiles of the map. */

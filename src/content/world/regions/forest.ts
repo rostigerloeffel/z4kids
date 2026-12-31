@@ -29,7 +29,7 @@ export const FOREST: readonly SceneContent[] = [
       ...bushGroup([21, 20]),
       ...flowerField([25, 6]),
       ...at(PROPS.stump, [28, 8]),
-      ...at(PROPS.bush, [23, 9], [30, 5]),
+      ...at(PROPS.bush, [23, 9], [28, 5]),
       ...flowerPatch([28, 27]),
       ...at(PROPS.stones, [22, 28]),
     ],

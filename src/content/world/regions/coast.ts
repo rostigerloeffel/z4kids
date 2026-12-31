@@ -8,6 +8,7 @@ export const COAST: readonly SceneContent[] = [
     // Hut between forest and sea. Landmark: the pier.
     id: 'fishing-bay',
     area: { column: 0, row: 88, columns: 32, rows: 28 },
+    grass: [{ column: 23, row: 2, columns: 6, rows: 5 }],
     meadows: [{ center: [25, 5], radiusX: 5, radiusY: 2.5 }],
     woods: [
       { column: 0, row: 2, columns: 6, rows: 16, density: 0.6, plateau: true },

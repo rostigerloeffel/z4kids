@@ -213,6 +213,46 @@ describe('Maps', () => {
     expect(misplaced.map(({ column, row }) => name([column, row]))).toEqual([]);
   });
 
+  it.each(places)('$id: bushes and pots stand on free ground, away from doors and borders', ({ place }) => {
+    const { scenes, solid, tileSize, breakables, doors } = place;
+    const taken = new Set<string>();
+    const wrong = breakables.filter(({ kind, position }) => {
+      const [column, row] = tileAt(place, position);
+      const isTwice = taken.has(name([column, row]));
+      taken.add(name([column, row]));
+      if (isTwice || solid[row]?.[column] !== false) return true;
+      if (kind === 'grass') return false;
+      // Right behind a border it would be an invisible wall, and one appears there after a fall.
+      const area = scenes.find((scene) => contains(scene, position));
+      const isFree = (c: number, r: number): boolean => solid[r]?.[c] === false;
+      const isAtBorder = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx = 0, dy = 0]) =>
+        [1, 2].some((distance) => {
+          const [c, r] = [column + dx * distance, row + dy * distance];
+          const isOutside = !area || !contains(area, { x: c * tileSize, y: r * tileSize });
+          return isOutside && isFree(column + dx, row + dy) && isFree(c, r);
+        }),
+      );
+      const isAtDoor = doors.some(
+        ({ trigger }) =>
+          Math.hypot(trigger.x + trigger.width / 2 - position.x, trigger.y - position.y) < 1.5 * tileSize,
+      );
+      return isAtBorder || isAtDoor;
+    });
+    expect(wrong.map(({ position }) => name(tileAt(place, position)))).toEqual([]);
+  });
+
+  it('every outdoor scene has something to cut or to lift', () => {
+    const empty = places
+      .filter(({ id }) => ['overworld', 'snow', 'desert', 'autumn'].includes(id))
+      .flatMap(({ id, place }) =>
+        place.scenes.flatMap((scene, index) => {
+          const count = place.breakables.filter(({ position }) => contains(scene, position)).length;
+          return count < 8 ? [`${MAPS[id]?.scenes[index]?.id ?? ''}: ${String(count)}`] : [];
+        }),
+      );
+    expect(empty).toEqual([]);
+  });
+
   it('Only landmarks to walk around stand on roads', () => {
     const roads = createOverworld();
     const blocking = maps

@@ -1,0 +1,100 @@
+import type Phaser from 'phaser';
+import { SHEETS, sheetOf } from '../../content/tilesets';
+import { breakableFrames } from '../../content/tilesets/z4kids';
+import type { PlaceMap } from '../../content/world/assemble';
+import { potAhead } from '../../core/breakables';
+import { sceneAt, type BreakableKind, type Place, type Point } from '../../core/place';
+import type { GameState, SimulationConfig } from '../../core/state';
+import { showEffect, talkKeyFrame } from './sprites';
+
+const HINT_OFFSET = 17;
+/** Distance of the carried pot to the feet of the hero. */
+const CARRY_HEIGHT = 21;
+
+/** Bushes, grass and pots of the visible scenes, and the pot in the hands or in the air. */
+export class BreakablesView {
+  private readonly scene: Phaser.Scene;
+  private readonly place: Place;
+  private readonly map: PlaceMap;
+  private readonly homes: readonly number[];
+  private readonly images = new Map<number, Phaser.GameObjects.Image>();
+  private readonly pot: Phaser.GameObjects.Image;
+  private readonly hint: Phaser.GameObjects.Image;
+
+  constructor(scene: Phaser.Scene, place: Place, map: PlaceMap) {
+    this.scene = scene;
+    this.place = place;
+    this.map = map;
+    this.homes = place.breakables.map(({ position }) => sceneAt(place, position));
+    this.pot = scene.add.image(0, 0, SHEETS.objects.key).setVisible(false);
+    this.hint = scene.add.image(0, 0, SHEETS.items.key).setVisible(false);
+  }
+
+  render(state: GameState, config: SimulationConfig, visible: ReadonlySet<number>, isTouch: boolean): void {
+    const broken = new Set(state.broken);
+    this.place.breakables.forEach(({ kind, position: { x, y } }, index) => {
+      const image = this.images.get(index);
+      const isGone = broken.has(index);
+      if (!visible.has(this.homes[index] ?? -1) || (isGone && kind === 'pot')) {
+        image?.destroy();
+        this.images.delete(index);
+        return;
+      }
+      const shown = image ?? this.scene.add.image(x, y, SHEETS.objects.key);
+      this.images.set(index, shown);
+      if (isGone) {
+        // The stubble shows where something has been cut.
+        const { stubble } = breakableFrames(this.map.sheet);
+        shown.setTexture(SHEETS.breakables.key, stubble).setDepth(0);
+      } else {
+        this.dress(shown, index);
+        shown.setDepth(y + this.place.tileSize / 2);
+      }
+    });
+    this.renderHint(state, config, isTouch);
+  }
+
+  /** After the hero, whose drawn position it follows. */
+  renderPot({ player, thrown }: GameState, config: SimulationConfig, hero: Point): void {
+    const index = player.carrying ?? thrown?.pot;
+    this.pot.setVisible(index !== undefined);
+    if (index === undefined) return;
+    this.dress(this.pot, index);
+    if (thrown && player.carrying === undefined) {
+      const height = Math.round(CARRY_HEIGHT * Math.sqrt(Math.max(0, thrown.range / config.breaking.throwRange)));
+      this.pot.setPosition(Math.round(thrown.x), Math.round(thrown.y) - height).setDepth(thrown.y + 1);
+    } else {
+      this.pot.setPosition(hero.x, hero.y - CARRY_HEIGHT).setDepth(player.y + 1);
+    }
+  }
+
+  /** Leaves or shards fly apart. */
+  showPieces(at: Point, kind: BreakableKind): void {
+    const row = kind === 'pot' ? 'pot' : this.map.sheet;
+    showEffect(this.scene, at, 'breakables', breakableFrames(row).pieces);
+  }
+
+  destroy(): void {
+    this.images.forEach((image) => {
+      image.destroy();
+    });
+    this.pot.destroy();
+    this.hint.destroy();
+  }
+
+  private renderHint(state: GameState, config: SimulationConfig, isTouch: boolean): void {
+    const target = this.place.breakables[potAhead(state, config, this.place)];
+    this.hint.setVisible(target !== undefined && !state.talk && !state.transition);
+    if (!target) return;
+    const { x, y } = target.position;
+    this.hint
+      .setTexture(SHEETS.items.key, talkKeyFrame(isTouch))
+      .setPosition(x, y - HINT_OFFSET)
+      .setDepth(y + 2 * this.place.tileSize);
+  }
+
+  private dress(image: Phaser.GameObjects.Image, index: number): void {
+    const item = this.map.breakables[index];
+    if (item) image.setTexture(SHEETS[sheetOf(item.sheet, this.map.sheet)].key, item.frame);
+  }
+}

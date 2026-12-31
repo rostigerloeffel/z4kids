@@ -66,6 +66,14 @@ export type Treasure =
   /** Heals the player completely. */
   | { readonly kind: 'heart' };
 
+export type BreakableKind = 'bush' | 'grass' | 'pot';
+
+/** Bushes and grass are cut, pots are lifted and thrown. Everything is back after a door. */
+export interface Breakable {
+  readonly kind: BreakableKind;
+  readonly position: Point;
+}
+
 /** What villagers ask for. */
 export type GoodsKind =
   | 'fish' | 'apple' | 'flower' | 'mushroom' | 'shell'
@@ -116,6 +124,8 @@ export interface Place {
   readonly blocks: readonly Point[];
   readonly chests: readonly Chest[];
   readonly goods: readonly Goods[];
+  /** They are missing in `solid` because the player can remove them. */
+  readonly breakables: readonly Breakable[];
   /** Chasms. They count as solid for everything except the walking player. */
   readonly pits: readonly Point[];
   /** Cracked floor that breaks away shortly after the player steps on it. */

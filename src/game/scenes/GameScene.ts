@@ -101,6 +101,7 @@ export class GameScene extends Phaser.Scene {
     this.fitScreen(isTouch);
     this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
     this.playerView.render(this.previous.player, this.current.player, alpha, this.fallProgress());
+    this.worldView.renderPot(this.current, this.playerView.sprite);
     this.cameraView.render(this.current, this.playerView.sprite);
     this.hudView.render(this.current, this.sound.mute, isTouch);
     this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
@@ -142,6 +143,9 @@ export class GameScene extends Phaser.Scene {
       case 'gate-opened':
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
         break;
+      case 'object-broken':
+        this.worldView.showPieces(event.at, event.kind);
+        break;
       case 'chest-opened':
         this.worldView.showTreasure(event.at, event.content);
         break;
@@ -154,6 +158,8 @@ export class GameScene extends Phaser.Scene {
       case 'player-landed':
         this.cameraView.fadeIn();
         break;
+      case 'pot-lifted':
+      case 'pot-thrown':
       case 'floor-cracked':
       case 'player-fell':
       case 'talk-started':

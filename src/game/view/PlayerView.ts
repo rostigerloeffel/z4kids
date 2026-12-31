@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
-import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
+import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
 import { DIRECTIONS, type Direction } from '../../core/place';
 import type { PlayerState } from '../../core/state';
 import { ANGLES } from './ItemsView';
 import { addItem } from './sprites';
 
+const GAITS = { walk: HERO_WALK_FRAMES, carry: HERO_CARRY_FRAMES } as const;
 const WALK_FPS = 8;
 /** The position in the core is at the feet, not in the center of the picture. */
 const FEET_ORIGIN_Y = 0.625;
@@ -25,13 +26,15 @@ export class PlayerView {
     this.bow = addItem(scene, { x: 0, y: 0 }, 'bow');
     this.sprite = scene.add.sprite(0, 0, SHEETS.hero.key).setOrigin(0.5, FEET_ORIGIN_Y);
 
-    for (const [direction, frames] of Object.entries(HERO_WALK_FRAMES)) {
-      this.sprite.anims.create({
-        key: walkKey(direction as Direction),
-        frames: frames.map((frame) => ({ key: SHEETS.hero.key, frame })),
-        frameRate: WALK_FPS,
-        repeat: -1,
-      });
+    for (const [name, directions] of Object.entries(GAITS)) {
+      for (const [direction, frames] of Object.entries<readonly number[]>(directions)) {
+        this.sprite.anims.create({
+          key: `${name}-${direction}`,
+          frames: frames.map((frame) => ({ key: SHEETS.hero.key, frame })),
+          frameRate: WALK_FPS,
+          repeat: -1,
+        });
+      }
     }
   }
 
@@ -69,15 +72,12 @@ export class PlayerView {
       this.sprite.setTexture(SHEETS.heroSword.key, frame);
       return;
     }
+    const gait = current.carrying === undefined ? 'walk' : 'carry';
     if (current.moving) {
-      this.sprite.anims.play(walkKey(current.facing), true);
+      this.sprite.anims.play(`${gait}-${facing}`, true);
     } else {
       this.sprite.anims.stop();
-      this.sprite.setTexture(SHEETS.hero.key, HERO_WALK_FRAMES[facing][0]);
+      this.sprite.setTexture(SHEETS.hero.key, GAITS[gait][facing][0]);
     }
   }
-}
-
-function walkKey(direction: Direction): string {
-  return `walk-${direction}`;
 }

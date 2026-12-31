@@ -1,4 +1,5 @@
 import type {
+  BreakableKind,
   Direction,
   Gate,
   GoodsKind,
@@ -62,6 +63,15 @@ export interface PuzzleConfig {
   readonly revealSeconds: number;
 }
 
+export interface BreakingConfig {
+  readonly throwSpeed: number;
+  readonly throwRange: number;
+  /** Hit area of a flying pot. */
+  readonly throwSize: number;
+  /** Probability from 0 to 1 that a heart or a coin is inside. */
+  readonly lootChance: Readonly<Record<BreakableKind, number>>;
+}
+
 export interface FallConfig {
   readonly fallSeconds: number;
   /** Time between the first step on cracked floor and the hole. */
@@ -95,6 +105,7 @@ export interface SimulationConfig {
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
   readonly fall: FallConfig;
+  readonly breaking: BreakingConfig;
 }
 
 /** Intention of the player for one step. Each axis lies between -1 and 1. */
@@ -117,6 +128,8 @@ export interface PlayerState extends Point {
   readonly knock?: { readonly direction: Point; readonly remaining: number };
   /** How long the player has been pushing against a block. */
   readonly pushing: number;
+  /** Index in `Place.breakables` of the pot above the head. */
+  readonly carrying?: number | undefined;
 }
 
 export interface MonsterState extends Point {
@@ -142,8 +155,19 @@ export interface Arrow extends Point {
   readonly range: number;
 }
 
-export interface HeartDrop extends Point {
+/** Pot in the air. */
+export interface Thrown extends Point {
+  /** Index in `Place.breakables`. */
+  readonly pot: number;
+  readonly direction: Direction;
+  /** Distance it still flies. */
+  readonly range: number;
+}
+
+/** Lies around for a while after a monster or an object is gone. */
+export interface Loot extends Point {
   readonly id: number;
+  readonly kind: 'heart' | 'coin';
   readonly remaining: number;
 }
 
@@ -210,8 +234,11 @@ export interface GameState {
   /** Indices of the defeated monsters. After a door they are back. */
   readonly defeated: readonly number[];
   readonly arrows: readonly Arrow[];
-  readonly hearts: readonly HeartDrop[];
-  /** Running number for arrows and hearts. */
+  readonly loot: readonly Loot[];
+  /** Indices of the breakables that are cut, lifted or broken. After a door they are back. */
+  readonly broken: readonly number[];
+  readonly thrown?: Thrown | undefined;
+  /** Running number for arrows and loot. */
   readonly nextId: number;
   readonly seed: number;
 }
@@ -226,6 +253,9 @@ export type GameEvent =
   | { readonly type: 'monster-alerted'; readonly at: Point; readonly kind: MonsterKind }
   | { readonly type: 'monster-hit'; readonly at: Point }
   | { readonly type: 'monster-defeated'; readonly at: Point }
+  | { readonly type: 'object-broken'; readonly at: Point; readonly kind: BreakableKind }
+  | { readonly type: 'pot-lifted'; readonly at: Point }
+  | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }
   | { readonly type: 'lever-pulled'; readonly at: Point }
   | { readonly type: 'block-pushed'; readonly at: Point }

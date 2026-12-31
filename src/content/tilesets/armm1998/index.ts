@@ -49,6 +49,14 @@ export const HERO_WALK_FRAMES = {
   left: [51, 52, 53, 54],
 } as const;
 
+/** Frames from `hero` with both arms up. */
+export const HERO_CARRY_FRAMES = {
+  down: [9, 10, 11, 12],
+  right: [26, 27, 28, 29],
+  up: [43, 44, 45, 46],
+  left: [60, 61, 62, 63],
+} as const;
+
 /** Frames from `heroSword`. */
 export const HERO_SWORD_FRAMES = {
   down: [32, 33, 34, 35],

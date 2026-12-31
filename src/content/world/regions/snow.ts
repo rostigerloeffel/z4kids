@@ -43,6 +43,11 @@ export const SNOW: readonly SceneContent[] = [
     // End of the glacier with a melt lake. Landmark: the lake below the ice wall.
     id: 'glacier',
     area: { column: 0, row: 0, columns: 36, rows: 30 },
+    grass: [
+      { column: 19, row: 10, columns: 6, rows: 4 },
+      { column: 14, row: 13, columns: 4, rows: 3 },
+      { column: 3, row: 13, columns: 4, rows: 5 },
+    ],
     woods: [
       { column: 3, row: 24, columns: 15, rows: 6, density: 0.8, tree },
       { column: 25, row: 20, columns: 11, rows: 10, density: 0.6, tree },
@@ -65,6 +70,11 @@ export const SNOW: readonly SceneContent[] = [
     // Square in front of the ice temple. Landmark: the entrance between two statues.
     id: 'ice-temple-gate',
     area: { column: 36, row: 0, columns: 36, rows: 30 },
+    grass: [
+      { column: 3, row: 11, columns: 8, rows: 3 },
+      { column: 25, row: 11, columns: 8, rows: 3 },
+      { column: 15, row: 25, columns: 6, rows: 3 },
+    ],
     paths: [{ column: 14, row: 12, columns: 10, rows: 4 }],
     woods: [
       { column: 0, row: 21, columns: 14, rows: 9, density: 0.75, tree },
@@ -85,6 +95,11 @@ export const SNOW: readonly SceneContent[] = [
     // Narrow crags in the northeast, barren and steep. Landmark: two rock needles by the path.
     id: 'ice-peaks',
     area: { column: 72, row: 0, columns: 36, rows: 30 },
+    grass: [
+      { column: 3, row: 10, columns: 8, rows: 3 },
+      { column: 13, row: 23, columns: 6, rows: 5 },
+      { column: 20, row: 18, columns: 4, rows: 3 },
+    ],
     woods: [
       { column: 20, row: 24, columns: 13, rows: 6, density: 0.5, tree },
       { column: 0, row: 0, columns: 36, rows: 9, density: 0.3, tree, plateau: true },
@@ -105,6 +120,11 @@ export const SNOW: readonly SceneContent[] = [
     // Rest for travellers from the tunnel. Landmark: the shelter with firewood.
     id: 'snow-village',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 18, row: 6, columns: 8, rows: 3 },
+      { column: 14, row: 16, columns: 6, rows: 3 },
+      { column: 31, row: 16, columns: 3, rows: 4 },
+    ],
     paths: [{ column: 25, row: 12, columns: 6, rows: 3 }],
     woods: [
       { column: 3, row: 19, columns: 8, rows: 8, density: 0.9, tree },
@@ -118,6 +138,7 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.trunk, [31, 11]),
       ...at(PROPS.stump, [32, 13]),
       ...at(PROPS.barrels, [24, 10]),
+      ...at(PROPS.pot, [23, 12], [24, 13]),
       ...at(PROPS.bench, [15, 14]),
       ...rockGroup([5, 13]),
     ],
@@ -128,6 +149,11 @@ export const SNOW: readonly SceneContent[] = [
     // Cold lake with island stones. Landmark: the water itself.
     id: 'frozen-lake',
     area: { column: 36, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 9, row: 6, columns: 10, rows: 3 },
+      { column: 3, row: 16, columns: 5, rows: 4 },
+      { column: 27, row: 18, columns: 6, rows: 3 },
+    ],
     woods: [
       { column: 0, row: 0, columns: 36, rows: 5, density: 0.85, tree },
       { column: 0, row: 5, columns: 6, rows: 10, density: 0.6, tree },
@@ -152,6 +178,11 @@ export const SNOW: readonly SceneContent[] = [
     // Dense fir forest with a clearing. Landmark: the stump in the middle of it.
     id: 'pine-forest',
     area: { column: 72, row: 30, columns: 36, rows: 30 },
+    grass: [
+      { column: 20, row: 7, columns: 10, rows: 3 },
+      { column: 22, row: 11, columns: 8, rows: 3 },
+      { column: 4, row: 8, columns: 5, rows: 3 },
+    ],
     woods: [{ column: 0, row: 0, columns: 33, rows: 27, density: 0.95, tree }],
     clearings: [
       { column: 20, row: 6, columns: 11, rows: 9 },

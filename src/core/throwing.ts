@@ -1,0 +1,68 @@
+import { shatter } from './breakables';
+import { hitMonsters } from './combat';
+import { contains, DIRECTIONS, touches, type Place } from './place';
+import { currentSolid, pullLevers } from './puzzle';
+import type { GameEvent, GameState, SimulationConfig, StepResult } from './state';
+
+/** Throws the carried pot in the direction the player is facing. */
+export function throwPot(state: GameState, pot: number, config: SimulationConfig): StepResult {
+  const { x, y, facing } = state.player;
+  return {
+    state: {
+      ...state,
+      player: { ...state.player, carrying: undefined },
+      thrown: { pot, x, y, direction: facing, range: config.breaking.throwRange },
+    },
+    events: [{ type: 'pot-thrown' }],
+  };
+}
+
+/** A flying pot breaks at the first monster, lever or obstacle, at the latest on the ground. */
+export function flyPot(
+  state: GameState,
+  config: SimulationConfig,
+  place: Place,
+  stepSeconds: number,
+): StepResult {
+  const { thrown } = state;
+  if (!thrown) return { state, events: [] };
+  const { throwSpeed, throwSize } = config.breaking;
+  const { tileSize, low, scenes } = place;
+  const direction = DIRECTIONS[thrown.direction];
+  const distance = throwSpeed * stepSeconds;
+  const moved = {
+    ...thrown,
+    x: thrown.x + direction.x * distance,
+    y: thrown.y + direction.y * distance,
+    range: thrown.range - distance,
+  };
+  const events: GameEvent[] = [];
+  let next: GameState = { ...state, thrown: undefined };
+
+  const target = state.monsters.find((monster) =>
+    touches(monster, config.combat.monsters[monster.kind].size, moved, throwSize),
+  );
+  if (target) {
+    const hit = hitMonsters(next, [target], direction, config);
+    next = hit.state;
+    events.push(...hit.events);
+  }
+  const half = throwSize / 2;
+  const area = { x: moved.x - half, y: moved.y - half, width: throwSize, height: throwSize };
+  const levers = pullLevers(next, area, config, place);
+  next = levers.state;
+  events.push(...levers.events);
+
+  const [column, row] = [Math.floor(moved.x / tileSize), Math.floor(moved.y / tileSize)];
+  const isBlocked =
+    (currentSolid(place, state)[row]?.[column] ?? true) && !(low[row]?.[column] ?? false);
+  const scene = scenes[state.scene];
+  const isInside = scene !== undefined && contains(scene, moved);
+  if (!target && levers.events.length === 0 && !isBlocked && isInside && moved.range > 0) {
+    return { state: { ...next, thrown: moved }, events };
+  }
+  // In front of an obstacle, otherwise a coin could end up inside it.
+  const at = isBlocked || !isInside ? thrown : moved;
+  const broken = shatter(next, 'pot', at, config);
+  return { state: broken.state, events: [...events, ...broken.events] };
+}

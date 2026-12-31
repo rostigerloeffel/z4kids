@@ -101,6 +101,12 @@ const items = [
       });
     },
   })),
+  ...map.breakables.map(({ sheet, frame, tile: [column, row] }) => ({
+    depth: (row + 1) * TILE,
+    draw: () => {
+      draw(SHEETS[sheetOf(sheet, map.sheet)], frame, column * TILE, row * TILE);
+    },
+  })),
   ...map.figures.map((figure) => ({
     depth: (figure.row + 0.5) * TILE,
     draw: () => {

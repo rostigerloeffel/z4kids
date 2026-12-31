@@ -1,8 +1,9 @@
 import type Phaser from 'phaser';
 import type { PlaceMap } from '../../content/world/assemble';
 import { SHEETS } from '../../content/tilesets';
-import { sceneAt, type Place, type GoodsKind, type Point, type Treasure } from '../../core/place';
+import { sceneAt, type BreakableKind, type Place, type GoodsKind, type Point, type Treasure } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
+import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
 import { CracksView } from './CracksView';
 import { GoodsView } from './GoodsView';
@@ -22,6 +23,7 @@ export class WorldView {
   private readonly sceneViews = new Map<number, SceneView>();
   private place?: string;
   private tilemaps: Phaser.Tilemaps.Tilemap[] = [];
+  private breakables?: BreakablesView;
   private coins?: CoinsView;
   private cracks?: CracksView;
   private puzzle?: PuzzleView;
@@ -48,6 +50,7 @@ export class WorldView {
       this.clear();
       this.place = state.place;
       this.tilemaps = map.layers.map((layer) => this.drawLayer(layer, map, place));
+      this.breakables = new BreakablesView(this.scene, place, map);
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
       this.cracks = new CracksView(this.scene, place, map.sheet);
       this.puzzle = new PuzzleView(this.scene, place);
@@ -76,6 +79,7 @@ export class WorldView {
         });
       }
     }
+    this.breakables?.render(state, this.config, visible, isTouch);
     for (const [index, view] of this.sceneViews) {
       if (!visible.has(index)) {
         view.destroy();
@@ -88,6 +92,15 @@ export class WorldView {
         this.sceneViews.set(index, new SceneView(this.scene, map, area, place.tileSize));
       }
     }
+  }
+
+  /** `hero` is the drawn position of the player. */
+  renderPot(state: GameState, hero: Point): void {
+    this.breakables?.renderPot(state, this.config, hero);
+  }
+
+  showPieces(at: Point, kind: BreakableKind): void {
+    this.breakables?.showPieces(at, kind);
   }
 
   showTreasure(at: Point, content: Treasure): void {
@@ -106,6 +119,7 @@ export class WorldView {
     this.tilemaps.forEach((tilemap) => {
       tilemap.destroy();
     });
+    this.breakables?.destroy();
     this.coins?.destroy();
     this.cracks?.destroy();
     this.puzzle?.destroy();
