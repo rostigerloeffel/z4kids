@@ -82,13 +82,19 @@ function burn(state: GameState, spell: Spell, config: SimulationConfig, place: P
 
 /** The ice beam passes through monsters and turns water below it into floes. */
 function freeze(state: GameState, spell: Spell, config: SimulationConfig, place: Place): StepResult {
-  const { iceWidth, iceSeconds } = config.magic;
+  const { iceWidth, iceSeconds, floeSeconds } = config.magic;
   const bound = bind(state, touched(state, spell, config), 'ice', iceSeconds);
-  const floes = waterBelow(state, spell, iceWidth, place);
-  const next = { ...bound.state, frozen: [...bound.state.frozen, ...floes] };
+  const below = waterBelow(state, spell, iceWidth, place);
+  // A second spell makes melting ice firm again.
+  const others = state.frozen.filter((floe) => !below.some((tile) => isSameTile(floe, tile, place.tileSize)));
+  const isNew = below.length + others.length > state.frozen.length;
+  const next = {
+    ...bound.state,
+    frozen: [...others, ...below.map((tile) => ({ ...tile, remaining: floeSeconds }))],
+  };
   const events: GameEvent[] = [
     ...bound.events,
-    ...floes.slice(0, 1).map((at) => ({ type: 'water-frozen', at }) as const),
+    ...(isNew ? below.slice(0, 1) : []).map((at) => ({ type: 'water-frozen', at }) as const),
   ];
   if (isFlying(state, spell, place)) return fly(next, spell, events);
   return { state: next, events: [...events, { type: 'spell-ended', staff: 'ice', at: pointOf(spell) }] };
@@ -138,7 +144,6 @@ function waterBelow(state: GameState, spell: Spell, width: number, place: Place)
     return (
       isWater &&
       across.findIndex((other) => isSameTile(other, tile, tileSize)) === index &&
-      !state.frozen.some((floe) => isSameTile(floe, tile, tileSize)) &&
       !isNearEdge(tile, state.scene, place)
     );
   });

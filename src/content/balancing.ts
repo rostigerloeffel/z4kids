@@ -84,6 +84,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     fireDamage: 2,
     blastRadius: 18,
     iceSeconds: 4,
+    floeSeconds: 7,
     brittle: 2,
     iceWidth: 20,
     vineSeconds: 5,

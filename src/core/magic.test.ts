@@ -133,10 +133,40 @@ describe('Ice', () => {
     expect(run(frozen.state, right, 2).state.player.x).toBeGreaterThan(110);
   });
 
-  it('stays for as long as one likes', () => {
+  it('melts after a while', () => {
     const { start, run } = setup(water, 'ice');
-    const waiting = run(run(start, cast, 0.6).state, right, 0.6).state;
-    expect(run(run(waiting, idle, 60).state, right, 2).state.player.x).toBeGreaterThan(110);
+    const { state } = run(run(start, cast, 0.6).state, idle, 7);
+    expect(state.frozen).toEqual([]);
+    expect(run(state, right, 2).state.player.x).toBeLessThan(70);
+  });
+
+  it('drops the player into the water and brings them back to the bank unharmed', () => {
+    const { start, run } = setup(water, 'ice');
+    const waiting = run(run(start, cast, 0.6).state, right, 0.7).state;
+    expect(waiting.player.x).toBeGreaterThan(75);
+    const { state, types } = run(waiting, idle, 9);
+    expect(types).toContain('player-splashed');
+    expect(types).toContain('player-landed');
+    expect(state.player).toMatchObject({ x: 65, y: 45, health: start.player.health });
+    expect(state.transition).toBeUndefined();
+  });
+
+  it('stays below a foot on the bank, so that nobody gets stuck', () => {
+    const { start, run } = setup(water, 'ice');
+    const edge = { ...run(start, cast, 0.6).state };
+    const standing = { ...edge, player: { ...edge.player, x: 68 } };
+    const { state, types } = run(standing, idle, 9);
+    expect(types).not.toContain('player-splashed');
+    expect(run(state, { moveX: -1, moveY: 0 }, 0.5).state.player.x).toBeLessThan(60);
+    expect(run(run(state, { moveX: -1, moveY: 0 }, 0.5).state, idle, 0.1).state.frozen).toEqual([]);
+  });
+
+  it('gets firm again with a second spell', () => {
+    const { start, run } = setup(water, 'ice');
+    const later = run(run(start, cast, 0.6).state, idle, 4).state;
+    const again = run(later, cast, 0.6);
+    expect(again.types).not.toContain('water-frozen');
+    expect(run(again.state, idle, 4).state.frozen).toHaveLength(run(start, cast, 0.6).state.frozen.length);
   });
 
   it('never reaches the edge of the scene', () => {

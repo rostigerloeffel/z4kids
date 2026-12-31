@@ -245,6 +245,9 @@ export class GameScene extends Phaser.Scene {
       case 'quest-solved':
         this.worldView.showTreasure(event.at, event.reward);
         break;
+      case 'player-splashed':
+        showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.ice);
+        break;
       case 'bomb-burst':
         this.worldView.showBlast(event.at, this.config.items.bombRadius);
         break;

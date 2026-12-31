@@ -32,7 +32,7 @@ describe('Falling', () => {
   it('leads from a chasm back to the entrance and costs half a heart', () => {
     const { start, run } = setup({ solid: chasm, pits: [HOLE] });
     const { state, events } = run(start, right, 0.85);
-    expect(events).toEqual([{ type: 'player-fell' }, { type: 'player-landed', drop: false }]);
+    expect(events).toEqual([{ type: 'player-fell' }, { type: 'player-landed', from: 'hole' }]);
     expect(state.player).toMatchObject({ x: 105, y: 55, health: 5 });
   });
 
@@ -55,7 +55,7 @@ describe('Falling', () => {
       drops: [{ scene: 0, landing: { x: 35, y: 85 } }],
     });
     const { state, events } = run(start, right, 0.85);
-    expect(events).toContainEqual({ type: 'player-landed', drop: true });
+    expect(events).toContainEqual({ type: 'player-landed', from: 'above' });
     expect(state.player).toMatchObject({ x: 35, y: 85, health: 6 });
   });
 

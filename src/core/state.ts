@@ -100,6 +100,8 @@ export interface MagicConfig {
   readonly blastRadius: number;
   /** How long a monster stays frozen. */
   readonly iceSeconds: number;
+  /** How long a floe carries the player. */
+  readonly floeSeconds: number;
   /** How many times harder a frozen monster is hit. */
   readonly brittle: number;
   /** Width of the way over water, broader than the player. */
@@ -287,6 +289,11 @@ export interface Loot extends Point {
   readonly remaining?: number;
 }
 
+/** Center of a frozen water tile and the time until it melts. */
+export interface Floe extends Point {
+  readonly remaining: number;
+}
+
 /** While a transition runs, input has no effect. */
 export type Transition =
   | {
@@ -296,8 +303,8 @@ export type Transition =
       readonly remaining: number;
     }
   | { readonly kind: 'door'; readonly remaining: number }
-  /** The player drops into a hole. */
-  | { readonly kind: 'fall'; readonly remaining: number }
+  /** The player drops into a hole or through melting ice. */
+  | { readonly kind: 'fall'; readonly into: 'hole' | 'water'; readonly remaining: number }
   /** The picture briefly shows what a lever has done. */
   | { readonly kind: 'reveal'; readonly at: Point; readonly remaining: number };
 
@@ -359,8 +366,10 @@ export interface GameState {
   /** The how manieth monster from now on leaves a shield for certain, while the player has none. */
   readonly shieldDue: number;
   readonly spells: readonly Spell[];
-  /** Centers of the frozen water tiles. After a door the ice is gone. */
-  readonly frozen: readonly Point[];
+  /** Frozen water tiles. After a door the ice is gone. */
+  readonly frozen: readonly Floe[];
+  /** Last dry place before the player stepped on the ice. */
+  readonly shore?: Point | undefined;
   /** Centers of the tiles with grown bushes. After a door they are gone. */
   readonly grown: readonly Point[];
   readonly loot: readonly Loot[];
@@ -403,6 +412,7 @@ export type GameEvent =
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
   | { readonly type: 'monster-bound'; readonly at: Point; readonly by: 'ice' | 'earth' }
+  | { readonly type: 'player-splashed'; readonly at: Point }
   | { readonly type: 'water-frozen'; readonly at: Point }
   | { readonly type: 'bush-grown'; readonly at: Point }
   | { readonly type: 'block-pushed'; readonly at: Point }
@@ -414,7 +424,8 @@ export type GameEvent =
   | { readonly type: 'floor-cracked'; readonly at: Point }
   | { readonly type: 'player-fell' }
   /** `drop` means a room further down, otherwise the entrance of the scene. */
-  | { readonly type: 'player-landed'; readonly drop: boolean }
+  /** `above` is a room further down, a discovery. */
+  | { readonly type: 'player-landed'; readonly from: 'above' | 'hole' | 'water' }
   | { readonly type: 'player-hurt' }
   | { readonly type: 'player-fainted' }
   | { readonly type: 'door-used' };

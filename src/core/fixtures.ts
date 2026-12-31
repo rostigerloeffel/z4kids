@@ -102,6 +102,7 @@ export function createConfig(
       fireDamage: 2,
       blastRadius: 15,
       iceSeconds: 2,
+      floeSeconds: 6,
       brittle: 2,
       iceWidth: 12,
       vineSeconds: 2,

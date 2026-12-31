@@ -32,6 +32,6 @@ Die WAV-Dateien sind auf Mono gebracht, gekürzt und auf gleiche Spitzen gebrach
 | `bow` | für dieses Projekt berechnet (gezupfte Saite) |
 | `fall`, `crack` | für dieses Projekt berechnet (fallender Ton, bröckelnder Boden) |
 | `fire`, `blast`, `ice`, `floe`, `earth` | für dieses Projekt berechnet (Fauchen, dumpfe Explosion, Glöckchen, Eisklirren, wachsende Ranke) |
-| `clang`, `ember` | für dieses Projekt berechnet (Metallschild, knisternde Glut) |
+| `clang`, `ember`, `splash` | für dieses Projekt berechnet (Metallschild, knisternde Glut, Platschen) |
 | `rustle`, `shatter`, `lift` | für dieses Projekt berechnet (Blätterrascheln, Scherben, Anheben) |
 | alle übrigen | [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) von Juhani Junkala (SubspaceAudio) |

@@ -9,6 +9,10 @@ import { ANGLES } from './ItemsView';
 import { syncSprites } from './sprites';
 
 const FLICKER_MS = 70;
+/** Shortly before it melts, ice blinks slowly, less than three times a second. */
+const MELTING_SECONDS = 2.5;
+const MELTING_MS = 220;
+const MELTING_ALPHA = 0.45;
 /** Between the ground and everything that stands on it. */
 const FLOE_DEPTH = -0.5;
 
@@ -47,12 +51,15 @@ export class SpellsView {
     );
     syncSprites(
       this.floes,
-      current.frozen.map(withId),
+      current.frozen.map((floe) => ({ ...floe, ...withId(floe) })),
       ({ x, y, id }) => {
         const { floes } = MAGIC_FRAMES;
         return this.scene.add.image(x, y, key, floes[id % floes.length]).setDepth(FLOE_DEPTH);
       },
-      () => undefined,
+      (image, { remaining }) => {
+        const isPale = remaining < MELTING_SECONDS && Math.floor(this.scene.time.now / MELTING_MS) % 2 === 0;
+        image.setAlpha(isPale ? MELTING_ALPHA : 1);
+      },
     );
     syncSprites(
       this.bushes,

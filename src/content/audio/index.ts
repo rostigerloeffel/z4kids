@@ -29,6 +29,7 @@ import emberUrl from './sounds/ember.wav';
 import fallUrl from './sounds/fall.wav';
 import fireUrl from './sounds/fire.wav';
 import floeUrl from './sounds/floe.wav';
+import splashUrl from './sounds/splash.wav';
 import frostlingUrl from './sounds/frostling.ogg';
 import fullHeartUrl from './sounds/full-heart.wav';
 import gateUrl from './sounds/gate.ogg';
@@ -147,6 +148,7 @@ export const SOUNDS = {
   fire: { url: fireUrl, volume: 0.35 },
   blast: { url: blastUrl, volume: 0.4 },
   ice: { url: iceUrl, volume: 0.2 },
+  splash: { url: splashUrl, volume: 0.4 },
   floe: { url: floeUrl, volume: 0.1 },
   earth: { url: earthUrl, volume: 0.3 },
   arrowStopped: { url: arrowStoppedUrl, volume: 0.45 },

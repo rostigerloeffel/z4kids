@@ -65,6 +65,8 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['lever'];
     case 'monster-bound':
       return [event.by === 'ice' ? 'floe' : 'rustle'];
+    case 'player-splashed':
+      return ['splash'];
     case 'water-frozen':
       return ['floe'];
     case 'bush-grown':
@@ -77,7 +79,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['fall'];
     case 'player-landed':
       // A room further down is a discovery, not a mistake.
-      return [event.drop ? 'block' : 'playerHurt'];
+      return event.from === 'water' ? [] : [event.from === 'above' ? 'block' : 'playerHurt'];
     case 'goods-collected':
       return ['goods'];
     case 'talk-started':

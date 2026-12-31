@@ -2,6 +2,7 @@ import { burnFuse, placeBomb } from './bombs';
 import { liftPot, potAhead } from './breakables';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
 import { breakFloor, isOverHole, landing } from './falling';
+import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
 import { castSpell, flySpells } from './magic';
 import { moveMonsters, spawnMonsters } from './monsters';
@@ -127,10 +128,12 @@ function act(
   };
 
   let next = apply(movePlayer(rested, command, config, place, stepSeconds));
+  next = apply(meltFloes(rememberShore(rested, next, place), config, place, stepSeconds));
+  if (next.transition) return { state: next, events };
   next = apply(breakFloor(next, config, place, stepSeconds));
   if (isOverHole(next, place)) {
     const player = { ...next.player, moving: false, pushing: 0 };
-    const transition = { kind: 'fall', remaining: config.fall.fallSeconds } as const;
+    const transition = { kind: 'fall', into: 'hole', remaining: config.fall.fallSeconds } as const;
     return { state: { ...next, player, transition }, events: [...events, { type: 'player-fell' }] };
   }
   next = moveVillagers(next, config, place, stepSeconds);
@@ -315,7 +318,7 @@ function continueTransition(
   }
 
   const rest = { ...state, transition: undefined };
-  if (transition.kind === 'fall') return land(rest, config);
+  if (transition.kind === 'fall') return transition.into === 'water' ? climbAshore(rest, config) : land(rest, config);
   if (transition.kind !== 'scroll') return { state: { ...rest, player }, events: [] };
   const { x, y, facing } = player;
   return {
@@ -343,7 +346,7 @@ function land(state: GameState, config: SimulationConfig): StepResult {
       blocks: resetBlocks(state, place, fresh.scene),
       transition: { kind: 'door', remaining: config.doorSeconds },
     },
-    events: [{ type: 'player-landed', drop: isDrop }],
+    events: [{ type: 'player-landed', from: isDrop ? 'above' : 'hole' }],
   };
 }
 
@@ -355,7 +358,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'bomb'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'bomb'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -380,6 +383,7 @@ function appearAt(
     shots: [],
     spells: [],
     frozen: [],
+    shore: undefined,
     grown: [],
     loot: [],
     breaking: [],
