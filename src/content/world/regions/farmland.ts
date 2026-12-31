@@ -30,6 +30,8 @@ export const FARMLAND: readonly SceneContent[] = [
     paths: [
       { column: 19, row: 12, columns: 12, rows: 5 },
       { column: 22, row: 11, columns: 3, rows: 1 },
+    ],
+    fields: [
       { column: 4, row: 21, columns: 8, rows: 6 },
       { column: 22, row: 21, columns: 8, rows: 6 },
     ],

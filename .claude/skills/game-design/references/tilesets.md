@@ -44,7 +44,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 
 ## Karten
 
-Aufbau und Werkzeuge stehen im Skill `world-building`. Wege sind mindestens zwei Kacheln breit, damit Kinder nicht an Ecken hängen bleiben. Was begehbar aussieht, ist begehbar.
+Aufbau und Werkzeuge stehen im Skill `world-building`. Der freie Streifen eines Weges ist mindestens zwei Kacheln breit, auch wo der sichtbare Pfad schmaler ist, damit Kinder nicht an Ecken hängen bleiben. Was begehbar aussieht, ist begehbar.
 
 ## Neue Grafik aufnehmen
 

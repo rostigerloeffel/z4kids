@@ -20,9 +20,9 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 5, row: 25, columns: 24, rows: 2 },
       { column: 5, row: 24, columns: 3, rows: 1 },
       { column: 26, row: 24, columns: 3, rows: 1 },
-      // Vegetable garden
-      { column: 11, row: 21, columns: 4, rows: 2 },
     ],
+    // Vegetable garden
+    fields: [{ column: 11, row: 21, columns: 4, rows: 2 }],
     meadows: [
       { center: [40, 7], radiusX: 4, radiusY: 4 },
       { center: [40, 25], radiusX: 4, radiusY: 4 },

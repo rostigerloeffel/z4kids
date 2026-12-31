@@ -38,7 +38,7 @@ Erst aufschreiben, dann platzieren:
 
 1. **Bestand**: Wer lebt hier, wovon, was braucht es dafür? Weiler 2 bis 3 Häuser, Dorf 5 bis 8 mit Platz, Brunnen und Laden. Ein Hof hat Haus, Lager, Feld und Zaun.
 2. **Landmarke** in die Nähe der Mitte oder ans Ende einer Blickachse.
-3. **Wege** von Ausgang zu Ausgang, über die Landmarke. Hauptwege 3 Kacheln breit, Nebenwege 2.
+3. **Wege** von Ausgang zu Ausgang, über die Landmarke. Hauptwege als Streifen von 3 Kacheln planen, Nebenwege von 2. Der sichtbare Pfad darin ist schmaler und unregelmäßig.
 4. **Gebäude** mit der Tür zum Weg, 2 bis 4 Kacheln Abstand, leicht versetzt statt im Raster.
 5. **Rahmen**: Bäume, Felsen oder Wasser an den Rändern, Platz in der Mitte.
 

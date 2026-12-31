@@ -6,6 +6,7 @@ import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
 import { closeGaps, plantRim, type Ground, type Rim } from './borders';
 import { scatter, type Terrain, type Tile, type TileArea } from './terrain';
+import { layTrails, type TrailSurroundings } from './trails';
 
 export type { PlacedProp };
 
@@ -56,8 +57,10 @@ export interface SceneContent {
   readonly id: string;
   /** Position on the map. */
   readonly area: TileArea;
-  /** Squares, yards, beds and short paths that only concern this scene. */
+  /** Squares, yards and short paths that only concern this scene. Their edges are worn. */
   readonly paths?: readonly TileArea[];
+  /** Fields and beds with straight edges. */
+  readonly fields?: readonly TileArea[];
   /**
    * Patches of dark grass, in caves of sand, moss or snow. They keep their distance to paths,
    * water and chasms on their own.
@@ -146,11 +149,12 @@ export function assemble(
   scenes: readonly SceneContent[],
   rim?: Rim,
 ): PlaceMap {
-  for (const { area, paths = [] } of scenes) {
-    paths.forEach((path) => {
-      terrain.fill(shift(path, area), 'p');
+  for (const { area, fields = [] } of scenes) {
+    fields.forEach((field) => {
+      terrain.fill(shift(field, area), 'p');
     });
   }
+  layTrails(terrain, surroundingsOf(scenes));
   terrain.smooth(rules);
   layMeadows(terrain, rules, scenes);
   terrain.smooth(rules);
@@ -264,6 +268,40 @@ export function assemble(
   };
 }
 
+function surroundingsOf(scenes: readonly SceneContent[]): TrailSurroundings {
+  const objects = new Set<string>();
+  const yards = new Map<string, Tile>();
+  const visit = ({ column, row, columns, rows }: TileArea, mark: (tile: Tile) => void): void => {
+    for (let r = row; r < row + rows; r++) {
+      for (let c = column; c < column + columns; c++) mark([c, r]);
+    }
+  };
+  for (const { area, paths = [], props, figures = [] } of scenes) {
+    paths.forEach((path) => {
+      visit(shift(path, area), (tile) => yards.set(key(...tile), tile));
+    });
+    props.forEach(({ prop, column, row }) => {
+      const size = { columns: prop.frames[0]?.length ?? 0, rows: prop.frames.length };
+      visit(shift({ column, row, ...size }, area), (tile) => objects.add(key(...tile)));
+    });
+    figures.forEach(({ column, row }) => {
+      objects.add(key(area.column + column, area.row + row));
+    });
+  }
+  return {
+    yards: [...yards.values()],
+    isOccupied: (tile) => objects.has(key(...tile)),
+    sceneOf: ([column, row]) =>
+      scenes.findIndex(
+        ({ area }) =>
+          column >= area.column &&
+          column < area.column + area.columns &&
+          row >= area.row &&
+          row < area.row + area.rows,
+      ),
+  };
+}
+
 /** Clumps look more natural than single tufts. Doors, paths and things stay free. */
 function growGrass(
   sheet: SheetName,
@@ -363,7 +401,7 @@ function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<stri
     for (let r = row - 1; r <= row + 2; r++) {
       for (let c = column - 1; c <= column + 2; c++) {
         const inside = r >= row && r < row + 2 && c >= column && c < column + 2;
-        if (!'.d'.includes(terrain.at(c, r))) return false;
+        if (!'.d'.includes(terrain.at(c, r)) || terrain.isRoad(c, r)) return false;
         // On plateaus the edge stays free, below only the cliff itself.
         if ((inside || height > 0) && terrain.height(c, r) !== height) return false;
         if (inside && (terrain.wallRow(c, r) > 0 || taken.has(key(c, r)))) return false;

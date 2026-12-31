@@ -107,26 +107,26 @@ function layRiver(terrain: Terrain): void {
 
 function layRoads(terrain: Terrain): void {
   // Main road: spring, village, meadows, beach
-  terrain.band('p', 3, [49, 19], [50, 23], [49, 29], [49, 57], [46, 61], [40, 64], [40, 70], [42, 76], [42, 82], [40, 88], [40, 93]);
+  terrain.fadingRoad(3, [49, 19], [50, 23], [49, 29], [49, 57], [46, 61], [40, 64], [40, 70], [42, 76], [42, 82], [40, 88], [40, 93]);
   // Cross road: forest edge, village, bridge, farm
-  terrain.band('p', 3, [24, 43], [30, 42], [69, 42], [75, 43], [81, 42], [92, 42]);
+  terrain.road(3, [24, 43], [30, 42], [69, 42], [75, 43], [81, 42], [92, 42]);
   // Mountain road: mountain lake, spring, bridge, castle
-  terrain.band('p', 3, [30, 19], [37, 20], [44, 19], [67, 19], [73, 20], [80, 18], [86, 19], [92, 19]);
-  terrain.band('p', 2, [12, 19], [17, 20], [24, 18], [30, 19]);
+  terrain.road(3, [30, 19], [37, 20], [44, 19], [67, 19], [73, 20], [80, 18], [86, 19], [92, 19]);
+  terrain.road(2, [12, 19], [17, 20], [24, 18], [30, 19]);
   // East road: castle, farm, hills, cliff beach
-  terrain.band('p', 3, [92, 13], [92, 22], [94, 27], [92, 33], [92, 48], [91, 54], [93, 65], [92, 74], [90, 80], [92, 87], [92, 93]);
+  terrain.fadingRoad(3, [92, 13], [92, 22], [94, 27], [92, 33], [92, 48], [91, 54], [93, 65], [92, 74], [90, 80], [92, 87], [92, 93]);
   // Forest path: mountain lake, northern forest, deep forest, fishing bay
-  terrain.band('p', 2, [24, 43], [18, 43], [18, 50], [13, 51], [8, 50], [6, 44], [8, 36], [12, 29], [12, 19]);
-  terrain.band('p', 2, [8, 50], [6, 56], [8, 62], [14, 68], [14, 83], [8, 89], [8, 94], [14, 94]);
+  terrain.road(2, [24, 43], [18, 43], [18, 50], [13, 51], [8, 50], [6, 44], [8, 36], [12, 29], [12, 19]);
+  terrain.road(2, [8, 50], [6, 56], [8, 62], [14, 68], [14, 83], [8, 89], [8, 94], [14, 94]);
   // Hidden trail from the deep forest to the meadows
-  terrain.band('p', 2, [14, 80], [22, 82], [31, 79], [42, 80]);
+  terrain.road(2, [14, 80], [22, 82], [31, 79], [42, 80]);
   // Across the wooden bridge to the hills
-  terrain.band('p', 2, [50, 59], [55, 62], [58, 64], [58, 71], [62, 75], [70, 76], [78, 73], [84, 74], [92, 74]);
+  terrain.road(2, [50, 59], [55, 62], [58, 64], [58, 71], [62, 75], [70, 76], [78, 73], [84, 74], [92, 74]);
   // To the caves
-  terrain.band('p', 2, [16, 8], [16, 19]);
-  terrain.band('p', 2, [41, 9], [41, 19]);
-  terrain.band('p', 2, [70, 10], [70, 19]);
-  terrain.band('p', 2, [94, 72], [103, 72], [103, 70]);
+  terrain.road(2, [16, 8], [16, 19]);
+  terrain.road(2, [41, 9], [41, 19]);
+  terrain.road(2, [70, 10], [70, 19]);
+  terrain.road(2, [94, 72], [103, 72], [103, 70]);
 }
 
 /** Row of the line in this column, straight between the support points. */

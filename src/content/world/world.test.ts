@@ -262,7 +262,7 @@ describe('Maps', () => {
       .flatMap(({ prop, column, row }) =>
         (prop.footprint ?? []).flatMap((line, dy) =>
           Array.from(line).flatMap((mark, dx) =>
-            mark === '#' && roads.at(column + dx, row + dy) === 'p' ? [name([column + dx, row + dy])] : [],
+            mark === '#' && roads.isRoad(column + dx, row + dy) ? [name([column + dx, row + dy])] : [],
           ),
         ),
       );

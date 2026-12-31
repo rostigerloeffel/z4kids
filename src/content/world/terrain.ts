@@ -13,6 +13,15 @@ export interface TileArea {
   readonly rows: number;
 }
 
+/** Strip that stays free of obstacles. `trails.ts` decides what one sees of it. */
+export interface Road {
+  readonly width: number;
+  /** The trail runs out at the last point, for example on a beach. */
+  readonly fades: boolean;
+  /** Top left tiles. */
+  readonly points: readonly Tile[];
+}
+
 export type Tile = readonly [column: number, row: number];
 type Contact = 'none' | 'broken' | Side | Diagonal | `corner-${Diagonal}`;
 
@@ -25,6 +34,8 @@ export class Terrain {
   readonly rows: number;
   private readonly ground: string[][];
   private readonly heights: number[][];
+  private readonly planned: Road[] = [];
+  private readonly roadTiles = new Set<string>();
 
   constructor(columns: number, rows: number, base: string) {
     this.columns = columns;
@@ -67,13 +78,51 @@ export class Terrain {
 
   /** Band along the points, also diagonal. Points name the top left tile. */
   band(symbol: string, width: number, ...points: readonly Tile[]): void {
+    this.along(width, points, (column, row) => {
+      this.set(column, row, symbol);
+    });
+  }
+
+  /** Plans a road like a band. The ground only changes when the trails are laid. */
+  road(width: number, ...points: readonly Tile[]): void {
+    this.plan({ width, points, fades: false });
+  }
+
+  /** Road that runs out at its last point. */
+  fadingRoad(width: number, ...points: readonly Tile[]): void {
+    this.plan({ width, points, fades: true });
+  }
+
+  get roads(): readonly Road[] {
+    return this.planned;
+  }
+
+  /** On the strip of a road, no matter whether the trail is visible there. */
+  isRoad(column: number, row: number): boolean {
+    return this.roadTiles.has(`${String(column)},${String(row)}`);
+  }
+
+  private plan(road: Road): void {
+    this.planned.push(road);
+    this.along(road.width, road.points, (column, row) => {
+      this.roadTiles.add(`${String(column)},${String(row)}`);
+    });
+  }
+
+  private along(
+    width: number,
+    points: readonly Tile[],
+    visit: (column: number, row: number) => void,
+  ): void {
     points.slice(1).forEach((to, index) => {
       const from = points[index] ?? to;
       const steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]), 1);
       for (let step = 0; step <= steps; step++) {
         const column = Math.round(from[0] + ((to[0] - from[0]) * step) / steps);
         const row = Math.round(from[1] + ((to[1] - from[1]) * step) / steps);
-        this.fill({ column, row, columns: width, rows: width }, symbol);
+        for (let i = 0; i < width * width; i++) {
+          visit(column + (i % width), row + Math.floor(i / width));
+        }
       }
     });
   }
