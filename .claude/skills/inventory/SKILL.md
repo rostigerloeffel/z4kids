@@ -21,6 +21,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 
 - Alles wird gefunden, nur das erste Schwert ist von Anfang an da.
 - Das Langschwert braucht beide Hände. Solange es getragen wird, ruht der Schild. Der Platz bleibt sichtbar und zeigt, warum er gesperrt ist. Mit der nächsten einhändigen Waffe ist der Schild von selbst wieder da.
+- **Zauber sind befristet**: Eis taut, Ranken lösen sich. Das Ende kündigt sich sichtbar an, und wer es verpasst, verliert nichts.
 - Gefundenes geht nicht verloren. Einzige Ausnahme ist der Holzschild, der verbrennen kann und nachkommt.
 
 ## Bedienung
@@ -55,10 +56,24 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 
 1. **Zwei Wirkungen**: eine auf die Welt, eine auf Monster. Fehlt eine, ist es kein Item, sondern ein Schlüssel.
 2. **Eigene Aufgabe**: Mit der Tabelle in [references/items.md](references/items.md) vergleichen. Kann ein anderes Item dasselbe, braucht es eine andere Wirkung.
-3. **Erkennbares Gegenstück**: Was ein Item öffnet, sieht überall gleich aus und ist vor dem Fund schon zu sehen.
-4. **Fundort**: große Truhe, gleich daneben die erste gefahrlose Gelegenheit zum Ausprobieren, danach Übung, danach Kombination.
-5. **Keine Sackgasse**: Aufgebrauchtes kommt in der Nähe nach. Der Weg zu einem Item verlangt nie das Item selbst. Der Löser in `content/world/solver.ts` lernt es, bevor das erste Rätsel entsteht.
-6. **Klang** nach Skill `game-audio`, Grafik nach `game-design`.
+3. **Erkennbares Gegenstück**: Was ein Item öffnet, sieht überall gleich aus.
+4. **Vorgeschmack**: Lange vor dem Fund sieht das Kind Truhen, Schätze und Wege, an die es nur mit diesem Item kommt, siehe unten.
+5. **Fundort**: große Truhe, gleich daneben die erste gefahrlose Gelegenheit zum Ausprobieren, danach Übung, danach Kombination.
+6. **Keine Sackgasse**: Aufgebrauchtes kommt in der Nähe nach. Der Weg zu einem Item verlangt nie das Item selbst. Der Löser in `content/world/solver.ts` lernt es, bevor das erste Rätsel entsteht.
+7. **Klang** nach Skill `game-audio`, Grafik nach `game-design`.
+
+## Vorgeschmack und Rückkehr
+
+Das Schönste an einem neuen Item ist der Gedanke "da war doch diese Truhe". Er entsteht nur, wenn das Kind sie vorher gesehen hat.
+
+- **Schatz zeigen, nicht nur die Sperre**: Man sieht, was es zu holen gibt, und was davor steht. Ein Fels allein ist Kulisse, ein Fels vor einer Truhe ist ein Versprechen.
+- **Je Item mindestens zwei Stellen** in verschiedenen Szenen, die man ohne das Item betritt. Mindestens eine liegt in einem früheren Land als der Fundort, damit sich der Rückweg lohnt.
+- **Am Weg, nicht versteckt**: Das Kind kommt ohnehin daran vorbei, am besten mehrmals, und behält den Ort durch eine Landmarke.
+- **Eindeutig verschlossen**: Es soll "noch nicht" denken, nicht "ich bin zu ungeschickt". Kein Weg, der beinahe reicht.
+- **Belohnung passend zum Weg**: Herz, Truhe voller Münzen oder Abkürzung, nie eine einzelne Münze. Nötig zum Weiterkommen ist sie nicht.
+- **Nicht alles auf einmal**: höchstens ein bis zwei offene Versprechen je Szene.
+
+Wo was angekündigt ist, steht in [references/welt.md](references/welt.md). Der Test "is promised before it is found" (`world.test.ts`) prüft es für jedes Item.
 
 ## Kampf
 

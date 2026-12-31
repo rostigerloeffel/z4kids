@@ -76,7 +76,7 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 | Feuerschale | `torches: { name: [x, y] }` | zündet nur der Feuerball und brennt weiter. Die Flamme verdeckt die Kachel darüber |
 | Dürrgestrüpp, Eiszapfen | `thicket`, `thicketWide`, `iceSpikes` | fest, weichen nur dem Feuer. Nach einer Tür wieder da |
 | Beet mit Platte | `soilBed(spalten, reihen)`, Platte darin | Der Erdstab lässt bis zu drei Büsche wachsen, einer hält die Platte. Höchstens zwei Reihen tief |
-| Wasser ohne Brücke | `~`, dahinter eine gepflasterte Insel | Der Eisstab legt Schollen, die bis zur nächsten Tür halten. Zwei Kacheln am Raumrand bleiben Wasser |
+| Wasser ohne Brücke | `~`, dahinter eine gepflasterte Insel | Der Eisstab legt Schollen, die nach 7 Sekunden tauen. Kurz vorher blinken sie, ein neuer Strahl macht sie wieder fest. Breite höchstens so, dass ein Kind ohne Eile hinüberkommt. Wer einbricht, steht unverletzt wieder am Ufer. Zwei Kacheln am Raumrand bleiben Wasser |
 | Item | Truhe mit `gear('fire')` | belegt zwei Kacheln: `at` und die rechts daneben |
 | Fallkammer | `below` im Raum darüber | Rückweg als Verbindung mit `from` in der Kammer, offen oder mit Kampftor |
 

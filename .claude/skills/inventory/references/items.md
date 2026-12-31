@@ -25,7 +25,7 @@
 | --- | --- | --- | --- |
 | Bogen | trifft Hebel über Wasser und Abgrund | Schaden aus der Ferne | im Spiel, in `crystal-cave` |
 | Feuerstab | verbrennt Dürres, schmilzt Eiszapfen, zündet Schalen | Schaden mit Explosion | im Spiel |
-| Eisstab | macht Wasser begehbar | friert ein | im Spiel |
+| Eisstab | macht Wasser für 7 Sekunden begehbar | friert 4 Sekunden ein | im Spiel |
 | Erdstab | lässt auf Erde Büsche wachsen | Ranken halten fest | im Spiel |
 | Bomben | sprengen rissige Wände und Felsbrocken. Unbegrenzt, es liegt immer nur eine | Schaden im Umkreis, der Held wird nur weggeschoben | beschlossen |
 | Enterhaken | zieht zu Ringpfosten über Abgrund und Wasser | zieht kleine heran, betäubt große | beschlossen |

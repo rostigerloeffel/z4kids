@@ -41,6 +41,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 - Jede Szene lädt zum Ausprobieren ein: Büsche und Gras schneiden, ein Beerenfeld abernten, Vasen heben und werfen. Alles auf der Schwerttaste, über Hebbarem erscheint die Taste.
 - Manchmal steckt ein Herz oder eine Münze darin, nie etwas, das man zum Weiterkommen braucht. Nach einer Tür ist alles wieder da.
+- **Reste schließen sauber ab**: Wird von etwas Zusammenhängendem nur ein Teil zerstört, bekommt der Rest ein eigenes, vollständiges Bild. Keine Schnittkante.
 
 ## Kindgerecht
 

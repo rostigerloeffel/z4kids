@@ -47,9 +47,10 @@ Erst aufschreiben, dann platzieren:
 1. **Bestand**: Wer lebt hier, wovon, was braucht es dafür? Weiler 2 bis 3 Häuser, Dorf 5 bis 8 mit Platz, Brunnen und Laden. Ein Hof hat Haus, Lager, Feld und Zaun.
 2. **Landmarke** in die Nähe der Mitte oder ans Ende einer Blickachse.
 3. **Wege** von Ausgang zu Ausgang, über die Landmarke. Hauptwege als Streifen von 3 Kacheln planen, Nebenwege von 2. Der sichtbare Pfad darin ist ein Trampelpfad: schmal, geschwungen, stellenweise zugewachsen.
-4. **Gebäude** mit der Tür zum Weg, 2 bis 4 Kacheln Abstand, leicht versetzt statt im Raster.
-5. **Rahmen**: Bäume, Felsen oder Wasser an den Rändern, Platz in der Mitte.
-6. **Etwas zu tun**: Büsche zum Ernten, eine Hecke mit Versteck, Vasen am Haus. Aus vorhandenen Teilen wird so ein Schauplatz.
+4. **Versprechen**: In vielen Szenen gibt es etwas zu sehen, an das man erst mit einem späteren Item kommt, etwa eine Truhe auf einer Insel oder hinter einem Fels (Skill `inventory`, Vorgeschmack).
+5. **Gebäude** mit der Tür zum Weg, 2 bis 4 Kacheln Abstand, leicht versetzt statt im Raster.
+6. **Rahmen**: Bäume, Felsen oder Wasser an den Rändern, Platz in der Mitte.
+7. **Etwas zu tun**: Büsche zum Ernten, eine Hecke mit Versteck, Vasen am Haus. Aus vorhandenen Teilen wird so ein Schauplatz.
 
 Ein **Platz** lebt von Menschen, nicht von brauner Fläche: Pflaster um den Brunnen, eingezäunte Beete, Bänke, vier oder mehr Leute, die umhergehen.
 
@@ -58,6 +59,7 @@ Ein **Platz** lebt von Menschen, nicht von brauner Fläche: Pflaster um den Brun
 - **Gruppen** aus 3 bis 5 Teilen mit einer Hauptsache und kleinen Begleitern, dazwischen ruhige Fläche. Gleichmäßig Verstreutes wirkt wie Rauschen.
 - **Anlass**: Blumen an Hauswand, Ufer und Waldrand, Fässer am Laden, Steine am Fuß der Klippe.
 - **Ungerade und versetzt**, höchstens drei Arten je Gruppe.
+- **Möbel stehen bei Menschen**: Bänke, Tische und Krüge gehören an Platz und Haus. In der Wildnis rastet man auf Baumstamm oder Stein.
 - **Frei halten**: Wege, Türen und eine Kachel um Dinge, die man benutzen kann.
 
 ## Monster und Höhlen
