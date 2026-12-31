@@ -1,6 +1,7 @@
 import { villagerTiles } from './villager-tiles';
 import { standingObstacles } from './breakables';
 import { own } from './gear';
+import { clearedTiles } from './obstacles';
 import {
   chestTiles,
   DIRECTIONS,
@@ -70,7 +71,7 @@ function isNearBorder(place: Place, from: Point, target: Point): boolean {
 /** Obstacles of the map including blocks and closed gates. Frozen water carries the player. */
 export function currentSolid(place: Place, state: GameState): Grid {
   const gates = place.gates.filter((_, index) => !isGateOpen(place, state, index));
-  const solid = withTiles(place.solid, place.tileSize, state.frozen, false);
+  const solid = withTiles(place.solid, place.tileSize, [...state.frozen, ...clearedTiles(place, state)], false);
   return withObstacles({ ...place, solid }, [
     ...gates.flatMap(({ tiles }) => tiles),
     ...state.blocks,

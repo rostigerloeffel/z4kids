@@ -32,6 +32,7 @@ describe('Saved game', () => {
       opened: { field: [0] },
       pulled: { field: [0] },
       taken: { field: [0] },
+      cleared: { field: [] },
       unlocked: { field: [] },
     };
     const saved = JSON.parse(JSON.stringify(toSavedGame(played, config))) as ReturnType<typeof toSavedGame>;

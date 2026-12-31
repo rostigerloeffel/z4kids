@@ -1,4 +1,4 @@
-import type { BreakableKind, Direction, GoodsKind, MonsterKind, Point, Switch, Treasure } from '../../core/place';
+import type { BreakableKind, Direction, GoodsKind, MonsterKind, ObstacleKind, Point, Switch, Treasure } from '../../core/place';
 import type { PersonId } from '../people';
 import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
@@ -32,6 +32,11 @@ const MEADOW_DENSITY = 0.42;
 const GRASS_DENSITY = 0.6;
 
 export const TILE_SIZE = 16;
+
+/** Tiles that an obstacle covers, counted from its position. */
+const OBSTACLE_TILES: Readonly<Record<ObstacleKind, readonly Tile[]>> = {
+  boulder: [[0, 0], [1, 0], [0, 1], [1, 1]],
+};
 
 /** Villager who stands at a fixed spot. */
 export interface Figure {
@@ -101,6 +106,8 @@ export interface SceneContent {
   /** A chest with a staff also takes the tile to the right. */
   readonly chests?: readonly { readonly at: Tile; readonly content: Treasure }[];
   readonly gates?: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
+  /** What only the matching gear removes. */
+  readonly obstacles?: readonly { readonly kind: ObstacleKind; readonly at: Tile }[];
 }
 
 /** Finished map: pictures for the view, obstacles for the core. */
@@ -136,6 +143,7 @@ export interface PlaceMap {
   readonly blocks: readonly Tile[];
   readonly chests: readonly { readonly tile: Tile; readonly content: Treasure }[];
   readonly breakables: readonly PlacedBreakable[];
+  readonly obstacles: readonly { readonly kind: ObstacleKind; readonly tiles: readonly Tile[] }[];
 }
 
 export interface PlacedBreakable {
@@ -269,7 +277,7 @@ export function assemble(
   [...things.monsters, ...things.goods].forEach(({ tile }) => {
     reserve(tile);
   });
-  things.chests.flatMap(chestTilesOf).forEach((tile) => {
+  [...things.chests.flatMap(chestTilesOf), ...things.obstacles.flatMap(({ tiles }) => tiles)].forEach((tile) => {
     reserve(tile);
     block(tile);
   });
@@ -317,6 +325,10 @@ export function assemble(
   };
 }
 
+export function obstacleTiles(kind: ObstacleKind, [column, row]: Tile): Tile[] {
+  return OBSTACLE_TILES[kind].map(([dx, dy]) => [column + dx, row + dy]);
+}
+
 /** The big chest of an item is two tiles wide. */
 export function chestTilesOf({ tile, content }: PlaceMap['chests'][number]): Tile[] {
   const [column, row] = tile;
@@ -326,10 +338,15 @@ export function chestTilesOf({ tile, content }: PlaceMap['chests'][number]): Til
 /** Whatever stands somewhere keeps its ground and one tile around it. */
 function keptAround(
   { isOccupied, yards }: TrailSurroundings,
-  { coins, monsters, goods, chests }: ReturnType<typeof placeThings>,
+  { coins, monsters, goods, chests, obstacles }: ReturnType<typeof placeThings>,
 ): (tile: Tile) => boolean {
   const kept = new Set(
-    [...yards, ...coins, ...[...monsters, ...goods, ...chests].map(({ tile }) => tile)].map((tile) => key(...tile)),
+    [
+      ...yards,
+      ...coins,
+      ...[...monsters, ...goods, ...chests].map(({ tile }) => tile),
+      ...obstacles.flatMap(({ tiles }) => tiles),
+    ].map((tile) => key(...tile)),
   );
   return ([column, row]) =>
     [-1, 0, 1].some((dy) =>
@@ -402,7 +419,7 @@ function growGrass(
 /** Converts everything movable and usable to tiles of the map. */
 function placeThings(
   scenes: readonly SceneContent[],
-): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests'> {
+): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests' | 'obstacles'> {
   const collect = <T>(pick: (scene: SceneContent, move: (tile: Tile) => Tile) => readonly T[]): T[] =>
     scenes.flatMap((scene) =>
       pick(scene, ([column, row]) => [scene.area.column + column, scene.area.row + row]),
@@ -429,6 +446,9 @@ function placeThings(
     blocks: collect(({ blocks = [] }, move) => blocks.map(move)),
     chests: collect(({ chests = [] }, move) =>
       chests.map(({ at: tile, content }) => ({ content, tile: move(tile) })),
+    ),
+    obstacles: collect(({ obstacles = [] }, move) =>
+      obstacles.map(({ kind, at: [column, row] }) => ({ kind, tiles: obstacleTiles(kind, move([column, row])) })),
     ),
   };
 }

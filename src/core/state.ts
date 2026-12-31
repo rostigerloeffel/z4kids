@@ -6,6 +6,7 @@ import type {
   GoodsKind,
   ItemKind,
   MonsterKind,
+  ObstacleKind,
   Place,
   Point,
   Quest,
@@ -17,7 +18,7 @@ import type {
 } from './place';
 
 /** What the hero is doing with the hands. */
-export type Tool = 'sword' | 'bow' | 'staff';
+export type Tool = 'sword' | 'bow' | 'staff' | 'bombs';
 
 /** What the player has found and what is at hand. */
 export interface Gear {
@@ -110,6 +111,16 @@ export interface MagicConfig {
   readonly maxBushes: number;
 }
 
+/** Bombs and everything the player throws. Times in seconds, distances in pixels. */
+export interface ItemsConfig {
+  /** How long the hands are busy. */
+  readonly handSeconds: number;
+  /** From putting a bomb down until it bursts. */
+  readonly bombSeconds: number;
+  readonly bombRadius: number;
+  readonly bombDamage: number;
+}
+
 export interface PuzzleConfig {
   /** How long the player pushes until a block slides. */
   readonly pushSeconds: number;
@@ -157,6 +168,7 @@ export interface SimulationConfig {
   readonly doorSeconds: number;
   readonly combat: CombatConfig;
   readonly magic: MagicConfig;
+  readonly items: ItemsConfig;
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
   readonly roaming: RoamingConfig;
@@ -326,6 +338,8 @@ export interface GameState {
   readonly breaking: readonly { readonly index: number; readonly remaining: number }[];
   /** Indices of the opened chests. */
   readonly opened: PerPlace<number>;
+  /** Indices of the obstacles that are gone forever. */
+  readonly cleared: PerPlace<number>;
   /** Bag with goods. */
   readonly bag: Readonly<Partial<Record<GoodsKind, number>>>;
   /** Indices of the goods picked up. */
@@ -353,6 +367,8 @@ export interface GameState {
   /** Indices of the breakables that are cut, lifted or broken. After a door they are back. */
   readonly broken: readonly number[];
   readonly thrown?: Thrown | undefined;
+  /** Lies on the ground until its fuse has burnt down. */
+  readonly bomb?: (Point & { readonly remaining: number }) | undefined;
   /** Running number for arrows, spells and loot. */
   readonly nextId: number;
   readonly seed: number;
@@ -369,6 +385,9 @@ export type GameEvent =
   | { readonly type: 'monster-hit'; readonly at: Point }
   | { readonly type: 'monster-defeated'; readonly at: Point }
   | { readonly type: 'object-broken'; readonly at: Point; readonly kind: BreakableKind }
+  | { readonly type: 'obstacle-cleared'; readonly at: Point; readonly kind: ObstacleKind }
+  | { readonly type: 'bomb-placed'; readonly at: Point }
+  | { readonly type: 'bomb-burst'; readonly at: Point }
   | { readonly type: 'pot-lifted'; readonly at: Point }
   | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }

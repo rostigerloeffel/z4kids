@@ -1,4 +1,4 @@
-import { chestTiles, isSameTile, sceneAt, type Area, type GearKind, type Place, type Point } from '../../core/place';
+import { chestTiles, isSameTile, sceneAt, type Area, type GearKind, type ObstacleKind, type Place, type Point } from '../../core/place';
 import { BALANCING } from '../balancing';
 import { magicGround } from './magic-ground';
 
@@ -119,6 +119,14 @@ function canShoot(
   });
 }
 
+/** What removes an obstacle. Every kind belongs to exactly one thing. */
+const TOOLS: Readonly<Record<ObstacleKind, GearKind>> = {
+  boulder: 'bombs',
+};
+
+/** The same riddle comes up in every order of the doors and with every new gear. */
+const COVERED = new WeakMap<Place, Map<string, boolean>>();
+
 export interface Ending {
   readonly lost: readonly string[];
   /** Brought along or found on the way. */
@@ -143,8 +151,8 @@ export function solve(
     content: chest.content,
   }));
 
-  // The same riddle comes up in every order of the doors.
-  const covered = new Map<string, boolean>();
+  const covered = COVERED.get(place) ?? new Map<string, boolean>();
+  COVERED.set(place, covered);
   const canCover = (plates: readonly Tile[], from: Tile): boolean => {
     const id = [...plates, from].map(key).join(' ');
     const known = covered.get(id) ?? canCoverPlates(place, plates, from);
@@ -152,19 +160,38 @@ export function solve(
     return known;
   };
 
+  const obstacles = place.obstacles.map(({ kind, tiles, opens }) => ({
+    tool: TOOLS[kind],
+    tiles: tiles.map((tile) => tileOf(place, tile)),
+    opens: opens.map((tile) => key(tileOf(place, tile))),
+  }));
+
   const play = (opened: ReadonlySet<number>, gear: ReadonlySet<GearKind>): Ending[] => {
     const closed = new Set(gateTiles.flatMap((tiles, index) => (opened.has(index) ? [] : tiles.map(key))));
     // On entering, blocks stand at their place and block at most themselves.
     const blocks = new Set(place.blocks.map((block) => key(tileOf(place, block))));
-    const reached = floodWithFalls(
-      place,
-      entries,
-      ([column, row]) =>
-        (place.solid[row]?.[column] === false || (gear.has('ice') && freezable.has(key([column, row])))) &&
-        (gear.has('fire') || !burnable.has(key([column, row]))) &&
-        !closed.has(key([column, row])) &&
-        !blocks.has(key([column, row])),
-    );
+    const walk = (cleared: ReadonlySet<string>): Set<string> =>
+      floodWithFalls(place, entries, ([column, row]) => {
+        const id = key([column, row]);
+        const isFloor =
+          place.solid[row]?.[column] === false || cleared.has(id) || (gear.has('ice') && freezable.has(id));
+        return isFloor && (gear.has('fire') || !burnable.has(id)) && !closed.has(id) && !blocks.has(id);
+      });
+    // Whoever comes out of a door pushes away what stands there.
+    const arrivals = new Set(entries.map(key));
+    const gone = new Set(obstacles.filter(({ tiles }) => tiles.some((tile) => arrivals.has(key(tile)))));
+    let reached = walk(new Set());
+    for (let isNew = true; isNew; ) {
+      reached = walk(new Set([...gone].flatMap(({ opens }) => opens)));
+      const next = obstacles.filter(
+        (obstacle) =>
+          !gone.has(obstacle) &&
+          gear.has(obstacle.tool) &&
+          obstacle.tiles.some((tile) => near(tile).some((other) => reached.has(key(other)))),
+      );
+      next.forEach((obstacle) => gone.add(obstacle));
+      isNew = next.length > 0;
+    }
     const touches = (tile: Tile): boolean => near(tile).some((next) => reached.has(key(next)));
     const found = chests.flatMap(({ content, tiles }) =>
       content.kind === 'gear' &&
@@ -243,9 +270,10 @@ export function solve(
   return play(new Set(), new Set(brought));
 }
 
-
-function overlaps(a: Area, b: Area): boolean {
-  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+/** The margin beside a door does not count: next to a blocked door the player only gets close to it. */
+function leadsThrough(trigger: Area, { x, y }: Point, tileSize: number): boolean {
+  const half = tileSize / 2;
+  return x >= trigger.x && x < trigger.x + trigger.width && y + half > trigger.y && y - half < trigger.y + trigger.height;
 }
 
 export interface Journey {
@@ -270,6 +298,7 @@ export function travel(
   const gear = new Set<GearKind>(['sword']);
   const entries = new Map<string, Map<string, Tile>>();
   const reached = new Map<string, ReadonlySet<string>>();
+  const solved = new Map<string, string>();
   const enter = (id: string, position: Point): boolean => {
     const place = places[id];
     if (!place || id === sealed) return false;
@@ -285,7 +314,10 @@ export function travel(
     isNew = false;
     for (const [id, tiles] of [...entries]) {
       const place = places[id];
-      if (!place) continue;
+      // A place only changes with a new entry or new gear.
+      const known = `${String(tiles.size)} ${String(gear.size)}`;
+      if (!place || solved.get(id) === known) continue;
+      solved.set(id, known);
       const [first, ...others] = solve(place, [...tiles.values()], gear, ignored);
       if (!first) continue;
       // Only what works in every order of the key doors is certain.
@@ -299,7 +331,7 @@ export function travel(
       for (const { trigger, target } of place.doors) {
         const isOpen = [...certain].some((tile) => {
           const [column = 0, row = 0] = tile.split(',').map(Number);
-          return overlaps(trigger, { x: column * place.tileSize, y: row * place.tileSize, width: place.tileSize, height: place.tileSize });
+          return leadsThrough(trigger, center(place, [column, row]), place.tileSize);
         });
         if (isOpen && enter(target.place, target.position)) isNew = true;
       }

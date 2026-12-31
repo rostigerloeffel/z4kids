@@ -9,6 +9,7 @@ import { CracksView } from './CracksView';
 import { GoodsView } from './GoodsView';
 import { ItemsView } from './ItemsView';
 import { MonstersView } from './MonstersView';
+import { ObstaclesView } from './ObstaclesView';
 import { PuzzleView } from './PuzzleView';
 import { SceneView } from './SceneView';
 import { SpellsView } from './SpellsView';
@@ -28,6 +29,7 @@ export class WorldView {
   private coins?: CoinsView;
   private cracks?: CracksView;
   private puzzle?: PuzzleView;
+  private obstacles?: ObstaclesView;
   private goods?: GoodsView;
   private villagers?: VillagersView;
   private spells?: SpellsView;
@@ -56,6 +58,7 @@ export class WorldView {
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
       this.cracks = new CracksView(this.scene, place, map.sheet);
       this.puzzle = new PuzzleView(this.scene, place);
+      this.obstacles = new ObstaclesView(this.scene, place);
       this.goods = new GoodsView(this.scene, place);
       this.villagers = new VillagersView(this.scene, place, map);
       this.spells = new SpellsView(this.scene, map);
@@ -63,6 +66,7 @@ export class WorldView {
     this.coins?.render(state.coins[state.place] ?? []);
     this.cracks?.render(state);
     this.puzzle?.render(state);
+    this.obstacles?.render(state);
     this.goods?.render(state);
     this.villagers?.render(previous, state, alpha, this.config, isTouch);
     this.monsters.render(previous.monsters, state.monsters, alpha);
@@ -111,6 +115,10 @@ export class WorldView {
     this.breakables?.showPieces(at, kind);
   }
 
+  showBlast(at: Point, radius: number): void {
+    this.items.showBlast(at, radius);
+  }
+
   showTreasure(at: Point, content: Treasure): void {
     this.puzzle?.showTreasure(at, content);
   }
@@ -131,6 +139,7 @@ export class WorldView {
     this.coins?.destroy();
     this.cracks?.destroy();
     this.puzzle?.destroy();
+    this.obstacles?.destroy();
     this.goods?.destroy();
     this.villagers?.destroy();
     this.spells?.destroy();

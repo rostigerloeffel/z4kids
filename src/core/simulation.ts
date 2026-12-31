@@ -1,9 +1,11 @@
+import { burnFuse, placeBomb } from './bombs';
 import { liftPot, potAhead } from './breakables';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
 import { breakFloor, isOverHole, landing } from './falling';
 import { isStaff, swapItem } from './gear';
 import { castSpell, flySpells } from './magic';
 import { moveMonsters, spawnMonsters } from './monsters';
+import { breakOut } from './obstacles';
 import {
   contains,
   DIRECTIONS,
@@ -35,7 +37,7 @@ const FIRST_SEED = 1;
 
 export function createInitialState(config: SimulationConfig): GameState {
   const { maxHealth } = config.combat;
-  return {
+  const state = {
     ...appearAt(config.start, { health: maxHealth, maxHealth }, [], config),
     coins: Object.fromEntries(
       Object.entries(config.places).map(([id, place]) => [id, place?.coins ?? []]),
@@ -45,14 +47,16 @@ export function createInitialState(config: SimulationConfig): GameState {
     unlocked: {},
     pulled: {},
     opened: {},
+    cleared: {},
     bag: {},
     taken: {},
     helped: [],
-    gear: { owned: ['sword'], weapon: 'sword' },
+    gear: { owned: ['sword'], weapon: 'sword' } as const,
     shieldDue: config.combat.shieldAfter,
     nextId: 0,
     seed: FIRST_SEED,
   };
+  return breakOut(state, findPlace(config, state.place));
 }
 
 /** Computes exactly one time step. The same input always gives the same result. */
@@ -92,12 +96,13 @@ function act(
       ({ trigger, direction }) => contains(trigger, state.player) && isHeading(command, direction),
     );
   if (door) {
+    const arrived: GameState = {
+      ...rested,
+      ...appearAt(door.target, state.player, [], config),
+      transition: { kind: 'door', remaining: config.doorSeconds },
+    };
     return {
-      state: {
-        ...rested,
-        ...appearAt(door.target, state.player, [], config),
-        transition: { kind: 'door', remaining: config.doorSeconds },
-      },
+      state: breakOut(arrived, findPlace(config, arrived.place)),
       events: [{ type: 'door-used' }],
     };
   }
@@ -134,6 +139,7 @@ function act(
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(flySpells(next, config, place, stepSeconds));
   next = apply(flyPot(next, config, place, stepSeconds));
+  next = apply(burnFuse(next, config, place, stepSeconds));
   next = apply(flyShots(next, config, place, stepSeconds));
   next = apply(hurtPlayer(next, config));
   next = apply(collectCoins(next, config));
@@ -215,6 +221,7 @@ function movePlayer(
     const { weapon, item } = state.gear;
     const tool = command.use === 'item' ? item : weapon;
     if (isStaff(tool)) return castSpell(turned, tool, config);
+    if (tool === 'bombs') return placeBomb(turned, config, place);
     if (tool) return startAttack(turned, tool, config);
   }
 
@@ -271,6 +278,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     spells: [],
     loot: [],
     thrown: undefined,
+    bomb: undefined,
     breaking: [],
     transition: {
       kind: 'scroll',
@@ -347,7 +355,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'bomb'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -377,6 +385,7 @@ function appearAt(
     breaking: [],
     broken: [],
     thrown: undefined,
+    bomb: undefined,
   };
 }
 

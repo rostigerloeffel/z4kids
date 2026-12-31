@@ -16,6 +16,8 @@ export function standingObstacles(
 const CUT: readonly BreakableKind[] = ['bush', 'grass'];
 const BURNT: readonly BreakableKind[] = ['bush', 'grass', 'withered', 'icicle'];
 
+const BLASTED: readonly BreakableKind[] = ['bush', 'grass', 'pot'];
+
 /** The sword cuts bushes and grass. Pots withstand it, they are lifted. */
 export function cutPlants(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
   return remove(CUT, state, hit, config, place);
@@ -30,6 +32,11 @@ export function burnPlants(
   place: Place,
 ): StepResult {
   return remove(what === 'grass' ? ['grass'] : BURNT, state, hit, config, place);
+}
+
+/** A bomb shatters pots as well, but only fire takes withered plants and ice. */
+export function blastPlants(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
+  return remove(BLASTED, state, hit, config, place);
 }
 
 function remove(

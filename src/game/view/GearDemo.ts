@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { breakableFrames, CRACKED_STONE, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
 import type { Area, GearKind } from '../../core/place';
 
 const TILE = 16;
@@ -19,6 +19,7 @@ const ACT_AT = 0.7;
 const ACT_SECONDS = 0.35;
 const FLIGHT_SECONDS = 0.35;
 const BURST_SECONDS = 0.35;
+const FUSE_SECONDS = 1;
 
 type Picture = readonly [sheet: SheetName, frame: number];
 
@@ -32,6 +33,8 @@ interface Demo {
   /** On the arm all the time. What flies comes from the target and bounces off. */
   readonly shield?: Picture;
   readonly ground?: 'river' | 'soil';
+  /** Lies beside the target from the first moment on until everything bursts. */
+  readonly fuse?: Picture;
 }
 
 const pictures = (sheet: SheetName, frames: readonly number[]): Picture[] => frames.map((frame) => [sheet, frame]);
@@ -64,6 +67,11 @@ const DEMOS: Readonly<Record<GearKind, Demo>> = {
     burst: pictures('objects', OBJECT_FRAMES.sparkle),
     held: ['items', ITEM_FRAMES.bow],
     flying: ['items', ITEM_FRAMES.arrow],
+  },
+  bombs: {
+    before: ['obstacles', CRACKED_STONE],
+    burst: pictures('magic', burst.fire),
+    fuse: ['gear', GEAR_FRAMES.bombs],
   },
   fire: {
     before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],
@@ -116,7 +124,8 @@ export class GearDemo {
     this.addGround(inner, columns, column);
 
     this.targetX = columnX(column);
-    this.startX = columnX(column - (this.demo?.flying ? 3 : 1)) - (this.demo?.flying ? 0 : 4);
+    const isFar = this.demo?.flying ?? this.demo?.fuse;
+    this.startX = columnX(column - (isFar ? 3 : 1)) - (isFar ? 0 : 4);
     const tileY = inner.bottom - TILE / 2;
     this.feetY = tileY + 3;
     if (this.demo?.ground === 'soil') this.addSoil(this.targetX, tileY);
@@ -141,6 +150,10 @@ export class GearDemo {
       this.renderGuard(demo, demo.shield, flight, bursting);
       return;
     }
+    if (demo?.fuse) {
+      this.renderFuse(demo, demo.fuse, time - ACT_AT);
+      return;
+    }
     if (isActing && demo && !demo.held) this.show(this.hero, ['heroSword', at(HERO_SWORD_FRAMES.right, acting)]);
     else this.show(this.hero, ['hero', HERO_WALK_FRAMES.right[0]]);
     this.show(this.target, time < hitAt ? demo?.before : demo?.after);
@@ -149,6 +162,15 @@ export class GearDemo {
     this.show(this.flying, flight >= 0 && flight < 1 ? demo?.flying : undefined);
     this.flying.x = Math.round(this.startX + 10 + (this.targetX - this.startX - 10) * Math.max(0, flight));
     this.show(this.burst, demo && bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
+  }
+
+  private renderFuse(demo: Demo, bomb: Picture, burning: number): void {
+    const bursting = (burning - FUSE_SECONDS) / BURST_SECONDS;
+    this.show(this.target, bursting < 0 ? demo.before : demo.after);
+    this.show(this.held, undefined);
+    this.show(this.flying, burning >= 0 && bursting < 0 ? bomb : undefined);
+    this.flying.x = this.targetX - TILE;
+    this.show(this.burst, bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
   }
 
   /** There and back again. A monster that comes itself leaves its place meanwhile. */

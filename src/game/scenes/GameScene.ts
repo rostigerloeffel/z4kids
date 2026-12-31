@@ -245,9 +245,16 @@ export class GameScene extends Phaser.Scene {
       case 'quest-solved':
         this.worldView.showTreasure(event.at, event.reward);
         break;
+      case 'bomb-burst':
+        this.worldView.showBlast(event.at, this.config.items.bombRadius);
+        break;
+      case 'obstacle-cleared':
+        showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
+        break;
       case 'player-landed':
         this.cameraView.fadeIn();
         break;
+      case 'bomb-placed':
       case 'gear-equipped':
       case 'shot-thrown':
       case 'spell-cast':

@@ -1,13 +1,17 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { ITEM_FRAMES } from '../../content/tilesets/z4kids';
-import type { Direction } from '../../core/place';
+import { GEAR_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import type { Direction, Point } from '../../core/place';
 import type { GameState } from '../../core/state';
-import { addItem, play, syncSprites } from './sprites';
+import { addItem, play, showEffect, syncSprites } from './sprites';
 
 const LOOT_FPS = 6;
 const GLOW_MS = 110;
+/** The bomb swells up and glows shortly before it bursts. */
+const HOT_SECONDS = 0.6;
+/** Puffs around the middle of a blast. */
+const PUFFS = 6;
 
 /** The arrow is drawn pointing right. */
 export const ANGLES: Readonly<Record<Direction, number>> = { right: 0, down: 90, left: 180, up: -90 };
@@ -18,14 +22,16 @@ export class ItemsView {
   private readonly arrows = new Map<number, Phaser.GameObjects.Image>();
   private readonly shots = new Map<number, Phaser.GameObjects.Image>();
   private readonly loot = new Map<number, Phaser.GameObjects.Sprite>();
+  private readonly bomb: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.bomb = scene.add.image(0, 0, SHEETS.gear.key).setVisible(false);
   }
 
   render(
     previous: Pick<GameState, 'arrows' | 'shots'>,
-    current: Pick<GameState, 'arrows' | 'shots' | 'loot'>,
+    current: Pick<GameState, 'arrows' | 'shots' | 'loot' | 'bomb'>,
     alpha: number,
   ): void {
     const before = new Map(previous.arrows.map((arrow) => [arrow.id, arrow]));
@@ -71,6 +77,29 @@ export class ItemsView {
       },
       () => undefined,
     );
+    this.renderBomb(current.bomb);
+  }
+
+  /** Smoke all around, the flame only in the middle: no flash that fills the picture. */
+  showBlast({ x, y }: Point, radius: number): void {
+    showEffect(this.scene, { x, y }, 'magic', MAGIC_FRAMES.burst.fire);
+    for (let index = 0; index < PUFFS; index++) {
+      const angle = (index / PUFFS) * 2 * Math.PI;
+      const [dx, dy] = [Math.cos(angle), Math.sin(angle)].map((part) => Math.round(part * radius * 0.7));
+      showEffect(this.scene, { x: x + (dx ?? 0), y: y + (dy ?? 0) }, 'items', ITEM_FRAMES.poof);
+    }
+  }
+
+  private renderBomb(bomb: GameState['bomb']): void {
+    this.bomb.setVisible(bomb !== undefined);
+    if (!bomb) return;
+    const beat = Math.floor(this.scene.time.now / GLOW_MS) % 2;
+    const isHot = bomb.remaining < HOT_SECONDS && beat === 1;
+    this.bomb
+      .setPosition(Math.round(bomb.x), Math.round(bomb.y))
+      .setFrame(isHot ? GEAR_FRAMES.hotBomb : GEAR_FRAMES.fuse[beat === 1 ? 1 : 0])
+      // At the feet it lies in front of the player, otherwise nobody sees it.
+      .setDepth(bomb.y + 12);
   }
 
   destroy(): void {

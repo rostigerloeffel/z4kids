@@ -65,7 +65,7 @@ export interface Chest {
 
 export type WeaponKind = 'sword';
 /** What the item key can use. */
-export type ItemKind = StaffKind | 'bow';
+export type ItemKind = StaffKind | 'bow' | 'bombs';
 export type ShieldKind = 'wood' | 'metal';
 export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
@@ -86,6 +86,17 @@ export type BreakableKind = 'bush' | 'grass' | 'pot' | 'withered' | 'icicle';
 export interface Breakable {
   readonly kind: BreakableKind;
   readonly position: Point;
+}
+
+export type ObstacleKind = 'boulder';
+
+/** Blocks a way until the matching gear removes it forever. */
+export interface Obstacle {
+  readonly kind: ObstacleKind;
+  /** Where it stands. */
+  readonly tiles: readonly Point[];
+  /** What becomes free. */
+  readonly opens: readonly Point[];
 }
 
 /** What villagers ask for. */
@@ -148,6 +159,8 @@ export interface Place {
   readonly goods: readonly Goods[];
   /** They are missing in `solid` because the player can remove them. */
   readonly breakables: readonly Breakable[];
+  /** Solid until they are cleared. */
+  readonly obstacles: readonly Obstacle[];
   /** Chasms. They count as solid for everything except the walking player. */
   readonly pits: readonly Point[];
   /** Cracked floor that breaks away shortly after the player steps on it. */

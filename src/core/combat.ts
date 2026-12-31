@@ -30,7 +30,7 @@ export function isInCombat({ monsters, scene }: Pick<GameState, 'monsters' | 'sc
 
 export function startAttack(
   state: GameState,
-  tool: Exclude<Tool, 'staff'>,
+  tool: Extract<Tool, 'sword' | 'bow'>,
   config: SimulationConfig,
 ): StepResult {
   const { player } = state;

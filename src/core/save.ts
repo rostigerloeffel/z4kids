@@ -1,8 +1,14 @@
-import { sceneAt, type Place, type Point, type Spot } from './place';
+import { isSameTile, sceneAt, type Place, type Point, type Spot } from './place';
 import { createInitialState } from './simulation';
 import type { GameState, Gear, SimulationConfig } from './state';
 
 export const SAVE_VERSION = 1;
+
+/**
+ * Raise it whenever a new barrier closes a way that used to be open. Whoever saved behind it
+ * continues at the start instead of being locked in.
+ */
+export const WORLD_VERSION = 2;
 
 /**
  * What is done in a place, as tiles like `12,7`. The state counts chests and gates by index,
@@ -14,11 +20,15 @@ export interface PlaceProgress {
   readonly pulled: readonly string[];
   readonly unlocked: readonly string[];
   readonly taken: readonly string[];
+  /** Missing in older games. */
+  readonly cleared?: readonly string[];
 }
 
 /** Everything that outlasts a door. The rest starts anew, as after fainting. */
 export interface SavedGame {
   readonly version: typeof SAVE_VERSION;
+  /** Missing in older games. */
+  readonly world?: number;
   readonly spot: Spot;
   readonly score: number;
   readonly gear: Gear;
@@ -29,7 +39,7 @@ export interface SavedGame {
 
 /** Has anything changed that belongs in a saved game? */
 export function hasProgressed(before: GameState, after: GameState): boolean {
-  const kept = ['entry', 'score', 'gear', 'bag', 'helped', 'coins', 'opened', 'pulled', 'unlocked', 'taken'] as const;
+  const kept = ['entry', 'score', 'gear', 'bag', 'helped', 'coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'] as const;
   return kept.some((part) => before[part] !== after[part]);
 }
 
@@ -47,22 +57,31 @@ export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig,
       pulled: pick(marks.pulled, state.pulled[id]),
       unlocked: pick(marks.unlocked, state.unlocked[id]),
       taken: pick(marks.taken, state.taken[id]),
+      cleared: pick(marks.cleared, state.cleared[id]),
     };
     return Object.values(done).some((names) => names.length > 0) ? [[id, done]] : [];
   });
-  return { version: SAVE_VERSION, spot: entry, score, gear, bag, helped, places: Object.fromEntries(progress) };
+  return { version: SAVE_VERSION, world: WORLD_VERSION, spot: entry, score, gear, bag, helped, places: Object.fromEntries(progress) };
 }
 
 /** Continues a saved game, even if the world has changed since. */
 export function restoreGame(saved: SavedGame, config: SimulationConfig): GameState {
   const { score, gear, bag, helped } = saved;
-  const start = isFree(config, saved.spot) ? saved.spot : config.start;
-  const indices = (part: 'opened' | 'pulled' | 'unlocked' | 'taken'): Record<string, number[]> =>
+  const start = saved.world === WORLD_VERSION && isFree(config, saved) ? saved.spot : config.start;
+  const indices = (part: 'pulled' | 'unlocked' | 'taken' | 'cleared'): Record<string, number[]> =>
     perPlace(config, (place, id) => {
       const names = saved.places[id]?.[part] ?? [];
       return marksOf(place)[part].flatMap((name, index) => (names.includes(name) ? [index] : []));
     });
-  const [opened, unlocked] = [indices('opened'), indices('unlocked')];
+  const opened = perPlace(config, (place, id) => {
+    const names = saved.places[id]?.opened ?? [];
+    return place.chests.flatMap(({ position, content }, index) => {
+      // A chest that holds something else since the last visit is closed again.
+      const isEmpty = content.kind !== 'gear' || gear.owned.includes(content.gear);
+      return isEmpty && names.includes(tileName(place, position)) ? [index] : [];
+    });
+  });
+  const unlocked = indices('unlocked');
   return {
     ...createInitialState({ ...config, start }),
     score,
@@ -73,6 +92,7 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
     unlocked,
     pulled: indices('pulled'),
     taken: indices('taken'),
+    cleared: indices('cleared'),
     coins: perPlace(config, (place, id) => {
       const names = saved.places[id]?.coins ?? [];
       return place.coins.filter((coin) => !names.includes(tileName(place, coin)));
@@ -86,7 +106,7 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
   };
 }
 
-function marksOf(place: Place): PlaceProgress {
+function marksOf(place: Place): Required<PlaceProgress> {
   const names = (points: readonly (Point | undefined)[]): string[] =>
     points.map((point) => (point ? tileName(place, point) : ''));
   return {
@@ -95,6 +115,7 @@ function marksOf(place: Place): PlaceProgress {
     pulled: names(place.switches.map(({ position }) => position)),
     unlocked: names(place.gates.map(({ tiles }) => tiles[0])),
     taken: names(place.goods.map(({ position }) => position)),
+    cleared: names(place.obstacles.map(({ tiles }) => tiles[0])),
   };
 }
 
@@ -106,9 +127,15 @@ function perPlace<T>({ places }: SimulationConfig, of: (place: Place, id: string
   return Object.fromEntries(Object.entries(places).flatMap(([id, place]) => (place ? [[id, of(place, id)]] : [])));
 }
 
-function isFree({ places }: SimulationConfig, { place: id, position }: Spot): boolean {
+function isFree({ places }: SimulationConfig, { spot: { place: id, position }, places: progress }: SavedGame): boolean {
   const place = places[id];
   if (!place || sceneAt(place, position) < 0) return false;
-  const { solid, tileSize } = place;
+  const { solid, tileSize, obstacles } = place;
+  const cleared = progress[id]?.cleared ?? [];
+  const isCleared = obstacles.some(
+    ({ tiles: [first], opens }) =>
+      first && cleared.includes(tileName(place, first)) && opens.some((tile) => isSameTile(tile, position, tileSize)),
+  );
+  if (isCleared) return true;
   return solid[Math.floor(position.y / tileSize)]?.[Math.floor(position.x / tileSize)] === false;
 }

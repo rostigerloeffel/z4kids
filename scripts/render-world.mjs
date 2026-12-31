@@ -34,7 +34,7 @@ const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, OBSTACLE_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
@@ -115,6 +115,14 @@ const items = [
     draw: () => {
       const [x, y] = [figure.column * TILE, figure.row * TILE];
       draw(SHEETS.villagers, PEOPLE[figure.person].look * 16 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
+    },
+  })),
+  ...map.obstacles.map(({ kind, tiles }) => ({
+    depth: Math.max(...tiles.map(([, row]) => row + 1)) * TILE,
+    draw: () => {
+      tiles.forEach(([column, row], index) => {
+        draw(SHEETS.obstacles, OBSTACLE_FRAMES[kind][index], column * TILE, row * TILE);
+      });
     },
   })),
   ...map.coins.map(([column, row]) => ({

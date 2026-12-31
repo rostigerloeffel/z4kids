@@ -53,12 +53,15 @@ describe('Hills', () => {
     const map = MAPS[id];
     const entrances = map?.props.filter(({ prop }) => prop === PROPS.caveEntrance) ?? [];
     expect(entrances.length).toBeGreaterThan(0);
-    // Beside the entrance the wall continues, below it one can stand.
+    const blocked = map?.obstacles.flatMap(({ tiles }) => tiles) ?? [];
+    const isFree = (column: number, row: number): boolean =>
+      map?.solid[row]?.[column] === false || blocked.some(([x, y]) => x === column && y === row);
+    // Beside the entrance the wall continues, below it one can stand, at least once nothing blocks it.
     const loose = entrances.filter(
       ({ column, row }) =>
         !(
           [column - 1, column + 1].every((c) => map?.solid[row]?.[c] && map.solid[row + 1]?.[c]) &&
-          map?.solid[row + 2]?.[column] === false
+          isFree(column, row + 2)
         ),
     );
     expect(loose).toEqual([]);

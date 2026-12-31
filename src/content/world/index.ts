@@ -165,6 +165,7 @@ function createPlace(id: string, map: PlaceMap): Place {
     drops: map.drops.map(({ scene, landing }) => ({ scene, landing: center(landing) })),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     breakables: map.breakables.map(({ kind, tile }) => ({ kind, position: center(tile) })),
+    obstacles: map.obstacles.map(({ kind, tiles }) => ({ kind, tiles: tiles.map(center), opens: tiles.map(center) })),
     villagers: map.figures.map(({ person, column, row, facing, stays }) => {
       const { quest } = personOf(person);
       return {

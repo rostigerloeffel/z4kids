@@ -108,6 +108,9 @@ describe('Trails', () => {
         line.forEach((_, dx) => landmarks.add(`${String(column + dx)},${String(row + dy)}`));
       });
     });
+    map.obstacles.forEach(({ tiles }) => {
+      tiles.forEach(([column, row]) => landmarks.add(`${String(column)},${String(row)}`));
+    });
     map.figures.forEach(({ column, row }) => landmarks.add(`${String(column)},${String(row)}`));
     const blocked: Tile[] = [];
     terrain.each((column, row) => {

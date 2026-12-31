@@ -1,4 +1,4 @@
-import type { GearKind, GoodsKind, ItemKind, MonsterKind, ShieldKind } from '../../../core/place';
+import type { GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, ShieldKind } from '../../../core/place';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
@@ -7,6 +7,7 @@ import bubbleUrl from './bubble.png';
 import cavernUrl from './cavern.png';
 import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
+import gearUrl from './gear.png';
 import goodsUrl from './goods.png';
 import grottoUrl from './grotto.png';
 import iceUrl from './ice.png';
@@ -18,10 +19,12 @@ import menuUrl from './menu.png';
 import mineUrl from './mine.png';
 import monstersUrl from './monsters.png';
 import natureUrl from './nature.png';
+import obstaclesUrl from './obstacles.png';
 import rootsUrl from './roots.png';
 import sandstoneUrl from './sandstone.png';
 import snowUrl from './snow.png';
 import touchBagUrl from './touch-bag.png';
+import touchBombsUrl from './touch-bombs.png';
 import touchBowUrl from './touch-bow.png';
 import touchMutedUrl from './touch-muted.png';
 import touchPadUrl from './touch-pad.png';
@@ -29,6 +32,7 @@ import touchSoundUrl from './touch-sound.png';
 import touchEarthUrl from './touch-staff-earth.png';
 import touchFireUrl from './touch-staff-fire.png';
 import touchIceUrl from './touch-staff-ice.png';
+import swapBombsUrl from './touch-swap-bombs.png';
 import swapBowUrl from './touch-swap-bow.png';
 import swapEarthUrl from './touch-swap-earth.png';
 import swapFireUrl from './touch-swap-fire.png';
@@ -58,6 +62,10 @@ export const SHEETS = {
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
   /** Weapons, gates, block, lamps, HUD. 16 columns. */
   items: { key: 'items', url: itemsUrl, frameWidth: 16, frameHeight: 16 },
+  /** Icons of the other gear and what flies or lies around of it. 16 columns. */
+  gear: { key: 'gear', url: gearUrl, frameWidth: 16, frameHeight: 16 },
+  /** What blocks a way, see `OBSTACLE_FRAMES`. 16 columns. */
+  obstacles: { key: 'obstacles', url: obstaclesUrl, frameWidth: 16, frameHeight: 16 },
   /** Staffs, spells and what they do to the world. 16 columns. */
   magic: { key: 'magic', url: magicUrl, frameWidth: 16, frameHeight: 16 },
   /** Fir and cacti. 6 columns. */
@@ -139,8 +147,20 @@ export const TOUCH_IMAGES = {
   pad: touchPadUrl,
   sword: touchSwordUrl,
   bag: touchBagUrl,
-  items: { bow: touchBowUrl, fire: touchFireUrl, ice: touchIceUrl, earth: touchEarthUrl } satisfies Record<ItemKind, string>,
-  swaps: { bow: swapBowUrl, fire: swapFireUrl, ice: swapIceUrl, earth: swapEarthUrl } satisfies Record<ItemKind, string>,
+  items: {
+    bow: touchBowUrl,
+    bombs: touchBombsUrl,
+    fire: touchFireUrl,
+    ice: touchIceUrl,
+    earth: touchEarthUrl,
+  } satisfies Record<ItemKind, string>,
+  swaps: {
+    bow: swapBowUrl,
+    bombs: swapBombsUrl,
+    fire: swapFireUrl,
+    ice: swapIceUrl,
+    earth: swapEarthUrl,
+  } satisfies Record<ItemKind, string>,
   sound: touchSoundUrl,
   muted: touchMutedUrl,
 } as const;
@@ -186,6 +206,23 @@ export const ITEM_FRAMES = {
   burningShield: [23, 24, 23, 24, 25, 9, 10],
 } as const;
 
+/** Frames from `gear`. */
+export const GEAR_FRAMES = {
+  bombs: 0,
+  /** The spark on the fuse flickers. */
+  fuse: [16, 17],
+  /** Right before it bursts. */
+  hotBomb: 18,
+} as const;
+
+/** Frames from `obstacles` in the order of the tiles of an obstacle. */
+export const OBSTACLE_FRAMES: Readonly<Record<ObstacleKind, readonly number[]>> = {
+  boulder: [0, 1, 16, 17],
+};
+
+/** A single cracked stone, from `obstacles`. */
+export const CRACKED_STONE = 2;
+
 /** Shields on the arm, from `items`: seen from the front and from the side. */
 export const HELD_SHIELDS: Readonly<Record<ShieldKind, readonly [front: number, side: number]>> = {
   wood: [26, 27],
@@ -196,11 +233,12 @@ export const HELD_SHIELDS: Readonly<Record<ShieldKind, readonly [front: number, 
 export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
 
 /** What stands for a thing in the inventory and beside the hearts. */
-export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | 'magic'; readonly frame: number }>> = {
+export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | 'magic' | 'gear'; readonly frame: number }>> = {
   sword: { sheet: 'items', frame: ITEM_FRAMES.sword },
   wood: { sheet: 'items', frame: ITEM_FRAMES.woodShield },
   metal: { sheet: 'items', frame: ITEM_FRAMES.metalShield },
   bow: { sheet: 'items', frame: ITEM_FRAMES.bowIcon },
+  bombs: { sheet: 'gear', frame: GEAR_FRAMES.bombs },
   fire: { sheet: 'magic', frame: MAGIC_FRAMES.staff.fire },
   ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },
   earth: { sheet: 'magic', frame: MAGIC_FRAMES.staff.earth },
