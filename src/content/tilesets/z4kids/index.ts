@@ -3,6 +3,7 @@ import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
 import bridgesUrl from './bridges.png';
+import bubbleUrl from './bubble.png';
 import cavernUrl from './cavern.png';
 import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
@@ -60,6 +61,8 @@ export const SHEETS = {
   nature: { key: 'nature', url: natureUrl, frameWidth: 16, frameHeight: 16 },
   /** Goods, in the order of `GOODS_FRAMES`. */
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
+  /** Empty speech bubble with room for one of the goods. */
+  bubble: { key: 'bubble', url: bubbleUrl, frameWidth: 24, frameHeight: 24 },
   /** White font with umlauts for tinting, left-aligned. 16 columns, see `LETTERS`. */
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;

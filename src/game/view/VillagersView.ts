@@ -1,14 +1,18 @@
 import type Phaser from 'phaser';
 import { personOf, type PersonId } from '../../content/people';
 import { SHEETS } from '../../content/tilesets';
-import { OBJECT_FRAMES, VILLAGER_COLUMNS, VILLAGER_STEPS } from '../../content/tilesets/armm1998';
+import { VILLAGER_COLUMNS, VILLAGER_STEPS } from '../../content/tilesets/armm1998';
+import { GOODS_FRAMES } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
-import type { Place } from '../../core/place';
+import type { Place, Quest } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
 import { talkKeyFrame } from './sprites';
 
-const BUBBLE_OFFSET = 21;
+const KEY_OFFSET = 21;
+const BUBBLE_OFFSET = 25;
+/** The tail of the bubble is below the wish. */
+const WISH_OFFSET = BUBBLE_OFFSET + 1;
 /** The position in the core is at the feet, not in the center of the picture. */
 const FEET_ORIGIN_Y = 0.625;
 const STEPS_PER_SECOND = 6;
@@ -16,8 +20,10 @@ const STEPS_PER_SECOND = 6;
 interface Look {
   readonly person: PersonId;
   readonly sprite: Phaser.GameObjects.Image;
-  /** An exclamation mark for open requests, the key for talking when talking is possible. */
-  readonly bubble: Phaser.GameObjects.Image;
+  /** The key for talking when talking is possible. */
+  readonly talkKey: Phaser.GameObjects.Image;
+  /** Speech bubble with the wanted item, as long as the request is open. */
+  readonly wish?: { readonly bubble: Phaser.GameObjects.Image; readonly item: Phaser.GameObjects.Image };
 }
 
 export class VillagersView {
@@ -28,10 +34,11 @@ export class VillagersView {
   constructor(scene: Phaser.Scene, place: Place, { figures }: PlaceMap) {
     this.scene = scene;
     this.place = place;
-    this.looks = figures.map(({ person }) => ({
+    this.looks = figures.map(({ person }, index) => ({
       person,
       sprite: scene.add.image(0, 0, SHEETS.villagers.key).setOrigin(0.5, FEET_ORIGIN_Y),
-      bubble: scene.add.image(0, 0, SHEETS.objects.key, OBJECT_FRAMES.exclamation),
+      talkKey: scene.add.image(0, 0, SHEETS.items.key),
+      wish: this.addWish(place.villagers[index]?.quest),
     }));
   }
 
@@ -39,7 +46,7 @@ export class VillagersView {
     const ahead = villagerAhead(state, config);
     const before = previous.place === state.place ? previous.villagers : state.villagers;
     const step = Math.floor((this.scene.time.now / 1000) * STEPS_PER_SECOND) % VILLAGER_STEPS;
-    this.looks.forEach(({ person, sprite, bubble }, index) => {
+    this.looks.forEach(({ person, sprite, talkKey, wish }, index) => {
       const villager = state.villagers[index];
       if (!villager) return;
       const from = before[index] ?? villager;
@@ -55,19 +62,32 @@ export class VillagersView {
       const { id, quest } = this.place.villagers[index] ?? {};
       const isOpen = quest !== undefined && id !== undefined && !state.helped.includes(id);
       const isAhead = index === ahead;
-      if (isAhead) bubble.setTexture(SHEETS.items.key, talkKeyFrame(isTouch));
-      else bubble.setTexture(SHEETS.objects.key, OBJECT_FRAMES.exclamation);
-      bubble
-        .setPosition(x, y - BUBBLE_OFFSET)
-        .setDepth(villager.y + 2 * this.place.tileSize)
-        .setVisible(!state.talk && (isAhead || isOpen));
+      const depth = villager.y + 2 * this.place.tileSize;
+      talkKey
+        .setFrame(talkKeyFrame(isTouch))
+        .setPosition(x, y - KEY_OFFSET)
+        .setDepth(depth)
+        .setVisible(!state.talk && isAhead);
+      const isWishing = !state.talk && isOpen && !isAhead;
+      wish?.bubble.setPosition(x, y - BUBBLE_OFFSET).setDepth(depth).setVisible(isWishing);
+      wish?.item.setPosition(x, y - WISH_OFFSET).setDepth(depth).setVisible(isWishing);
     });
   }
 
   destroy(): void {
-    this.looks.forEach(({ sprite, bubble }) => {
+    this.looks.forEach(({ sprite, talkKey, wish }) => {
       sprite.destroy();
-      bubble.destroy();
+      talkKey.destroy();
+      wish?.bubble.destroy();
+      wish?.item.destroy();
     });
+  }
+
+  private addWish(quest: Quest | undefined): Look['wish'] {
+    if (!quest) return undefined;
+    return {
+      bubble: this.scene.add.image(0, 0, SHEETS.bubble.key),
+      item: this.scene.add.image(0, 0, SHEETS.goods.key, GOODS_FRAMES[quest.kind]),
+    };
   }
 }
