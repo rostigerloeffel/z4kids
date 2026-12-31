@@ -392,7 +392,7 @@ function growGrass(
     );
     const density = isPlanted ? GRASS_DENSITY : symbol === 'd' ? MEADOW_DENSITY : 0;
     const isClump = noise2(column / 2.2, row / 2.2, 17) < density;
-    if (!isClump || scatter(column, row + 0.5) < 0.25 || !'.d'.includes(symbol)) return;
+    if (!isClump || scatter(column, row + 0.5) < 0.08 || !'.d'.includes(symbol)) return;
     if (solid[row]?.[column] !== false || isOccupied([column, row])) return;
     tufts.push({ kind: 'grass', sheet: 'breakables', frame: tuft, tile: [column, row] });
   });

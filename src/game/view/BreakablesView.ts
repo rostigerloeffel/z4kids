@@ -2,17 +2,25 @@ import type Phaser from 'phaser';
 import { SHEETS, sheetOf } from '../../content/tilesets';
 import { breakableFrames, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
+import { scatter } from '../../content/world/terrain';
 import { potAhead } from '../../core/breakables';
-import { sceneAt, type BreakableKind, type Place, type Point } from '../../core/place';
+import { isSameTile, sceneAt, type BreakableKind, type Place, type Point } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { showEffect, talkKeyFrame } from './sprites';
 import { sway } from './wind';
 
 /** Everything else vanishes completely. */
 const LEAVES_STUBBLE: readonly BreakableKind[] = ['bush', 'grass'];
+/** From the feet of the hero to the middle of the blades. */
+const FEET_OFFSET = 1;
 const HINT_OFFSET = 17;
 /** Distance of the carried pot to the feet of the hero. */
 const CARRY_HEIGHT = 21;
+
+/** Every other tile, irregularly, so that no pattern repeats across a meadow. */
+function isMirrored(x: number, y: number): boolean {
+  return scatter(x / 16, y / 16) < 0.5;
+}
 
 /** Bushes, grass and pots of the visible scenes, and the pot in the hands or in the air. */
 export class BreakablesView {
@@ -21,6 +29,8 @@ export class BreakablesView {
   private readonly map: PlaceMap;
   private readonly homes: readonly number[];
   private readonly images = new Map<number, Phaser.GameObjects.Image>();
+  /** Blades in front of whoever wades through the grass. */
+  private readonly feet: Phaser.GameObjects.Image;
   private readonly pot: Phaser.GameObjects.Image;
   private readonly hint: Phaser.GameObjects.Image;
 
@@ -29,6 +39,9 @@ export class BreakablesView {
     this.place = place;
     this.map = map;
     this.homes = place.breakables.map(({ position }) => sceneAt(place, position));
+    this.feet = scene.add
+      .image(0, 0, SHEETS.breakables.key, breakableFrames(map.sheet).feet)
+      .setVisible(false);
     this.pot = scene.add.image(0, 0, SHEETS.objects.key).setVisible(false);
     this.hint = scene.add.image(0, 0, SHEETS.items.key).setVisible(false);
   }
@@ -43,7 +56,7 @@ export class BreakablesView {
         this.images.delete(index);
         return;
       }
-      const shown = image ?? this.scene.add.image(x, y, SHEETS.objects.key);
+      const shown = image ?? this.scene.add.image(x, y, SHEETS.objects.key).setFlipX(kind === 'grass' && isMirrored(x, y));
       this.images.set(index, shown);
       if (isGone) {
         // The stubble shows where something has been cut.
@@ -53,10 +66,23 @@ export class BreakablesView {
         const { tuft } = breakableFrames(this.map.sheet);
         if (kind === 'grass') sway(shown, SHEETS.breakables.key, tuft, this.scene.time.now / 1000);
         else this.dress(shown, index);
-        shown.setDepth(y + this.place.tileSize / 2);
+        // Grass lies flat on the ground, one walks over it. Everything else stands in the way.
+        shown.setDepth(kind === 'grass' ? 0 : y + this.place.tileSize / 2);
       }
     });
     this.renderHint(state, config, isTouch);
+  }
+
+  /** After the hero, whose drawn position it follows. */
+  renderFeet({ player, broken, transition }: GameState, hero: Point): void {
+    const isWading =
+      transition?.kind !== 'fall' &&
+      this.place.breakables.some(
+        ({ kind, position }, index) =>
+          kind === 'grass' && isSameTile(position, hero, this.place.tileSize) && !broken.includes(index),
+      );
+    this.feet.setVisible(isWading);
+    if (isWading) this.feet.setPosition(hero.x, hero.y - FEET_OFFSET).setDepth(player.y + 0.5);
   }
 
   /** After the hero, whose drawn position it follows. */
@@ -87,6 +113,7 @@ export class BreakablesView {
     this.images.forEach((image) => {
       image.destroy();
     });
+    this.feet.destroy();
     this.pot.destroy();
     this.hint.destroy();
   }

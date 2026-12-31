@@ -103,6 +103,7 @@ export class WorldView {
 
   /** `hero` is the drawn position of the player. */
   renderPot(state: GameState, hero: Point): void {
+    this.breakables?.renderFeet(state, hero);
     this.breakables?.renderPot(state, this.config, hero);
   }
 

@@ -48,7 +48,7 @@ export const SHEETS = {
   bridges: { key: 'bridges', url: bridgesUrl, frameWidth: 16, frameHeight: 16 },
   /** Decoration for dungeons. 16 columns. */
   cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },
-  /** Grass to cut and what remains of bushes, grass and pots. 5 columns, see `BREAKABLE_ROWS`. */
+  /** Grass to cut and what remains of bushes, grass and pots. 5 columns, see `BREAKABLE_ROWS`. The last row is for the feet. */
   breakables: { key: 'breakables', url: breakablesUrl, frameWidth: 16, frameHeight: 16 },
   /** One monster kind per row with two pictures. */
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
@@ -77,14 +77,16 @@ export const CAVE_FRAMES = {
 /** Row in `breakables` per land. Pots break into the shards of the fifth row. */
 const BREAKABLE_ROWS: Readonly<Partial<Record<string, number>>> = { overworld: 0, snow: 1, desert: 2, autumn: 3, pot: 4 };
 
-/** Tuft, stubble and the picture sequence of the flying pieces. */
+/** Tuft, stubble, the picture sequence of the flying pieces and the blades in front of the feet. */
 export function breakableFrames(row: string): {
   readonly tuft: number;
   readonly stubble: number;
   readonly pieces: readonly number[];
+  readonly feet: number;
 } {
-  const first = 5 * (BREAKABLE_ROWS[row] ?? 0);
-  return { tuft: first, stubble: first + 1, pieces: [first + 2, first + 3, first + 4] };
+  const land = BREAKABLE_ROWS[row] ?? 0;
+  const first = 5 * land;
+  return { tuft: first, stubble: first + 1, pieces: [first + 2, first + 3, first + 4], feet: 25 + land };
 }
 
 export function tuftFrames(): number[] {
