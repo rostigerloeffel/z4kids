@@ -1,0 +1,54 @@
+---
+name: inventory
+description: Verbindliche Regeln für Items, Waffen, Schilde, Ausrüstung, Inventar und Schnellwahl von z4kids - was der Held trägt, wie ein Kind ab 6 es am Telefon und an der Tastatur auswählt, was jedes Item in der Welt und bei Monstern bewirkt. Immer laden, wenn es um ein Item, eine Waffe, einen Schild, Bomben, Enterhaken, Bumerang, Hammer, Axt, Laterne, Bogen oder Zauberstäbe geht, um Inventar, Ausrüsten, Schnellwahl, Knöpfe oder Tastenbelegung, um Fundorte und Beute oder um ein Rätsel, das ein Item verlangt. Auch bei Ideen und Vorschlägen für neue Items. Ergänzt game-design (Bild, Zielgruppe) und dungeon-design (Räume).
+---
+
+# Items und Inventar
+
+Ein Item ist ein Versprechen: Wer es findet, denkt sofort an die Stelle, an der es bisher nicht weiterging. Das Inventar darf diesen Gedanken nicht unterbrechen. Ein Kind, das nicht liest, soll in fünf Sekunden sehen, was es hat, was es trägt und wie es wechselt.
+
+Stand: Schwert, Bogen und drei Zauberstäbe sind im Spiel. Alles Übrige ist beschlossen, aber noch nicht gebaut.
+
+## Drei Plätze
+
+| Platz | Was hineinpasst | Einsatz |
+| --- | --- | --- |
+| Waffe | Schwert, Langschwert, Hammer, Axt | immer genau eine, für den Kampf |
+| Schild | Holz-, Metall-, Spiegelschild | einer oder keiner, für den Kampf |
+| Item | alles andere, auch Bogen und Zauberstäbe | eines gewählt, kommt situativ zum Einsatz |
+
+- Alles wird gefunden, nur das erste Schwert ist von Anfang an da.
+- Das Langschwert braucht beide Hände. Solange es getragen wird, ruht der Schild. Der Platz bleibt sichtbar und zeigt, warum er gesperrt ist. Mit der nächsten einhändigen Waffe ist der Schild von selbst wieder da.
+- Gefundenes geht nicht verloren. Einzige Ausnahme ist der Holzschild, der verbrennen kann und nachkommt.
+
+## Bedienung
+
+- **Wenige Knöpfe**: Ein neues Item bekommt nie eine eigene Taste. Es teilt sich den Knopf der Items.
+- **Der Knopf zeigt, was er tut**: Auf ihm ist das gewählte Item abgebildet, am Telefon wie im Hinweis für die Tastatur.
+- **Knöpfe wachsen mit**: Was noch nichts bewirkt, ist nicht zu sehen. So lernt das Kind einen Knopf nach dem anderen.
+- **Das Spiel steht still**, solange das Inventar offen ist. Auswählen darf nie unter Druck geschehen.
+- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern.
+- **Große Flächen**: am Telefon mindestens 48 CSS-Pixel mit Abstand, gemessen bei 320 x 568 und 568 x 320.
+- **Zurück geht immer** und ändert nichts. Kein Bestätigen, kein Wegwerfen, kein Sortieren, kein Vergleichen von Zahlen.
+- **Fester Platz**: Jedes Item liegt immer an derselben Stelle. Kinder merken sich Orte, keine Listen.
+- **Ohne Lesen**: Getragenes erkennt man an Rahmen und Form, nicht nur an der Farbe. Namen ergänzen nur.
+- Tastatur und Touch können dasselbe. Was mit dem Finger ein Tipp ist, ist mit Pfeiltasten ein Schritt und eine Bestätigung.
+
+## Neues Item
+
+1. **Zwei Wirkungen**: eine auf die Welt, eine auf Monster. Fehlt eine, ist es kein Item, sondern ein Schlüssel.
+2. **Eigene Aufgabe**: Mit der Tabelle in [references/items.md](references/items.md) vergleichen. Kann ein anderes Item dasselbe, braucht es eine andere Wirkung.
+3. **Erkennbares Gegenstück**: Was ein Item öffnet, sieht überall gleich aus und ist vor dem Fund schon zu sehen.
+4. **Fundort**: große Truhe, gleich daneben die erste gefahrlose Gelegenheit zum Ausprobieren, danach Übung, danach Kombination.
+5. **Keine Sackgasse**: Aufgebrauchtes kommt in der Nähe nach. Der Weg zu einem Item verlangt nie das Item selbst. Der Löser in `population.test.ts` lernt es, bevor das erste Rätsel entsteht.
+6. **Klang** nach Skill `game-audio`, Grafik nach `game-design`.
+
+## Kampf
+
+- Mit jeder Waffe ist jedes Monster besiegbar. Die passende macht es leichter, die falsche nie unmöglich.
+- Ein Schild hilft auch ohne Übung. Er belohnt Hinschauen, verlangt aber keinen Zeitpunkt.
+- Vorteile sieht man: Ein Monster, gegen das der Hammer hilft, reagiert deutlich anders auf ihn.
+
+## Bei Bedarf lesen
+
+Wirkung, Gegenstücke und offene Punkte aller Items: [references/items.md](references/items.md)
