@@ -1,5 +1,5 @@
-import type { Gear, GearKind, GameState, StepResult, WeaponKind } from './state';
-import type { StaffKind } from './place';
+import type { GearKind, StaffKind, WeaponKind } from './place';
+import type { GameState, Gear, StepResult } from './state';
 
 export const STAFFS: readonly StaffKind[] = ['fire', 'ice', 'earth'];
 const WEAPONS: readonly WeaponKind[] = ['sword'];

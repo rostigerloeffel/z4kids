@@ -55,7 +55,7 @@ describe('Staffs', () => {
 
   it('lie in chests and are in the hand at once', () => {
     const { start, run } = setup(
-      { chests: [{ position: { x: 65, y: 45 }, content: { kind: 'staff', staff: 'ice' } }] },
+      { chests: [{ position: { x: 65, y: 45 }, content: { kind: 'gear', gear: 'ice' } }] },
       'fire',
     );
     const { state } = run(start, right, 0.5);
@@ -64,7 +64,7 @@ describe('Staffs', () => {
 
   it('a big chest opens from its right half as well', () => {
     const { start, run } = setup({
-      chests: [{ position: { x: 25, y: 45 }, content: { kind: 'staff', staff: 'ice' } }],
+      chests: [{ position: { x: 25, y: 45 }, content: { kind: 'gear', gear: 'ice' } }],
     });
     expect(run(start, { moveX: -1, moveY: 0 }, 0.2).state.gear.item).toBe('ice');
   });

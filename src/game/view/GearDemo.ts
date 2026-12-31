@@ -3,8 +3,7 @@ import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
 import { breakableFrames, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
-import type { Area } from '../../core/place';
-import type { GearKind } from '../../core/state';
+import type { Area, GearKind } from '../../core/place';
 
 const TILE = 16;
 /** Edge of the stage. */

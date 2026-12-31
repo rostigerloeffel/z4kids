@@ -1,4 +1,4 @@
-import type { StaffKind } from '../../core/place';
+import type { GearKind } from '../../core/place';
 import { PROPS, soilBed } from '../tilesets/armm1998/props';
 import { at } from './assemble';
 import { dungeon, type Interior } from './rooms';
@@ -6,7 +6,7 @@ import { dungeon, type Interior } from './rooms';
 const coins = (amount: number) => ({ kind: 'coins', amount }) as const;
 const KEY = { kind: 'key' } as const;
 const HEART = { kind: 'heart' } as const;
-const staff = (kind: StaffKind) => ({ kind: 'staff', staff: kind }) as const;
+const gear = (kind: GearKind) => ({ kind: 'gear', gear: kind }) as const;
 
 /**
  * Every dungeon introduces one idea and combines it with the earlier ones:
@@ -297,7 +297,7 @@ export const DUNGEONS = {
           ...at(PROPS.barrel, [14, 10]),
           ...at(PROPS.crate, [1, 10]),
         ],
-        chests: [{ at: [7, 3], content: staff('fire') }],
+        chests: [{ at: [7, 3], content: gear('fire') }],
         torches: { 'forge-west': [4, 9], 'forge-east': [11, 9] },
       },
       // Dried up long ago: thickets block the hollow and the two niches beside it.
@@ -754,7 +754,7 @@ export const DUNGEONS = {
           ...at(soilBed(4, 2), [5, 6]),
         ],
         chests: [
-          { at: [6, 4], content: staff('earth') },
+          { at: [6, 4], content: gear('earth') },
           { at: [9, 4], content: HEART },
         ],
         plates: { 'root-bed': [8, 7] },
@@ -1047,7 +1047,7 @@ export const DUNGEONS = {
           ...at(PROPS.pillar, [3, 7], [12, 7]),
         ],
         chests: [
-          { at: [6, 3], content: staff('ice') },
+          { at: [6, 3], content: gear('ice') },
           { at: [9, 3], content: HEART },
         ],
         coins: [[5, 8], [6, 9], [7, 10], [8, 10], [9, 9], [10, 8]],

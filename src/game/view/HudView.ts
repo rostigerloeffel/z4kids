@@ -2,7 +2,8 @@ import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
-import type { GameState, GearKind } from '../../core/state';
+import type { GearKind } from '../../core/place';
+import type { GameState } from '../../core/state';
 import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
 import { addItem } from './sprites';
 

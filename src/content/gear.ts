@@ -1,4 +1,4 @@
-import type { GearKind } from '../core/state';
+import type { GearKind } from '../core/place';
 
 /** Four places per row. An empty place waits for something that is not in the game yet. */
 type Row = readonly [GearKind?, GearKind?, GearKind?, GearKind?];

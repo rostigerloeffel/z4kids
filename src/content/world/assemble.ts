@@ -317,10 +317,10 @@ export function assemble(
   };
 }
 
-/** The big chest of a staff is two tiles wide. */
+/** The big chest of an item is two tiles wide. */
 export function chestTilesOf({ tile, content }: PlaceMap['chests'][number]): Tile[] {
   const [column, row] = tile;
-  return content.kind === 'staff' ? [tile, [column + 1, row]] : [tile];
+  return content.kind === 'gear' ? [tile, [column + 1, row]] : [tile];
 }
 
 /** Whatever stands somewhere keeps its ground and one tile around it. */

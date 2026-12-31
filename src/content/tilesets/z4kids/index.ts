@@ -1,5 +1,4 @@
-import type { GoodsKind, MonsterKind } from '../../../core/place';
-import type { GearKind, ItemKind } from '../../../core/state';
+import type { GearKind, GoodsKind, ItemKind, MonsterKind } from '../../../core/place';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';

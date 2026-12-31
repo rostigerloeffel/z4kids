@@ -1,8 +1,10 @@
 import type {
   BreakableKind,
   Direction,
+  GearKind,
   Gate,
   GoodsKind,
+  ItemKind,
   MonsterKind,
   Place,
   Point,
@@ -10,12 +12,8 @@ import type {
   Spot,
   StaffKind,
   Treasure,
+  WeaponKind,
 } from './place';
-
-export type WeaponKind = 'sword';
-/** What the item key can use. */
-export type ItemKind = StaffKind | 'bow';
-export type GearKind = WeaponKind | ItemKind;
 
 /** What the hero is doing with the hands. */
 export type Tool = 'sword' | 'bow' | 'staff';

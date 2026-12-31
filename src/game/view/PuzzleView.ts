@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { chestTiles, type Place, type Point, type Treasure } from '../../core/place';
 import { isGateOpen, isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
@@ -118,8 +118,8 @@ export class PuzzleView {
   showTreasure({ x, y }: Point, content: Treasure): void {
     const { kind } = content;
     const image =
-      kind === 'staff'
-        ? this.scene.add.image(x, y, SHEETS.magic.key, MAGIC_FRAMES.staff[content.staff])
+      kind === 'gear'
+        ? this.scene.add.image(x, y, SHEETS[GEAR_ICONS[content.gear].sheet].key, GEAR_ICONS[content.gear].frame)
         : kind === 'key'
         ? addItem(this.scene, { x, y }, 'key')
         : this.scene.add.image(
@@ -132,8 +132,8 @@ export class PuzzleView {
     this.scene.tweens.add({
       targets: image,
       y: y - TREASURE_RISE,
-      // A staff is a great moment.
-      duration: kind === 'staff' ? 2 * TREASURE_MS : TREASURE_MS,
+      // An item is a great moment.
+      duration: kind === 'gear' ? 2 * TREASURE_MS : TREASURE_MS,
       ease: 'Cubic.easeOut',
       onComplete: () => {
         image.destroy();

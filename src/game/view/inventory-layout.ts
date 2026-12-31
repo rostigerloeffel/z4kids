@@ -1,7 +1,5 @@
 import { GEAR_PLACES } from '../../content/gear';
-import type { Direction, Area as Rect } from '../../core/place';
-import { DIRECTIONS } from '../../core/place';
-import type { GearKind } from '../../core/state';
+import { DIRECTIONS, type Direction, type Area as Rect, type GearKind } from '../../core/place';
 
 export interface Slot extends Rect {
   /** Empty places have none. */

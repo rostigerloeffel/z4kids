@@ -275,8 +275,8 @@ export function receive(state: GameState, content: Treasure): GameState {
       };
     case 'heart':
       return { ...state, player: { ...state.player, health: state.player.maxHealth } };
-    case 'staff':
-      return { ...state, gear: own(state.gear, content.staff) };
+    case 'gear':
+      return { ...state, gear: own(state.gear, content.gear) };
   }
 }
 

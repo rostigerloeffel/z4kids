@@ -63,13 +63,18 @@ export interface Chest {
   readonly content: Treasure;
 }
 
+export type WeaponKind = 'sword';
+/** What the item key can use. */
+export type ItemKind = StaffKind | 'bow';
+export type GearKind = WeaponKind | ItemKind;
+
 export type Treasure =
   | { readonly kind: 'coins'; readonly amount: number }
   | { readonly kind: 'key' }
   /** Heals the player completely. */
   | { readonly kind: 'heart' }
   /** Lies in a big chest that is two tiles wide. */
-  | { readonly kind: 'staff'; readonly staff: StaffKind };
+  | { readonly kind: 'gear'; readonly gear: GearKind };
 
 export type BreakableKind = 'bush' | 'grass' | 'pot' | 'withered' | 'icicle';
 
@@ -97,7 +102,7 @@ export interface Goods {
 export interface Quest {
   readonly kind: GoodsKind;
   readonly amount: number;
-  readonly reward: Exclude<Treasure, { readonly kind: 'key' | 'staff' }>;
+  readonly reward: Exclude<Treasure, { readonly kind: 'key' | 'gear' }>;
 }
 
 /** Villager one can talk to. Whoever does not roam stands on a solid tile. */
@@ -159,7 +164,7 @@ export const DIRECTIONS: Readonly<Record<Direction, Point>> = {
 
 /** Centers of the tiles a chest stands on. */
 export function chestTiles({ position, content }: Chest, tileSize: number): Point[] {
-  return content.kind === 'staff' ? [position, { x: position.x + tileSize, y: position.y }] : [position];
+  return content.kind === 'gear' ? [position, { x: position.x + tileSize, y: position.y }] : [position];
 }
 
 /** Are both points on the same tile? */
