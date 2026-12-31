@@ -51,7 +51,6 @@ export const DUNGEONS = {
           ...at(PROPS.coalSmall, [5, 10], [12, 4]),
           ...at(PROPS.barrel, [12, 9], [13, 9]),
         ],
-        coins: [[1, 10]],
       },
       // A chasm splits the room. The lever stands beyond the bridge.
       'mine-west': {
@@ -81,7 +80,6 @@ export const DUNGEONS = {
         ],
         monsters: [{ kind: 'stoneling', tiles: [[10, 5], [11, 9]] }],
         levers: { 'mine-west': [1, 4] },
-        coins: [[12, 11], [2, 11]],
       },
       // Below the chasm: a dark hollow with a single ray of light. Only the fall leads here.
       // The lantern shows the way to the island.
@@ -150,7 +148,6 @@ export const DUNGEONS = {
         ],
         monsters: [{ kind: 'bat', tiles: [[4, 9], [8, 10], [11, 9]] }],
         levers: { 'mine-east': [7, 3] },
-        coins: [[9, 4], [10, 11]],
       },
       // Crossing below the great beams. Clear it first, then the way continues.
       'mine-hall': {
@@ -273,7 +270,6 @@ export const DUNGEONS = {
           ...at(PROPS.barrel, [1, 9], [2, 9]),
           ...at(PROPS.lightRay, [7, 10]),
         ],
-        coins: [[14, 11]],
       },
       // The old forge: the fire staff on a stage, two cold bowls beside it wait for their flame.
       'mine-forge': {
@@ -330,8 +326,7 @@ export const DUNGEONS = {
           ...at(PROPS.thicketWide, [6, 6], [9, 6], [2, 8], [13, 8]),
           ...at(PROPS.coalSmall, [4, 12]),
         ],
-        monsters: [{ kind: 'ember', tiles: [[4, 9], [11, 9]] }],
-        coins: [[2, 10], [13, 10]],
+        monsters: [{ kind: 'ember', tiles: [[3, 9], [12, 9]] }],
         chests: [
           { at: [7, 10], content: gear('metal') },
           { at: [2, 6], content: HEART },
@@ -389,7 +384,6 @@ export const DUNGEONS = {
           ...at(PROPS.caveStone, [12, 4]),
         ],
         levers: { lagoon: [3, 6] },
-        coins: [[10, 11], [13, 5]],
       },
       // The tide has reached the corners. A picture on the wall marks the plate.
       'tide-room': {
@@ -423,7 +417,6 @@ export const DUNGEONS = {
         ],
         plates: { tide: [11, 5] },
         blocks: [[9, 9]],
-        coins: [[6, 3]],
       },
       // Crabs between heaps of sand around a basin.
       'crab-nest': {
@@ -490,7 +483,7 @@ export const DUNGEONS = {
         // The boomerang lies in sight of the key that only it can fetch.
         chests: [{ at: [7, 3], content: { kind: 'gear', gear: 'boomerang' } }],
         goods: [{ kind: 'key', tiles: [[10, 8]] }],
-        coins: [[11, 8], [10, 9], [11, 9], [3, 7], [7, 11]],
+        coins: [[11, 8], [10, 9], [11, 9]],
       },
       // The desert blows in: sand instead of shells.
       'sand-gate': {
@@ -521,7 +514,6 @@ export const DUNGEONS = {
           ...at(PROPS.brokenPillar, [1, 3]),
           ...at(PROPS.lightRay, [7, 10]),
         ],
-        coins: [[13, 9], [8, 3]],
       },
     },
     links: [
@@ -635,7 +627,6 @@ export const DUNGEONS = {
           ...at(PROPS.caveStone, [1, 7]),
         ],
         monsters: [{ kind: 'bat', tiles: [[5, 5], [10, 4]] }],
-        coins: [[1, 9]],
       },
       // Frozen pond below the first snow.
       'frost-exit': {
@@ -666,7 +657,6 @@ export const DUNGEONS = {
           ...at(PROPS.iceSpikes, [3, 10], [13, 6]),
         ],
         monsters: [{ kind: 'frostling', tiles: [[4, 5], [11, 10]] }],
-        coins: [[13, 9]],
       },
     },
     links: [
@@ -708,7 +698,6 @@ export const DUNGEONS = {
           ...at(PROPS.glowShroom, [12, 4], [11, 11]),
         ],
         monsters: [{ kind: 'bat', tiles: [[5, 7], [11, 6]] }],
-        coins: [[2, 11]],
       },
       // Rock in the way and cracked floor in front of the key.
       'root-den': {
@@ -919,7 +908,6 @@ export const DUNGEONS = {
           ...at(PROPS.candle, [3, 1], [12, 1]),
           ...at(PROPS.pillar, [4, 3], [11, 3], [4, 9], [11, 9]),
         ],
-        coins: [[2, 8], [13, 8]],
       },
       // The picture on the wall hangs above the plate.
       'ice-blocks': {
@@ -1004,7 +992,6 @@ export const DUNGEONS = {
           ...at(PROPS.iceSpikes, [1, 3], [14, 3]),
         ],
         monsters: [{ kind: 'frostling', tiles: [[6, 5], [9, 6], [7, 9], [8, 10]] }],
-        coins: [[1, 11], [14, 11]],
       },
       // Meltwater winds through the room. The lever stands beyond it.
       'ice-lake': {
@@ -1069,7 +1056,6 @@ export const DUNGEONS = {
           { at: [2, 3], content: KEY },
           { at: [13, 3], content: HEART },
         ],
-        coins: [[6, 8], [8, 9], [10, 8]],
       },
       // Eight corners, two seals, two blocks.
       'ice-seal': {
@@ -1210,7 +1196,6 @@ export const DUNGEONS = {
           ...at(PROPS.caveIdol, [4, 2], [11, 2]),
           ...at(PROPS.pillar, [5, 9], [10, 9]),
         ],
-        coins: [[2, 3], [13, 3]],
       },
       // Drifted sand, a good place for scorpions.
       'scorpion-room': {
@@ -1336,7 +1321,6 @@ export const DUNGEONS = {
         ],
         levers: { 'sand-east': [10, 3] },
         monsters: [{ kind: 'bat', tiles: [[5, 10], [12, 10]] }],
-        coins: [[13, 10]],
       },
       // The west of the hall has fallen into the abyss. Only a statue still stands there on its rock.
       'sand-hall': {
@@ -1402,7 +1386,6 @@ export const DUNGEONS = {
         ],
         monsters: [{ kind: 'stoneling', tiles: [[8, 4], [12, 6], [13, 9]] }],
         chests: [{ at: [5, 11], content: KEY }],
-        coins: [[1, 4]],
       },
       // Arena with four fires.
       'guard-room': {

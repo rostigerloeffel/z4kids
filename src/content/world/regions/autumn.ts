@@ -65,7 +65,6 @@ export const AUTUMN: readonly SceneContent[] = [
     ],
     obstacles: [{ kind: 'notched-tree', at: [16, 11] }],
     chests: [{ at: [18, 11], content: { kind: 'coins', amount: 15 } }],
-    coins: [[8, 15], [14, 15], [29, 26], [32, 26]],
     monsters: [
       { kind: 'log', tiles: [[16, 19], [20, 18], [21, 16]] },
       { kind: 'slime', tiles: [[28, 24], [29, 23]] },
@@ -101,7 +100,6 @@ export const AUTUMN: readonly SceneContent[] = [
     plates: { 'lookout-bed': [29, 18] },
     gates: [{ tiles: [[27, 14], [28, 14]], lock: ['lookout-bed'] }],
     chests: [{ at: [27, 11], content: { kind: 'coins', amount: 20 } }],
-    coins: [[5, 15], [32, 17], [16, 25], [2, 18]],
     monsters: [
       { kind: 'stoneling', tiles: [[23, 17], [26, 19], [22, 20]] },
       { kind: 'slime', tiles: [[14, 25], [18, 26], [20, 24]] },
@@ -137,7 +135,6 @@ export const AUTUMN: readonly SceneContent[] = [
       ...bushGroup([13, 12], [30, 18]),
     ],
     figures: [{ person: 'knut', facing: 'down', column: 25, row: 13 }],
-    coins: [[18, 14], [33, 15], [19, 6], [28, 19]],
   },
   {
     // Pond full of leaves. Landmark: the water between red trees.
@@ -161,7 +158,6 @@ export const AUTUMN: readonly SceneContent[] = [
       ...bushGroup([22, 7], [8, 9]),
     ],
     goods: [{ kind: 'herb', tiles: [[13, 19], [25, 8], [7, 12]] }],
-    coins: [[17, 8], [9, 12], [31, 12], [31, 22]],
     monsters: [
       { kind: 'slime', tiles: [[11, 11], [10, 14], [13, 8]] },
       { kind: 'log', tiles: [[24, 13], [25, 16]] },

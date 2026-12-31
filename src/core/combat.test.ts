@@ -97,6 +97,13 @@ describe('Combat', () => {
     expect(state.player.health).toBe(4);
   });
 
+  it('drops coins that count when picked up', () => {
+    const { start, run } = setup({ monsters: [slime(100, 60)] }, { coinChance: 1 });
+    const { state, events } = run(start, { ...idle, use: 'weapon' }, 0.1);
+    expect(events).toEqual(['weapon-swung', 'monster-defeated', 'coin-collected']);
+    expect(state.score).toBe(start.score + 1);
+  });
+
   it('keeps monsters in their scene', () => {
     const { start, run } = setup({
       scenes: [

@@ -95,7 +95,6 @@ export const VALLEY: readonly SceneContent[] = [
       { person: 'jule', facing: 'up', column: 16, row: 19 },
       { person: 'paul', facing: 'up', column: 23, row: 22 },
     ],
-    coins: [[1, 12], [30, 5], [41, 8], [9, 27], [26, 27]],
   },
   {
     // The river bends and has left an oxbow in the east. People rest and fish here,
@@ -157,6 +156,6 @@ export const VALLEY: readonly SceneContent[] = [
     figures: [{ person: 'finn', facing: 'down', column: 36, row: 22, stays: true }],
     monsters: [{ kind: 'slime', tiles: [[15, 9], [17, 12], [13, 11]] }, { kind: 'slime', tiles: [[14, 22], [17, 24]] }],
     goods: [{ kind: 'ball', tiles: [[19, 25]] }, { kind: 'flower', tiles: [[22, 5], [37, 13], [30, 4]] }],
-    coins: [[32, 21], [33, 21], [32, 22], [33, 22], [18, 11], [35, 22], [17, 26], [22, 5]],
+    coins: [[32, 21], [33, 21], [32, 22], [33, 22]],
   },
 ];

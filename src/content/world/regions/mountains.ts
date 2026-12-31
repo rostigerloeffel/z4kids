@@ -42,7 +42,6 @@ export const MOUNTAINS: readonly SceneContent[] = [
       { at: [22, 8], content: { kind: 'coins', amount: 15 } },
       { at: [25, 10], content: { kind: 'coins', amount: 20 } },
     ],
-    coins: [[4, 13], [18, 24], [28, 18]],
   },
   {
     // The river drops into the valley. Landmark: waterfall with basin.
@@ -86,7 +85,6 @@ export const MOUNTAINS: readonly SceneContent[] = [
     // An island below the waterfall, the hook leads there and back.
     posts: [[24, 13], [31, 13]],
     chests: [{ at: [32, 14], content: { kind: 'coins', amount: 25 } }],
-    coins: [[38, 12], [6, 11], [15, 20], [41, 22]],
   },
   {
     // Castle with forecourt and garden. Landmark: two towers with the gate in between.
@@ -129,6 +127,6 @@ export const MOUNTAINS: readonly SceneContent[] = [
     plates: { 'castle-bed': [27, 13] },
     gates: [{ tiles: [[26, 9], [27, 9], [28, 9]], lock: ['castle-bed'] }],
     chests: [{ at: [27, 8], content: { kind: 'coins', amount: 20 } }],
-    coins: [[23, 19], [26, 20], [23, 20], [4, 18]],
+    coins: [[23, 19], [26, 20], [23, 20]],
   },
 ];

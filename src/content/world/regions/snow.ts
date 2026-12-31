@@ -65,7 +65,6 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.waterStone, [11, 20]),
       ...at(PROPS.trunk, [15, 21]),
     ],
-    coins: [[5, 15], [16, 11], [30, 13], [16, 24]],
     monsters: [
       { kind: 'frostling', tiles: [[9, 13], [12, 15], [14, 12]] },
       { kind: 'stoneling', tiles: [[28, 13], [32, 12]] },
@@ -93,7 +92,6 @@ export const SNOW: readonly SceneContent[] = [
       ...rockGroup([5, 8], [29, 8]),
       ...at(PROPS.stump, [17, 24]),
     ],
-    coins: [[6, 12], [30, 12], [18, 27]],
     monsters: [{ kind: 'frostling', tiles: [[15, 21], [19, 21], [18, 23]] }],
   },
   {
@@ -117,7 +115,6 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.stone, [11, 11]),
     ],
     chests: [{ at: [5, 19], content: { kind: 'coins', amount: 10 } }],
-    coins: [[30, 14], [16, 10], [3, 21], [31, 23]],
     monsters: [
       { kind: 'stoneling', tiles: [[26, 13], [29, 15], [22, 21]] },
       { kind: 'stoneling', tiles: [[15, 22], [12, 24]] },
@@ -151,7 +148,7 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.pot, [6, 14]),
     ],
     figures: [{ person: 'ida', facing: 'down', column: 29, row: 14 }],
-    coins: [[5, 15], [7, 15], [6, 16], [20, 11], [33, 16], [30, 20]],
+    coins: [[5, 15], [7, 15], [6, 16]],
   },
   {
     // Cold lake with island stones. Landmark: the water itself.
@@ -176,7 +173,6 @@ export const SNOW: readonly SceneContent[] = [
     ],
     chests: [{ at: [20, 12], content: { kind: 'coins', amount: 15 } }],
     goods: [{ kind: 'fish', tiles: [[13, 20]] }],
-    coins: [[18, 6], [8, 10], [28, 12], [24, 21]],
     monsters: [
       { kind: 'frostling', tiles: [[12, 6], [15, 6], [23, 6]] },
       { kind: 'frostling', tiles: [[29, 14], [31, 16]] },
@@ -207,7 +203,6 @@ export const SNOW: readonly SceneContent[] = [
     ],
     obstacles: [{ kind: 'notched-tree', at: [11, 7] }],
     chests: [{ at: [13, 7], content: { kind: 'coins', amount: 20 } }],
-    coins: [[29, 7], [28, 12], [5, 9], [10, 6]],
     monsters: [
       { kind: 'log', tiles: [[23, 8], [28, 9], [26, 12]] },
       { kind: 'frostling', tiles: [[7, 9], [9, 10]] },

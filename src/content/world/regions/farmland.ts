@@ -68,7 +68,6 @@ export const FARMLAND: readonly SceneContent[] = [
     ],
     monsters: [{ kind: 'slime', tiles: [[6, 22], [9, 23], [7, 25]] }],
     goods: [{ kind: 'egg', tiles: [[3, 7], [13, 6], [32, 20]] }],
-    coins: [[8, 24], [26, 24], [2, 5], [30, 18]],
   },
   {
     // Orchard by the path, behind it the ground rises to the mine. Landmark: the tunnel in the hill.
@@ -111,6 +110,5 @@ export const FARMLAND: readonly SceneContent[] = [
     ],
     monsters: [{ kind: 'stoneling', tiles: [[23, 19], [26, 20], [27, 18]] }, { kind: 'slime', tiles: [[4, 6], [8, 6]] }],
     goods: [{ kind: 'apple', tiles: [[5, 5], [9, 6], [12, 9]] }],
-    coins: [[4, 9], [8, 5], [30, 19], [21, 8], [12, 22]],
   },
 ];

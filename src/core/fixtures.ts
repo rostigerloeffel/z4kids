@@ -82,6 +82,7 @@ export function createConfig(
       monsterKnockSpeed: 50,
       leash: 80,
       heartChance: 0,
+      coinChance: 0,
       heartSeconds: 5,
       shotSpeed: 100,
       shotSize: 4,

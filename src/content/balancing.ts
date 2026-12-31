@@ -30,6 +30,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     monsterKnockSpeed: 90,
     leash: 72,
     heartChance: 0.35,
+    coinChance: 0.4,
     heartSeconds: 12,
     // Slow enough to turn towards it or to step aside.
     shotSpeed: 84,

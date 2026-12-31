@@ -61,7 +61,6 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.smallCactus, [32, 8], [28, 25]),
       ...at(PROPS.cactus, [30, 24]),
     ],
-    coins: [[19, 8], [6, 8], [33, 12], [28, 27]],
     monsters: [
       { kind: 'stoneling', tiles: [[18, 12], [20, 18], [17, 17]] },
       { kind: 'scorpion', tiles: [[8, 23], [11, 25], [25, 25]] },
@@ -88,7 +87,6 @@ export const DESERT: readonly SceneContent[] = [
     ],
     goods: [{ kind: 'date', tiles: [[11, 10], [26, 10], [12, 17]] }],
     chests: [{ at: [18, 13], content: { kind: 'coins', amount: 15 } }],
-    coins: [[18, 7], [10, 13], [27, 13], [15, 25], [24, 26]],
     monsters: [{ kind: 'scorpion', tiles: [[8, 26], [20, 26], [25, 25]] }],
   },
   {
@@ -106,7 +104,6 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.cactus, [5, 25], [28, 20]),
       ...at(PROPS.smallCactus, [8, 26], [30, 22]),
     ],
-    coins: [[7, 9], [30, 15], [10, 26], [28, 26]],
     monsters: [
       { kind: 'scorpion', tiles: [[8, 14], [6, 17]] },
       { kind: 'scorpion', tiles: [[25, 22], [28, 24]] },
@@ -133,7 +130,6 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.waterRocks, [14, 26]),
       ...at(PROPS.waterStone, [17, 27]),
     ],
-    coins: [[27, 24], [6, 19], [32, 18], [32, 9]],
     monsters: [
       { kind: 'crab', tiles: [[15, 18], [18, 19], [20, 18]] },
       { kind: 'scorpion', tiles: [[24, 6], [27, 7]] },
@@ -168,7 +164,7 @@ export const DESERT: readonly SceneContent[] = [
       { person: 'tarik', facing: 'left', column: 25, row: 9 },
     ],
     obstacles: [{ kind: 'boulder', at: [31, 5] }],
-    coins: [[31, 3], [32, 3], [32, 4], [5, 9], [31, 8], [20, 19], [6, 19]],
+    coins: [[31, 3], [32, 3], [32, 4]],
   },
   {
     // Cacti as far as one can see. Landmark: the single rock in the field.
@@ -188,7 +184,6 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.trunk, [12, 19]),
       ...at(PROPS.pebbles, [18, 19]),
     ],
-    coins: [[3, 6], [19, 6], [29, 9], [22, 18]],
     monsters: [
       { kind: 'scorpion', tiles: [[6, 7], [8, 5], [5, 14]] },
       { kind: 'scorpion', tiles: [[25, 9], [28, 11]] },

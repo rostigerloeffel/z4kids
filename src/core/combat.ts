@@ -149,7 +149,7 @@ export function hitMonsters(
     (monster) => (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
   );
   if (hit.length === 0) return { state, events: [] };
-  const { monsterHurtSeconds, heartChance, heartSeconds } = config.combat;
+  const { monsterHurtSeconds, heartChance, coinChance, heartSeconds } = config.combat;
   let { seed, nextId, shieldDue } = state;
   const luck = (): number => {
     const random = nextRandom(seed);
@@ -189,8 +189,9 @@ export function hitMonsters(
         return [];
       }
     }
-    if (luck() < heartChance) {
-      loot.push({ ...at, id: nextId++, kind: 'heart', remaining: heartSeconds });
+    const value = luck();
+    if (value < heartChance + coinChance) {
+      loot.push({ ...at, id: nextId++, kind: value < heartChance ? 'heart' : 'coin', remaining: heartSeconds });
     }
     return [];
   });

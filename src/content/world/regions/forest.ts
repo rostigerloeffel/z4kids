@@ -38,7 +38,6 @@ export const FOREST: readonly SceneContent[] = [
     obstacles: [{ kind: 'boulder', at: [12, 25] }],
     chests: [{ at: [12, 28], content: { kind: 'coins', amount: 20 } }],
     monsters: [{ kind: 'log', tiles: [[16, 13], [15, 19]] }, { kind: 'log', tiles: [[26, 9], [24, 7]] }, { kind: 'slime', tiles: [[22, 23], [27, 21], [23, 27]] }],
-    coins: [[12, 16], [23, 5], [30, 24], [25, 22]],
   },
   {
     // Old clearing with a statue between turquoise trees. A hidden trail leads east from here.
@@ -80,6 +79,5 @@ export const FOREST: readonly SceneContent[] = [
       { at: [5, 14], content: { kind: 'coins', amount: 15 } },
       { at: [10, 22], content: { kind: 'coins', amount: 20 } },
     ],
-    coins: [[25, 11], [27, 9], [28, 8], [17, 16]],
   },
 ];

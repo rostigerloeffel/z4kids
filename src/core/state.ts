@@ -92,6 +92,7 @@ export interface CombatConfig {
   readonly leash: number;
   /** Probability from 0 to 1 that a defeated monster leaves a heart. */
   readonly heartChance: number;
+  readonly coinChance: number;
   readonly heartSeconds: number;
   readonly shotSpeed: number;
   readonly shotSize: number;

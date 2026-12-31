@@ -40,7 +40,7 @@ export const COAST: readonly SceneContent[] = [
     monsters: [{ kind: 'crab', tiles: [[6, 13], [8, 15], [10, 13]] }],
     goods: [{ kind: 'shell', tiles: [[24, 11], [12, 15]] }],
     // In sight of the pier, out of reach until something fetches them.
-    coins: [[24, 21], [25, 21], [24, 22], [25, 22], [20, 21], [5, 12], [30, 12], [26, 16]],
+    coins: [[24, 21], [25, 21], [24, 22], [25, 22]],
   },
   {
     // The river reaches the sea. Landmark: the wide mouth, which can only be crossed further up.
@@ -72,7 +72,6 @@ export const COAST: readonly SceneContent[] = [
     monsters: [{ kind: 'crab', tiles: [[6, 12], [8, 14], [5, 14]] }, { kind: 'crab', tiles: [[36, 12], [37, 15], [34, 13]] }],
     // Felled, it bridges the last narrow spot of the river and joins both beaches.
     obstacles: [{ kind: 'notched-tree', at: [21, 2], across: 4 }],
-    coins: [[6, 15], [31, 15], [42, 11], [17, 13]],
   },
   {
     // End of the east road. Landmark: the cliff with the beach cave.
@@ -99,6 +98,5 @@ export const COAST: readonly SceneContent[] = [
     ],
     monsters: [{ kind: 'crab', tiles: [[22, 14], [25, 14], [20, 16]] }],
     goods: [{ kind: 'shell', tiles: [[10, 15]] }],
-    coins: [[30, 14], [29, 14], [5, 15], [20, 7]],
   },
 ];
