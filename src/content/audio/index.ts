@@ -4,11 +4,12 @@ import autumnUrl from './music/autumn.ogg';
 import caveUrl from './music/cave.ogg';
 import coastUrl from './music/coast.ogg';
 import desertUrl from './music/desert.ogg';
-import drums3Url from './music/drums-3.wav';
-import drums4Url from './music/drums-4.wav';
 import forestUrl from './music/forest.ogg';
 import meadowUrl from './music/meadow.ogg';
 import mountainsUrl from './music/mountains.ogg';
+import shaker3EighthsUrl from './music/shaker-3-eighths.wav';
+import shaker4EighthsUrl from './music/shaker-4-eighths.wav';
+import shaker4SixteenthsUrl from './music/shaker-4-sixteenths.wav';
 import snowUrl from './music/snow.ogg';
 import templeUrl from './music/temple.ogg';
 import villageUrl from './music/village.ogg';
@@ -54,37 +55,43 @@ export interface AudioClip {
 export interface MusicClip extends AudioClip {
   /** Beats in the whole loop. The first bar starts with the file. */
   readonly beats: number;
-  /** Beats per bar, selects the drums. */
-  readonly bar: keyof typeof DRUMS;
+  /** Shaker that joins in combat. Its bar must fit the music. */
+  readonly shaker: ShakerName;
 }
 
-/** One bar of quiet drums, joins the music of the place in combat. */
-export const DRUMS = {
-  3: { url: drums3Url, volume: 0.35 },
-  4: { url: drums4Url, volume: 0.42 },
-} as const satisfies Record<number, AudioClip>;
+/**
+ * One bar of a quiet, quick shaker. It gives combat its pace while the music itself never changes.
+ * All of them shake four to seven times per second, whatever the tempo of the music.
+ */
+export const SHAKERS = {
+  threeEighths: { url: shaker3EighthsUrl, volume: 0.3, bar: 3 },
+  fourEighths: { url: shaker4EighthsUrl, volume: 0.3, bar: 4 },
+  fourSixteenths: { url: shaker4SixteenthsUrl, volume: 0.3, bar: 4 },
+} as const satisfies Record<string, AudioClip & { readonly bar: number }>;
+
+export type ShakerName = keyof typeof SHAKERS;
 
 /** Music loops and is loaded only when needed. */
 export const MUSIC = {
-  meadow: { url: meadowUrl, volume: 0.22, beats: 192, bar: 4 },
-  coast: { url: coastUrl, volume: 0.26, beats: 80, bar: 4 },
-  forest: { url: forestUrl, volume: 0.22, beats: 144, bar: 4 },
-  mountains: { url: mountainsUrl, volume: 0.3, beats: 128, bar: 4 },
-  snow: { url: snowUrl, volume: 0.6, beats: 132, bar: 3 },
-  desert: { url: desertUrl, volume: 1.9, beats: 164, bar: 4 },
-  autumn: { url: autumnUrl, volume: 0.28, beats: 128, bar: 4 },
-  village: { url: villageUrl, volume: 0.25, beats: 192, bar: 4 },
-  cave: { url: caveUrl, volume: 0.26, beats: 128, bar: 4 },
-  temple: { url: templeUrl, volume: 0.25, beats: 128, bar: 4 },
+  meadow: { url: meadowUrl, volume: 0.22, beats: 192, shaker: 'fourEighths' },
+  coast: { url: coastUrl, volume: 0.26, beats: 80, shaker: 'fourSixteenths' },
+  forest: { url: forestUrl, volume: 0.22, beats: 144, shaker: 'fourSixteenths' },
+  mountains: { url: mountainsUrl, volume: 0.3, beats: 128, shaker: 'fourSixteenths' },
+  snow: { url: snowUrl, volume: 0.6, beats: 132, shaker: 'threeEighths' },
+  desert: { url: desertUrl, volume: 1.9, beats: 164, shaker: 'fourSixteenths' },
+  autumn: { url: autumnUrl, volume: 0.28, beats: 128, shaker: 'fourSixteenths' },
+  village: { url: villageUrl, volume: 0.25, beats: 192, shaker: 'fourSixteenths' },
+  cave: { url: caveUrl, volume: 0.26, beats: 128, shaker: 'fourSixteenths' },
+  temple: { url: templeUrl, volume: 0.25, beats: 128, shaker: 'fourSixteenths' },
 } as const satisfies Record<string, MusicClip>;
 
 export type MusicName = keyof typeof MUSIC;
 
 export const MUSIC_TIMING = {
   fadeSeconds: 1.2,
-  /** In combat the music of the place continues a little faster, with drums. */
-  battleTempo: 1.08,
-  battleFadeSeconds: 0.8,
+  /** The shaker comes quickly and leaves slowly, so a short escape is barely audible. */
+  shakerInSeconds: 0.6,
+  shakerOutSeconds: 2.5,
   /** How long combat lingers. Otherwise the music would flip on every short escape. */
   battleLingerSeconds: 3,
 } as const;

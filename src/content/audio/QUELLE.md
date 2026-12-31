@@ -19,7 +19,7 @@ Unverändert, nur umbenannt.
 | `desert.ogg` | Desert theme | [yd](https://opengameart.org/content/desert-theme) |
 | `snow.ogg` | Snowfall (Looped ver.) | [Kistol](https://opengameart.org/content/snowfall) |
 
-`drums-3.wav` und `drums-4.wav` sind für dieses Projekt berechnet: je ein Takt leise Trommel und Rassel für den Kampf.
+`shaker-*.wav` sind für dieses Projekt berechnet: je ein Takt leise Rassel für den Kampf.
 
 ## Klänge
 

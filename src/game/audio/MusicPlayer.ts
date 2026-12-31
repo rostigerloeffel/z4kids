@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { DRUMS, MUSIC, MUSIC_TIMING, musicFor, type MusicName } from '../../content/audio';
+import { MUSIC, MUSIC_TIMING, musicFor, SHAKERS, type MusicName, type ShakerName } from '../../content/audio';
 import { isInCombat } from '../../core/combat';
 import type { GameState } from '../../core/state';
-import { approach, drumPosition, drumRate } from './battle-beat';
+import { approach, shakerPosition, shakerRate } from './battle-beat';
 import { BattleMood } from './battle-mood';
 
 type Track = Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | Phaser.Sound.NoAudioSound;
@@ -10,7 +10,7 @@ type Track = Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | Phaser.
 /** This many decoded tracks stay in memory. Each takes about 40 MB. */
 const MAX_LOADED = 4;
 
-/** Fades between tracks. In combat the music of the place gets faster and drums join in. */
+/** Fades between tracks. In combat the music goes on unchanged and a quick shaker joins in. */
 export class MusicPlayer {
   private readonly scene: Phaser.Scene;
   private readonly sceneName: (state: GameState) => string;
@@ -21,10 +21,8 @@ export class MusicPlayer {
   /** Volume from 0 to 1, without the gain per track. */
   private readonly levels = new Map<MusicName, number>();
 
-  /** 1 is the normal speed. */
-  private tempo = 1;
-  private drums?: Track;
-  private drumLevel = 0;
+  private shaker?: Track;
+  private shakerLevel = 0;
 
   constructor(scene: Phaser.Scene, sceneName: (state: GameState) => string) {
     this.scene = scene;
@@ -33,7 +31,7 @@ export class MusicPlayer {
       [...this.tracks.keys()].forEach((name) => {
         this.unload(name);
       });
-      this.stopDrums();
+      this.stopShaker();
     });
   }
 
@@ -45,9 +43,6 @@ export class MusicPlayer {
   render(state: GameState, seconds: number): void {
     const region = musicFor(state.place, this.sceneName(state));
     const isFighting = this.mood.update(isInCombat(state), seconds);
-    const battleChange = seconds / MUSIC_TIMING.battleFadeSeconds;
-    const { battleTempo } = MUSIC_TIMING;
-    this.tempo = approach(this.tempo, isFighting ? battleTempo : 1, battleChange * (battleTempo - 1));
 
     this.request(region);
     for (const [name, track] of this.tracks) {
@@ -55,47 +50,48 @@ export class MusicPlayer {
       const target = name === region ? 1 : 0;
       const next = approach(level, target, seconds / MUSIC_TIMING.fadeSeconds);
       if (target > 0 && !track.isPlaying) track.play({ loop: true, volume: 0 });
-      if (track.rate !== this.tempo) track.setRate(this.tempo);
       if (next !== level) {
         track.setVolume(next * MUSIC[name].volume);
         this.levels.set(name, next);
       }
       if (next === 0 && track.isPlaying && target === 0) track.stop();
     }
-    this.renderDrums(region, isFighting, battleChange);
+    this.renderShaker(region, isFighting, seconds);
     this.unloadOldest(region);
   }
 
-  private renderDrums(region: MusicName, isFighting: boolean, change: number): void {
+  private renderShaker(region: MusicName, isFighting: boolean, seconds: number): void {
+    const { beats, shaker: name } = MUSIC[region];
     const track = this.tracks.get(region);
-    // While the music of a new place is still loading, there is nothing to drum along to.
-    if (this.drums?.key !== drumsKey(region) || !track?.isPlaying) this.stopDrums();
-    this.drumLevel = approach(this.drumLevel, isFighting ? 1 : 0, change);
-    if (this.drumLevel === 0 || !track?.isPlaying) {
-      this.stopDrums();
+    const key = shakerKey(name);
+    // While the music of a new place is still loading, there is nothing to play along to.
+    if (this.shaker?.key !== key || !track?.isPlaying) this.stopShaker();
+    const { shakerInSeconds, shakerOutSeconds } = MUSIC_TIMING;
+    const change = seconds / (isFighting ? shakerInSeconds : shakerOutSeconds);
+    this.shakerLevel = approach(this.shakerLevel, isFighting ? 1 : 0, change);
+    if (this.shakerLevel === 0 || !track?.isPlaying) {
+      this.stopShaker();
       return;
     }
-    const meter = MUSIC[region];
-    if (!this.drums) {
-      const key = drumsKey(region);
+    if (!this.shaker) {
       if (!this.scene.cache.audio.exists(key)) return;
-      this.drums = this.scene.sound.add(key, { loop: true, volume: 0 });
-      this.drums.play({
+      this.shaker = this.scene.sound.add(key, { loop: true, volume: 0 });
+      const meter = { beats, bar: SHAKERS[name].bar };
+      const { duration } = this.shaker;
+      this.shaker.play({
         loop: true,
         volume: 0,
-        rate: drumRate(meter, track.duration, this.drums.duration) * this.tempo,
-        seek: drumPosition(meter, track.duration, this.drums.duration, track.seek),
+        rate: shakerRate(meter, track.duration, duration),
+        seek: shakerPosition(meter, track.duration, duration, track.seek),
       });
     }
-    const rate = drumRate(meter, track.duration, this.drums.duration) * this.tempo;
-    if (this.drums.rate !== rate) this.drums.setRate(rate);
-    this.drums.setVolume(this.drumLevel * DRUMS[meter.bar].volume);
+    this.shaker.setVolume(this.shakerLevel * SHAKERS[name].volume);
   }
 
-  private stopDrums(): void {
-    this.drums?.destroy();
-    this.drums = undefined;
-    this.drumLevel = 0;
+  private stopShaker(): void {
+    this.shaker?.destroy();
+    this.shaker = undefined;
+    this.shakerLevel = 0;
   }
 
   private request(name: MusicName): void {
@@ -138,11 +134,6 @@ function musicKey(name: MusicName): string {
   return `music-${name}`;
 }
 
-/** The drums that fit the bar of a piece. BootScene loads them. */
-export function drumsKeyFor(bar: keyof typeof DRUMS): string {
-  return `drums-${String(bar)}`;
-}
-
-function drumsKey(name: MusicName): string {
-  return drumsKeyFor(MUSIC[name].bar);
+export function shakerKey(name: ShakerName): string {
+  return `shaker-${name}`;
 }
