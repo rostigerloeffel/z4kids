@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import type { Area, Place, Point } from '../../core/place';
-import type { GameState } from '../../core/simulation';
+import { contains, type Area, type Place, type Point } from '../../core/place';
+import type { GameState } from '../../core/state';
 
 const FADE_MS = 300;
 
@@ -26,7 +26,8 @@ export class CameraView {
     const target = scenes?.[scene];
     if (!target) return;
 
-    let { x, y } = this.scrollFor(target, focus);
+    const shown = transition?.kind === 'reveal' ? transition.at : focus;
+    let { x, y } = this.scrollFor(sceneOf(scenes, shown) ?? target, shown);
     const from = transition?.kind === 'scroll' ? scenes[transition.fromScene] : undefined;
     if (from && transition) {
       const progress = 1 - transition.remaining / this.scrollSeconds;
@@ -48,6 +49,10 @@ export class CameraView {
       y: within(focus.y - height / 2, area.y, area.y + area.height - height),
     };
   }
+}
+
+function sceneOf(scenes: readonly Area[], point: Point): Area | undefined {
+  return scenes.find((scene) => contains(scene, point));
 }
 
 /** Ist die Szene kleiner als das Bild, steht sie in der Mitte. */

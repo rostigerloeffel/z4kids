@@ -3,7 +3,11 @@
 ## `src/`
 
 - `core/`: reines TypeScript. Funktionen bekommen alles als Parameter und geben einen neuen Zustand zurück. Tests liegen daneben.
-  - `simulation.ts`: Typen für Zustand, Befehl und Ereignisse sowie `step()`
+  - `state.ts`: Typen für Zustand, Befehl, Ereignisse und Startwerte
+  - `simulation.ts`: `step()`, ruft die Mechaniken der Reihe nach auf
+  - `combat.ts`, `monsters.ts`: Waffen, Treffer, Verhalten der Monster
+  - `puzzle.ts`: Schalter, Tore, Blöcke, Schlüssel, Truhen
+  - `fixtures.ts`: kleine Orte und Startwerte für Tests
   - `place.ts`: Ort mit Szenen, Türen und festen Kacheln, Bewegung mit Kollision
   - `fixed-step.ts`: gleich lange Zeitschritte, lange Frames werden gekürzt
 - `content/`: Daten ohne Abläufe. Die Typen für Spielwerte stehen in `core`.

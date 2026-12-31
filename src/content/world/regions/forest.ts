@@ -33,7 +33,7 @@ export const FOREST: readonly SceneContent[] = [
       ...flowerPatch([28, 27]),
       ...at(PROPS.stones, [22, 28]),
     ],
-    figures: [{ kind: 'log', column: 16, row: 13 }],
+    monsters: [{ kind: 'log', tiles: [[16, 13], [15, 19]] }, { kind: 'log', tiles: [[26, 9], [24, 7]] }, { kind: 'slime', tiles: [[22, 23], [27, 21], [23, 27]] }],
     coins: [[12, 16], [23, 5], [30, 24], [25, 22]],
   },
   {
@@ -64,7 +64,7 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.trunk, [26, 6]),
       ...at(PROPS.stones, [28, 11]),
     ],
-    figures: [{ kind: 'log', column: 23, row: 7 }],
+    monsters: [{ kind: 'log', tiles: [[23, 7], [26, 10], [24, 12]] }, { kind: 'log', tiles: [[10, 10], [19, 15]] }],
     coins: [[25, 11], [27, 9], [28, 8], [17, 16]],
   },
 ];

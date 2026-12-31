@@ -1,9 +1,12 @@
 import type Phaser from 'phaser';
 import type { PlaceMap } from '../../content/world/assemble';
-import { SHEETS } from '../../content/tilesets/armm1998';
-import type { Place } from '../../core/place';
-import type { GameState } from '../../core/simulation';
+import { SHEETS } from '../../content/tilesets';
+import { sceneAt, type Place, type Point, type Treasure } from '../../core/place';
+import type { GameState } from '../../core/state';
 import { CoinsView } from './CoinsView';
+import { ItemsView } from './ItemsView';
+import { MonstersView } from './MonstersView';
+import { PuzzleView } from './PuzzleView';
 import { SceneView } from './SceneView';
 
 type Places = Readonly<Partial<Record<string, Place>>>;
@@ -18,14 +21,19 @@ export class WorldView {
   private place?: string;
   private tilemaps: Phaser.Tilemaps.Tilemap[] = [];
   private coins?: CoinsView;
+  private puzzle?: PuzzleView;
+  private readonly monsters: MonstersView;
+  private readonly items: ItemsView;
 
   constructor(scene: Phaser.Scene, places: Places, maps: Maps) {
     this.scene = scene;
     this.places = places;
     this.maps = maps;
+    this.monsters = new MonstersView(scene);
+    this.items = new ItemsView(scene);
   }
 
-  render(state: GameState): void {
+  render(previous: GameState, state: GameState, alpha: number): void {
     const place = this.places[state.place];
     const map = this.maps[state.place];
     if (!place || !map) return;
@@ -35,11 +43,16 @@ export class WorldView {
       this.place = state.place;
       this.tilemaps = map.layers.map((layer) => this.drawLayer(layer, map, place));
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
+      this.puzzle = new PuzzleView(this.scene, place);
     }
     this.coins?.render(state.coins[state.place] ?? []);
+    this.puzzle?.render(state);
+    this.monsters.render(previous.monsters, state.monsters, alpha);
+    this.items.render(previous, state, alpha);
 
     const visible = new Set([state.scene]);
     if (state.transition?.kind === 'scroll') visible.add(state.transition.fromScene);
+    if (state.transition?.kind === 'reveal') visible.add(sceneAt(place, state.transition.at));
     for (const [index, view] of this.sceneViews) {
       if (!visible.has(index)) {
         view.destroy();
@@ -54,8 +67,8 @@ export class WorldView {
     }
   }
 
-  sparkle(at: { x: number; y: number }): void {
-    this.coins?.sparkle(at);
+  showTreasure(at: Point, content: Treasure): void {
+    this.puzzle?.showTreasure(at, content);
   }
 
   private clear(): void {
@@ -67,6 +80,9 @@ export class WorldView {
       tilemap.destroy();
     });
     this.coins?.destroy();
+    this.puzzle?.destroy();
+    this.monsters.destroy();
+    this.items.destroy();
   }
 
   private drawLayer(

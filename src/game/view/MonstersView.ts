@@ -1,0 +1,90 @@
+import Phaser from 'phaser';
+import { SHEETS } from '../../content/tilesets';
+import {
+  LOG_SLEEP_FRAMES,
+  LOG_WALK_FRAMES,
+  OBJECT_FRAMES,
+} from '../../content/tilesets/armm1998';
+import { MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import type { MonsterState } from '../../core/state';
+import { syncSprites } from './sprites';
+
+const WALK_MS = 150;
+const SLEEP_MS = 500;
+/** Die Position im Kern ist die Mitte der Trefferfläche, also etwas über den Füßen. */
+const SMALL_ORIGIN_Y = 0.6;
+const LOG_ORIGIN_Y = 0.75;
+const ALERT_OFFSET = 18;
+const HURT_ALPHA = 0.5;
+
+interface MonsterSprite {
+  readonly body: Phaser.GameObjects.Sprite;
+  /** Ausrufezeichen, wenn das Monster zum Angriff ausholt. */
+  readonly alert: Phaser.GameObjects.Image;
+  destroy(): void;
+}
+
+export class MonstersView {
+  private readonly scene: Phaser.Scene;
+  private readonly sprites = new Map<number, MonsterSprite>();
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+  }
+
+  render(previous: readonly MonsterState[], current: readonly MonsterState[], alpha: number): void {
+    const before = new Map(previous.map((monster) => [monster.id, monster]));
+    syncSprites(
+      this.sprites,
+      current,
+      (monster) => this.create(monster),
+      ({ body, alert }, monster) => {
+        const from = before.get(monster.id) ?? monster;
+        const x = Math.round(Phaser.Math.Linear(from.x, monster.x, alpha));
+        const y = Math.round(Phaser.Math.Linear(from.y, monster.y, alpha));
+        body
+          .setPosition(x, y)
+          .setDepth(monster.y)
+          .setFrame(this.frameOf(monster))
+          .setAlpha(monster.hurt ? HURT_ALPHA : 1);
+        alert
+          .setPosition(x, y - ALERT_OFFSET)
+          .setDepth(monster.y + 1)
+          .setVisible(monster.mood === 'windup' && monster.chasing);
+      },
+    );
+  }
+
+  destroy(): void {
+    this.render([], [], 1);
+  }
+
+  private create({ kind }: MonsterState): MonsterSprite {
+    const isLog = kind === 'log';
+    const body = this.scene.add
+      .sprite(0, 0, (isLog ? SHEETS.log : SHEETS.monsters).key)
+      .setOrigin(0.5, isLog ? LOG_ORIGIN_Y : SMALL_ORIGIN_Y);
+    const alert = this.scene.add.image(0, 0, SHEETS.objects.key, OBJECT_FRAMES.exclamation);
+    return {
+      body,
+      alert,
+      destroy: () => {
+        body.destroy();
+        alert.destroy();
+      },
+    };
+  }
+
+  private frameOf({ kind, mood, facing, id }: MonsterState): number {
+    const beat = (duration: number, count: number): number =>
+      (Math.floor(this.scene.time.now / duration) + id) % count;
+    if (kind === 'log') {
+      if (mood === 'sleep') return LOG_SLEEP_FRAMES[beat(SLEEP_MS, 4)] ?? LOG_SLEEP_FRAMES[0];
+      const frames = LOG_WALK_FRAMES[facing];
+      return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
+    }
+    const frames = MONSTER_FRAMES[kind];
+    // Fledermäuse flattern immer, die anderen bewegen sich nur beim Laufen.
+    return frames[mood === 'walk' || kind === 'bat' ? beat(WALK_MS, 2) : 0] ?? frames[0];
+  }
+}

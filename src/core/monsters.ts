@@ -1,0 +1,150 @@
+import { sceneAt, type Place, type Point } from './place';
+import { monsterSolid, moveInScene, towards } from './puzzle';
+import { nextRandom } from './random';
+import type { GameState, MonsterState, MonsterTraits, SimulationConfig } from './state';
+
+/** Monster einer Szene an ihren Plätzen, ohne die schon besiegten. */
+export function spawnMonsters(
+  place: Place,
+  scene: number,
+  defeated: readonly number[],
+  config: SimulationConfig,
+): MonsterState[] {
+  return place.monsters.flatMap(({ kind, position }, id): MonsterState[] => {
+    if (defeated.includes(id) || sceneAt(place, position) !== scene) return [];
+    const { health, sleeps, restSeconds } = config.combat.monsters[kind];
+    return [
+      {
+        ...position,
+        id,
+        kind,
+        scene,
+        home: position,
+        facing: 'down',
+        health,
+        mood: sleeps ? 'sleep' : 'rest',
+        // Versetzt beginnen, damit eine Gruppe nicht im Gleichschritt läuft.
+        remaining: restSeconds * (1 + (id % 3) / 3),
+        heading: { x: 0, y: 0 },
+        chasing: false,
+      },
+    ];
+  });
+}
+
+export function moveMonsters(
+  state: GameState,
+  config: SimulationConfig,
+  place: Place,
+  stepSeconds: number,
+): GameState {
+  if (state.monsters.length === 0) return state;
+  const solid = monsterSolid(place, state);
+  let { seed } = state;
+
+  const monsters = state.monsters.map((monster) => {
+    const traits = config.combat.monsters[monster.kind];
+    const walk = (direction: Point, speed: number): Point =>
+      moveInScene(
+        monster,
+        { x: direction.x * speed * stepSeconds, y: direction.y * speed * stepSeconds },
+        traits.size,
+        place,
+        solid,
+        monster.scene,
+      );
+
+    if (monster.hurt) {
+      const { direction } = monster.hurt;
+      const remaining = monster.hurt.remaining - stepSeconds;
+      const { hurt, ...rest } = monster;
+      return {
+        ...rest,
+        ...walk(direction, config.combat.monsterKnockSpeed),
+        ...(remaining > 0 && { hurt: { ...hurt, remaining } }),
+      };
+    }
+
+    const random = (): number => {
+      const next = nextRandom(seed);
+      seed = next.seed;
+      return next.value;
+    };
+    const remaining = monster.remaining - stepSeconds;
+    if (monster.mood === 'sleep' || remaining <= 0) {
+      return changeMood(monster, traits, state.player, config.combat.leash, random);
+    }
+    if (monster.mood !== 'walk') return { ...monster, remaining };
+    const speed = monster.chasing ? traits.chaseSpeed : traits.speed;
+    return { ...monster, ...walk(monster.heading, speed), remaining };
+  });
+  return { ...state, monsters, seed };
+}
+
+function changeMood(
+  monster: MonsterState,
+  traits: MonsterTraits,
+  player: Point,
+  leash: number,
+  random: () => number,
+): MonsterState {
+  const toPlayer = { x: player.x - monster.x, y: player.y - monster.y };
+  const toHome = { x: monster.home.x - monster.x, y: monster.home.y - monster.y };
+  const isTooFar = Math.hypot(toHome.x, toHome.y) > leash;
+  const seesPlayer = !isTooFar && Math.hypot(toPlayer.x, toPlayer.y) <= traits.sight;
+
+  switch (monster.mood) {
+    case 'sleep':
+      return seesPlayer
+        ? { ...monster, mood: 'windup', chasing: true, remaining: traits.windupSeconds }
+        : monster;
+    case 'walk':
+      // Wer schlafen kann und niemanden mehr sieht, schläft wieder ein.
+      return traits.sleeps && !seesPlayer && !isTooFar
+        ? { ...monster, mood: 'sleep', chasing: false, remaining: 0 }
+        : {
+            ...monster,
+            mood: 'rest',
+            remaining: traits.restSeconds,
+            // Wer geradeaus anstürmt, holt vor jedem Angriff neu aus. Die anderen bleiben dran.
+            chasing: monster.chasing && seesPlayer && traits.movement !== 'straight',
+          };
+    case 'rest':
+      if (seesPlayer && !monster.chasing) {
+        const facing = towards(toPlayer);
+        return { ...monster, facing, mood: 'windup', chasing: true, remaining: traits.windupSeconds };
+      }
+      break;
+    case 'windup':
+      break;
+  }
+
+  const angle = random() * 2 * Math.PI;
+  const goal = seesPlayer
+    ? toPlayer
+    : isTooFar
+      ? toHome
+      : { x: Math.cos(angle), y: Math.sin(angle) };
+  const heading = steer(goal, traits.movement);
+  return {
+    ...monster,
+    mood: 'walk',
+    chasing: seesPlayer,
+    remaining: traits.walkSeconds * (0.8 + 0.4 * random()),
+    heading,
+    facing: towards(heading),
+  };
+}
+
+function steer(goal: Point, movement: MonsterTraits['movement']): Point {
+  const length = Math.hypot(goal.x, goal.y) || 1;
+  const { x, y } = { x: goal.x / length, y: goal.y / length };
+  switch (movement) {
+    case 'any':
+      return { x, y };
+    case 'straight':
+      return Math.abs(x) > Math.abs(y) ? { x: Math.sign(x), y: 0 } : { x: 0, y: Math.sign(y) };
+    case 'sideways':
+      return { x: x < 0 ? -1 : 1, y: y * 0.35 };
+  }
+}

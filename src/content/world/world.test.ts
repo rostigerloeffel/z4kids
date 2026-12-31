@@ -4,6 +4,7 @@ import { contains, type Area, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import { CAVE_TERRAIN, OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
+import { DUNGEONS } from './dungeons';
 import { MAPS, OVERWORLD, PLACES, spotInScene, START } from './index';
 import { createOverworld } from './overworld';
 
@@ -59,12 +60,14 @@ const reached = explore();
 const isReached = (id: string, tile: Tile): boolean => reached.get(id)?.has(name(tile)) ?? false;
 
 describe('Karten', () => {
-  it.each(places)('$id: Szenen decken die Karte ohne Lücke und Überlappung ab', ({ place }) => {
+  it.each(places)('$id: Szenen decken die Karte ohne Lücke und Überlappung ab', ({ id, place }) => {
     const { scenes, solid, tileSize } = place;
     const covering = solid.flatMap((line, row) =>
-      line.map((_, column) => {
+      line.map((isSolid, column) => {
         const point = { x: column * tileSize, y: row * tileSize };
-        return scenes.filter((scene) => contains(scene, point)).length;
+        const count = scenes.filter((scene) => contains(scene, point)).length;
+        // Im Raster eines Dungeons darf ein Platz ohne Raum bleiben, wenn dort nur Fels ist.
+        return count === 0 && isSolid && id in DUNGEONS ? 1 : count;
       }),
     );
     expect(new Set(covering)).toEqual(new Set([1]));

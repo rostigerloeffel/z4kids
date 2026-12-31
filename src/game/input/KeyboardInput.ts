@@ -1,11 +1,13 @@
 import type Phaser from 'phaser';
-import type { PlayerCommand } from '../../core/simulation';
+import type { PlayerCommand, Weapon } from '../../core/state';
 
 type MoveKeys = Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
 
-/** Übersetzt WASD und Pfeiltasten in einen Befehl für den Kern. */
+/** Übersetzt Tasten in Befehle: WASD oder Pfeile laufen, Leertaste schlägt, X schießt. */
 export class KeyboardInput {
   private readonly keySets: readonly MoveKeys[];
+  /** Bleibt gemerkt, bis ein Rechenschritt sie verbraucht. */
+  private pendingAttack?: Weapon;
 
   constructor(scene: Phaser.Scene) {
     const keyboard = scene.input.keyboard;
@@ -16,6 +18,19 @@ export class KeyboardInput {
       keyboard.addKeys({ up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT' }) as MoveKeys,
       keyboard.addKeys({ up: 'W', down: 'S', left: 'A', right: 'D' }) as MoveKeys,
     ];
+    keyboard.addKey('SPACE').on('down', () => {
+      this.pendingAttack = 'sword';
+    });
+    keyboard.addKey('X').on('down', () => {
+      this.pendingAttack = 'bow';
+    });
+  }
+
+  /** Liefert einen Tastendruck genau einmal. */
+  takeAttack(): Weapon | undefined {
+    const attack = this.pendingAttack;
+    this.pendingAttack = undefined;
+    return attack;
   }
 
   readCommand(): PlayerCommand {

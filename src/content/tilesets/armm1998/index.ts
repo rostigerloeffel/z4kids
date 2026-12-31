@@ -61,7 +61,24 @@ export const OBJECT_FRAMES = {
   hearts: [4, 5, 6, 7, 8],
   coin: [132, 133, 134, 135],
   sparkle: [110, 111, 112, 113],
+  /** Herz zum Einsammeln. */
+  heart: [99, 100, 101, 102],
+  exclamation: 266,
+  /** Jeweils aus und an. */
+  plate: [297, 298],
+  lever: [299, 300],
+  /** Zu und offen. */
+  chest: [0, 1],
 } as const;
+
+/** Ziffern 0 bis 9 aus `objects`. */
+export const DIGIT_FRAMES = [534, 467, 468, 469, 470, 500, 501, 502, 503, 533] as const;
 
 /** Frames aus `log`. */
 export const LOG_SLEEP_FRAMES = [4, 10, 16, 22] as const;
+export const LOG_WALK_FRAMES = {
+  down: [0, 1, 2, 3],
+  up: [6, 7, 8, 9],
+  right: [12, 13, 14, 15],
+  left: [18, 19, 20, 21],
+} as const;

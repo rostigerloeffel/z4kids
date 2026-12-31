@@ -1,0 +1,129 @@
+import { fence, PROPS } from '../../tilesets/armm1998/props';
+import { at, type SceneContent } from '../assemble';
+import { bushGroup, rockGroup } from '../groups';
+import { Terrain } from '../terrain';
+
+/**
+ * Die Herbsthöhen östlich des Bauernlands. Der Stollen des Bergwerks endet bei einem Weiler.
+ * Ein Rundweg führt am Laubteich vorbei zum Aussichtsfelsen, unter dem die Wurzelhöhle liegt,
+ * und durch den Goldwald zurück. Felskanten schließen das Hochland ab.
+ */
+export function createAutumn(): Terrain {
+  const terrain = new Terrain(72, 60, '.');
+  terrain.raise({ column: 0, row: 0, columns: 72, rows: 3 });
+  terrain.raise({ column: 8, row: 0, columns: 10, rows: 5 });
+  terrain.raise({ column: 28, row: 0, columns: 7, rows: 4 });
+  terrain.raise({ column: 0, row: 0, columns: 3, rows: 60 });
+  terrain.raise({ column: 69, row: 0, columns: 3, rows: 60 });
+  terrain.raise({ column: 0, row: 57, columns: 72, rows: 3 });
+  terrain.raise({ column: 5, row: 33, columns: 12, rows: 5 });
+  // Aussichtsfelsen mit zweiter Stufe
+  terrain.raise({ column: 44, row: 7, columns: 14, rows: 8 });
+  terrain.raise({ column: 47, row: 7, columns: 7, rows: 3 }, 2);
+  terrain.ellipse([53, 43], 5.5, 3.6, '~');
+  terrain.band('p', 2, [10, 40], [10, 46], [22, 47], [34, 50], [48, 51], [60, 49], [64, 42], [63, 30], [62, 22], [50, 20], [38, 21], [24, 18], [21, 28], [23, 38], [22, 47]);
+  terrain.band('p', 2, [50, 17], [50, 20]);
+  return terrain;
+}
+
+export const AUTUMN: readonly SceneContent[] = [
+  {
+    // Bunter Wald mit zwei Lichtungen. Landmarke: der umgestürzte Riese am Weg.
+    id: 'golden-wood',
+    area: { column: 0, row: 0, columns: 36, rows: 30 },
+    woods: [{ column: 3, row: 3, columns: 33, rows: 27, density: 0.93 }],
+    clearings: [
+      { column: 7, row: 9, columns: 10, rows: 8 },
+      { column: 15, row: 15, columns: 9, rows: 6 },
+      { column: 27, row: 23, columns: 7, rows: 5 },
+      { column: 22, row: 23, columns: 6, rows: 3 },
+    ],
+    props: [
+      ...at(PROPS.trunk, [17, 16]),
+      ...at(PROPS.stump, [10, 11]),
+      ...at(PROPS.stones, [13, 10]),
+      ...at(PROPS.boulder, [30, 24]),
+    ],
+    coins: [[8, 14], [14, 11], [29, 26], [32, 26]],
+    monsters: [
+      { kind: 'log', tiles: [[9, 10], [13, 13], [15, 11]] },
+      { kind: 'slime', tiles: [[28, 24], [29, 23]] },
+    ],
+  },
+  {
+    // Freie Höhe mit Fels. Landmarke: der Aussichtsfelsen, darunter der Höhleneingang.
+    id: 'lookout',
+    area: { column: 36, row: 0, columns: 36, rows: 30 },
+    meadows: [
+      { center: [7, 13], radiusX: 4, radiusY: 4 },
+      { center: [17, 25], radiusX: 6, radiusY: 2.6 },
+    ],
+    woods: [
+      { column: 24, row: 5, columns: 9, rows: 9, density: 0.6 },
+      { column: 0, row: 5, columns: 8, rows: 4, density: 0.6 },
+      { column: 0, row: 25, columns: 9, rows: 5, density: 0.8 },
+      { column: 8, row: 7, columns: 14, rows: 8, density: 0.4, plateau: true },
+    ],
+    props: [
+      ...at(PROPS.caveEntrance, [14, 15]),
+      ...rockGroup([10, 17], [19, 17]),
+      ...at(PROPS.bench, [22, 24]),
+      ...at(PROPS.stump, [6, 12]),
+      ...at(PROPS.boulder, [28, 16]),
+    ],
+    coins: [[5, 15], [29, 19], [16, 25], [15, 5]],
+    monsters: [
+      { kind: 'stoneling', tiles: [[23, 17], [26, 19], [22, 20]] },
+      { kind: 'slime', tiles: [[14, 25], [18, 26], [20, 24]] },
+    ],
+  },
+  {
+    // Kleiner Weiler der Kräuterfrau. Landmarke: ihr Haus mit dem Garten.
+    id: 'autumn-hamlet',
+    area: { column: 0, row: 30, columns: 36, rows: 30 },
+    paths: [
+      { column: 26, row: 11, columns: 7, rows: 3 },
+      { column: 24, row: 11, columns: 3, rows: 2 },
+    ],
+    woods: [
+      { column: 3, row: 11, columns: 6, rows: 16, density: 0.85 },
+      { column: 12, row: 21, columns: 19, rows: 6, density: 0.75 },
+      { column: 26, row: 0, columns: 10, rows: 5, density: 0.8 },
+      { column: 5, row: 3, columns: 12, rows: 5, density: 0.5, plateau: true },
+    ],
+    props: [
+      ...at(PROPS.caveEntrance, [10, 8]),
+      ...at(PROPS.house, [27, 6]),
+      ...at(PROPS.cabbageCrate, [25, 9]),
+      ...at(PROPS.flowerPot, [32, 10]),
+      ...at(fence(5), [27, 16]),
+      ...bushGroup([13, 12], [30, 18]),
+      ...at(PROPS.bench, [17, 11]),
+    ],
+    figures: [{ look: 3, facing: 'down', column: 31, row: 13 }],
+    coins: [[18, 14], [33, 15], [19, 6], [28, 19]],
+  },
+  {
+    // Teich voller Laub. Landmarke: das Wasser zwischen roten Bäumen.
+    id: 'leaf-pond',
+    area: { column: 36, row: 30, columns: 36, rows: 30 },
+    woods: [
+      { column: 0, row: 0, columns: 25, rows: 6, density: 0.8 },
+      { column: 0, row: 6, columns: 7, rows: 9, density: 0.7 },
+      { column: 3, row: 24, columns: 28, rows: 3, density: 0.6 },
+    ],
+    props: [
+      ...at(PROPS.lilies, [15, 13]),
+      ...at(PROPS.lily, [19, 12], [17, 15]),
+      ...at(PROPS.waterStone, [20, 14]),
+      ...at(PROPS.trunk, [9, 17]),
+      ...at(PROPS.stump, [25, 10]),
+      ...bushGroup([22, 7], [8, 9]),
+    ],
+    coins: [[17, 8], [9, 12], [31, 12], [31, 22]],
+    monsters: [
+      { kind: 'slime', tiles: [[11, 11], [10, 14], [13, 8]] },
+      { kind: 'log', tiles: [[24, 13], [25, 16]] },
+    ],
+  },
+];

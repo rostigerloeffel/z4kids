@@ -1,8 +1,8 @@
-import type { SHEETS } from './index';
+import type { SheetName } from '../index';
 
 /** Ein Gegenstand aus einer oder mehreren Kacheln. */
 export interface Prop {
-  readonly sheet: keyof typeof SHEETS;
+  readonly sheet: SheetName;
   /** Frames je Zeile. */
   readonly frames: readonly (readonly number[])[];
   /**
@@ -16,7 +16,7 @@ export interface Prop {
   readonly animation?: readonly number[];
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Zusammenhängender Ausschnitt. Ab Zeile `solidFrom` ist er fest, ohne Angabe liegt er flach. */
@@ -101,6 +101,9 @@ export const PROPS = {
   /** Für dichten Wald: Zwischen den Kronen gibt es kein Durchkommen. */
   forestTree: block('overworld', 645, 2, 2, 0),
   magicTree: block('objects', 412, 2, 2, 0),
+  pine: block('nature', 0, 2, 2, 0),
+  cactus: block('nature', 2, 2, 2, 0),
+  smallCactus: block('nature', 10, 1, 1, 0),
   bush: block('overworld', 562, 1, 1, 0),
   hedge: block('overworld', 640, 2, 1, 0),
   stump: block('overworld', 151, 2, 2, 0),
@@ -139,7 +142,6 @@ export const PROPS = {
   flowerPot: block('overworld', 35, 1, 1, 0),
   coal: block('overworld', 932, 2, 2, 0),
   coalSmall: block('overworld', 931, 1, 1, 0),
-  chest: block('objects', 0, 1, 1, 0),
   pot: block('objects', 13, 1, 1, 0),
 
   caveRocks: block('cave', 207, 2, 2, 0),

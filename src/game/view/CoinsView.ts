@@ -1,19 +1,20 @@
-import Phaser from 'phaser';
-import { OBJECT_FRAMES, SHEETS } from '../../content/tilesets/armm1998';
+import type Phaser from 'phaser';
+import { SHEETS } from '../../content/tilesets';
+import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import type { Point } from '../../core/place';
+import { play } from './sprites';
 
 const SPIN_FPS = 6;
-const SPARKLE_FPS = 12;
 
-/** Zeigt die Münzen aus dem Zustand und ein Funkeln beim Einsammeln. */
+/** Zeigt die Münzen, die noch liegen. */
 export class CoinsView {
-  private readonly scene: Phaser.Scene;
   private readonly sprites = new Map<Point, Phaser.GameObjects.Sprite>();
 
   constructor(scene: Phaser.Scene, coins: readonly Point[]) {
-    this.scene = scene;
     coins.forEach((coin) => {
-      this.sprites.set(coin, this.animate(coin, OBJECT_FRAMES.coin, SPIN_FPS, -1));
+      const sprite = scene.add.sprite(coin.x, coin.y, SHEETS.objects.key).setDepth(coin.y);
+      play(sprite, 'objects', OBJECT_FRAMES.coin, SPIN_FPS);
+      this.sprites.set(coin, sprite);
     });
   }
 
@@ -28,29 +29,5 @@ export class CoinsView {
 
   destroy(): void {
     this.render([]);
-  }
-
-  sparkle(at: Point): void {
-    const sprite = this.animate(at, OBJECT_FRAMES.sparkle, SPARKLE_FPS, 0);
-    sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-      sprite.destroy();
-    });
-  }
-
-  private animate(
-    { x, y }: Point,
-    frames: readonly number[],
-    frameRate: number,
-    repeat: number,
-  ): Phaser.GameObjects.Sprite {
-    const { key } = SHEETS.objects;
-    const sprite = this.scene.add.sprite(x, y, key, frames[0]).setDepth(y);
-    sprite.anims.create({
-      key: 'play',
-      frames: frames.map((frame) => ({ key, frame })),
-      frameRate,
-      repeat,
-    });
-    return sprite.play('play');
   }
 }

@@ -1,24 +1,32 @@
-import type { Door, Place, Spot } from '../../core/place';
+import type { Door, Place, Point, Spot } from '../../core/place';
 import { OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { assemble, TILE_SIZE, tileCenter, type PlaceMap } from './assemble';
+import { DUNGEONS } from './dungeons';
 import { INTERIORS } from './interiors';
 import { createOverworld } from './overworld';
+import { AUTUMN, createAutumn } from './regions/autumn';
 import { COAST } from './regions/coast';
+import { createDesert, DESERT } from './regions/desert';
 import { FARMLAND } from './regions/farmland';
 import { FOREST } from './regions/forest';
 import { MOUNTAINS } from './regions/mountains';
+import { createSnow, SNOW } from './regions/snow';
 import { VALLEY } from './regions/valley';
+import type { Tile } from './terrain';
 
 export const OVERWORLD = 'overworld';
 
-/** Verbindet eine Türkachel der Außenwelt mit dem Ausgang eines Innenraums. */
+/** Alles, wohin eine Tür oder ein Höhleneingang führt. */
+const INDOORS = { ...INTERIORS, ...DUNGEONS };
+
+/** Verbindet eine Türkachel draußen mit dem Ausgang eines Innenraums. */
 interface Passage {
   readonly scene: string;
   /** Türkachel, gezählt ab der Ecke der Szene. Betreten wird sie von unten. */
   readonly column: number;
   readonly row: number;
   readonly columns: number;
-  readonly interior: keyof typeof INTERIORS;
+  readonly interior: keyof typeof INDOORS;
   readonly exit: number;
 }
 
@@ -33,19 +41,36 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'waterfall', column: 9, row: 8, columns: 1, interior: 'crystal-cave', exit: 1 },
   { scene: 'hills', column: 27, row: 9, columns: 1, interior: 'mine', exit: 0 },
   { scene: 'cliff-beach', column: 28, row: 8, columns: 1, interior: 'beach-cave', exit: 0 },
+  // Übergänge in die anderen Länder
+  { scene: 'waterfall', column: 38, row: 9, columns: 1, interior: 'frost-tunnel', exit: 0 },
+  { scene: 'snow-village', column: 12, row: 10, columns: 1, interior: 'frost-tunnel', exit: 1 },
+  { scene: 'dune-coast', column: 10, row: 8, columns: 1, interior: 'beach-cave', exit: 1 },
+  { scene: 'autumn-hamlet', column: 10, row: 9, columns: 1, interior: 'mine', exit: 1 },
+  { scene: 'snow-village', column: 28, row: 11, columns: 1, interior: 'snow-lodge', exit: 0 },
+  { scene: 'ice-temple-gate', column: 18, row: 9, columns: 1, interior: 'ice-temple', exit: 0 },
+  { scene: 'caravan-camp', column: 22, row: 7, columns: 1, interior: 'caravan-house', exit: 0 },
+  { scene: 'sand-temple-gate', column: 18, row: 10, columns: 1, interior: 'sand-temple', exit: 0 },
+  { scene: 'autumn-hamlet', column: 29, row: 10, columns: 1, interior: 'herb-house', exit: 0 },
+  { scene: 'lookout', column: 14, row: 16, columns: 1, interior: 'root-cave', exit: 0 },
 ];
 
-const overworld = assemble(OVERWORLD, createOverworld(), OVERWORLD_TERRAIN, '~', [
-  ...MOUNTAINS,
-  ...FOREST,
-  ...VALLEY,
-  ...FARMLAND,
-  ...COAST,
-]);
+/** Jedes Land ist eine eigene Karte mit eigenem Klima. Dazwischen liegt immer ein Berg. */
+const LANDS: Readonly<Record<string, PlaceMap>> = {
+  [OVERWORLD]: assemble(OVERWORLD, createOverworld(), OVERWORLD_TERRAIN, '~', [
+    ...MOUNTAINS,
+    ...FOREST,
+    ...VALLEY,
+    ...FARMLAND,
+    ...COAST,
+  ]),
+  snow: assemble('snow', createSnow(), OVERWORLD_TERRAIN, '~', SNOW),
+  desert: assemble('desert', createDesert(), OVERWORLD_TERRAIN, '~', DESERT),
+  autumn: assemble('autumn', createAutumn(), OVERWORLD_TERRAIN, '~', AUTUMN),
+};
 
 export const MAPS: Readonly<Partial<Record<string, PlaceMap>>> = {
-  [OVERWORLD]: overworld,
-  ...Object.fromEntries(Object.entries(INTERIORS).map(([id, { map }]) => [id, map])),
+  ...LANDS,
+  ...Object.fromEntries(Object.entries(INDOORS).map(([id, { map }]) => [id, map])),
 };
 
 /** Tiefe des Streifens vor einer Tür, in dem sie auslöst. */
@@ -55,9 +80,12 @@ const TRIGGER_MARGIN = 3;
 
 function doorsOf(id: string): Door[] {
   return PASSAGES.flatMap(({ scene, interior, exit, ...local }): Door[] => {
-    const origin = overworld.scenes.find((candidate) => candidate.id === scene)?.area;
-    const inside = INTERIORS[interior].exits[exit];
-    if (!origin || !inside) {
+    const [land, origin] =
+      Object.entries(LANDS)
+        .map(([name, map]) => [name, map.scenes.find((candidate) => candidate.id === scene)?.area] as const)
+        .find(([, area]) => area) ?? [];
+    const inside = INDOORS[interior].exits[exit];
+    if (!land || !origin || !inside) {
       throw new Error(`Der Durchgang von "${scene}" nach "${interior}" hat kein Ziel.`);
     }
     const outside = {
@@ -65,7 +93,7 @@ function doorsOf(id: string): Door[] {
       row: origin.row + local.row,
       columns: local.columns,
     };
-    if (id === OVERWORLD) {
+    if (id === land) {
       const position = tileCenter(inside.column + (inside.columns - 1) / 2, inside.row - 1);
       return [
         {
@@ -81,7 +109,7 @@ function doorsOf(id: string): Door[] {
         {
           trigger: strip(inside, (inside.row + 1) * TILE_SIZE - TRIGGER_DEPTH),
           direction: 'down',
-          target: { place: OVERWORLD, position, facing: 'down' },
+          target: { place: land, position, facing: 'down' },
         },
       ];
     }
@@ -98,28 +126,41 @@ function strip(tiles: { column: number; columns: number }, y: number): Door['tri
   };
 }
 
+function createPlace(id: string, map: PlaceMap): Place {
+  const center = ([column, row]: Tile): Point => tileCenter(column, row);
+  const switchIndex = (name: string): number => {
+    const index = map.switches.findIndex((item) => item.id === name);
+    if (index < 0) throw new Error(`Den Schalter "${name}" gibt es in "${id}" nicht.`);
+    return index;
+  };
+  return {
+    tileSize: TILE_SIZE,
+    solid: map.solid,
+    low: map.low,
+    scenes: map.scenes.map(({ area }) => ({
+      x: area.column * TILE_SIZE,
+      y: area.row * TILE_SIZE,
+      width: area.columns * TILE_SIZE,
+      height: area.rows * TILE_SIZE,
+    })),
+    coins: map.coins.map(center),
+    doors: doorsOf(id),
+    monsters: map.monsters.map(({ kind, tile }) => ({ kind, position: center(tile) })),
+    switches: map.switches.map(({ kind, tile }) => ({ kind, position: center(tile) })),
+    gates: map.gates.map(({ tiles, lock }) => ({
+      tiles: tiles.map(center),
+      opens:
+        typeof lock === 'string'
+          ? { by: lock }
+          : { by: 'switches', switches: lock.map(switchIndex) },
+    })),
+    blocks: map.blocks.map(center),
+    chests: map.chests.map(({ tile, content }) => ({ position: center(tile), content })),
+  };
+}
+
 export const PLACES: Readonly<Partial<Record<string, Place>>> = Object.fromEntries(
-  Object.entries(MAPS).flatMap(([id, map]) =>
-    map
-      ? [
-          [
-            id,
-            {
-              tileSize: TILE_SIZE,
-              solid: map.solid,
-              scenes: map.scenes.map(({ area }) => ({
-                x: area.column * TILE_SIZE,
-                y: area.row * TILE_SIZE,
-                width: area.columns * TILE_SIZE,
-                height: area.rows * TILE_SIZE,
-              })),
-              coins: map.coins.map(([column, row]) => tileCenter(column, row)),
-              doors: doorsOf(id),
-            },
-          ],
-        ]
-      : [],
-  ),
+  Object.entries(MAPS).flatMap(([id, map]) => (map ? [[id, createPlace(id, map)]] : [])),
 );
 
 /** Das Spiel beginnt vor dem eigenen Haus. */

@@ -22,10 +22,20 @@ Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim S
 - `log.png` (6 Spalten): Baumstamm-Gegner. Gehen 0 bis 3, 6 bis 9, 12 bis 15 und 18 bis 21, schlafen 4, 10, 16 und 22
 - `font.png`: Dialograhmen ab y = 96 und eine Schrift ohne Umlaute, Buchstaben 8 x 16
 
+## Eigenes Paket `z4kids`
+
+Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
+
+- `snow.png`, `desert.png`, `autumn.png`: `overworld.png` in anderen Farben, gleiche Framenummern. Wer `overworld.png` ändert, muss sie nachziehen.
+- `monsters.png`: je Zeile eine Monsterart mit zwei Bildern
+- `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
+- `nature.png`: Tanne und Kakteen
+
+`src/content/tilesets/index.ts` fasst beide Pakete zusammen.
+
 ## Lücken
 
 - **Schrift**: Für deutsche Texte fehlt eine Pixelschrift mit ä, ö, ü und ß. Vor dem ersten Dialog eine frei lizenzierte auswählen, statt Umlaute zu umschreiben.
-- **Gegner**: Es gibt nur den Baumstamm.
 - **Ton**: Das Paket enthält keinen.
 
 ## Karten

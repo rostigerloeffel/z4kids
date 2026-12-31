@@ -1,45 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState, step, type SimulationConfig } from './simulation';
+import { createConfig, createPlace } from './fixtures';
+import { createInitialState, step } from './simulation';
 
-const free = Array.from({ length: 10 }, () => Array.from({ length: 20 }, () => false));
-
-const config: SimulationConfig = {
-  places: {
-    field: {
-      tileSize: 10,
-      solid: free,
-      scenes: [
-        { x: 0, y: 0, width: 200, height: 60 },
-        { x: 0, y: 60, width: 200, height: 40 },
-      ],
-      coins: [
-        { x: 150, y: 50 },
-        { x: 20, y: 20 },
-      ],
-      doors: [
-        {
-          trigger: { x: 90, y: 0, width: 20, height: 10 },
-          direction: 'up',
-          target: { place: 'house', position: { x: 50, y: 80 }, facing: 'up' },
-        },
-      ],
-    },
-    house: {
-      tileSize: 10,
-      solid: free,
-      scenes: [{ x: 0, y: 0, width: 200, height: 100 }],
-      coins: [{ x: 5, y: 5 }],
-      doors: [],
-    },
-  },
-  start: { place: 'field', position: { x: 100, y: 50 }, facing: 'down' },
-  playerSize: 10,
-  playerSpeed: 60,
-  coinReach: 10,
-  scrollSeconds: 0.5,
-  scrollDistance: 8,
-  doorSeconds: 0.3,
-};
+const config = createConfig({
+  field: createPlace({
+    scenes: [
+      { x: 0, y: 0, width: 200, height: 60 },
+      { x: 0, y: 60, width: 200, height: 40 },
+    ],
+    coins: [
+      { x: 150, y: 50 },
+      { x: 20, y: 20 },
+    ],
+    doors: [
+      {
+        trigger: { x: 90, y: 0, width: 20, height: 10 },
+        direction: 'up',
+        target: { place: 'house', position: { x: 50, y: 80 }, facing: 'up' },
+      },
+    ],
+  }),
+  house: createPlace({ coins: [{ x: 5, y: 5 }] }),
+});
 
 const down = { moveX: 0, moveY: 1 };
 const up = { moveX: 0, moveY: -1 };
@@ -82,6 +64,7 @@ describe('step', () => {
     expect(reached.events).toEqual([{ type: 'coin-collected', at: { x: 150, y: 50 } }]);
     expect(reached.state.coins).toMatchObject({ field: [{ x: 20, y: 20 }] });
     expect(after.events).toEqual([]);
+    expect(after.state.score).toBe(1);
   });
 
   it('rückt an der Grenze in die Nachbarszene und trägt die Figur hinein', () => {

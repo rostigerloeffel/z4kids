@@ -1,6 +1,12 @@
 # z4kids
 
-2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Bisher gibt es eine Testwelt zum Erkunden: ein Flusstal mit 12 Außenszenen und 9 Innenräumen und Höhlen. Der Held läuft mit WASD oder den Pfeiltasten und sammelt Münzen ein.
+2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Testwelt hat 72 Szenen in vier Ländern: Flusstal, Frosttal, Wüste und Herbsthöhen. Höhlen und Dungeons mit Hebeln, Blöcken und Schlüsseln verbinden sie.
+
+| Taste | Wirkung |
+| --- | --- |
+| WASD oder Pfeiltasten | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
+| Leertaste | Schwert, legt auch Hebel um |
+| X | Bogen, trifft Hebel auch über Wasser |
 
 Spielen: <https://rostigerloeffel.github.io/z4kids/>
 
@@ -42,4 +48,4 @@ Der pre-push-Hook führt `npm run check` für den letzten Commit jedes übertrag
 
 ## Grafik
 
-Die Tilesets stammen von ArMM1998 und stehen unter CC0. Herkunft und Lizenz: [QUELLE.md](src/content/tilesets/armm1998/QUELLE.md).
+Die Tilesets stammen von ArMM1998 und stehen unter CC0: [QUELLE.md](src/content/tilesets/armm1998/QUELLE.md). Monster, Gegenstände und die umgefärbten Länder sind für dieses Projekt entstanden: [QUELLE.md](src/content/tilesets/z4kids/QUELLE.md).

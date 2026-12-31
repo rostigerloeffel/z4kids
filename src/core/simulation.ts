@@ -1,69 +1,44 @@
-import { contains, moveInPlace, sceneAt, type Direction, type Place, type Point, type Spot } from './place';
+import { collectHearts, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
+import { moveMonsters, spawnMonsters } from './monsters';
+import {
+  contains,
+  DIRECTIONS,
+  moveInPlace,
+  sceneAt,
+  type Direction,
+  type Place,
+  type Point,
+  type Spot,
+} from './place';
+import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates } from './puzzle';
+import type {
+  GameEvent,
+  GameState,
+  PlayerCommand,
+  PlayerState,
+  SimulationConfig,
+  StepResult,
+  Transition,
+} from './state';
 
-/** Startwerte einer Simulation. Kommen aus `content/`, nie aus dem Kern selbst. */
-export interface SimulationConfig {
-  readonly places: Readonly<Partial<Record<string, Place>>>;
-  readonly start: Spot;
-  readonly playerSize: number;
-  /** Einheiten pro Sekunde. */
-  readonly playerSpeed: number;
-  /** Abstand zwischen Figur und Münze, ab dem sie eingesammelt ist. */
-  readonly coinReach: number;
-  /** Dauer, in der das Bild zur Nachbarszene weiterrückt. */
-  readonly scrollSeconds: number;
-  /** Strecke, die die Figur dabei von selbst in die neue Szene läuft. */
-  readonly scrollDistance: number;
-  /** Pause nach einer Tür, bis die Figur wieder läuft. */
-  readonly doorSeconds: number;
-}
+export type * from './state';
 
-/** Absicht des Spielers für einen Schritt. Jede Achse liegt zwischen -1 und 1. */
-export interface PlayerCommand {
-  readonly moveX: number;
-  readonly moveY: number;
-}
-
-export interface PlayerState extends Point {
-  readonly facing: Direction;
-  readonly moving: boolean;
-}
-
-/** Solange ein Übergang läuft, wirken keine Eingaben. */
-export type Transition =
-  | {
-      readonly kind: 'scroll';
-      readonly fromScene: number;
-      readonly direction: Point;
-      readonly remaining: number;
-    }
-  | { readonly kind: 'door'; readonly remaining: number };
-
-export interface GameState {
-  readonly place: string;
-  /** Nummer der sichtbaren Szene in `places[place].scenes`. */
-  readonly scene: number;
-  readonly player: PlayerState;
-  readonly transition?: Transition;
-  /** Münzen, die noch liegen, je Ort. */
-  readonly coins: Readonly<Partial<Record<string, readonly Point[]>>>;
-}
-
-/** Einmalige Vorkommnisse, auf die die Darstellung reagieren kann. */
-export type GameEvent =
-  | { readonly type: 'coin-collected'; readonly at: Point }
-  | { readonly type: 'door-used' };
-
-export interface StepResult {
-  readonly state: GameState;
-  readonly events: readonly GameEvent[];
-}
+const FIRST_SEED = 1;
 
 export function createInitialState(config: SimulationConfig): GameState {
+  const { maxHealth } = config.combat;
   return {
-    ...appearAt(config.start, config),
+    ...appearAt(config.start, { health: maxHealth, maxHealth }, [], config),
     coins: Object.fromEntries(
       Object.entries(config.places).map(([id, place]) => [id, place?.coins ?? []]),
     ),
+    score: 0,
+    keys: {},
+    unlocked: {},
+    pulled: {},
+    opened: {},
+    nextId: 0,
+    seed: FIRST_SEED,
   };
 }
 
@@ -77,50 +52,126 @@ export function step(
   if (state.transition) {
     return { state: continueTransition(state, state.transition, config, stepSeconds), events: [] };
   }
-
   const place = findPlace(config, state.place);
-  const facing = turn(state.player.facing, command);
+  const rested = tickPlayer(state, stepSeconds);
+  const { action, knock } = rested.player;
 
-  const door = place.doors.find(
-    ({ trigger, direction }) =>
-      contains(trigger, state.player) && isHeading(command, direction),
-  );
+  const door =
+    !action &&
+    !knock &&
+    place.doors.find(
+      ({ trigger, direction }) => contains(trigger, state.player) && isHeading(command, direction),
+    );
   if (door) {
     return {
       state: {
-        ...appearAt(door.target, config),
-        coins: state.coins,
+        ...rested,
+        ...appearAt(door.target, state.player, [], config),
         transition: { kind: 'door', remaining: config.doorSeconds },
       },
       events: [{ type: 'door-used' }],
     };
   }
 
+  const events: GameEvent[] = [];
+  const apply = ({ state: next, events: more }: StepResult): GameState => {
+    events.push(...more);
+    return next;
+  };
+
+  let next = movePlayer(rested, command, config, place, stepSeconds);
+  next = moveMonsters(next, config, place, stepSeconds);
+  next = apply(swingSword(next, config, place));
+  next = apply(flyArrows(next, config, place, stepSeconds));
+  next = apply(hurtPlayer(next, config));
+  next = apply(collectCoins(next, config));
+  next = apply(collectHearts(next, config, stepSeconds));
+  next = apply(openChests(next, config, place));
+  next = apply(unlockGates(next, config, place));
+
+  if (next.player.health <= 0) {
+    const { maxHealth } = next.player;
+    return {
+      state: {
+        ...next,
+        ...appearAt(next.entry, { health: maxHealth, maxHealth }, next.defeated, config),
+        transition: { kind: 'door', remaining: config.doorSeconds },
+      },
+      events: [...events, { type: 'player-fainted' }],
+    };
+  }
+  return { state: enterScene(next, place, config), events };
+}
+
+function tickPlayer(state: GameState, stepSeconds: number): GameState {
+  const { action, knock, ...player } = state.player;
+  const tick = <T extends { readonly remaining: number }>(timer?: T): T | undefined =>
+    timer && timer.remaining > stepSeconds
+      ? { ...timer, remaining: timer.remaining - stepSeconds }
+      : undefined;
+  const [nextAction, nextKnock] = [tick(action), tick(knock)];
+  return {
+    ...state,
+    player: {
+      ...player,
+      invulnerable: Math.max(0, player.invulnerable - stepSeconds),
+      ...(nextAction && { action: nextAction }),
+      ...(nextKnock && { knock: nextKnock }),
+    },
+  };
+}
+
+function movePlayer(
+  state: GameState,
+  command: PlayerCommand,
+  config: SimulationConfig,
+  place: Place,
+  stepSeconds: number,
+): GameState {
+  const { player } = state;
+  const { tileSize } = place;
+  const solid = currentSolid(place, state);
+
+  if (player.knock) {
+    const { x, y } = player.knock.direction;
+    const distance = config.combat.knockSpeed * stepSeconds;
+    const delta = { x: x * distance, y: y * distance };
+    const position = moveInScene(player, delta, config.playerSize, place, solid, state.scene);
+    return { ...state, player: { ...player, ...position } };
+  }
+  if (player.action) return state;
+
+  const facing = turn(player.facing, command);
+  if (command.attack) {
+    return startAttack({ ...state, player: { ...player, facing } }, command.attack, config);
+  }
+
   // Diagonale Bewegung darf nicht schneller sein als gerade.
   const length = Math.max(1, Math.hypot(command.moveX, command.moveY));
   const distance = (config.playerSpeed * stepSeconds) / length;
   const position = moveInPlace(
-    state.player,
+    player,
     { x: command.moveX * distance, y: command.moveY * distance },
     config.playerSize,
-    place,
+    { tileSize, solid },
   );
+  const moving = command.moveX !== 0 || command.moveY !== 0;
+  const moved = { ...state, player: { ...player, ...position, facing, moving } };
+  return pushBlock(moved, command, config, place, stepSeconds);
+}
 
+function collectCoins(state: GameState, config: SimulationConfig): StepResult {
   const isReached = (coin: Point): boolean =>
-    Math.hypot(coin.x - position.x, coin.y - position.y) <= config.coinReach;
+    Math.hypot(coin.x - state.player.x, coin.y - state.player.y) <= config.coinReach;
   const coins = state.coins[state.place] ?? [];
   const collected = coins.filter(isReached);
-
-  const moved: GameState = {
-    ...state,
-    player: { ...position, facing, moving: command.moveX !== 0 || command.moveY !== 0 },
-    coins:
-      collected.length > 0
-        ? { ...state.coins, [state.place]: coins.filter((coin) => !isReached(coin)) }
-        : state.coins,
-  };
+  if (collected.length === 0) return { state, events: [] };
   return {
-    state: enterScene(moved, place, config),
+    state: {
+      ...state,
+      score: state.score + collected.length,
+      coins: { ...state.coins, [state.place]: coins.filter((coin) => !isReached(coin)) },
+    },
     events: collected.map((at) => ({ type: 'coin-collected', at })),
   };
 }
@@ -140,6 +191,11 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
   return {
     ...state,
     scene,
+    blocks: resetBlocks(state, place, scene),
+    // Beim Schwenk sind beide Szenen zu sehen, also auch die Monster beider Szenen.
+    monsters: [...state.monsters, ...spawnMonsters(place, scene, state.defeated, config)],
+    arrows: [],
+    hearts: [],
     transition: {
       kind: 'scroll',
       fromScene: state.scene,
@@ -159,27 +215,57 @@ function continueTransition(
 
   let player: PlayerState = { ...state.player, moving: false };
   if (transition.kind === 'scroll') {
+    const place = findPlace(config, state.place);
     const distance =
       (config.scrollDistance * Math.min(stepSeconds, transition.remaining)) / config.scrollSeconds;
     const position = moveInPlace(
       player,
       { x: transition.direction.x * distance, y: transition.direction.y * distance },
       config.playerSize,
-      findPlace(config, state.place),
+      { tileSize: place.tileSize, solid: currentSolid(place, state) },
     );
     player = { ...player, ...position, moving: true };
   }
-  const { place, scene, coins } = state;
-  return remaining > 0
-    ? { ...state, player, transition: { ...transition, remaining } }
-    : { place, scene, coins, player };
+  if (remaining > 0) return { ...state, player, transition: { ...transition, remaining } };
+
+  const rest = { ...state, transition: undefined };
+  if (transition.kind !== 'scroll') return { ...rest, player };
+  const { x, y, facing } = player;
+  return {
+    ...rest,
+    player,
+    entry: { place: state.place, position: { x, y }, facing },
+    monsters: state.monsters.filter(({ scene }) => scene === state.scene),
+  };
 }
 
-function appearAt(spot: Spot, config: SimulationConfig): Omit<GameState, 'coins'> {
+/** Alles, was an einer Stelle neu beginnt. Gesammeltes und gelöste Rätsel gehören nicht dazu. */
+function appearAt(
+  spot: Spot,
+  { health, maxHealth }: Pick<PlayerState, 'health' | 'maxHealth'>,
+  defeated: readonly number[],
+  config: SimulationConfig,
+): Omit<GameState, 'coins' | 'score' | 'keys' | 'unlocked' | 'pulled' | 'opened' | 'nextId' | 'seed' | 'transition'> {
+  const place = findPlace(config, spot.place);
+  const scene = sceneAt(place, spot.position);
   return {
     place: spot.place,
-    scene: sceneAt(findPlace(config, spot.place), spot.position),
-    player: { ...spot.position, facing: spot.facing, moving: false },
+    scene,
+    entry: spot,
+    player: {
+      ...spot.position,
+      facing: spot.facing,
+      moving: false,
+      health,
+      maxHealth,
+      invulnerable: 0,
+      pushing: 0,
+    },
+    blocks: place.blocks,
+    monsters: spawnMonsters(place, scene, defeated, config),
+    defeated,
+    arrows: [],
+    hearts: [],
   };
 }
 
@@ -192,16 +278,8 @@ function findPlace(config: SimulationConfig, id: string): Place {
 }
 
 function isHeading({ moveX, moveY }: PlayerCommand, direction: Direction): boolean {
-  switch (direction) {
-    case 'up':
-      return moveY < 0;
-    case 'down':
-      return moveY > 0;
-    case 'left':
-      return moveX < 0;
-    case 'right':
-      return moveX > 0;
-  }
+  const { x, y } = DIRECTIONS[direction];
+  return moveX * x + moveY * y > 0;
 }
 
 /** Bei diagonaler Bewegung bleibt die Blickrichtung stehen, solange sie noch passt. */

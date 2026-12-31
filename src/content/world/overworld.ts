@@ -125,6 +125,7 @@ function layRoads(terrain: Terrain): void {
   // Zu den Höhlen
   terrain.band('p', 2, [16, 8], [16, 19]);
   terrain.band('p', 2, [41, 9], [41, 19]);
+  terrain.band('p', 2, [70, 10], [70, 19]);
   terrain.band('p', 2, [94, 72], [103, 72], [103, 70]);
 }
 

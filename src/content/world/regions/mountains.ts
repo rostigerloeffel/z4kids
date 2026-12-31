@@ -32,6 +32,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...at(PROPS.bush, [4, 12], [11, 17]),
       ...at(PROPS.bench, [6, 18]),
     ],
+    monsters: [{ kind: 'stoneling', tiles: [[21, 14], [24, 13], [23, 16]] }],
     coins: [[4, 13], [18, 24], [28, 18]],
   },
   {
@@ -53,9 +54,9 @@ export const MOUNTAINS: readonly SceneContent[] = [
     ],
     props: [
       ...at(PROPS.waterfall, [30, 7]),
-      ...at(PROPS.caveEntrance, [9, 7]),
+      ...at(PROPS.caveEntrance, [9, 7], [38, 8]),
       ...at(PROPS.stoneBridge, [29, 18]),
-      ...rockGroup([12, 10], [36, 11]),
+      ...rockGroup([12, 10]),
       ...at(PROPS.boulder, [22, 10]),
       ...at(PROPS.stones, [24, 11]),
       ...at(PROPS.waterRocks, [27, 12]),
@@ -67,7 +68,8 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...bushGroup([21, 22], [4, 9]),
       ...at(PROPS.bush, [27, 17]),
     ],
-    figures: [{ kind: 'villager', look: 3, facing: 'right', column: 25, row: 14 }],
+    figures: [{ look: 3, facing: 'right', column: 25, row: 14 }],
+    monsters: [{ kind: 'stoneling', tiles: [[13, 13], [16, 14]] }, { kind: 'slime', tiles: [[37, 22], [39, 23], [41, 23]] }],
     coins: [[38, 10], [6, 11], [15, 20], [41, 22]],
   },
   {
@@ -101,8 +103,8 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...flowerPatch([10, 22], [2, 16]),
     ],
     figures: [
-      { kind: 'villager', look: 1, facing: 'down', column: 13, row: 14 },
-      { kind: 'villager', look: 1, facing: 'down', column: 20, row: 14 },
+      { look: 1, facing: 'down', column: 13, row: 14 },
+      { look: 1, facing: 'down', column: 20, row: 14 },
     ],
     coins: [[27, 20], [27, 8], [4, 18]],
   },

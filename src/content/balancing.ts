@@ -10,4 +10,57 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
   scrollSeconds: 0.6,
   scrollDistance: 14,
   doorSeconds: 0.35,
+  combat: {
+    maxHealth: 8,
+    playerHitSize: 8,
+    invulnerableSeconds: 1.4,
+    knockSeconds: 0.14,
+    knockSpeed: 170,
+    swordSeconds: 0.28,
+    swordReach: 24,
+    swordWidth: 28,
+    bowSeconds: 0.35,
+    arrowSpeed: 210,
+    arrowSize: 6,
+    arrowRange: 160,
+    monsterHurtSeconds: 0.3,
+    monsterKnockSpeed: 90,
+    leash: 72,
+    heartChance: 0.35,
+    heartSeconds: 12,
+    monsters: {
+      // Hüpft gemächlich, das erste Monster auf den Wiesen am Dorf.
+      slime: {
+        size: 12, health: 1, speed: 30, chaseSpeed: 42, sight: 56,
+        restSeconds: 0.8, windupSeconds: 0.5, walkSeconds: 0.45, movement: 'any', sleeps: false,
+      },
+      // Schläft im Wald. Wer Abstand hält, wird in Ruhe gelassen.
+      log: {
+        size: 14, health: 2, speed: 28, chaseSpeed: 40, sight: 44,
+        restSeconds: 0.2, windupSeconds: 0.7, walkSeconds: 0.7, movement: 'any', sleeps: true,
+      },
+      crab: {
+        size: 12, health: 1, speed: 36, chaseSpeed: 62, sight: 64,
+        restSeconds: 0.7, windupSeconds: 0.5, walkSeconds: 0.7, movement: 'sideways', sleeps: false,
+      },
+      // Stürmt geradeaus, danach ist er kurz langsam.
+      stoneling: {
+        size: 14, health: 3, speed: 18, chaseSpeed: 84, sight: 80,
+        restSeconds: 1.1, windupSeconds: 0.7, walkSeconds: 0.7, movement: 'straight', sleeps: false,
+      },
+      bat: {
+        size: 10, health: 1, speed: 44, chaseSpeed: 54, sight: 72,
+        restSeconds: 0.5, windupSeconds: 0.4, walkSeconds: 0.8, movement: 'any', sleeps: false,
+      },
+      frostling: {
+        size: 12, health: 2, speed: 26, chaseSpeed: 48, sight: 64,
+        restSeconds: 0.8, windupSeconds: 0.5, walkSeconds: 0.55, movement: 'any', sleeps: false,
+      },
+      scorpion: {
+        size: 12, health: 2, speed: 34, chaseSpeed: 66, sight: 72,
+        restSeconds: 0.7, windupSeconds: 0.6, walkSeconds: 0.6, movement: 'sideways', sleeps: false,
+      },
+    },
+  },
+  puzzle: { pushSeconds: 0.25, revealSeconds: 1.2 },
 };

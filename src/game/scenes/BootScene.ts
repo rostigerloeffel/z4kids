@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHEETS } from '../../content/tilesets/armm1998';
+import { SHEETS } from '../../content/tilesets';
 import { SCENE_KEYS } from './scene-keys';
 
 /** Lädt Assets und startet danach das Spiel. */

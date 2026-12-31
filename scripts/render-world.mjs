@@ -25,7 +25,9 @@ if (!target) {
 const TILE = 16;
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
-const { SHEETS, VILLAGER_COLUMNS, LOG_SLEEP_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
+const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
+const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
+const { MONSTER_FRAMES, ITEM_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 await server.close();
 
 const found = Object.entries(MAPS).flatMap(([id, map]) => [
@@ -87,7 +89,7 @@ const items = [
     draw: () => {
       item.prop.frames.forEach((line, row) => {
         line.forEach((frame, column) => {
-          draw(SHEETS[item.prop.sheet], frame, (item.column + column) * TILE, (item.row + row) * TILE);
+          draw(SHEETS[sheetOf(item.prop.sheet, map.sheet)], frame, (item.column + column) * TILE, (item.row + row) * TILE);
         });
       });
     },
@@ -96,14 +98,33 @@ const items = [
     depth: (figure.row + 0.5) * TILE,
     draw: () => {
       const [x, y] = [figure.column * TILE, figure.row * TILE];
-      if (figure.kind === 'log') draw(SHEETS.log, LOG_SLEEP_FRAMES[0], x - 8, y - 16);
-      else draw(SHEETS.villagers, figure.look * 4 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
+      draw(SHEETS.villagers, figure.look * 4 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
     },
   })),
   ...map.coins.map(([column, row]) => ({
     depth: (row + 0.5) * TILE,
     draw: () => {
       draw(SHEETS.objects, 132, column * TILE, row * TILE);
+    },
+  })),
+  ...map.monsters.map(({ kind, tile: [column, row] }) => ({
+    depth: (row + 0.5) * TILE,
+    draw: () => {
+      if (kind === 'log') draw(SHEETS.log, LOG_SLEEP_FRAMES[0], column * TILE - 8, row * TILE - 16);
+      else draw(SHEETS.monsters, MONSTER_FRAMES[kind][0], column * TILE, row * TILE);
+    },
+  })),
+  ...[
+    ...map.switches.map(({ kind, tile }) => [tile, SHEETS.objects, OBJECT_FRAMES[kind][0], kind === 'plate' ? 0 : 1]),
+    ...map.chests.map(({ tile }) => [tile, SHEETS.objects, OBJECT_FRAMES.chest[0], 1]),
+    ...map.blocks.map((tile) => [tile, SHEETS.items, ITEM_FRAMES.block, 1]),
+    ...map.gates.flatMap(({ tiles, lock }) =>
+      tiles.map((tile) => [tile, SHEETS.items, ITEM_FRAMES[lock === 'key' ? 'keyDoor' : 'gate'], 1]),
+    ),
+  ].map(([[column, row], sheet, frame, height]) => ({
+    depth: height * (row + 1) * TILE,
+    draw: () => {
+      draw(sheet, frame, column * TILE, row * TILE);
     },
   })),
 ];

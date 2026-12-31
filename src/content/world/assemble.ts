@@ -1,5 +1,5 @@
-import type { Direction, Point } from '../../core/place';
-import type { SHEETS } from '../tilesets/armm1998';
+import type { Direction, MonsterKind, Point, Treasure } from '../../core/place';
+import type { SheetName } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
 import type { Terrain, Tile, TileArea } from './terrain';
@@ -12,10 +12,22 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-export type Figure = { readonly column: number; readonly row: number } & (
-  | { readonly kind: 'log' }
-  | { readonly kind: 'villager'; readonly look: 0 | 1 | 2 | 3; readonly facing: Direction }
-);
+/** Dorfbewohner, der an seinem Platz steht. */
+export interface Figure {
+  readonly column: number;
+  readonly row: number;
+  readonly look: 0 | 1 | 2 | 3;
+  readonly facing: Direction;
+}
+
+/** Gruppe einer Monsterart. */
+export interface Pack {
+  readonly kind: MonsterKind;
+  readonly tiles: readonly Tile[];
+}
+
+/** `key` braucht einen Schlüssel, `monsters` eine geräumte Szene, eine Liste nennt Schalter. */
+export type Lock = 'key' | 'monsters' | readonly string[];
 
 /** Mit Bäumen gefüllte Fläche. `density` 1 ist undurchdringlich, 0.3 ein lichter Hain. */
 export interface Wood extends TileArea {
@@ -44,11 +56,18 @@ export interface SceneContent {
   readonly props: readonly PlacedProp[];
   readonly figures?: readonly Figure[];
   readonly coins?: readonly Tile[];
+  readonly monsters?: readonly Pack[];
+  /** Schalternamen gelten für die ganze Karte. */
+  readonly levers?: Readonly<Record<string, Tile>>;
+  readonly plates?: Readonly<Record<string, Tile>>;
+  readonly blocks?: readonly Tile[];
+  readonly chests?: readonly { readonly at: Tile; readonly content: Treasure }[];
+  readonly gates?: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
 }
 
 /** Fertige Karte: Bilder für die Darstellung, Hindernisse für den Kern. */
 export interface PlaceMap {
-  readonly sheet: keyof typeof SHEETS;
+  readonly sheet: SheetName;
   readonly columns: number;
   readonly rows: number;
   /** Frames je Ebene, Zeile und Spalte, -1 ist leer. */
@@ -57,7 +76,18 @@ export interface PlaceMap {
   readonly props: readonly PlacedProp[];
   readonly figures: readonly Figure[];
   readonly solid: readonly (readonly boolean[])[];
+  /** Feste Kacheln, über die Pfeile fliegen. */
+  readonly low: readonly (readonly boolean[])[];
   readonly coins: readonly Tile[];
+  readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile }[];
+  readonly switches: readonly {
+    readonly id: string;
+    readonly kind: 'lever' | 'plate';
+    readonly tile: Tile;
+  }[];
+  readonly gates: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
+  readonly blocks: readonly Tile[];
+  readonly chests: readonly { readonly tile: Tile; readonly content: Treasure }[];
 }
 
 export function at(prop: Prop, ...positions: readonly Tile[]): PlacedProp[] {
@@ -117,10 +147,29 @@ export function assemble(
     if (line) line[column] = true;
   });
 
-  const coins = scenes.flatMap(({ area, coins: tiles = [] }) =>
-    tiles.map(([column, row]): Tile => [area.column + column, area.row + row]),
+  const low = solid.map((line, row) =>
+    line.map((isSolid, column) => isSolid && terrain.at(column, row) === '~'),
   );
-  coins.forEach(([column, row]) => occupied.add(key(column, row)));
+  const things = placeThings(scenes);
+  const reserve = ([column, row]: Tile): void => {
+    occupied.add(key(column, row));
+  };
+  const block = ([column, row]: Tile): void => {
+    const line = solid[row];
+    if (line) line[column] = true;
+  };
+  things.coins.forEach(reserve);
+  things.monsters.forEach(({ tile }) => {
+    reserve(tile);
+  });
+  things.chests.forEach(({ tile }) => {
+    reserve(tile);
+    block(tile);
+  });
+  things.switches.forEach(({ kind, tile }) => {
+    reserve(tile);
+    if (kind === 'lever') block(tile);
+  });
 
   const trees = scenes.flatMap((scene) => plant(scene, terrain, occupied));
   trees.forEach(occupy);
@@ -134,7 +183,39 @@ export function assemble(
     props: [...props, ...trees],
     figures,
     solid,
-    coins,
+    low,
+    ...things,
+  };
+}
+
+/** Rechnet alles Bewegliche und Benutzbare auf Kacheln der Karte um. */
+function placeThings(
+  scenes: readonly SceneContent[],
+): Pick<PlaceMap, 'coins' | 'monsters' | 'switches' | 'gates' | 'blocks' | 'chests'> {
+  const collect = <T>(pick: (scene: SceneContent, move: (tile: Tile) => Tile) => readonly T[]): T[] =>
+    scenes.flatMap((scene) =>
+      pick(scene, ([column, row]) => [scene.area.column + column, scene.area.row + row]),
+    );
+  const named = (kind: 'lever' | 'plate', tiles: Readonly<Record<string, Tile>> = {}): PlaceMap['switches'] =>
+    Object.entries(tiles).map(([id, tile]) => ({ id, kind, tile }));
+  return {
+    coins: collect(({ coins = [] }, move) => coins.map(move)),
+    monsters: collect(({ monsters = [] }, move) =>
+      monsters.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),
+    ),
+    switches: collect(({ levers, plates }, move) =>
+      [...named('lever', levers), ...named('plate', plates)].map((item) => ({
+        ...item,
+        tile: move(item.tile),
+      })),
+    ),
+    gates: collect(({ gates = [] }, move) =>
+      gates.map(({ tiles, lock }) => ({ lock, tiles: tiles.map(move) })),
+    ),
+    blocks: collect(({ blocks = [] }, move) => blocks.map(move)),
+    chests: collect(({ chests = [] }, move) =>
+      chests.map(({ at: tile, content }) => ({ content, tile: move(tile) })),
+    ),
   };
 }
 

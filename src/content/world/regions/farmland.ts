@@ -60,9 +60,10 @@ export const FARMLAND: readonly SceneContent[] = [
       ...at(PROPS.crates, [12, 25]),
     ],
     figures: [
-      { kind: 'villager', look: 2, facing: 'down', column: 8, row: 13 },
-      { kind: 'villager', look: 0, facing: 'left', column: 27, row: 14 },
+      { look: 2, facing: 'down', column: 8, row: 13 },
+      { look: 0, facing: 'left', column: 27, row: 14 },
     ],
+    monsters: [{ kind: 'slime', tiles: [[6, 22], [9, 23], [7, 25]] }],
     coins: [[8, 24], [26, 24], [2, 5], [30, 18]],
   },
   {
@@ -98,7 +99,8 @@ export const FARMLAND: readonly SceneContent[] = [
       ...flowerField([23, 20]),
       ...bushGroup([1, 21], [10, 17]),
     ],
-    figures: [{ kind: 'villager', look: 1, facing: 'left', column: 29, row: 13 }],
+    figures: [{ look: 1, facing: 'left', column: 29, row: 13 }],
+    monsters: [{ kind: 'stoneling', tiles: [[23, 19], [26, 20], [27, 18]] }, { kind: 'slime', tiles: [[4, 6], [8, 6]] }],
     coins: [[4, 9], [8, 5], [30, 19], [21, 8], [12, 22]],
   },
 ];

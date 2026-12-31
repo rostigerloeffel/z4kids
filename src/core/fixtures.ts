@@ -1,0 +1,82 @@
+import type { Place, Point } from './place';
+import type { MonsterTraits, SimulationConfig } from './state';
+
+export const EMPTY_GRID: Place['solid'] = Array.from({ length: 10 }, () =>
+  Array.from({ length: 20 }, () => false),
+);
+
+/** Leerer Ort mit 20 x 10 Kacheln zu 10 Pixeln. */
+export function createPlace(place: Partial<Place> = {}): Place {
+  return {
+    tileSize: 10,
+    solid: EMPTY_GRID,
+    low: EMPTY_GRID,
+    scenes: [{ x: 0, y: 0, width: 200, height: 100 }],
+    coins: [],
+    doors: [],
+    monsters: [],
+    switches: [],
+    gates: [],
+    blocks: [],
+    chests: [],
+    ...place,
+  };
+}
+
+const TRAITS: MonsterTraits = {
+  size: 10,
+  health: 1,
+  speed: 20,
+  chaseSpeed: 40,
+  sight: 60,
+  restSeconds: 0.5,
+  windupSeconds: 0.4,
+  walkSeconds: 0.5,
+  movement: 'any',
+  sleeps: false,
+};
+
+export function createConfig(
+  places: SimulationConfig['places'],
+  position: Point = { x: 100, y: 50 },
+): SimulationConfig {
+  return {
+    places,
+    start: { place: 'field', position, facing: 'down' },
+    playerSize: 10,
+    playerSpeed: 60,
+    coinReach: 10,
+    scrollSeconds: 0.5,
+    scrollDistance: 8,
+    doorSeconds: 0.3,
+    combat: {
+      maxHealth: 6,
+      playerHitSize: 8,
+      invulnerableSeconds: 1,
+      knockSeconds: 0.1,
+      knockSpeed: 100,
+      swordSeconds: 0.2,
+      swordReach: 20,
+      swordWidth: 20,
+      bowSeconds: 0.2,
+      arrowSpeed: 200,
+      arrowSize: 4,
+      arrowRange: 150,
+      monsterHurtSeconds: 0.2,
+      monsterKnockSpeed: 50,
+      leash: 80,
+      heartChance: 0,
+      heartSeconds: 5,
+      monsters: {
+        slime: TRAITS,
+        log: { ...TRAITS, health: 2, sleeps: true },
+        crab: { ...TRAITS, movement: 'sideways' },
+        stoneling: { ...TRAITS, health: 3, movement: 'straight' },
+        bat: TRAITS,
+        frostling: TRAITS,
+        scorpion: TRAITS,
+      },
+    },
+    puzzle: { pushSeconds: 0.2, revealSeconds: 0.5 },
+  };
+}

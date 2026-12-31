@@ -49,6 +49,10 @@ Erst aufschreiben, dann platzieren:
 - **Ungerade und versetzt**, höchstens drei Arten je Gruppe.
 - **Frei halten**: Wege, Türen und eine Kachel um Dinge, die man benutzen kann.
 
+## Monster und Dungeons
+
+Monster gehören zum Ort wie Bäume: Krabben an den Strand, Steinlinge an den Fels. Siedlungen bleiben sicher. Ein Dungeon stellt eine Idee vor, übt sie und verbindet sie dann mit bekannten. Vor dem Platzieren von Monstern, Rätseln oder Truhen [references/dungeons.md](references/dungeons.md) lesen.
+
 ## Umsetzen
 
 Die Außenwelt ist eine einzige Karte, Szenen sind Ausschnitte davon. Dadurch passen Ränder ohne Nacharbeit. Wo welche Ebene steht und welche Werkzeuge es gibt: [references/umsetzung.md](references/umsetzung.md). Vor der ersten Änderung lesen.

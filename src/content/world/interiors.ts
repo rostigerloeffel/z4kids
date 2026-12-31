@@ -1,93 +1,22 @@
 import { PROPS } from '../tilesets/armm1998/props';
-import {
-  CASTLE_TERRAIN,
-  CAVE_TERRAIN,
-  HOUSE_TERRAIN,
-  type TerrainRules,
-} from '../tilesets/armm1998/terrain';
-import { assemble, at, type PlaceMap, type SceneContent } from './assemble';
-import { Terrain, type Tile, type TileArea } from './terrain';
-
-/** Ausgang nach unten: Öffnung in der Mauer unter dem Raum. */
-export interface Exit {
-  readonly column: number;
-  readonly row: number;
-  readonly columns: number;
-}
-
-export interface Interior {
-  readonly map: PlaceMap;
-  readonly exits: readonly Exit[];
-}
-
-interface Plan extends Omit<SceneContent, 'area' | 'paths' | 'woods' | 'meadows' | 'clearings'> {
-  readonly rules: TerrainRules;
-  readonly size: Tile;
-  /** Räume und Gänge. Die oberen beiden Reihen werden zur Wand. */
-  readonly rooms: readonly TileArea[];
-  readonly water?: readonly TileArea[];
-  readonly exits: readonly Exit[];
-}
-
-const DARKNESS = 42;
-
-function build({ rules, size, rooms, water = [], exits, ...content }: Plan): Interior {
-  const [columns, rows] = size;
-  const terrain = new Terrain(columns, rows, '#');
-  rooms.forEach((room) => {
-    terrain.fill(room, '.');
-  });
-  const walls: [Tile, string][] = [];
-  terrain.each((column, row, symbol) => {
-    if (symbol !== '.') return;
-    if (terrain.at(column, row - 1) === '#') walls.push([[column, row], 'w']);
-    else if (terrain.at(column, row - 2) === '#') walls.push([[column, row], 'v']);
-  });
-  walls.forEach(([[column, row], symbol]) => {
-    terrain.set(column, row, symbol);
-  });
-  water.forEach((pool) => {
-    terrain.fill(pool, '~');
-  });
-  exits.forEach((exit) => {
-    terrain.fill({ ...exit, rows: 1 }, '.');
-  });
-
-  const area = { column: 0, row: 0, columns, rows };
-  const sheet = rules === CAVE_TERRAIN ? 'cave' : 'interior';
-  const map = assemble(sheet, terrain, rules, '#wv~', [{ ...content, area }]);
-  // Unter einem Ausgang bleibt es dunkel, ein Mauerrand sähe verschlossen aus.
-  const layers = map.layers.map((layer, index) =>
-    index > 0
-      ? layer
-      : layer.map((line, row) =>
-          line.map((frame, column) =>
-            exits.some(
-              (exit) =>
-                row === exit.row + 1 &&
-                column >= exit.column - 1 &&
-                column <= exit.column + exit.columns,
-            )
-              ? DARKNESS
-              : frame,
-          ),
-        ),
-  );
-  return { map: { ...map, layers }, exits };
-}
+import { CASTLE_TERRAIN, CAVE_TERRAIN, HOUSE_TERRAIN } from '../tilesets/armm1998/terrain';
+import { at } from './assemble';
+import { build, type Interior, type RoomContent } from './rooms';
 
 /** Ein Haus füllt genau einen Bildschirm. */
-const HOUSE = {
-  rules: HOUSE_TERRAIN,
-  size: [16, 14],
-  rooms: [{ column: 2, row: 1, columns: 12, rows: 11 }],
-  exits: [{ column: 7, row: 12, columns: 2 }],
-} as const satisfies Partial<Plan>;
+function house({ id, ...content }: RoomContent & { readonly id: string }): Interior {
+  return build({
+    rules: HOUSE_TERRAIN,
+    size: [16, 14],
+    rooms: [{ column: 2, row: 1, columns: 12, rows: 11 }],
+    exits: [{ column: 7, row: 12, columns: 2 }],
+    scenes: [{ ...content, id, area: { column: 0, row: 0, columns: 16, rows: 14 } }],
+  });
+}
 
 export const INTERIORS = {
   // Zuhause: Bett, Kamin und gedeckter Tisch.
-  home: build({
-    ...HOUSE,
+  home: house({
     id: 'home',
     props: [
       ...at(PROPS.window, [5, 1]),
@@ -104,8 +33,7 @@ export const INTERIORS = {
     coins: [[13, 10]],
   }),
   // Laden: Tresen vorn, Regale an der Wand, Vorräte in der Ecke.
-  shop: build({
-    ...HOUSE,
+  shop: house({
     id: 'shop',
     props: [
       ...at(PROPS.shelf, [2, 1], [5, 1]),
@@ -117,12 +45,11 @@ export const INTERIORS = {
       ...at(PROPS.sack, [11, 9]),
       ...at(PROPS.leafPot, [2, 11]),
     ],
-    figures: [{ kind: 'villager', look: 2, facing: 'down', column: 6, row: 5 }],
+    figures: [{ look: 2, facing: 'down', column: 6, row: 5 }],
     coins: [[11, 11]],
   }),
   // Haus der Ältesten: Bücher, Pflanzen und Bilder.
-  elder: build({
-    ...HOUSE,
+  elder: house({
     id: 'elder',
     props: [
       ...at(PROPS.bookshelf, [2, 2], [5, 2]),
@@ -134,12 +61,11 @@ export const INTERIORS = {
       ...at(PROPS.rug, [9, 7]),
       ...at(PROPS.plant, [2, 10], [13, 10]),
     ],
-    figures: [{ kind: 'villager', look: 3, facing: 'down', column: 8, row: 5 }],
+    figures: [{ look: 3, facing: 'down', column: 8, row: 5 }],
     coins: [[2, 5]],
   }),
   // Bauernhaus: großer Tisch, Vorräte, zwei Betten.
-  farmhouse: build({
-    ...HOUSE,
+  farmhouse: house({
     id: 'farmhouse',
     props: [
       ...at(PROPS.fireplace, [3, 1]),
@@ -155,8 +81,7 @@ export const INTERIORS = {
     coins: [[13, 11]],
   }),
   // Fischerhütte: karg, mit Vorräten für die nächste Fahrt.
-  hut: build({
-    ...HOUSE,
+  hut: house({
     id: 'hut',
     props: [
       ...at(PROPS.window, [4, 1]),
@@ -172,11 +97,13 @@ export const INTERIORS = {
   }),
   // Burgsaal: langer Teppich zwischen Statuen.
   'castle-hall': build({
-    id: 'castle-hall',
     rules: CASTLE_TERRAIN,
     size: [20, 22],
     rooms: [{ column: 3, row: 1, columns: 14, rows: 19 }],
     exits: [{ column: 9, row: 20, columns: 2 }],
+    scenes: [{
+    id: 'castle-hall',
+    area: { column: 0, row: 0, columns: 20, rows: 22 },
     props: [
       ...at(PROPS.banner, [5, 1], [8, 1], [11, 1], [14, 1]),
       ...at(PROPS.statue, [4, 5], [14, 5], [4, 10], [14, 10]),
@@ -185,82 +112,100 @@ export const INTERIORS = {
       ...at(PROPS.plant, [16, 17], [3, 18]),
       ...at(PROPS.flowerPot, [7, 3], [12, 3]),
     ],
-    figures: [{ kind: 'villager', look: 0, facing: 'down', column: 9, row: 4 }],
+    figures: [{ look: 0, facing: 'down', column: 9, row: 4 }],
     coins: [[4, 14], [15, 14]],
+    }],
   }),
-  // Verbindet Bergsee und Wasserfall. Zwei Kammern mit See, dazwischen ein Gang.
+  // Verbindet Bergsee und Wasserfall. Die Schatzkammer öffnet ein Hebel jenseits des Wassers:
+  // Hin kommt nur ein Pfeil. Zwei Wächterstatuen zeigen, von wo man schießt.
   'crystal-cave': build({
-    id: 'crystal-cave',
     rules: CAVE_TERRAIN,
     size: [36, 28],
     rooms: [
       { column: 3, row: 9, columns: 11, rows: 15 },
       { column: 13, row: 12, columns: 9, rows: 6 },
       { column: 20, row: 3, columns: 13, rows: 21 },
-      { column: 6, row: 2, columns: 7, rows: 8 },
+      { column: 6, row: 1, columns: 7, rows: 6 },
+      { column: 9, row: 6, columns: 2, rows: 5 },
     ],
     water: [
-      { column: 23, row: 8, columns: 7, rows: 5 },
+      { column: 20, row: 8, columns: 13, rows: 4 },
       { column: 5, row: 18, columns: 4, rows: 3 },
     ],
     exits: [
       { column: 10, row: 24, columns: 2 },
       { column: 25, row: 24, columns: 2 },
     ],
-    props: [
-      ...at(PROPS.candle, [15, 12], [19, 12], [8, 2], [28, 3]),
-      ...at(PROPS.caveIdol, [21, 14], [31, 14]),
-      ...at(PROPS.caveRocks, [3, 12], [30, 21]),
-      ...at(PROPS.caveStone, [5, 13], [29, 22], [32, 7]),
-      ...at(PROPS.cavePebbles, [5, 15], [28, 21], [22, 20], [16, 16]),
-      ...at(PROPS.caveWaterStone, [25, 10]),
-      ...at(PROPS.chest, [9, 5]),
-      ...at(PROPS.pot, [6, 4], [12, 4]),
+    scenes: [
+      {
+        id: 'crystal-cave',
+        area: { column: 0, row: 0, columns: 36, rows: 28 },
+        props: [
+          ...at(PROPS.candle, [15, 12], [19, 12], [7, 1], [11, 1], [24, 3], [28, 3]),
+          ...at(PROPS.caveIdol, [24, 13], [28, 13]),
+          ...at(PROPS.caveRocks, [3, 12], [30, 21]),
+          ...at(PROPS.caveStone, [5, 13], [29, 22], [31, 6]),
+          ...at(PROPS.cavePebbles, [5, 15], [28, 21], [22, 20], [16, 16]),
+          ...at(PROPS.caveWaterStone, [22, 10]),
+          ...at(PROPS.pot, [6, 3], [12, 3]),
+        ],
+        coins: [[7, 5], [11, 5], [31, 17], [21, 22]],
+        monsters: [
+          { kind: 'bat', tiles: [[22, 16], [29, 18], [25, 20]] },
+          { kind: 'bat', tiles: [[5, 15], [11, 17]] },
+        ],
+        levers: { crystal: [26, 6] },
+        gates: [{ tiles: [[9, 10], [10, 10]], lock: ['crystal'] }],
+        chests: [
+          { at: [8, 3], content: { kind: 'coins', amount: 10 } },
+          { at: [10, 3], content: { kind: 'heart' } },
+        ],
+      },
     ],
-    coins: [[7, 7], [9, 7], [11, 7], [31, 6], [21, 22]],
   }),
-  // Bergwerk: Kohlehaufen an den Wänden, hinten eine Nebenkammer.
-  mine: build({
-    id: 'mine',
-    rules: CAVE_TERRAIN,
-    size: [30, 24],
-    rooms: [
-      { column: 9, row: 9, columns: 11, rows: 11 },
-      { column: 3, row: 3, columns: 24, rows: 8 },
-    ],
-    exits: [{ column: 14, row: 20, columns: 2 }],
+  // Schutzhütte im Frosttal: Kamin und zwei Betten für Reisende.
+  'snow-lodge': house({
+    id: 'snow-lodge',
     props: [
-      ...at(PROPS.candle, [6, 3], [14, 3], [22, 3]),
-      ...at(PROPS.coal, [4, 6], [23, 5], [18, 12]),
-      ...at(PROPS.coalSmall, [6, 7], [22, 7], [17, 13]),
-      ...at(PROPS.crates, [24, 8]),
-      ...at(PROPS.barrels, [9, 17]),
-      ...at(PROPS.caveRocks, [10, 12]),
-      ...at(PROPS.cavePebbles, [12, 13], [20, 8], [8, 9]),
+      ...at(PROPS.fireplace, [7, 1]),
+      ...at(PROPS.window, [3, 1], [11, 1]),
+      ...at(PROPS.bedPurple, [2, 3], [13, 3]),
+      ...at(PROPS.rug, [6, 5]),
+      ...at(PROPS.table, [10, 7]),
+      ...at(PROPS.stool, [9, 8]),
+      ...at(PROPS.barrels, [2, 9]),
     ],
-    figures: [{ kind: 'villager', look: 1, facing: 'up', column: 19, row: 7 }],
-    coins: [[4, 9], [25, 6], [12, 7], [18, 18]],
+    figures: [{ look: 1, facing: 'down', column: 4, row: 5 }],
+    coins: [[13, 11]],
   }),
-  // Strandhöhle: Flutbecken und dahinter der Schatz.
-  'beach-cave': build({
-    id: 'beach-cave',
-    rules: CAVE_TERRAIN,
-    size: [24, 24],
-    rooms: [
-      { column: 3, row: 2, columns: 18, rows: 13 },
-      { column: 8, row: 14, columns: 8, rows: 6 },
-    ],
-    water: [{ column: 7, row: 7, columns: 10, rows: 4 }],
-    exits: [{ column: 11, row: 20, columns: 2 }],
+  // Haus der Karawane: Waren an den Wänden, in der Mitte der Teppich.
+  'caravan-house': house({
+    id: 'caravan-house',
     props: [
-      ...at(PROPS.candle, [5, 2], [18, 2]),
-      ...at(PROPS.chest, [11, 4], [12, 4]),
-      ...at(PROPS.pot, [10, 4], [13, 4]),
-      ...at(PROPS.caveRocks, [3, 12], [19, 4]),
-      ...at(PROPS.caveStone, [5, 13], [18, 13]),
-      ...at(PROPS.cavePebbles, [4, 11], [9, 16], [14, 18]),
-      ...at(PROPS.caveWaterStone, [9, 9], [14, 8]),
+      ...at(PROPS.shelf, [2, 1]),
+      ...at(PROPS.window, [6, 1]),
+      ...at(PROPS.cupboard, [10, 1]),
+      ...at(PROPS.rug, [6, 6]),
+      ...at(PROPS.sack, [2, 8], [3, 9], [2, 10]),
+      ...at(PROPS.crates, [12, 8]),
+      ...at(PROPS.leafPot, [13, 4]),
     ],
-    coins: [[8, 5], [15, 5], [4, 8], [19, 8]],
+    figures: [{ look: 2, facing: 'down', column: 7, row: 5 }],
+    coins: [[12, 11]],
+  }),
+  // Haus der Kräuterfrau: Pflanzen, Bücher, kleiner Tisch.
+  'herb-house': house({
+    id: 'herb-house',
+    props: [
+      ...at(PROPS.bookshelf, [3, 2]),
+      ...at(PROPS.window, [7, 1]),
+      ...at(PROPS.fireplace, [10, 1]),
+      ...at(PROPS.leafPot, [2, 4], [13, 4], [13, 6]),
+      ...at(PROPS.plant, [2, 9], [13, 9]),
+      ...at(PROPS.table, [4, 6]),
+      ...at(PROPS.stool, [7, 7]),
+    ],
+    figures: [{ look: 3, facing: 'left', column: 9, row: 6 }],
+    coins: [[5, 11]],
   }),
 } as const satisfies Record<string, Interior>;
