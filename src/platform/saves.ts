@@ -86,12 +86,12 @@ function isSpot(value: unknown): boolean {
 
 function isGearSet(value: unknown): boolean {
   if (!isObject(value)) return false;
-  const { owned, weapon, item, previousItem } = value;
+  const { owned, weapon, shield, item, previousItem } = value;
   const isOwned = (kind: unknown): boolean => Array.isArray(owned) && owned.includes(kind);
   return (
     isListOf(owned, isGear) &&
     isOwned(weapon) &&
-    [item, previousItem].every((kind) => kind === undefined || isOwned(kind))
+    [shield, item, previousItem].every((kind) => kind === undefined || isOwned(kind))
   );
 }
 

@@ -9,6 +9,7 @@ import type {
   Place,
   Point,
   Quest,
+  ShieldKind,
   Spot,
   StaffKind,
   Treasure,
@@ -22,6 +23,8 @@ export type Tool = 'sword' | 'bow' | 'staff';
 export interface Gear {
   readonly owned: readonly GearKind[];
   readonly weapon: WeaponKind;
+  /** Holds off whatever comes from the front, without a key. */
+  readonly shield?: ShieldKind;
   readonly item?: ItemKind;
   /** The swap key brings it back. */
   readonly previousItem?: ItemKind;
@@ -43,6 +46,10 @@ export interface MonsterTraits {
   readonly movement: 'any' | 'straight' | 'sideways';
   /** Sleeps until the player comes into sight and is harmless meanwhile. */
   readonly sleeps: boolean;
+  /** Throws something after winding up instead of running at the player. */
+  readonly throws?: boolean;
+  /** Burns: its touch and its shots set wood on fire, fire does not harm it. */
+  readonly isHot?: boolean;
 }
 
 /** Times in seconds, distances in pixels, health in half hearts. */
@@ -67,6 +74,16 @@ export interface CombatConfig {
   /** Probability from 0 to 1 that a defeated monster leaves a heart. */
   readonly heartChance: number;
   readonly heartSeconds: number;
+  readonly shotSpeed: number;
+  readonly shotSize: number;
+  readonly shotRange: number;
+  /** How long a monster is dazed after running into the shield. */
+  readonly dazeSeconds: Readonly<Record<ShieldKind, number>>;
+  /** Probability from 0 to 1 that a monster leaves a shield for a player without one. */
+  readonly shieldChance: number;
+  /** This monster leaves one for certain, counted from the start or from the loss by fire. */
+  readonly shieldAfter: number;
+  readonly shieldAfterFire: number;
   readonly monsters: Readonly<Record<MonsterKind, MonsterTraits>>;
 }
 
@@ -204,7 +221,12 @@ export interface MonsterState extends Point {
   readonly remaining: number;
   readonly heading: Point;
   readonly chasing: boolean;
-  readonly hurt?: { readonly direction: Point; readonly remaining: number };
+  readonly hurt?: {
+    readonly direction: Point;
+    readonly remaining: number;
+    /** Only pushed back by a shield. */
+    readonly isUnharmed?: boolean;
+  };
   /** Frozen or held by vines. It neither moves nor hurts anybody meanwhile. */
   readonly bound?: { readonly by: 'ice' | 'earth'; readonly remaining: number };
 }
@@ -212,6 +234,15 @@ export interface MonsterState extends Point {
 export interface Arrow extends Point {
   readonly id: number;
   readonly direction: Direction;
+  /** Distance it still flies. */
+  readonly range: number;
+}
+
+/** Thrown by a monster. */
+export interface Shot extends Point {
+  readonly id: number;
+  readonly heading: Point;
+  readonly isHot: boolean;
   /** Distance it still flies. */
   readonly range: number;
 }
@@ -239,8 +270,9 @@ export interface Thrown extends Point {
 /** Lies around for a while after a monster or an object is gone. */
 export interface Loot extends Point {
   readonly id: number;
-  readonly kind: 'heart' | 'coin';
-  readonly remaining: number;
+  readonly kind: 'heart' | 'coin' | 'shield';
+  /** Without it, it stays as long as the player does. */
+  readonly remaining?: number;
 }
 
 /** While a transition runs, input has no effect. */
@@ -308,7 +340,10 @@ export interface GameState {
   /** Indices of the defeated monsters. After a door they are back. */
   readonly defeated: readonly number[];
   readonly arrows: readonly Arrow[];
+  readonly shots: readonly Shot[];
   readonly gear: Gear;
+  /** The how manieth monster from now on leaves a shield for certain, while the player has none. */
+  readonly shieldDue: number;
   readonly spells: readonly Spell[];
   /** Centers of the frozen water tiles. After a door the ice is gone. */
   readonly frozen: readonly Point[];
@@ -339,6 +374,12 @@ export type GameEvent =
   | { readonly type: 'arrow-stopped'; readonly at: Point }
   | { readonly type: 'lever-pulled'; readonly at: Point }
   | { readonly type: 'torch-lit'; readonly at: Point }
+  | { readonly type: 'shot-thrown'; readonly at: Point }
+  | { readonly type: 'shot-stopped'; readonly at: Point }
+  | { readonly type: 'shield-blocked'; readonly at: Point; readonly shield: ShieldKind }
+  | { readonly type: 'shield-burned'; readonly at: Point }
+  /** Picked up from the ground. */
+  | { readonly type: 'gear-found'; readonly at: Point; readonly kind: GearKind }
   | { readonly type: 'gear-equipped'; readonly kind: GearKind }
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }

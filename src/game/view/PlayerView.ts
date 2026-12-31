@@ -2,9 +2,9 @@ import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
 import { isStaff } from '../../core/gear';
-import { DIRECTIONS, type Direction } from '../../core/place';
+import { DIRECTIONS, type Direction, type ShieldKind } from '../../core/place';
 import type { GameState, PlayerState } from '../../core/state';
-import { MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { HELD_SHIELDS, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { ANGLES } from './ItemsView';
 import { addItem } from './sprites';
 
@@ -14,6 +14,13 @@ const WALK_FPS = 8;
 const FEET_ORIGIN_Y = 0.625;
 const BOW_DISTANCE = 9;
 const STAFF_DISTANCE = 8;
+/** Where the shield sits on the arm. From behind only its edge looks out. */
+const SHIELD_PLACES: Readonly<Record<Direction, { readonly x: number; readonly y: number }>> = {
+  down: { x: 4, y: 1 },
+  right: { x: 5, y: 1 },
+  left: { x: -5, y: 1 },
+  up: { x: -4, y: 0 },
+};
 const HURT_ALPHA = 0.55;
 /** While falling the hero turns around and sinks into the hole. */
 const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down', 'left', 'up', 'right'];
@@ -23,12 +30,14 @@ export class PlayerView {
   readonly sprite: Phaser.GameObjects.Sprite;
   private readonly bow: Phaser.GameObjects.Image;
   private readonly staff: Phaser.GameObjects.Image;
+  private readonly shield: Phaser.GameObjects.Image;
   private readonly swordSeconds: number;
 
   constructor(scene: Phaser.Scene, swordSeconds: number) {
     this.swordSeconds = swordSeconds;
     this.bow = addItem(scene, { x: 0, y: 0 }, 'bow');
     this.staff = scene.add.image(0, 0, SHEETS.magic.key);
+    this.shield = scene.add.image(0, 0, SHEETS.items.key);
     this.sprite = scene.add.sprite(0, 0, SHEETS.hero.key).setOrigin(0.5, FEET_ORIGIN_Y);
 
     for (const [name, directions] of Object.entries(GAITS)) {
@@ -67,6 +76,7 @@ export class PlayerView {
         .setPosition(this.sprite.x + ahead.x * STAFF_DISTANCE, this.sprite.y - 6 + (facing === 'down' ? 5 : 0))
         .setDepth(current.y + (facing === 'up' ? -1 : 1));
     }
+    this.shield.setVisible(false);
     this.sprite.setCrop();
     if (fall > 0) {
       const turn = FALL_TURNS[Math.floor(fall * FALL_TURNS.length)] ?? 'down';
@@ -93,5 +103,21 @@ export class PlayerView {
       this.sprite.anims.stop();
       this.sprite.setTexture(SHEETS.hero.key, GAITS[gait][facing][0]);
     }
+    if (gear.shield && !action && current.carrying === undefined) this.showShield(gear.shield, current);
+  }
+
+  /** Visible exactly as long as it holds something off. */
+  private showShield(kind: ShieldKind, { facing, moving, y }: PlayerState): void {
+    const { x: offsetX, y: offsetY } = SHIELD_PLACES[facing];
+    const [front, side] = HELD_SHIELDS[kind];
+    // The body dips with every second picture of the walk.
+    const dip = moving && (this.sprite.anims.currentFrame?.index ?? 1) % 2 === 0 ? 1 : 0;
+    this.shield
+      .setVisible(true)
+      .setFrame(facing === 'down' || facing === 'up' ? front : side)
+      .setFlipX(facing === 'left')
+      .setPosition(this.sprite.x + offsetX, this.sprite.y + offsetY + dip)
+      .setAlpha(this.sprite.alpha)
+      .setDepth(y + (facing === 'up' ? -1 : 1));
   }
 }

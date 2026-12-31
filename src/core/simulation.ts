@@ -16,6 +16,7 @@ import {
 } from './place';
 import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates, walkSolid } from './puzzle';
 import { moveVillagers, spawnVillagers } from './roaming';
+import { flyShots } from './shots';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
 import type {
@@ -48,6 +49,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     taken: {},
     helped: [],
     gear: { owned: ['sword'], weapon: 'sword' },
+    shieldDue: config.combat.shieldAfter,
     nextId: 0,
     seed: FIRST_SEED,
   };
@@ -132,6 +134,7 @@ function act(
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(flySpells(next, config, place, stepSeconds));
   next = apply(flyPot(next, config, place, stepSeconds));
+  next = apply(flyShots(next, config, place, stepSeconds));
   next = apply(hurtPlayer(next, config));
   next = apply(collectCoins(next, config));
   next = apply(collectGoods(next, config, place));
@@ -264,6 +267,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     // Both scenes are visible while panning, so are the monsters of both.
     monsters: [...state.monsters, ...spawnMonsters(place, scene, state.defeated, config)],
     arrows: [],
+    shots: [],
     spells: [],
     loot: [],
     thrown: undefined,
@@ -343,7 +347,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'spells' | 'frozen' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -365,6 +369,7 @@ function appearAt(
     monsters: spawnMonsters(place, scene, defeated, config),
     defeated,
     arrows: [],
+    shots: [],
     spells: [],
     frozen: [],
     grown: [],

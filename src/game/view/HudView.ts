@@ -16,11 +16,11 @@ const GEAR_OFFSET = 17;
 const ICON_SPACING = 15;
 const GROUP_SPACING = 6;
 
-type Action = 'weapon' | 'item' | 'swap' | 'bag';
-const ACTIONS: readonly Action[] = ['weapon', 'item', 'swap', 'bag'];
+type Action = 'weapon' | 'shield' | 'item' | 'swap' | 'bag';
+const ACTIONS: readonly Action[] = ['weapon', 'shield', 'item', 'swap', 'bag'];
 
 /**
- * Hearts on the left, coins and keys on the right. Weapon and item are below the hearts. Every key is shown
+ * Hearts on the left, coins and keys on the right. Weapon, shield and item are below the hearts. Every key is shown
  * until it has been used once, and the speaker while the sound is off.
  */
 export class HudView {
@@ -30,7 +30,8 @@ export class HudView {
   private readonly coin: Phaser.GameObjects.Image;
   /** Picture and key of every action. */
   private readonly actions: Readonly<Record<Action, readonly [Phaser.GameObjects.Image, Phaser.GameObjects.Image]>>;
-  private readonly learned = new Set<Action>();
+  /** The shield works without a key. */
+  private readonly learned = new Set<Action>(['shield']);
   private lastGear?: GameState['gear'];
   private readonly keys: Phaser.GameObjects.Image[] = [];
   private readonly muted: Phaser.GameObjects.Image;
@@ -44,6 +45,7 @@ export class HudView {
     const pair = (key: Phaser.GameObjects.Image) => [addItem(scene, { x: 0, y: 0 }, 'bag'), key] as const;
     this.actions = {
       weapon: pair(addItem(scene, { x: 0, y: 0 }, 'spaceKey')),
+      shield: pair(addItem(scene, { x: 0, y: 0 }, 'spaceKey')),
       item: pair(addItem(scene, { x: 0, y: 0 }, 'xKey')),
       swap: pair(scene.add.image(0, 0, SHEETS.magic.key, MAGIC_FRAMES.swapKey)),
       bag: pair(addItem(scene, { x: 0, y: 0 }, 'enterKey')),
@@ -94,7 +96,7 @@ export class HudView {
     this.learned.add('bag');
   }
 
-  /** The touch buttons show the gear themselves. */
+  /** The touch buttons show the gear themselves, except for the shield. */
   private renderGear({ gear, player }: GameState, isTouch: boolean): void {
     if (player.action) this.learned.add(player.action.tool === 'sword' ? 'weapon' : 'item');
     // Something found is at hand at once, that was no swap.
@@ -104,6 +106,7 @@ export class HudView {
 
     const icons: Readonly<Record<Action, GearKind | undefined>> = {
       weapon: gear.weapon,
+      shield: gear.shield,
       item: gear.item,
       swap: this.learned.has('swap') ? undefined : gear.previousItem,
       bag: undefined,
@@ -114,7 +117,7 @@ export class HudView {
       const [picture, key] = this.actions[action];
       const kind = icons[action];
       const isBag = action === 'bag' && gear.owned.length > 1 && !this.learned.has('bag');
-      const isVisible = !isTouch && (kind !== undefined || isBag);
+      const isVisible = (!isTouch || action === 'shield') && (kind !== undefined || isBag);
       const hasKey = isVisible && !this.learned.has(action);
       picture.setVisible(isVisible).setPosition(x, y);
       key.setVisible(hasKey).setPosition(x + ICON_SPACING, y);

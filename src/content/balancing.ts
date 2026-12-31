@@ -28,6 +28,14 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     leash: 72,
     heartChance: 0.35,
     heartSeconds: 12,
+    // Slow enough to turn towards it or to step aside.
+    shotSpeed: 84,
+    shotSize: 6,
+    shotRange: 112,
+    dazeSeconds: { wood: 0.5, metal: 1 },
+    shieldChance: 1 / 3,
+    shieldAfter: 3,
+    shieldAfterFire: 2,
     monsters: {
       // Hops along slowly, the first monster on the meadows near the village.
       slime: {
@@ -59,6 +67,12 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       scorpion: {
         size: 12, health: 2, speed: 34, chaseSpeed: 66, sight: 72,
         restSeconds: 0.7, windupSeconds: 0.6, walkSeconds: 0.6, movement: 'sideways', sleeps: false,
+      },
+      // Keeps its place and throws glowing coal. Wooden shields burn on it.
+      ember: {
+        size: 12, health: 2, speed: 18, chaseSpeed: 24, sight: 88,
+        restSeconds: 1.1, windupSeconds: 0.8, walkSeconds: 0.5, movement: 'straight', sleeps: false,
+        throws: true, isHot: true,
       },
     },
   },

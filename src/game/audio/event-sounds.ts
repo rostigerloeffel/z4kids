@@ -39,6 +39,16 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return event.by === 'key' ? ['lock', 'gate'] : ['gate', 'solved'];
     case 'chest-opened':
       return [({ coins: 'coins', key: 'key', heart: 'fullHeart', gear: 'reward' } as const)[event.content.kind]];
+    case 'shot-thrown':
+      return ['sword1'];
+    case 'shot-stopped':
+      return [];
+    case 'shield-blocked':
+      return [event.shield === 'wood' ? 'arrowStopped' : 'clang'];
+    case 'shield-burned':
+      return ['fire'];
+    case 'gear-found':
+      return ['reward'];
     case 'gear-equipped':
       return ['lift'];
     case 'spell-cast':

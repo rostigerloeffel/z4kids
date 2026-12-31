@@ -45,7 +45,7 @@ export function talkKeyFrame(isTouch: boolean): number {
 export function addItem(
   scene: Phaser.Scene,
   { x, y }: Point,
-  item: Exclude<keyof typeof ITEM_FRAMES, 'poof'>,
+  item: Exclude<keyof typeof ITEM_FRAMES, 'poof' | 'coal' | 'burningShield'>,
 ): Phaser.GameObjects.Image {
   return scene.add.image(x, y, SHEETS.items.key, ITEM_FRAMES[item]);
 }

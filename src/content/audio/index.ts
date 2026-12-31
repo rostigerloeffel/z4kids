@@ -18,12 +18,14 @@ import batUrl from './sounds/bat.wav';
 import blastUrl from './sounds/blast.wav';
 import blockUrl from './sounds/block.ogg';
 import bowUrl from './sounds/bow.wav';
+import clangUrl from './sounds/clang.wav';
 import coinUrl from './sounds/coin.wav';
 import coinsUrl from './sounds/coins.wav';
 import crackUrl from './sounds/crack.wav';
 import crabUrl from './sounds/crab.ogg';
 import doorUrl from './sounds/door.wav';
 import earthUrl from './sounds/earth.wav';
+import emberUrl from './sounds/ember.wav';
 import fallUrl from './sounds/fall.wav';
 import fireUrl from './sounds/fire.wav';
 import floeUrl from './sounds/floe.wav';
@@ -148,6 +150,7 @@ export const SOUNDS = {
   floe: { url: floeUrl, volume: 0.1 },
   earth: { url: earthUrl, volume: 0.3 },
   arrowStopped: { url: arrowStoppedUrl, volume: 0.45 },
+  clang: { url: clangUrl, volume: 0.45 },
   monsterHit: { url: monsterHitUrl, volume: 0.28 },
   monsterDefeated: { url: monsterDefeatedUrl, volume: 0.18 },
   playerHurt: { url: playerHurtUrl, volume: 0.45 },
@@ -178,6 +181,7 @@ export const SOUNDS = {
   bat: { url: batUrl, volume: 0.17 },
   frostling: { url: frostlingUrl, volume: 0.5 },
   scorpion: { url: scorpionUrl, volume: 1.1 },
+  ember: { url: emberUrl, volume: 0.35 },
 } as const satisfies Record<string, AudioClip> & Record<MonsterKind, AudioClip>;
 
 export type SoundName = keyof typeof SOUNDS;

@@ -1,6 +1,7 @@
 import { sceneAt, type Place, type Point } from './place';
 import { monsterSolid, moveInScene, towards } from './puzzle';
 import { nextRandom } from './random';
+import { aimShot } from './shots';
 import type {
   GameEvent,
   GameState,
@@ -47,7 +48,8 @@ export function moveMonsters(
 ): StepResult {
   if (state.monsters.length === 0) return { state, events: [] };
   const solid = monsterSolid(place, state);
-  let { seed } = state;
+  let { seed, nextId } = state;
+  const shots = [...state.shots];
   const events: GameEvent[] = [];
 
   const monsters = state.monsters.map((monster) => {
@@ -89,6 +91,11 @@ export function moveMonsters(
       return next.value;
     };
     const remaining = monster.remaining - stepSeconds;
+    if (traits.throws && monster.mood === 'windup' && remaining <= 0) {
+      shots.push(aimShot(monster, state.player, nextId++, traits.isHot ?? false, config));
+      events.push({ type: 'shot-thrown', at: { x: monster.x, y: monster.y } });
+      return { ...monster, mood: 'rest' as const, remaining: traits.restSeconds };
+    }
     if (monster.mood === 'sleep' || remaining <= 0) {
       const next = changeMood(monster, traits, state.player, config.combat.leash, random);
       if (next.mood === 'windup') {
@@ -100,7 +107,7 @@ export function moveMonsters(
     const speed = monster.chasing ? traits.chaseSpeed : traits.speed;
     return { ...monster, ...walk(monster.heading, speed), remaining };
   });
-  return { state: { ...state, monsters, seed }, events };
+  return { state: { ...state, monsters, shots, seed, nextId }, events };
 }
 
 function changeMood(

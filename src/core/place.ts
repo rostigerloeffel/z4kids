@@ -24,7 +24,7 @@ export interface Spot {
   readonly facing: Direction;
 }
 
-export type MonsterKind = 'slime' | 'log' | 'crab' | 'stoneling' | 'bat' | 'frostling' | 'scorpion';
+export type MonsterKind = 'slime' | 'log' | 'crab' | 'stoneling' | 'bat' | 'frostling' | 'scorpion' | 'ember';
 
 export interface MonsterSpawn {
   readonly kind: MonsterKind;
@@ -66,7 +66,8 @@ export interface Chest {
 export type WeaponKind = 'sword';
 /** What the item key can use. */
 export type ItemKind = StaffKind | 'bow';
-export type GearKind = WeaponKind | ItemKind;
+export type ShieldKind = 'wood' | 'metal';
+export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
 export type Treasure =
   | { readonly kind: 'coins'; readonly amount: number }

@@ -4,7 +4,7 @@
 - **`letters.png`**: aus `armm1998/font.png` (ArMM1998, CC0) umgesetzt, ä, ö, ü und ß ergänzt.
 - **`touch-*.png`**: Knöpfe für den Touchscreen, zusammengesetzt aus den Tastensymbolen, Waffen und dem Lautsprecher aus `items.png`.
 - **`bubble.png`**: die Sprechblase 200 aus `armm1998/objects.png`, verbreitert, damit ein Gegenstand hineinpasst.
-- **`monsters.png`, `items.png`, `nature.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Eine Lizenz ist noch nicht festgelegt.
+- **`monsters.png`, `items.png`, `nature.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Schilde und Glutling nehmen ihre Farben aus Fässern, Gitter und Fackel. Eine Lizenz ist noch nicht festgelegt.
 - **`mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`**: aus `armm1998/cave.png` (ArMM1998, CC0) umgefärbt, Framenummern sind gleich. In den Spalten 16 bis 31 kommen Podest, Treppe, Pflaster, Bodenbelag, Risse, Säulen und Wandvarianten dazu, zusammengesetzt aus Kacheln von `cave.png`, `overworld.png` und `interior.png`.
 - **`breakables.png`**: hohes Gras, Stoppeln, Blätter und Scherben. Für dieses Projekt gezeichnet, Farben aus Boden, Busch und Töpfen von `armm1998`. Eine Lizenz ist noch nicht festgelegt.
 - **`menu.png`**: Plätze und Rahmen des Inventars, zusammengesetzt aus den Tastenkappen und der Sprechblase.

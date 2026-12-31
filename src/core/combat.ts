@@ -8,12 +8,15 @@ import {
   type Place,
   type Point,
 } from './place';
+import { isShield, own } from './gear';
 import { currentSolid, pullLevers } from './puzzle';
 import { nextRandom } from './random';
+import { dropsShield, holdOff, isGuarded } from './shield';
 import type {
   Arrow,
   GameEvent,
   GameState,
+  Loot,
   MonsterState,
   SimulationConfig,
   StepResult,
@@ -120,10 +123,15 @@ export function hitMonsters(
   damage = 1,
 ): StepResult {
   // Whoever was just hit is invulnerable for a moment. So a swing only counts once.
-  const hit = struck.filter(({ hurt }) => !hurt);
+  const hit = struck.filter(({ hurt }) => !hurt || hurt.isUnharmed);
   if (hit.length === 0) return { state, events: [] };
   const { monsterHurtSeconds, heartChance, heartSeconds } = config.combat;
-  let { seed, nextId } = state;
+  let { seed, nextId, shieldDue } = state;
+  const luck = (): number => {
+    const random = nextRandom(seed);
+    seed = random.seed;
+    return random.value;
+  };
   const events: GameEvent[] = [];
   const loot = [...state.loot];
   const defeated = [...state.defeated];
@@ -147,20 +155,27 @@ export function hitMonsters(
     }
     events.push({ type: 'monster-defeated', at });
     defeated.push(monster.id);
-    const random = nextRandom(seed);
-    seed = random.seed;
-    if (random.value < heartChance) {
+    if (!config.combat.monsters[monster.kind].isHot) {
+      const drop = dropsShield({ gear: state.gear, shieldDue }, luck, config);
+      shieldDue = drop.shieldDue;
+      if (drop.isDropped) {
+        // One is enough, even if several monsters fall at once.
+        if (!loot.some(({ kind }) => kind === 'shield')) loot.push({ ...at, id: nextId++, kind: 'shield' });
+        return [];
+      }
+    }
+    if (luck() < heartChance) {
       loot.push({ ...at, id: nextId++, kind: 'heart', remaining: heartSeconds });
     }
     return [];
   });
-  return { state: { ...state, monsters, loot, defeated, seed, nextId }, events };
+  return { state: { ...state, monsters, loot, defeated, seed, nextId, shieldDue }, events };
 }
 
-/** If an awake monster touches the player, it costs half a heart and pushes the player back. */
+/** If an awake monster touches the player, it costs half a heart, unless it runs into the shield. */
 export function hurtPlayer(state: GameState, config: SimulationConfig): StepResult {
   const { player } = state;
-  const { playerHitSize, invulnerableSeconds, knockSeconds, monsters } = config.combat;
+  const { playerHitSize, monsters } = config.combat;
   if (player.invulnerable > 0) return { state, events: [] };
   const attacker = state.monsters.find(
     (monster) =>
@@ -172,6 +187,31 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
   if (!attacker) return { state, events: [] };
 
   const away = { x: player.x - attacker.x, y: player.y - attacker.y };
+  if (isGuarded(state, { x: -away.x, y: -away.y })) return bounceOff(state, attacker, config);
+  return harmPlayer(state, away, config);
+}
+
+/** The monster is pushed back and needs a moment, a good chance to strike. */
+function bounceOff(state: GameState, attacker: MonsterState, config: SimulationConfig): StepResult {
+  const { player, gear } = state;
+  const { monsterHurtSeconds, dazeSeconds, monsters: traits } = config.combat;
+  const bounced: MonsterState = {
+    ...attacker,
+    mood: 'rest',
+    chasing: false,
+    remaining: gear.shield ? dazeSeconds[gear.shield] : 0,
+    hurt: { direction: DIRECTIONS[player.facing], remaining: monsterHurtSeconds, isUnharmed: true },
+  };
+  const at = { x: (player.x + attacker.x) / 2, y: (player.y + attacker.y) / 2 };
+  const monsters = state.monsters.map((monster) => (monster === attacker ? bounced : monster));
+  return holdOff({ ...state, monsters }, at, traits[attacker.kind].isHot ?? false, config);
+}
+
+/** Costs half a heart and pushes the player along `away`. */
+export function harmPlayer(state: GameState, away: Point, config: SimulationConfig): StepResult {
+  const { player } = state;
+  const { invulnerableSeconds, knockSeconds } = config.combat;
+  if (player.invulnerable > 0) return { state, events: [] };
   const length = Math.hypot(away.x, away.y);
   const back = DIRECTIONS[player.facing];
   const direction =
@@ -205,21 +245,30 @@ export function collectLoot(
   stepSeconds: number,
 ): StepResult {
   if (state.loot.length === 0) return { state, events: [] };
-  const { player } = state;
-  const isTaken = (item: Point): boolean =>
-    Math.hypot(item.x - player.x, item.y - player.y) <= config.coinReach;
+  const { player, gear } = state;
+  const isTaken = (item: Loot): boolean =>
+    Math.hypot(item.x - player.x, item.y - player.y) <= config.coinReach &&
+    // Whoever has found a better one meanwhile keeps that.
+    !(item.kind === 'shield' && gear.owned.some(isShield));
   const taken = state.loot.filter(isTaken);
-  const hearts = taken.filter(({ kind }) => kind === 'heart').length;
+  const count = (wanted: Loot['kind']): number => taken.filter(({ kind }) => kind === wanted).length;
   return {
     state: {
       ...state,
-      score: state.score + taken.length - hearts,
-      player: { ...player, health: Math.min(player.maxHealth, player.health + 2 * hearts) },
+      score: state.score + count('coin'),
+      gear: count('shield') > 0 ? own(gear, 'wood') : gear,
+      player: { ...player, health: Math.min(player.maxHealth, player.health + 2 * count('heart')) },
       loot: state.loot
-        .filter((item) => !isTaken(item) && item.remaining > stepSeconds)
-        .map((item) => ({ ...item, remaining: item.remaining - stepSeconds })),
+        .filter((item) => !isTaken(item) && (item.remaining ?? Infinity) > stepSeconds)
+        .map((item) =>
+          item.remaining === undefined ? item : { ...item, remaining: item.remaining - stepSeconds },
+        ),
     },
-    events: taken.map(({ kind, x, y }) => ({ type: `${kind}-collected`, at: { x, y } }) as const),
+    events: taken.map(({ kind, x, y }): GameEvent =>
+      kind === 'shield'
+        ? { type: 'gear-found', at: { x, y }, kind: 'wood' }
+        : { type: `${kind}-collected`, at: { x, y } },
+    ),
   };
 }
 

@@ -210,11 +210,19 @@ export class GameScene extends Phaser.Scene {
       case 'lever-pulled':
       case 'monster-hit':
       case 'arrow-stopped':
+      case 'shield-blocked':
         showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
         break;
       case 'monster-defeated':
       case 'gate-opened':
+      case 'shot-stopped':
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
+        break;
+      case 'shield-burned':
+        showEffect(this, event.at, 'items', ITEM_FRAMES.burningShield);
+        break;
+      case 'gear-found':
+        this.worldView.showTreasure(event.at, { kind: 'gear', gear: event.kind });
         break;
       case 'spell-ended':
         showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst[event.staff]);
@@ -241,6 +249,7 @@ export class GameScene extends Phaser.Scene {
         this.cameraView.fadeIn();
         break;
       case 'gear-equipped':
+      case 'shot-thrown':
       case 'spell-cast':
       case 'monster-bound':
       case 'water-frozen':

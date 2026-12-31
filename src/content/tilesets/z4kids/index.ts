@@ -1,4 +1,4 @@
-import type { GearKind, GoodsKind, ItemKind, MonsterKind } from '../../../core/place';
+import type { GearKind, GoodsKind, ItemKind, MonsterKind, ShieldKind } from '../../../core/place';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
@@ -131,6 +131,7 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readon
   bat: [6, 7],
   frostling: [8, 9],
   scorpion: [10, 11],
+  ember: [12, 13],
 };
 
 /** Buttons on the touch screen, outside the picture of the game. */
@@ -179,7 +180,17 @@ export const ITEM_FRAMES = {
   enterKey: 17,
   /** Visible on white as well. */
   bowIcon: 18,
+  woodShield: 19,
+  metalShield: 20,
+  coal: [21, 22],
+  burningShield: [23, 24, 23, 24, 25, 9, 10],
 } as const;
+
+/** Shields on the arm, from `items`: seen from the front and from the side. */
+export const HELD_SHIELDS: Readonly<Record<ShieldKind, readonly [front: number, side: number]>> = {
+  wood: [26, 27],
+  metal: [28, 29],
+};
 
 /** Frames from `menu`. */
 export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
@@ -187,6 +198,8 @@ export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } a
 /** What stands for a thing in the inventory and beside the hearts. */
 export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | 'magic'; readonly frame: number }>> = {
   sword: { sheet: 'items', frame: ITEM_FRAMES.sword },
+  wood: { sheet: 'items', frame: ITEM_FRAMES.woodShield },
+  metal: { sheet: 'items', frame: ITEM_FRAMES.metalShield },
   bow: { sheet: 'items', frame: ITEM_FRAMES.bowIcon },
   fire: { sheet: 'magic', frame: MAGIC_FRAMES.staff.fire },
   ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },

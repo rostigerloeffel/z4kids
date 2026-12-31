@@ -48,7 +48,7 @@ export class MonstersView {
           .setPosition(x, y)
           .setDepth(monster.y)
           .setFrame(this.frameOf(monster))
-          .setAlpha(monster.hurt ? HURT_ALPHA : 1);
+          .setAlpha(monster.hurt && !monster.hurt.isUnharmed ? HURT_ALPHA : 1);
         alert
           .setPosition(x, y - ALERT_OFFSET)
           .setDepth(monster.y + 1)
@@ -93,7 +93,7 @@ export class MonstersView {
       return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
     }
     const frames = MONSTER_FRAMES[kind];
-    // Bats always flutter, the others only move while walking.
-    return frames[mood === 'walk' || kind === 'bat' ? beat(WALK_MS, 2) : 0] ?? frames[0];
+    // Bats always flutter and flames always flicker, the others only move while walking.
+    return frames[mood === 'walk' || kind === 'bat' || kind === 'ember' ? beat(WALK_MS, 2) : 0] ?? frames[0];
   }
 }

@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { breakableFrames, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
 import type { Area, GearKind } from '../../core/place';
 
 const TILE = 16;
@@ -29,17 +29,35 @@ interface Demo {
   /** In the hand while acting. The sword is part of the picture of the hero. */
   readonly held?: Picture;
   readonly flying?: Picture;
+  /** On the arm all the time. What flies comes from the target and bounces off. */
+  readonly shield?: Picture;
   readonly ground?: 'river' | 'soil';
 }
 
 const pictures = (sheet: SheetName, frames: readonly number[]): Picture[] => frames.map((frame) => [sheet, frame]);
 const BUSH: Picture = ['overworld', PROPS.bush.frames[0]?.[0] ?? 0];
+const SLIME: Picture = ['monsters', MONSTER_FRAMES.slime[0]];
+const EMBER: Picture = ['monsters', MONSTER_FRAMES.ember[0]];
 const { stubble, pieces } = breakableFrames('overworld');
 const { spell, burst, held, floes } = MAGIC_FRAMES;
 
 /** Everything explains itself with the thing it was made for. */
 const DEMOS: Readonly<Record<GearKind, Demo>> = {
   sword: { before: BUSH, after: ['breakables', stubble], burst: pictures('breakables', pieces) },
+  wood: {
+    before: SLIME,
+    after: SLIME,
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    flying: SLIME,
+    shield: ['items', HELD_SHIELDS.wood[1]],
+  },
+  metal: {
+    before: EMBER,
+    after: EMBER,
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    flying: ['items', ITEM_FRAMES.coal[0]],
+    shield: ['items', HELD_SHIELDS.metal[1]],
+  },
   bow: {
     before: ['objects', OBJECT_FRAMES.lever[0]],
     after: ['objects', OBJECT_FRAMES.lever[1]],
@@ -119,6 +137,10 @@ export class GearDemo {
     const hitAt = ACT_AT + (demo?.flying ? FLIGHT_SECONDS : ACT_SECONDS / 2);
     const bursting = (time - hitAt) / BURST_SECONDS;
 
+    if (demo?.shield) {
+      this.renderGuard(demo, demo.shield, flight, bursting);
+      return;
+    }
     if (isActing && demo && !demo.held) this.show(this.hero, ['heroSword', at(HERO_SWORD_FRAMES.right, acting)]);
     else this.show(this.hero, ['hero', HERO_WALK_FRAMES.right[0]]);
     this.show(this.target, time < hitAt ? demo?.before : demo?.after);
@@ -127,6 +149,19 @@ export class GearDemo {
     this.show(this.flying, flight >= 0 && flight < 1 ? demo?.flying : undefined);
     this.flying.x = Math.round(this.startX + 10 + (this.targetX - this.startX - 10) * Math.max(0, flight));
     this.show(this.burst, demo && bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
+  }
+
+  /** There and back again. A monster that comes itself leaves its place meanwhile. */
+  private renderGuard(demo: Demo, shield: Picture, flight: number, bursting: number): void {
+    const isFlying = flight >= 0 && flight < 2;
+    this.show(this.target, isFlying && demo.flying === demo.before ? undefined : demo.before);
+    this.show(this.held, shield);
+    this.held.setPosition(this.startX + 5, this.feetY + 1);
+    this.show(this.flying, isFlying ? demo.flying : undefined);
+    const near = this.startX + 14;
+    this.flying.x = Math.round(near + (this.targetX - near) * Math.abs(1 - flight));
+    this.show(this.burst, bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
+    this.burst.x = near - 4;
   }
 
   destroy(): void {

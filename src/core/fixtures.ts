@@ -75,6 +75,13 @@ export function createConfig(
       leash: 80,
       heartChance: 0,
       heartSeconds: 5,
+      shotSpeed: 100,
+      shotSize: 4,
+      shotRange: 100,
+      dazeSeconds: { wood: 0.3, metal: 0.8 },
+      shieldChance: 0,
+      shieldAfter: 3,
+      shieldAfterFire: 2,
       monsters: {
         slime: TRAITS,
         log: { ...TRAITS, health: 2, sleeps: true },
@@ -83,6 +90,7 @@ export function createConfig(
         bat: TRAITS,
         frostling: TRAITS,
         scorpion: TRAITS,
+        ember: { ...TRAITS, movement: 'straight', throws: true, isHot: true },
       },
     },
     magic: {

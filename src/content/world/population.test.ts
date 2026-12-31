@@ -161,6 +161,7 @@ describe('Monsters', () => {
     bat: CAVE_SHEETS,
     frostling: ['snow', 'ice', 'icetemple'],
     scorpion: ['desert', 'sandstone'],
+    ember: ['mine'],
   };
   const SAFE = ['village', 'castle-court', 'snow-village', 'caravan-camp', 'autumn-hamlet'];
   const populated = scenes.map(({ map, id, area }) => ({
