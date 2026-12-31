@@ -13,6 +13,10 @@ const SPIN_MS = 55;
 const HOT_SECONDS = 0.6;
 /** Puffs around the middle of a blast. */
 const PUFFS = 6;
+const MAX_LINKS = 24;
+const LINK_SPACING = 6;
+/** Distance of the glints around a flaring lantern. */
+const FLASH_RADIUS = 26;
 
 /** The arrow is drawn pointing right. */
 export const ANGLES: Readonly<Record<Direction, number>> = { right: 0, down: 90, left: 180, up: -90 };
@@ -25,16 +29,22 @@ export class ItemsView {
   private readonly loot = new Map<number, Phaser.GameObjects.Sprite>();
   private readonly bomb: Phaser.GameObjects.Image;
   private readonly boomerang: Phaser.GameObjects.Image;
+  private readonly hook: Phaser.GameObjects.Image;
+  private readonly links: readonly Phaser.GameObjects.Image[];
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.links = Array.from({ length: MAX_LINKS }, () =>
+      scene.add.image(0, 0, SHEETS.gear.key, GEAR_FRAMES.link).setVisible(false),
+    );
+    this.hook = scene.add.image(0, 0, SHEETS.gear.key, GEAR_FRAMES.hookHead).setVisible(false);
     this.boomerang = scene.add.image(0, 0, SHEETS.gear.key).setVisible(false);
     this.bomb = scene.add.image(0, 0, SHEETS.gear.key).setVisible(false);
   }
 
   render(
     previous: Pick<GameState, 'arrows' | 'shots'>,
-    current: Pick<GameState, 'arrows' | 'shots' | 'loot' | 'bomb' | 'boomerang'>,
+    current: Pick<GameState, 'arrows' | 'shots' | 'loot' | 'bomb' | 'boomerang' | 'hook'> & { readonly player: Point },
     alpha: number,
   ): void {
     const before = new Map(previous.arrows.map((arrow) => [arrow.id, arrow]));
@@ -81,6 +91,7 @@ export class ItemsView {
     );
     this.renderBomb(current.bomb);
     this.renderBoomerang(current.boomerang);
+    this.renderHook(current.hook, current.player);
   }
 
   /** Smoke all around, the flame only in the middle: no flash that fills the picture. */
@@ -91,6 +102,37 @@ export class ItemsView {
       const [dx, dy] = [Math.cos(angle), Math.sin(angle)].map((part) => Math.round(part * radius * 0.7));
       showEffect(this.scene, { x: x + (dx ?? 0), y: y + (dy ?? 0) }, 'items', ITEM_FRAMES.poof);
     }
+  }
+
+  /** Glints all around instead of a flash that fills the picture. */
+  showFlash({ x, y }: Point): void {
+    for (let index = 0; index < PUFFS; index++) {
+      const angle = (index / PUFFS) * 2 * Math.PI;
+      const at = { x: x + Math.round(Math.cos(angle) * FLASH_RADIUS), y: y - 4 + Math.round(Math.sin(angle) * FLASH_RADIUS) };
+      showEffect(this.scene, at, 'objects', OBJECT_FRAMES.sparkle);
+    }
+  }
+
+  /** The chain runs from the hand to the hook. */
+  private renderHook(hook: GameState['hook'], hand: Point): void {
+    this.hook.setVisible(hook !== undefined);
+    const way = hook ? { x: hook.x - hand.x, y: hook.y - hand.y } : { x: 0, y: 0 };
+    const length = Math.hypot(way.x, way.y);
+    this.links.forEach((link, index) => {
+      const distance = (index + 1) * LINK_SPACING;
+      link.setVisible(hook !== undefined && distance < length - LINK_SPACING);
+      if (!hook || !link.visible) return;
+      const share = distance / length;
+      link
+        .setPosition(Math.round(hand.x + way.x * share), Math.round(hand.y + way.y * share))
+        .setAngle(way.x === 0 ? 90 : 0)
+        .setDepth(Math.max(hand.y, hook.y) + 1);
+    });
+    if (!hook) return;
+    this.hook
+      .setPosition(Math.round(hook.x), Math.round(hook.y))
+      .setAngle(ANGLES[hook.direction])
+      .setDepth(Math.max(hand.y, hook.y) + 2);
   }
 
   private renderBoomerang(boomerang: GameState['boomerang']): void {
@@ -130,6 +172,6 @@ export class ItemsView {
   }
 
   destroy(): void {
-    this.render({ arrows: [], shots: [] }, { arrows: [], shots: [], loot: [] }, 1);
+    this.render({ arrows: [], shots: [] }, { arrows: [], shots: [], loot: [], player: { x: 0, y: 0 } }, 1);
   }
 }

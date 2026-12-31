@@ -34,7 +34,7 @@ const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, FOOTBRIDGE_FRAMES, POST_FRAME } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
@@ -159,6 +159,12 @@ const items = [
         1,
       ]),
     ),
+    // Drawn as in the light.
+    ...map.hidden.map(([column, row]) => [[column, row], SHEETS[map.sheet], FOOTBRIDGE_FRAMES[row % 2][column % 2], 0]),
+    ...map.posts.flatMap(([column, row]) => [
+      [[column, row - 1], SHEETS.gear, POST_FRAME, 1],
+      [[column, row], SHEETS.gear, POST_FRAME + 16, 1],
+    ]),
     ...map.blocks.map((tile) => [tile, SHEETS.items, ITEM_FRAMES.block, 1]),
     ...map.gates.flatMap(({ tiles, lock }) =>
       tiles.map((tile) => [tile, SHEETS.items, ITEM_FRAMES[lock === 'key' ? 'keyDoor' : 'gate'], 1]),

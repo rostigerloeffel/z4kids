@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, CRACKED_STONE, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, REMAINS_FRAMES, swingFrames, TREE_FRAME } from '../../content/tilesets/z4kids';
+import { breakableFrames, CRACKED_STONE, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME } from '../../content/tilesets/z4kids';
 import type { Area, GearKind, WeaponKind } from '../../core/place';
 
 const TILE = 16;
@@ -11,6 +11,9 @@ const BORDER = 3;
 const FEET_ORIGIN_Y = 0.625;
 const SWING_ORIGIN_Y = 36 / 64;
 const TREE_ORIGIN_Y = 0.75;
+const POST_ORIGIN_Y = 0.75;
+const NIGHT = 0x0c0a18;
+const NIGHT_ALPHA = 0.8;
 const GRASS = 0;
 /** River from bank to bank. */
 const RIVER = [282, 283, 283, 284] as const;
@@ -37,6 +40,10 @@ interface Demo {
   /** On the arm all the time. What flies comes from the target and bounces off. */
   readonly shield?: Picture;
   readonly ground?: 'river' | 'soil';
+  /** The stage is dark until the hero acts. */
+  readonly isNight?: boolean;
+  /** What flies takes the hero along to the target. */
+  readonly pulls?: boolean;
   /** Lies beside the target from the first moment on until everything bursts. */
   readonly fuse?: Picture;
 }
@@ -101,6 +108,22 @@ const DEMOS: Readonly<Record<GearKind, Demo>> = {
     held: ['gear', GEAR_FRAMES.boomerang],
     ground: 'river',
   },
+  lantern: {
+    before: ['objects', OBJECT_FRAMES.chest[0]],
+    after: ['objects', OBJECT_FRAMES.chest[0]],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    held: ['gear', GEAR_FRAMES.heldLantern],
+    isNight: true,
+  },
+  hook: {
+    before: ['posts', POST_FRAME],
+    after: ['posts', POST_FRAME],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    flying: ['gear', GEAR_FRAMES.hookHead],
+    held: ['gear', GEAR_FRAMES.link],
+    pulls: true,
+    ground: 'river',
+  },
   fire: {
     before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],
     burst: pictures('magic', burst.fire),
@@ -132,6 +155,7 @@ export class GearDemo {
   private readonly target: Phaser.GameObjects.Image;
   private readonly flying: Phaser.GameObjects.Image;
   private readonly burst: Phaser.GameObjects.Image;
+  private readonly night: Phaser.GameObjects.Rectangle;
   private readonly demo?: Demo | undefined;
   private readonly startX: number;
   private readonly targetX: number;
@@ -153,7 +177,7 @@ export class GearDemo {
 
     this.targetX = columnX(column);
     const isFar = this.demo?.flying ?? this.demo?.fuse;
-    this.startX = columnX(column - (isFar ? 3 : 1)) - (isFar ? 0 : 4);
+    this.startX = columnX(column - (this.demo?.pulls ? 4 : isFar ? 3 : 1)) - (isFar ? 0 : 4);
     const tileY = inner.bottom - TILE / 2;
     this.feetY = tileY + 3;
     if (this.demo?.ground === 'soil') this.addSoil(this.targetX, tileY);
@@ -162,6 +186,9 @@ export class GearDemo {
     this.hero = this.add(this.startX, this.feetY, ['hero', HERO_WALK_FRAMES.right[0]]).setOrigin(0.5, FEET_ORIGIN_Y);
     this.flying = this.add(0, tileY, ['objects', 0]);
     this.burst = this.add(this.targetX, tileY, ['objects', 0]);
+    this.night = scene.add
+      .rectangle(inner.x, inner.top, inner.width, inner.bottom - inner.top, NIGHT, NIGHT_ALPHA)
+      .setOrigin(0);
     this.render(0);
   }
 
@@ -174,6 +201,7 @@ export class GearDemo {
     const hitAt = ACT_AT + (demo?.flying ? FLIGHT_SECONDS : ACT_SECONDS / 2);
     const bursting = (time - hitAt) / BURST_SECONDS;
 
+    this.night.setVisible(demo?.isNight === true && time < hitAt);
     if (demo?.shield) {
       this.renderGuard(demo, demo.shield, flight, bursting);
       return;
@@ -182,6 +210,8 @@ export class GearDemo {
       this.renderFuse(demo, demo.fuse, time - ACT_AT);
       return;
     }
+    const pulled = demo?.pulls ? Math.min(1, Math.max(0, (time - hitAt) / FLIGHT_SECONDS)) : 0;
+    this.hero.x = Math.round(this.startX + (this.targetX - TILE - this.startX) * pulled);
     const swing = demo?.swing;
     if (isActing && swing) this.show(this.hero, ['weapons', at(swingFrames(swing, 'right'), acting)]);
     else if (isActing && demo && !demo.held) this.show(this.hero, ['heroSword', at(HERO_SWORD_FRAMES.right, acting)]);
@@ -217,7 +247,7 @@ export class GearDemo {
   }
 
   destroy(): void {
-    this.images.forEach((image) => {
+    [...this.images, this.night].forEach((image) => {
       image.destroy();
     });
   }
@@ -228,9 +258,11 @@ export class GearDemo {
     columns: number,
     target: number,
   ): void {
+    // Whoever is pulled crosses the river, otherwise the target lies in it.
+    const start = target - (this.demo?.pulls ? 3 : 1);
     for (let y = bottom - TILE; y > top - TILE; y -= TILE) {
       for (let column = 0; column < columns; column++) {
-        const bank = this.demo?.ground === 'river' ? RIVER[column - target + 1] : undefined;
+        const bank = this.demo?.ground === 'river' ? RIVER[column - start] : undefined;
         const hidden = Math.max(0, top - y);
         this.add(x + column * TILE, y, ['overworld', bank ?? GRASS])
           .setOrigin(0)
@@ -258,7 +290,7 @@ export class GearDemo {
     // Large pictures stand on the same ground.
     if (sheet === 'weapons') image.setOrigin(0.5, SWING_ORIGIN_Y);
     else if (image === this.hero) image.setOrigin(0.5, FEET_ORIGIN_Y);
-    else image.setOrigin(0.5, sheet === 'trees' ? TREE_ORIGIN_Y : 0.5);
+    else image.setOrigin(0.5, sheet === 'trees' ? TREE_ORIGIN_Y : sheet === 'posts' ? POST_ORIGIN_Y : 0.5);
   }
 }
 

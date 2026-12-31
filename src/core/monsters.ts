@@ -103,8 +103,8 @@ export function moveMonsters(
       }
       return next;
     }
-    if (monster.mood !== 'walk') return { ...monster, remaining };
-    const speed = monster.chasing ? traits.chaseSpeed : traits.speed;
+    if (monster.mood !== 'walk' && monster.mood !== 'flee') return { ...monster, remaining };
+    const speed = monster.chasing || monster.mood === 'flee' ? traits.chaseSpeed : traits.speed;
     return { ...monster, ...walk(monster.heading, speed), remaining };
   });
   return { state: { ...state, monsters, shots, seed, nextId }, events };
@@ -144,6 +144,8 @@ function changeMood(
         return { ...monster, facing, mood: 'windup', chasing: true, remaining: traits.windupSeconds };
       }
       break;
+    // It lost sight of the player in its fright.
+    case 'flee':
     case 'heap':
       return { ...monster, mood: 'rest', chasing: false, remaining: traits.restSeconds };
     case 'windup':

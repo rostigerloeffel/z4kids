@@ -15,8 +15,8 @@ type Places = Readonly<Partial<Record<string, Place>>>;
 
 /**
  * Chests and doors in scenes that can be entered without the gear, while they themselves stay out of
- * reach until it is found. What lies on an island counts for bow and boomerang, although the ice that
- * comes much later leads there as well. Only the tests use it.
+ * reach until it is found. What lies on an island counts for bow, boomerang and hook, although the
+ * ice that comes later leads there as well. Only the tests use it.
  */
 export function promisesOf(
   places: Places,
@@ -28,7 +28,7 @@ export function promisesOf(
 ): Promised[] {
   const without = travel(places, start, { ignored: [gear] });
   // With everything else at hand, so that only what really waits for this gear counts.
-  const missing = [gear, ...(gear === 'boomerang' || gear === 'bow' ? (['ice'] as const) : [])];
+  const missing = [gear, ...(gear === 'boomerang' || gear === 'bow' ? (['ice', 'hook'] as const) : gear === 'hook' ? (['ice'] as const) : [])];
   const others = [...everything.gear].filter((kind) => !missing.some((other) => other === kind));
   const lacking = travel(places, start, { ignored: missing, brought: others });
   return Object.entries(places).flatMap(([id, place]) => {

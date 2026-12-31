@@ -61,6 +61,39 @@ function floodWithFalls(place: Place, entries: readonly Tile[], isFree: (tile: T
   }
 }
 
+/** From where the hook reaches a post, and where the player ends up in front of it. */
+export function hopsOf(place: Place): { readonly landing: Tile; readonly way: readonly Tile[] }[] {
+  const { posts, tileSize } = place;
+  // The near edge of the post is enough.
+  const range = Math.floor(BALANCING.items.hookRange / tileSize + 0.5);
+  return posts.flatMap((post) => {
+    const [column, row] = tileOf(place, post);
+    return near([0, 0]).map(([dx, dy]) => ({
+      landing: [column + dx, row + dy] as const,
+      way: Array.from({ length: range - 1 }, (_, index): Tile => [column + dx * (index + 2), row + dy * (index + 2)]),
+    }));
+  });
+}
+
+/** Like `floodWithFalls`, but the hook also pulls the player from post to post. */
+export function floodWithHook(place: Place, entries: readonly Tile[], isFree: (tile: Tile) => boolean): Set<string> {
+  const hops = hopsOf(place).filter(({ landing }) => isFree(landing));
+  const starts = [...entries];
+  for (;;) {
+    const reached = floodWithFalls(place, starts, isFree);
+    const isReached = (way: readonly Tile[]): boolean => {
+      for (const tile of way) {
+        if (reached.has(key(tile))) return true;
+        if (!isFree(tile) && !place.low[tile[1]]?.[tile[0]]) return false;
+      }
+      return false;
+    };
+    const next = hops.find(({ landing, way }) => !reached.has(key(landing)) && isReached(way));
+    if (!next) return reached;
+    starts.push(next.landing);
+  }
+}
+
 export function center({ tileSize }: Place, [column, row]: Tile): Point {
   return { x: (column + 0.5) * tileSize, y: (row + 0.5) * tileSize };
 }
@@ -162,6 +195,7 @@ export function solve(
     return known;
   };
 
+  const hidden = new Set(place.hidden.map((tile) => key(tileOf(place, tile))));
   const obstacles = place.obstacles.map(({ kind, tiles, opens }) => ({
     tool: TOOLS[kind],
     tiles: tiles.map((tile) => tileOf(place, tile)),
@@ -172,13 +206,15 @@ export function solve(
     const closed = new Set(gateTiles.flatMap((tiles, index) => (opened.has(index) ? [] : tiles.map(key))));
     // On entering, blocks stand at their place and block at most themselves.
     const blocks = new Set(place.blocks.map((block) => key(tileOf(place, block))));
-    const walk = (cleared: ReadonlySet<string>): Set<string> =>
-      floodWithFalls(place, entries, ([column, row]) => {
+    const walk = (cleared: ReadonlySet<string>): Set<string> => {
+      const isFree = ([column, row]: Tile): boolean => {
         const id = key([column, row]);
         const isFloor =
-          place.solid[row]?.[column] === false || cleared.has(id) || (gear.has('ice') && freezable.has(id));
+          place.solid[row]?.[column] === false || cleared.has(id) || (gear.has('ice') && freezable.has(id)) || (gear.has('lantern') && hidden.has(id));
         return isFloor && (gear.has('fire') || !burnable.has(id)) && !closed.has(id) && !blocks.has(id);
-      });
+      };
+      return gear.has('hook') ? floodWithHook(place, entries, isFree) : floodWithFalls(place, entries, isFree);
+    };
     // Whoever comes out of a door pushes away what stands there.
     const arrivals = new Set(entries.map(key));
     const gone = new Set(obstacles.filter(({ tiles }) => tiles.some((tile) => arrivals.has(key(tile)))));

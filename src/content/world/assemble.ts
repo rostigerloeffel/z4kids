@@ -113,6 +113,12 @@ export interface SceneContent {
    * of water. Without it, it just disappears.
    */
   readonly obstacles?: readonly { readonly kind: ObstacleKind; readonly at: Tile; readonly across?: number }[];
+  /** Dark until the lantern lights it. */
+  readonly isDark?: boolean;
+  /** Tiles of a chasm with a footbridge that only shows in the light. */
+  readonly footbridges?: readonly TileArea[];
+  /** Posts for the hook. */
+  readonly posts?: readonly Tile[];
 }
 
 /** Finished map: pictures for the view, obstacles for the core. */
@@ -136,6 +142,9 @@ export interface PlaceMap {
   readonly pits: readonly Tile[];
   readonly cracks: readonly Tile[];
   readonly drops: readonly { readonly scene: number; readonly landing: Tile }[];
+  readonly dark: readonly number[];
+  readonly hidden: readonly Tile[];
+  readonly posts: readonly Tile[];
   readonly coins: readonly Tile[];
   readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile }[];
   readonly goods: readonly { readonly kind: LooseKind; readonly tile: Tile }[];
@@ -302,7 +311,7 @@ export function assemble(
   [...things.monsters, ...things.goods].forEach(({ tile }) => {
     reserve(tile);
   });
-  [...things.chests.flatMap(chestTilesOf), ...things.obstacles.flatMap(({ tiles }) => tiles)].forEach((tile) => {
+  [...things.posts, ...things.chests.flatMap(chestTilesOf), ...things.obstacles.flatMap(({ tiles }) => tiles)].forEach((tile) => {
     reserve(tile);
     block(tile);
   });
@@ -344,6 +353,7 @@ export function assemble(
     soil,
     pits,
     cracks,
+    dark: scenes.flatMap(({ isDark }, scene) => (isDark ? [scene] : [])),
     drops: scenes.flatMap(({ landing }, scene) => (landing ? [{ scene, landing }] : [])),
     ...things,
     breakables,
@@ -363,12 +373,13 @@ export function chestTilesOf({ tile, content }: PlaceMap['chests'][number]): Til
 /** Whatever stands somewhere keeps its ground and one tile around it. */
 function keptAround(
   { isOccupied, yards }: TrailSurroundings,
-  { coins, monsters, goods, chests, obstacles }: ReturnType<typeof placeThings>,
+  { coins, monsters, goods, chests, obstacles, posts }: ReturnType<typeof placeThings>,
 ): (tile: Tile) => boolean {
   const kept = new Set(
     [
       ...yards,
       ...coins,
+      ...posts,
       ...[...monsters, ...goods, ...chests].map(({ tile }) => tile),
       ...obstacles.flatMap(({ tiles }) => tiles),
     ].map((tile) => key(...tile)),
@@ -444,7 +455,7 @@ function growGrass(
 /** Converts everything movable and usable to tiles of the map. */
 function placeThings(
   scenes: readonly SceneContent[],
-): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests' | 'obstacles'> {
+): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests' | 'obstacles' | 'hidden' | 'posts'> {
   const collect = <T>(pick: (scene: SceneContent, move: (tile: Tile) => Tile) => readonly T[]): T[] =>
     scenes.flatMap((scene) =>
       pick(scene, ([column, row]) => [scene.area.column + column, scene.area.row + row]),
@@ -468,6 +479,14 @@ function placeThings(
     gates: collect(({ gates = [] }, move) =>
       gates.map(({ tiles, lock }) => ({ lock, tiles: tiles.map(move) })),
     ),
+    hidden: collect(({ footbridges = [] }, move) =>
+      footbridges.flatMap(({ column, row, columns, rows }) =>
+        Array.from({ length: columns * rows }, (_, index) =>
+          move([column + (index % columns), row + Math.floor(index / columns)]),
+        ),
+      ),
+    ),
+    posts: collect(({ posts = [] }, move) => posts.map(move)),
     blocks: collect(({ blocks = [] }, move) => blocks.map(move)),
     chests: collect(({ chests = [] }, move) =>
       chests.map(({ at: tile, content }) => ({ content, tile: move(tile) })),

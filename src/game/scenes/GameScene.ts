@@ -135,6 +135,7 @@ export class GameScene extends Phaser.Scene {
     this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
     this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress());
     this.worldView.renderPot(this.current, this.playerView.sprite);
+    this.worldView.renderLight(this.current, this.playerView.sprite);
     this.cameraView.render(this.current, this.playerView.sprite);
     this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
   }
@@ -257,11 +258,18 @@ export class GameScene extends Phaser.Scene {
       case 'player-landed':
         this.cameraView.fadeIn();
         break;
+      case 'lantern-flashed':
+        this.worldView.showFlash(event.at);
+        break;
       case 'boomerang-bounced':
+      case 'hook-bounced':
+      case 'hook-caught':
         showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
         break;
       case 'monster-crumbled':
       case 'boomerang-thrown':
+      case 'scene-lit':
+      case 'hook-shot':
       case 'boomerang-caught':
       case 'bomb-placed':
       case 'gear-equipped':

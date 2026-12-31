@@ -78,6 +78,7 @@ function protect(exits: readonly Exit[], scenes: readonly SceneContent[]): (tile
     const tiles = [
       ...(scene.coins ?? []),
       ...(scene.blocks ?? []),
+      ...(scene.posts ?? []),
       ...Object.values(scene.levers ?? {}),
       ...Object.values(scene.plates ?? {}),
       ...Object.values(scene.torches ?? {}),

@@ -63,6 +63,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       bat: {
         size: 10, health: 1, speed: 44, chaseSpeed: 54, sight: 72,
         restSeconds: 0.5, windupSeconds: 0.4, walkSeconds: 0.8, movement: 'any', sleeps: false,
+        fleesLight: true,
       },
       frostling: {
         size: 12, health: 2, speed: 26, chaseSpeed: 48, sight: 64,
@@ -110,6 +111,13 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     boomerangRange: 80,
     boomerangSize: 10,
     stunSeconds: 2,
+    lanternRadius: 72,
+    fleeSeconds: 1.6,
+    hookSpeed: 230,
+    hookRange: 96,
+    hookSize: 10,
+    pullSpeed: 190,
+    smallSize: 12,
   },
   breaking: { throwSpeed: 170, throwRange: 72, throwSize: 10, lootChance: { bush: 0.3, grass: 0.12, pot: 0.5, withered: 0.1, icicle: 0.1 } },
   fall: { fallSeconds: 0.6, crackSeconds: 0.45 },

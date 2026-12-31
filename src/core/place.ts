@@ -65,7 +65,7 @@ export interface Chest {
 
 export type WeaponKind = 'sword' | 'longsword' | 'hammer' | 'axe';
 /** What the item key can use. */
-export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang';
+export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang' | 'lantern' | 'hook';
 export type ShieldKind = 'wood' | 'metal';
 export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
@@ -171,6 +171,12 @@ export interface Place {
   /** Cracked floor that breaks away shortly after the player steps on it. */
   readonly cracks: readonly Point[];
   readonly drops: readonly Drop[];
+  /** Indices of the scenes that stay dark without the lantern. */
+  readonly dark: readonly number[];
+  /** Footbridges over a chasm in the dark. They also count as pits until their scene is lit. */
+  readonly hidden: readonly Point[];
+  /** Posts that the hook grabs. They are solid. */
+  readonly posts: readonly Point[];
   readonly villagers: readonly Villager[];
 }
 

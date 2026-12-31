@@ -6,6 +6,8 @@ import type { GameState, SimulationConfig } from '../../core/state';
 import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
 import { CracksView } from './CracksView';
+import { CrossingsView } from './CrossingsView';
+import { DarknessView } from './DarknessView';
 import { GoodsView } from './GoodsView';
 import { ItemsView } from './ItemsView';
 import { MonstersView } from './MonstersView';
@@ -28,6 +30,7 @@ export class WorldView {
   private breakables?: BreakablesView;
   private coins?: CoinsView;
   private cracks?: CracksView;
+  private crossings?: CrossingsView;
   private puzzle?: PuzzleView;
   private obstacles?: ObstaclesView;
   private goods?: GoodsView;
@@ -35,6 +38,7 @@ export class WorldView {
   private spells?: SpellsView;
   private readonly monsters: MonstersView;
   private readonly items: ItemsView;
+  private readonly darkness: DarknessView;
 
   constructor(scene: Phaser.Scene, config: SimulationConfig, maps: Maps) {
     this.scene = scene;
@@ -42,6 +46,7 @@ export class WorldView {
     this.maps = maps;
     this.monsters = new MonstersView(scene);
     this.items = new ItemsView(scene);
+    this.darkness = new DarknessView(scene);
   }
 
   /** `below` is the height of the strip under the scene that is visible behind the bar of the browser. */
@@ -57,6 +62,7 @@ export class WorldView {
       this.breakables = new BreakablesView(this.scene, place, map);
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
       this.cracks = new CracksView(this.scene, place, map.sheet);
+      this.crossings = new CrossingsView(this.scene, place, map.sheet);
       this.puzzle = new PuzzleView(this.scene, place);
       this.obstacles = new ObstaclesView(this.scene, place, map.sheet);
       this.goods = new GoodsView(this.scene, place);
@@ -65,6 +71,7 @@ export class WorldView {
     }
     this.coins?.render(state.coins[state.place] ?? []);
     this.cracks?.render(state);
+    this.crossings?.render(state);
     this.puzzle?.render(state);
     this.obstacles?.render(state);
     this.goods?.render(state);
@@ -111,6 +118,16 @@ export class WorldView {
     this.breakables?.renderPot(state, this.config, hero);
   }
 
+  /** Dark scenes, with a circle of light around the hero. */
+  renderLight(state: GameState, hero: Point): void {
+    const place = this.config.places[state.place];
+    if (place) this.darkness.render(state, place, hero);
+  }
+
+  showFlash(at: Point): void {
+    this.items.showFlash(at);
+  }
+
   showPieces(at: Point, kind: BreakableKind): void {
     this.breakables?.showPieces(at, kind);
   }
@@ -138,6 +155,7 @@ export class WorldView {
     this.breakables?.destroy();
     this.coins?.destroy();
     this.cracks?.destroy();
+    this.crossings?.destroy();
     this.puzzle?.destroy();
     this.obstacles?.destroy();
     this.goods?.destroy();

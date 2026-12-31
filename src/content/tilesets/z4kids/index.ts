@@ -27,6 +27,10 @@ import weaponsUrl from './weapons.png';
 import touchBagUrl from './touch-bag.png';
 import touchBombsUrl from './touch-bombs.png';
 import touchBoomerangUrl from './touch-boomerang.png';
+import touchHookUrl from './touch-hook.png';
+import touchLanternUrl from './touch-lantern.png';
+import swapHookUrl from './touch-swap-hook.png';
+import swapLanternUrl from './touch-swap-lantern.png';
 import touchBowUrl from './touch-bow.png';
 import touchMutedUrl from './touch-muted.png';
 import touchPadUrl from './touch-pad.png';
@@ -76,6 +80,8 @@ export const SHEETS = {
   obstacles: { key: 'obstacles', url: obstaclesUrl, frameWidth: 16, frameHeight: 16 },
   /** The same file on a 32 pixel grid for the notched trees. */
   trees: { key: 'trees', url: obstaclesUrl, frameWidth: 32, frameHeight: 32 },
+  /** The same file as `gear` for the post that is two tiles high. */
+  posts: { key: 'posts', url: gearUrl, frameWidth: 16, frameHeight: 32 },
   /** Staffs, spells and what they do to the world. 16 columns. */
   magic: { key: 'magic', url: magicUrl, frameWidth: 16, frameHeight: 16 },
   /** Fir and cacti. 6 columns. */
@@ -179,6 +185,8 @@ export const TOUCH_IMAGES = {
     bow: touchBowUrl,
     bombs: touchBombsUrl,
     boomerang: touchBoomerangUrl,
+    lantern: touchLanternUrl,
+    hook: touchHookUrl,
     fire: touchFireUrl,
     ice: touchIceUrl,
     earth: touchEarthUrl,
@@ -187,6 +195,8 @@ export const TOUCH_IMAGES = {
     bow: swapBowUrl,
     bombs: swapBombsUrl,
     boomerang: swapBoomerangUrl,
+    lantern: swapLanternUrl,
+    hook: swapHookUrl,
     fire: swapFireUrl,
     ice: swapIceUrl,
     earth: swapEarthUrl,
@@ -249,9 +259,23 @@ export const GEAR_FRAMES = {
   hammer: 2,
   axe: 3,
   longsword: 4,
+  hook: 5,
+  lantern: 6,
+  /** Small enough for the hand. */
+  heldLantern: 25,
+  /** Pointing right, and one link of its chain. */
+  hookHead: 26,
+  link: 27,
   /** What the rattler throws. */
   mallet: [23, 24],
 } as const;
+
+/** From `posts`. */
+export const POST_FRAME = 12;
+
+/** Paving in every cave sheet by row and column, and the edge above the abyss. */
+export const FOOTBRIDGE_FRAMES = [[263, 264], [303, 304]] as const;
+export const FOOTBRIDGE_EDGE = 18;
 
 /** Frames from `obstacles` in the order of the tiles of an obstacle. */
 const OBSTACLE_FRAMES: Readonly<Record<ObstacleKind, readonly number[]>> = {
@@ -302,6 +326,8 @@ export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | '
   bow: { sheet: 'items', frame: ITEM_FRAMES.bowIcon },
   bombs: { sheet: 'gear', frame: GEAR_FRAMES.bombs },
   boomerang: { sheet: 'gear', frame: GEAR_FRAMES.boomerang },
+  lantern: { sheet: 'gear', frame: GEAR_FRAMES.lantern },
+  hook: { sheet: 'gear', frame: GEAR_FRAMES.hook },
   fire: { sheet: 'magic', frame: MAGIC_FRAMES.staff.fire },
   ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },
   earth: { sheet: 'magic', frame: MAGIC_FRAMES.staff.earth },

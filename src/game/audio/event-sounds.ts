@@ -34,6 +34,15 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['arrowStopped'];
     case 'boomerang-caught':
       return ['lift'];
+    case 'scene-lit':
+    case 'lantern-flashed':
+      return ['fire'];
+    case 'hook-shot':
+      return ['bow'];
+    case 'hook-caught':
+      return ['lock'];
+    case 'hook-bounced':
+      return ['arrowStopped'];
     case 'bomb-placed':
       return ['lift'];
     case 'bomb-burst':

@@ -19,7 +19,7 @@ import type {
 } from './place';
 
 /** What the hero is doing with the hands. */
-export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang';
+export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang' | 'lantern' | 'hook';
 
 /** What the player has found and what is at hand. */
 export interface Gear {
@@ -69,6 +69,8 @@ export interface MonsterTraits {
   readonly weakness?: { readonly to: WeaponKind; readonly damage: number };
   /** Falls into a heap after a hit and puts itself together again after this time. */
   readonly crumbleSeconds?: number;
+  /** Flies away when the lantern flares up. */
+  readonly fleesLight?: boolean;
 }
 
 /** Times in seconds, distances in pixels, health in half hearts. */
@@ -142,6 +144,17 @@ export interface ItemsConfig {
   readonly boomerangRange: number;
   readonly boomerangSize: number;
   readonly stunSeconds: number;
+  /** How far the lantern scares whoever shuns the light, and for how long. */
+  readonly lanternRadius: number;
+  readonly fleeSeconds: number;
+  readonly hookSpeed: number;
+  /** Length of the chain. */
+  readonly hookRange: number;
+  readonly hookSize: number;
+  /** How fast the chain pulls the player to a post. */
+  readonly pullSpeed: number;
+  /** Monsters up to this size come along with the hook. */
+  readonly smallSize: number;
 }
 
 export interface PuzzleConfig {
@@ -252,7 +265,7 @@ export interface MonsterState extends Point {
   readonly facing: Direction;
   readonly health: number;
   /** A heap is harmless, and only the weapon it fears does anything to it. */
-  readonly mood: 'sleep' | 'rest' | 'windup' | 'walk' | 'heap';
+  readonly mood: 'sleep' | 'rest' | 'windup' | 'walk' | 'flee' | 'heap';
   /** Time left in the current mood. */
   readonly remaining: number;
   readonly heading: Point;
@@ -318,6 +331,18 @@ export type BondKind = 'ice' | 'earth' | 'stun';
 export interface Boomerang extends Point {
   readonly direction: Direction;
   readonly range: number;
+}
+
+/** Hook on its chain: flies out, pulls the player to a post or comes back, maybe with a monster. */
+export interface Hook extends Point {
+  readonly direction: Direction;
+  /** Distance it still flies. */
+  readonly range: number;
+  readonly phase: 'out' | 'pull' | 'back';
+  /** Where the player ends up. */
+  readonly target?: Point;
+  /** Monster on the hook. */
+  readonly caught?: number;
 }
 
 /** Center of a frozen water tile and the time until it melts. */
@@ -408,6 +433,9 @@ export interface GameState {
   readonly broken: readonly number[];
   readonly thrown?: Thrown | undefined;
   readonly boomerang?: Boomerang | undefined;
+  readonly hook?: Hook | undefined;
+  /** Indices of the dark scenes that have been lit. After a door they are dark again. */
+  readonly lit: readonly number[];
   /** Lies on the ground until its fuse has burnt down. */
   readonly bomb?: (Point & { readonly remaining: number }) | undefined;
   /** Running number for arrows, spells and loot. */
@@ -431,6 +459,11 @@ export type GameEvent =
   | { readonly type: 'boomerang-thrown' }
   | { readonly type: 'boomerang-bounced'; readonly at: Point }
   | { readonly type: 'boomerang-caught' }
+  | { readonly type: 'scene-lit' }
+  | { readonly type: 'lantern-flashed'; readonly at: Point }
+  | { readonly type: 'hook-shot' }
+  | { readonly type: 'hook-caught'; readonly at: Point }
+  | { readonly type: 'hook-bounced'; readonly at: Point }
   | { readonly type: 'bomb-placed'; readonly at: Point }
   | { readonly type: 'bomb-burst'; readonly at: Point }
   | { readonly type: 'pot-lifted'; readonly at: Point }

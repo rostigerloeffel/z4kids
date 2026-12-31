@@ -5,6 +5,8 @@ import { collectLoot, flyArrows, hurtPlayer, startAttack, swingWeapon } from './
 import { breakFloor, isOverHole, landing } from './falling';
 import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
+import { flyHook, isPulled, throwHook } from './hook';
+import { flashLantern, lightScene } from './lantern';
 import { castSpell, flySpells } from './magic';
 import { moveMonsters, spawnMonsters } from './monsters';
 import { breakOut } from './obstacles';
@@ -54,6 +56,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     bag: {},
     taken: {},
     helped: [],
+    lit: [],
     gear: { owned: ['sword'], weapon: 'sword' } as const,
     shieldDue: config.combat.shieldAfter,
     nextId: 0,
@@ -102,6 +105,7 @@ function act(
     const arrived: GameState = {
       ...rested,
       ...appearAt(door.target, state.player, [], config),
+      lit: [],
       transition: { kind: 'door', remaining: config.doorSeconds },
     };
     return {
@@ -129,11 +133,14 @@ function act(
     return next;
   };
 
-  let next = apply(movePlayer(rested, command, config, place, stepSeconds));
-  next = apply(meltFloes(rememberShore(rested, next, place), config, place, stepSeconds));
+  let next = apply(lightScene(rested, place));
+  next = apply(movePlayer(next, command, config, place, stepSeconds));
+  next = apply(flyHook(next, config, place, stepSeconds));
+  const isFlying = isPulled(next);
+  if (!isFlying) next = apply(meltFloes(rememberShore(rested, next, place), config, place, stepSeconds));
   if (next.transition) return { state: next, events };
-  next = apply(breakFloor(next, config, place, stepSeconds));
-  if (isOverHole(next, place)) {
+  if (!isFlying) next = apply(breakFloor(next, config, place, stepSeconds));
+  if (!isFlying && isOverHole(next, place)) {
     const player = { ...next.player, moving: false, pushing: 0 };
     const transition = { kind: 'fall', into: 'hole', remaining: config.fall.fallSeconds } as const;
     return { state: { ...next, player, transition }, events: [...events, { type: 'player-fell' }] };
@@ -147,7 +154,7 @@ function act(
   next = apply(flyBoomerang(next, config, place, stepSeconds));
   next = apply(burnFuse(next, config, place, stepSeconds));
   next = apply(flyShots(next, config, place, stepSeconds));
-  next = apply(hurtPlayer(next, config));
+  if (!isFlying) next = apply(hurtPlayer(next, config));
   next = apply(collectCoins(next, config));
   next = apply(collectGoods(next, config, place));
   next = apply(collectLoot(next, config, stepSeconds));
@@ -230,6 +237,8 @@ function movePlayer(
     const tool = command.use === 'item' ? item : weapon;
     if (isStaff(tool)) return castSpell(turned, tool, config);
     if (tool === 'boomerang') return throwBoomerang(turned, config);
+    if (tool === 'hook') return throwHook(turned, config);
+    if (tool === 'lantern') return flashLantern(turned, config);
     if (tool === 'bombs') return placeBomb(turned, config, place);
     if (tool) return startAttack(turned, tool, config);
   }
@@ -287,6 +296,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     loot: [],
     thrown: undefined,
     boomerang: undefined,
+    hook: undefined,
     bomb: undefined,
     breaking: [],
     transition: {
@@ -364,7 +374,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'bomb'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'hook' | 'bomb'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -396,6 +406,7 @@ function appearAt(
     broken: [],
     thrown: undefined,
     boomerang: undefined,
+    hook: undefined,
     bomb: undefined,
   };
 }

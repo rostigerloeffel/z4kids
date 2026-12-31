@@ -8,7 +8,7 @@ export const GEAR_PLACES = {
   weapons: ['sword', 'longsword', 'hammer', 'axe'] satisfies Row,
   shields: ['wood', 'metal', undefined] satisfies Row,
   items: [
-    ['bow', 'bombs', 'boomerang', undefined] satisfies Row,
-    ['fire', 'ice', 'earth', undefined] satisfies Row,
+    ['bow', 'bombs', 'boomerang', 'hook'] satisfies Row,
+    ['fire', 'ice', 'earth', 'lantern'] satisfies Row,
   ],
 } as const;

@@ -1,12 +1,16 @@
-import { isSameTile, type Place, type Spot } from './place';
+import { shownTiles } from './lantern';
+import { isSameTile, type Place, type Point, type Spot } from './place';
 import type { GameState, SimulationConfig, StepResult } from './state';
 
 /** The middle of the player decides, so nobody falls just by brushing an edge. */
-export function isOverHole({ player, breaking }: GameState, { pits, cracks, tileSize }: Place): boolean {
+export function isOverHole(state: GameState, place: Place): boolean {
+  const { player, breaking } = state;
+  const { pits, cracks, tileSize } = place;
   // Knockback must not feel like a push into the abyss.
   if (player.knock) return false;
   const holes = breaking.flatMap(({ index, remaining }) => (remaining <= 0 ? (cracks[index] ?? []) : []));
-  return [...pits, ...holes].some((hole) => isSameTile(player, hole, tileSize));
+  const isOver = (tile: Point): boolean => isSameTile(player, tile, tileSize);
+  return [...pits, ...holes].some(isOver) && !shownTiles(place, state).some(isOver);
 }
 
 /** Cracked floor gives way a moment after the first step, so there is time to jump clear. */

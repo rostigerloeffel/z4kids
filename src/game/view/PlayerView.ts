@@ -4,7 +4,7 @@ import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../co
 import { isShieldResting, isStaff, isWeapon } from '../../core/gear';
 import { DIRECTIONS, type Direction, type ShieldKind } from '../../core/place';
 import type { CombatConfig, GameState, PlayerState } from '../../core/state';
-import { HELD_SHIELDS, MAGIC_FRAMES, swingFrames } from '../../content/tilesets/z4kids';
+import { GEAR_FRAMES, HELD_SHIELDS, MAGIC_FRAMES, swingFrames } from '../../content/tilesets/z4kids';
 import { ANGLES } from './ItemsView';
 import { addItem } from './sprites';
 
@@ -23,6 +23,13 @@ const SHIELD_PLACES: Readonly<Record<Direction, { readonly x: number; readonly y
   left: { x: -5, y: 1 },
   up: { x: -4, y: 0 },
 };
+/** The lantern hangs in the other hand. */
+const LANTERN_PLACES: Readonly<Record<Direction, { readonly x: number; readonly y: number }>> = {
+  down: { x: -6, y: 1 },
+  right: { x: -4, y: 2 },
+  left: { x: 4, y: 2 },
+  up: { x: 6, y: 0 },
+};
 const HURT_ALPHA = 0.55;
 /** While falling the hero turns around and sinks into the hole. */
 const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down', 'left', 'up', 'right'];
@@ -33,12 +40,14 @@ export class PlayerView {
   private readonly bow: Phaser.GameObjects.Image;
   private readonly staff: Phaser.GameObjects.Image;
   private readonly shield: Phaser.GameObjects.Image;
+  private readonly lantern: Phaser.GameObjects.Image;
   private readonly weapons: CombatConfig['weapons'];
 
   constructor(scene: Phaser.Scene, weapons: CombatConfig['weapons']) {
     this.weapons = weapons;
     this.bow = addItem(scene, { x: 0, y: 0 }, 'bow');
     this.staff = scene.add.image(0, 0, SHEETS.magic.key);
+    this.lantern = scene.add.image(0, 0, SHEETS.gear.key, GEAR_FRAMES.heldLantern);
     this.shield = scene.add.image(0, 0, SHEETS.items.key);
     this.sprite = scene.add.sprite(0, 0, SHEETS.hero.key).setOrigin(0.5, FEET_ORIGIN_Y);
 
@@ -79,6 +88,7 @@ export class PlayerView {
         .setDepth(current.y + (facing === 'up' ? -1 : 1));
     }
     this.shield.setVisible(false);
+    this.lantern.setVisible(false);
     this.sprite.setCrop();
     this.sprite.setOrigin(0.5, FEET_ORIGIN_Y);
     if (fall > 0) {
@@ -108,7 +118,19 @@ export class PlayerView {
       this.sprite.anims.stop();
       this.sprite.setTexture(SHEETS.hero.key, GAITS[gait][facing][0]);
     }
+    if (gear.item === 'lantern' && current.carrying === undefined) this.showLantern(current);
     if (gear.shield && !isShieldResting(gear) && !action && current.carrying === undefined) this.showShield(gear.shield, current);
+  }
+
+  /** Always in the hand while it is chosen. It goes up when it flares. */
+  private showLantern({ facing, action, y }: PlayerState): void {
+    const { x: offsetX, y: offsetY } = LANTERN_PLACES[facing];
+    const isRaised = action?.tool === 'lantern';
+    this.lantern
+      .setVisible(true)
+      .setPosition(this.sprite.x + (isRaised ? 0 : offsetX), this.sprite.y + (isRaised ? -20 : offsetY))
+      .setAlpha(this.sprite.alpha)
+      .setDepth(y + (facing === 'up' && !isRaised ? -1 : 1));
   }
 
   /** Visible exactly as long as it holds something off. */
