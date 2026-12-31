@@ -32,6 +32,8 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | Hammer | Pflöcke vor dem Stollen in `waterfall` | Nische in `sand-treasure` |
 | Axt | Kerbbaum vor der Truhe in `deep-forest`, am Ufer in `river-mouth` | `golden-wood`, `pine-forest` |
 | Feuerstab | Dürrgestrüpp in `deep-forest` | Eiszapfen in `ice-peaks` |
+| Laterne | keins, die Kammern unter den Löchern in `mine-west` und `root-den` liegen in 3a | Truhen in `mine-cellar` und `root-cellar`, `crevasse` |
+| Enterhaken | Insel unter dem Wasserfall in `waterfall` | Insel mit der Statue in `sand-hall` |
 | Eisstab | keins | Inseltruhen in `oasis` und `frozen-lake` |
 | Erdstab | Tor am Turm mit Platte im Beet, `castle` | Beet in `lookout` |
 

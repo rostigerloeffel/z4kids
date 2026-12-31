@@ -79,6 +79,8 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 | Dürrgestrüpp, Eiszapfen | `thicket`, `thicketWide`, `iceSpikes` | fest, weichen nur dem Feuer. Nach einer Tür wieder da |
 | Beet mit Platte | `soilBed(spalten, reihen)`, Platte darin | Der Erdstab lässt bis zu drei Büsche wachsen, einer hält die Platte. Höchstens zwei Reihen tief |
 | Wasser ohne Brücke | `~`, dahinter eine gepflasterte Insel | Der Eisstab legt Schollen, die nach 7 Sekunden tauen. Kurz vorher blinken sie, ein neuer Strahl macht sie wieder fest. Breite höchstens so, dass ein Kind ohne Eile hinüberkommt. Wer einbricht, steht unverletzt wieder am Ufer. Zwei Kacheln am Raumrand bleiben Wasser |
+| Dunkler Raum | `isDark`, dazu `footbridges: [{ column, row, columns, rows }]` über `x` | Nur die Laterne zeigt die Stege, ohne sie fällt man. Ohne Monster bauen |
+| Ringpfosten | `posts: [[x, y], …]` | Der Haken reicht 6 Kacheln und zieht auf die Kachel davor, dort muss Boden sein. Je Kluft zwei Pfosten in derselben Reihe oder Spalte, sonst fehlt der Rückweg |
 | Item | Truhe mit `gear('fire')` | belegt zwei Kacheln: `at` und die rechts daneben |
 | Fallkammer | `below` im Raum darüber | Rückweg als Verbindung mit `from` in der Kammer, offen oder mit Kampftor |
 

@@ -28,9 +28,9 @@
 | Eisstab | macht Wasser für 7 Sekunden begehbar | friert 4 Sekunden ein | im Spiel |
 | Erdstab | lässt auf Erde Büsche wachsen | Ranken halten fest | im Spiel |
 | Bomben | sprengen rissige Wände und Felsbrocken. Unbegrenzt, es liegt immer nur eine | Schaden im Umkreis, der Held wird nur weggeschoben | im Spiel, in `caravan-house` |
-| Enterhaken | zieht zu Ringpfosten über Abgrund und Wasser | zieht kleine heran, betäubt große | beschlossen |
+| Enterhaken | zieht zu Ringpfosten über Abgrund und Wasser | zieht kleine heran, betäubt alle kurz | im Spiel, in `crevasse-posts` |
 | Bumerang | holt über Lücken heran, was lose liegt, auch Schlüssel. Bewegt keine Hebel | betäubt kurz | im Spiel, in `pearl-room` |
-| Laterne | erhellt dunkle Räume, solange sie gewählt ist | lichtscheue fliehen | beschlossen |
+| Laterne | erhellt dunkle Räume und zeigt verborgene Stege | lichtscheue (Fledermaus) fliehen beim Aufleuchten | im Spiel, in `snow-lodge` |
 
 ## Abgrenzung
 
@@ -41,6 +41,14 @@ Diese Paare kommen sich nahe. Jedes Hindernis gehört genau einem Item, sonst wi
 - **Eisstab und Enterhaken** überwinden Lücken: Wasser, oder Abgrund mit Pfosten.
 - **Kerbbaum**: Die Axt fällt nur Bäume mit sichtbarer Kerbe. Alle anderen gehören zur Landschaft.
 - **Laterne und Feuerstab** haben beide Feuer: Die Laterne zeigt, der Stab entzündet.
+
+## Laterne
+
+Sie wirkt, sobald sie gewählt ist, und hängt sichtbar in der Hand. Der Raum bleibt danach hell bis zur nächsten Tür, auch wenn das Kind etwas anderes wählt. Sonst fiele es allein durch das Umwählen vom Steg. Ohne Laterne sieht man einen kleinen Kreis um den Helden, Wände und Truhen schimmern durch.
+
+## Enterhaken
+
+Er fliegt 6 Kacheln weit über Wasser und Abgrund. Während der Haken unterwegs ist, sind die Hände belegt, beim Ziehen kann nichts den Helden treffen. Ein Treffer im Hinflug lässt ihn los. Der Held landet auf der Kachel vor dem Pfosten.
 
 ## Klapperer
 
