@@ -1,7 +1,7 @@
 import { burnFuse, placeBomb } from './bombs';
 import { flyBoomerang, throwBoomerang } from './boomerang';
 import { liftPot, potAhead } from './breakables';
-import { collectLoot, flyArrows, hurtPlayer, startAttack, swingSword } from './combat';
+import { collectLoot, flyArrows, hurtPlayer, startAttack, swingWeapon } from './combat';
 import { breakFloor, isOverHole, landing } from './falling';
 import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
@@ -140,7 +140,7 @@ function act(
   }
   next = moveVillagers(next, config, place, stepSeconds);
   next = apply(moveMonsters(next, config, place, stepSeconds));
-  next = apply(swingSword(next, config, place));
+  next = apply(swingWeapon(next, config, place));
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(flySpells(next, config, place, stepSeconds));
   next = apply(flyPot(next, config, place, stepSeconds));
@@ -179,7 +179,9 @@ function useHands(
   const turned = { ...state, player: { ...state.player, facing } };
   const { carrying } = state.player;
   if (carrying !== undefined) return throwPot(turned, carrying, config);
-  const pot = command.use === 'weapon' ? potAhead(turned, config, place) : -1;
+  // The hammer smashes it instead.
+  const isLifting = command.use === 'weapon' && state.gear.weapon !== 'hammer';
+  const pot = isLifting ? potAhead(turned, config, place) : -1;
   return pot >= 0 ? liftPot(turned, pot) : undefined;
 }
 

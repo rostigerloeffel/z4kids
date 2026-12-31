@@ -8,7 +8,7 @@ export const SAVE_VERSION = 1;
  * Raise it whenever a new barrier closes a way that used to be open. Whoever saved behind it
  * continues at the start instead of being locked in.
  */
-export const WORLD_VERSION = 3;
+export const WORLD_VERSION = 4;
 
 /**
  * What is done in a place, as tiles like `12,7`. The state counts chests and gates by index,

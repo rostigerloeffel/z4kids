@@ -64,9 +64,12 @@ export function createConfig(
       invulnerableSeconds: 1,
       knockSeconds: 0.1,
       knockSpeed: 100,
-      swordSeconds: 0.2,
-      swordReach: 20,
-      swordWidth: 20,
+      weapons: {
+        sword: { seconds: 0.2, reach: 20, width: 20, damage: 1, knock: 1 },
+        longsword: { seconds: 0.3, reach: 30, width: 30, damage: 2, knock: 1 },
+        hammer: { seconds: 0.4, reach: 16, width: 16, damage: 1, knock: 2 },
+        axe: { seconds: 0.3, reach: 20, width: 14, damage: 1, knock: 1 },
+      },
       bowSeconds: 0.2,
       arrowSpeed: 200,
       arrowSize: 4,
@@ -92,6 +95,7 @@ export function createConfig(
         frostling: TRAITS,
         scorpion: TRAITS,
         ember: { ...TRAITS, movement: 'straight', throws: true, isHot: true },
+        rattler: { ...TRAITS, health: 3, crumbleSeconds: 1, weakness: { to: 'hammer', damage: 3 } },
       },
     },
     magic: {

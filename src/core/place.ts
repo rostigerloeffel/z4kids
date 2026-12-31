@@ -24,7 +24,7 @@ export interface Spot {
   readonly facing: Direction;
 }
 
-export type MonsterKind = 'slime' | 'log' | 'crab' | 'stoneling' | 'bat' | 'frostling' | 'scorpion' | 'ember';
+export type MonsterKind = 'slime' | 'log' | 'crab' | 'stoneling' | 'bat' | 'frostling' | 'scorpion' | 'ember' | 'rattler';
 
 export interface MonsterSpawn {
   readonly kind: MonsterKind;
@@ -63,7 +63,7 @@ export interface Chest {
   readonly content: Treasure;
 }
 
-export type WeaponKind = 'sword';
+export type WeaponKind = 'sword' | 'longsword' | 'hammer' | 'axe';
 /** What the item key can use. */
 export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang';
 export type ShieldKind = 'wood' | 'metal';
@@ -88,7 +88,7 @@ export interface Breakable {
   readonly position: Point;
 }
 
-export type ObstacleKind = 'boulder';
+export type ObstacleKind = 'boulder' | 'peg' | 'notched-tree';
 
 /** Blocks a way until the matching gear removes it forever. */
 export interface Obstacle {
@@ -97,6 +97,8 @@ export interface Obstacle {
   readonly tiles: readonly Point[];
   /** What becomes free. */
   readonly opens: readonly Point[];
+  /** Where the trunk of a felled tree lies, from its left end to the right one. */
+  readonly trunk?: readonly Point[];
 }
 
 /** What villagers ask for. */

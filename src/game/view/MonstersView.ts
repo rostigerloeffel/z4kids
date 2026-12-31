@@ -5,7 +5,7 @@ import {
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
 import type { MonsterState } from '../../core/state';
 import { syncSprites } from './sprites';
 
@@ -16,6 +16,8 @@ const SMALL_ORIGIN_Y = 0.6;
 const LOG_ORIGIN_Y = 0.75;
 const ALERT_OFFSET = 18;
 const HURT_ALPHA = 0.5;
+const SHIVER_SECONDS = 0.6;
+const SHIVER_MS = 80;
 
 interface MonsterSprite {
   readonly body: Phaser.GameObjects.Sprite;
@@ -48,6 +50,8 @@ export class MonstersView {
           .setPosition(x, y)
           .setDepth(monster.y)
           .setFrame(this.frameOf(monster))
+          // It shivers right before it gets up again.
+          .setX(monster.mood === 'heap' && monster.remaining < SHIVER_SECONDS ? x + this.shiver() : x)
           .setAlpha(monster.hurt && !monster.hurt.isUnharmed ? HURT_ALPHA : 1);
         alert
           .setPosition(x, y - ALERT_OFFSET)
@@ -84,6 +88,10 @@ export class MonstersView {
     };
   }
 
+  private shiver(): number {
+    return Math.floor(this.scene.time.now / SHIVER_MS) % 2;
+  }
+
   private frameOf({ kind, mood, facing, id, bound }: MonsterState): number {
     const beat = (duration: number, count: number): number =>
       bound ? 0 : (Math.floor(this.scene.time.now / duration) + id) % count;
@@ -92,6 +100,7 @@ export class MonstersView {
       const frames = LOG_WALK_FRAMES[facing];
       return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
     }
+    if (mood === 'heap') return HEAP_FRAME;
     const frames = MONSTER_FRAMES[kind];
     // Bats always flutter and flames always flicker, the others only move while walking.
     return frames[mood === 'walk' || kind === 'bat' || kind === 'ember' ? beat(WALK_MS, 2) : 0] ?? frames[0];

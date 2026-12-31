@@ -18,9 +18,14 @@ const BURNT: readonly BreakableKind[] = ['bush', 'grass', 'withered', 'icicle'];
 
 const BLASTED: readonly BreakableKind[] = ['bush', 'grass', 'pot'];
 
-/** The sword cuts bushes and grass. Pots withstand it, they are lifted. */
+/** Blades cut bushes and grass. Pots withstand them, they are lifted. */
 export function cutPlants(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
   return remove(CUT, state, hit, config, place);
+}
+
+/** The hammer cuts nothing but smashes pots. */
+export function smashPots(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
+  return remove(['pot'], state, hit, config, place);
 }
 
 /** Fire takes everything but pots. */

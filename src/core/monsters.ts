@@ -144,6 +144,8 @@ function changeMood(
         return { ...monster, facing, mood: 'windup', chasing: true, remaining: traits.windupSeconds };
       }
       break;
+    case 'heap':
+      return { ...monster, mood: 'rest', chasing: false, remaining: traits.restSeconds };
     case 'windup':
       break;
   }

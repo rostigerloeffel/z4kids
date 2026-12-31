@@ -36,6 +36,8 @@ export const TILE_SIZE = 16;
 /** Tiles that an obstacle covers, counted from its position. */
 const OBSTACLE_TILES: Readonly<Record<ObstacleKind, readonly Tile[]>> = {
   boulder: [[0, 0], [1, 0], [0, 1], [1, 1]],
+  peg: [[0, 0]],
+  'notched-tree': [[0, 0], [1, 0], [0, 1], [1, 1]],
 };
 
 /** Villager who stands at a fixed spot. */
@@ -106,8 +108,11 @@ export interface SceneContent {
   /** A chest with a staff also takes the tile to the right. */
   readonly chests?: readonly { readonly at: Tile; readonly content: Treasure }[];
   readonly gates?: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
-  /** What only the matching gear removes. */
-  readonly obstacles?: readonly { readonly kind: ObstacleKind; readonly at: Tile }[];
+  /**
+   * What only the matching gear removes. A notched tree falls to the right `across` that many tiles
+   * of water. Without it, it just disappears.
+   */
+  readonly obstacles?: readonly { readonly kind: ObstacleKind; readonly at: Tile; readonly across?: number }[];
 }
 
 /** Finished map: pictures for the view, obstacles for the core. */
@@ -143,7 +148,12 @@ export interface PlaceMap {
   readonly blocks: readonly Tile[];
   readonly chests: readonly { readonly tile: Tile; readonly content: Treasure }[];
   readonly breakables: readonly PlacedBreakable[];
-  readonly obstacles: readonly { readonly kind: ObstacleKind; readonly tiles: readonly Tile[] }[];
+  readonly obstacles: readonly {
+    readonly kind: ObstacleKind;
+    readonly tiles: readonly Tile[];
+    /** Where the trunk of a felled tree lies, from its left end to the right one. */
+    readonly trunk: readonly Tile[];
+  }[];
 }
 
 export interface PlacedBreakable {
@@ -463,7 +473,16 @@ function placeThings(
       chests.map(({ at: tile, content }) => ({ content, tile: move(tile) })),
     ),
     obstacles: collect(({ obstacles = [] }, move) =>
-      obstacles.map(({ kind, at: [column, row] }) => ({ kind, tiles: obstacleTiles(kind, move([column, row])) })),
+      obstacles.map(({ kind, at, across }) => {
+        const [column, row] = move(at);
+        // It lies on both banks.
+        const length = across === undefined ? 0 : across + 2;
+        return {
+          kind,
+          tiles: obstacleTiles(kind, [column, row]),
+          trunk: Array.from({ length }, (_, index): Tile => [column + 1 + index, row + 1]),
+        };
+      }),
     ),
   };
 }

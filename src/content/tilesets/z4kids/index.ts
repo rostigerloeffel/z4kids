@@ -1,4 +1,4 @@
-import type { GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, ShieldKind } from '../../../core/place';
+import type { Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, ShieldKind, WeaponKind } from '../../../core/place';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
@@ -23,6 +23,7 @@ import obstaclesUrl from './obstacles.png';
 import rootsUrl from './roots.png';
 import sandstoneUrl from './sandstone.png';
 import snowUrl from './snow.png';
+import weaponsUrl from './weapons.png';
 import touchBagUrl from './touch-bag.png';
 import touchBombsUrl from './touch-bombs.png';
 import touchBoomerangUrl from './touch-boomerang.png';
@@ -40,6 +41,9 @@ import swapEarthUrl from './touch-swap-earth.png';
 import swapFireUrl from './touch-swap-fire.png';
 import swapIceUrl from './touch-swap-ice.png';
 import touchSwordUrl from './touch-sword.png';
+import touchLongswordUrl from './touch-longsword.png';
+import touchHammerUrl from './touch-hammer.png';
+import touchAxeUrl from './touch-axe.png';
 
 export const SHEETS = {
   /** Recolored versions of `overworld` with the same frame numbers. */
@@ -66,8 +70,12 @@ export const SHEETS = {
   items: { key: 'items', url: itemsUrl, frameWidth: 16, frameHeight: 16 },
   /** Icons of the other gear and what flies or lies around of it. 16 columns. */
   gear: { key: 'gear', url: gearUrl, frameWidth: 16, frameHeight: 16 },
+  /** The hero swinging the weapons of `SWING_ROWS`. 16 columns, see `swingFrames`. */
+  weapons: { key: 'weapons', url: weaponsUrl, frameWidth: 64, frameHeight: 64 },
   /** What blocks a way, see `OBSTACLE_FRAMES`. 16 columns. */
   obstacles: { key: 'obstacles', url: obstaclesUrl, frameWidth: 16, frameHeight: 16 },
+  /** The same file on a 32 pixel grid for the notched trees. */
+  trees: { key: 'trees', url: obstaclesUrl, frameWidth: 32, frameHeight: 32 },
   /** Staffs, spells and what they do to the world. 16 columns. */
   magic: { key: 'magic', url: magicUrl, frameWidth: 16, frameHeight: 16 },
   /** Fir and cacti. 6 columns. */
@@ -142,12 +150,30 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readon
   frostling: [8, 9],
   scorpion: [10, 11],
   ember: [12, 13],
+  rattler: [14, 15],
 };
+
+/** What is left of a rattler until it gets up again, from `monsters`. */
+export const HEAP_FRAME = 16;
+
+const SWING_ROWS = { longsword: 0, hammer: 1, axe: 2 } as const;
+const SWING_COLUMNS: Readonly<Record<Direction, number>> = { down: 0, up: 4, right: 8, left: 12 };
+
+/** Frames from `weapons`. The sword is part of `character.png` in `armm1998`. */
+export function swingFrames(weapon: keyof typeof SWING_ROWS, facing: Direction): number[] {
+  const first = 16 * SWING_ROWS[weapon] + SWING_COLUMNS[facing];
+  return [first, first + 1, first + 2, first + 3];
+}
 
 /** Buttons on the touch screen, outside the picture of the game. */
 export const TOUCH_IMAGES = {
   pad: touchPadUrl,
-  sword: touchSwordUrl,
+  weapons: {
+    sword: touchSwordUrl,
+    longsword: touchLongswordUrl,
+    hammer: touchHammerUrl,
+    axe: touchAxeUrl,
+  } satisfies Record<WeaponKind, string>,
   bag: touchBagUrl,
   items: {
     bow: touchBowUrl,
@@ -220,12 +246,38 @@ export const GEAR_FRAMES = {
   boomerang: 1,
   /** One turn. */
   spinning: [19, 20, 21, 22],
+  hammer: 2,
+  axe: 3,
+  longsword: 4,
+  /** What the rattler throws. */
+  mallet: [23, 24],
 } as const;
 
 /** Frames from `obstacles` in the order of the tiles of an obstacle. */
-export const OBSTACLE_FRAMES: Readonly<Record<ObstacleKind, readonly number[]>> = {
+const OBSTACLE_FRAMES: Readonly<Record<ObstacleKind, readonly number[]>> = {
   boulder: [0, 1, 16, 17],
+  peg: [3],
+  'notched-tree': [32, 33, 48, 49],
 };
+
+/** The crown of a notched tree looks like the forest around it. */
+const TREE_COLUMNS: Readonly<Partial<Record<string, number>>> = { autumn: 2, snow: 4 };
+
+export function obstacleFrames(kind: ObstacleKind, land: string): readonly number[] {
+  const shift = kind === 'notched-tree' ? (TREE_COLUMNS[land] ?? 0) : 0;
+  return OBSTACLE_FRAMES[kind].map((frame) => frame + shift);
+}
+
+/** Notched tree as one picture, from `trees`. */
+export const TREE_FRAME = 8;
+
+/** What stays on the ground, from `obstacles`. */
+export const REMAINS_FRAMES = {
+  peg: 19,
+  chips: 4,
+  /** Felled trunk from the left end to the right one. */
+  trunk: [5, 6, 7],
+} as const;
 
 /** A single cracked stone, from `obstacles`. */
 export const CRACKED_STONE = 2;
@@ -242,6 +294,9 @@ export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } a
 /** What stands for a thing in the inventory and beside the hearts. */
 export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | 'magic' | 'gear'; readonly frame: number }>> = {
   sword: { sheet: 'items', frame: ITEM_FRAMES.sword },
+  longsword: { sheet: 'gear', frame: GEAR_FRAMES.longsword },
+  hammer: { sheet: 'gear', frame: GEAR_FRAMES.hammer },
+  axe: { sheet: 'gear', frame: GEAR_FRAMES.axe },
   wood: { sheet: 'items', frame: ITEM_FRAMES.woodShield },
   metal: { sheet: 'items', frame: ITEM_FRAMES.metalShield },
   bow: { sheet: 'items', frame: ITEM_FRAMES.bowIcon },

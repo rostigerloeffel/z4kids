@@ -16,9 +16,12 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     invulnerableSeconds: 1.4,
     knockSeconds: 0.14,
     knockSpeed: 170,
-    swordSeconds: 0.28,
-    swordReach: 24,
-    swordWidth: 28,
+    weapons: {
+      sword: { seconds: 0.28, reach: 24, width: 28, damage: 1, knock: 1 },
+      longsword: { seconds: 0.4, reach: 34, width: 36, damage: 2, knock: 1 },
+      hammer: { seconds: 0.5, reach: 20, width: 20, damage: 1, knock: 2 },
+      axe: { seconds: 0.35, reach: 24, width: 18, damage: 1, knock: 1 },
+    },
     bowSeconds: 0.35,
     arrowSpeed: 210,
     arrowSize: 6,
@@ -46,6 +49,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       log: {
         size: 14, health: 2, speed: 28, chaseSpeed: 40, sight: 44,
         restSeconds: 0.2, windupSeconds: 0.7, walkSeconds: 0.7, movement: 'any', sleeps: true,
+        weakness: { to: 'axe', damage: 2 },
       },
       crab: {
         size: 12, health: 1, speed: 36, chaseSpeed: 62, sight: 64,
@@ -73,6 +77,12 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         size: 12, health: 2, speed: 18, chaseSpeed: 24, sight: 88,
         restSeconds: 1.1, windupSeconds: 0.8, walkSeconds: 0.5, movement: 'straight', sleeps: false,
         throws: true, isHot: true,
+      },
+      // Throws sticks. Falls apart when hit and gets up again, unless the hammer hits it.
+      rattler: {
+        size: 12, health: 3, speed: 24, chaseSpeed: 34, sight: 84,
+        restSeconds: 1, windupSeconds: 0.7, walkSeconds: 0.5, movement: 'any', sleeps: false,
+        throws: true, crumbleSeconds: 2, weakness: { to: 'hammer', damage: 3 },
       },
     },
   },

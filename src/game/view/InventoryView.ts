@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { CHECK_FRAME, GEAR_ICONS, ITEM_FRAMES, MENU_FRAMES } from '../../content/tilesets/z4kids';
-import { isWorn } from '../../core/gear';
+import { isShieldResting, isWorn } from '../../core/gear';
 import { contains, type Area, type Direction, type GearKind, type Point } from '../../core/place';
 import type { Gear } from '../../core/state';
 import { DEFAULT_FRAME, type Frame } from './frame';
@@ -12,6 +12,7 @@ const SHADE = 0x0c0a18;
 const SHADE_ALPHA = 0.62;
 const HOLLOW_COLOR = 0xa89a96;
 const PANEL_CORNER = 6;
+const RESTING_ALPHA = 0.6;
 /** Half of the gap between two places also counts, so that no tap goes astray. */
 const REACH = 1.5;
 
@@ -86,7 +87,7 @@ export class InventoryView {
 
   render(gear: Gear, isTouch: boolean, seconds: number): void {
     if (!this.cursor) return;
-    const shown = [this.cursor, gear.weapon, gear.item, gear.owned.length, isTouch].join(' ');
+    const shown = [this.cursor, gear.weapon, gear.shield, gear.item, gear.owned.length, isTouch].join(' ');
     if (shown !== this.shown) {
       this.shown = shown;
       this.demoSeconds = 0;
@@ -128,9 +129,12 @@ export class InventoryView {
     const icon = kind && GEAR_ICONS[kind];
     const isOwned = kind !== undefined && gear.owned.includes(kind);
     const isChosen = isOwned && isWorn(gear, kind);
-    this.addMenu({ x, y }, isChosen ? MENU_FRAMES.worn : isOwned ? MENU_FRAMES.key : MENU_FRAMES.hollow);
+    // Both hands hold the weapon: the shield keeps its place and waits.
+    const isResting = kind !== undefined && kind === gear.shield && isShieldResting(gear);
+    this.addMenu({ x, y }, isChosen ? MENU_FRAMES.worn : isOwned && !isResting ? MENU_FRAMES.key : MENU_FRAMES.hollow);
     if (!icon) return;
     const image = this.add(x + 4, y + (isChosen ? 5 : 3), SHEETS[icon.sheet].key, icon.frame);
+    if (isResting) image.setAlpha(RESTING_ALPHA);
     if (!isOwned) image.setTint(HOLLOW_COLOR).setTintMode(Phaser.TintModes.FILL);
     if (isChosen) this.add(x + 10, y - 4, SHEETS.goods.key, CHECK_FRAME);
   }

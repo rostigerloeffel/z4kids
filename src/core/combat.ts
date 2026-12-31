@@ -1,14 +1,17 @@
-import { cutPlants, shatter } from './breakables';
+import { cutPlants, shatter, smashPots } from './breakables';
 import {
   contains,
   DIRECTIONS,
   touches,
   type Area,
   type Direction,
+  type ObstacleKind,
   type Place,
   type Point,
+  type WeaponKind,
 } from './place';
-import { isShield, own } from './gear';
+import { isShield, isWeapon, own } from './gear';
+import { clearObstacles } from './obstacles';
 import { currentSolid, pullLevers } from './puzzle';
 import { nextRandom } from './random';
 import { dropsShield, holdOff, isGuarded } from './shield';
@@ -21,8 +24,20 @@ import type {
   MonsterState,
   SimulationConfig,
   StepResult,
-  Tool,
 } from './state';
+
+/** What the weapons do to the ways that are blocked. */
+const CLEARS: Readonly<Partial<Record<WeaponKind, readonly ObstacleKind[]>>> = {
+  hammer: ['peg'],
+  axe: ['notched-tree'],
+};
+
+interface Blow {
+  readonly damage: number;
+  readonly weapon?: WeaponKind;
+  /** How many times further than usual it pushes. */
+  readonly knock?: number;
+}
 
 /** Does a monster of this scene watch the player? */
 export function isInCombat({ monsters, scene }: Pick<GameState, 'monsters' | 'scene'>): boolean {
@@ -31,15 +46,15 @@ export function isInCombat({ monsters, scene }: Pick<GameState, 'monsters' | 'sc
 
 export function startAttack(
   state: GameState,
-  tool: Extract<Tool, 'sword' | 'bow'>,
+  tool: WeaponKind | 'bow',
   config: SimulationConfig,
 ): StepResult {
   const { player } = state;
-  const { swordSeconds, bowSeconds, arrowRange } = config.combat;
-  const remaining = tool === 'sword' ? swordSeconds : bowSeconds;
+  const { weapons, bowSeconds, arrowRange } = config.combat;
+  const remaining = tool === 'bow' ? bowSeconds : weapons[tool].seconds;
   const acting = { ...player, moving: false, pushing: 0, action: { tool, remaining } };
-  if (tool === 'sword') {
-    return { state: { ...state, player: acting }, events: [{ type: 'sword-swung' }] };
+  if (tool !== 'bow') {
+    return { state: { ...state, player: acting }, events: [{ type: 'weapon-swung', weapon: tool }] };
   }
 
   const { x, y, facing } = player;
@@ -56,18 +71,22 @@ export function startAttack(
 }
 
 /** While the swing lasts, it hits everything in front of the player. */
-export function swingSword(state: GameState, config: SimulationConfig, place: Place): StepResult {
+export function swingWeapon(state: GameState, config: SimulationConfig, place: Place): StepResult {
   const { player } = state;
-  if (player.action?.tool !== 'sword') return { state, events: [] };
-  const { swordReach, swordWidth, monsters } = config.combat;
-  const area = inFront(player, player.facing, swordReach, swordWidth);
+  const weapon = player.action?.tool;
+  if (!isWeapon(weapon)) return { state, events: [] };
+  const { weapons, monsters } = config.combat;
+  const { reach, width, damage, knock } = weapons[weapon];
+  const area = inFront(player, player.facing, reach, width);
   const struck = state.monsters.filter((monster) =>
     overlapsSquare(area, monster, monsters[monster.kind].size),
   );
-  const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config);
+  const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, weapon });
   const levers = pullLevers(hit.state, area, config, place);
-  const plants = cutPlants(levers.state, area, config, place);
-  return { state: plants.state, events: [...hit.events, ...levers.events, ...plants.events] };
+  const cut = weapon === 'hammer' ? smashPots : cutPlants;
+  const plants = cut(levers.state, area, config, place);
+  const ways = clearObstacles(CLEARS[weapon] ?? [], plants.state, area, place);
+  return { state: ways.state, events: [...hit.events, ...levers.events, ...plants.events, ...ways.events] };
 }
 
 export function flyArrows(
@@ -91,8 +110,8 @@ export function flyArrows(
       y: arrow.y + direction.y * distance,
       range: arrow.range - distance,
     };
-    const target = next.monsters.find((monster) =>
-      touches(monster, traits[monster.kind].size, moved, arrowSize),
+    const target = next.monsters.find(
+      (monster) => monster.mood !== 'heap' && touches(monster, traits[monster.kind].size, moved, arrowSize),
     );
     if (target) {
       const hit = hitMonsters(next, [target], direction, config);
@@ -121,10 +140,14 @@ export function hitMonsters(
   struck: readonly MonsterState[],
   direction: Point,
   config: SimulationConfig,
-  damage = 1,
+  { damage, weapon, knock = 1 }: Blow = { damage: 1 },
 ): StepResult {
+  const { monsters: traits } = config.combat;
+  const isFeared = ({ kind }: MonsterState): boolean => weapon !== undefined && traits[kind].weakness?.to === weapon;
   // Whoever was just hit is invulnerable for a moment. So a swing only counts once.
-  const hit = struck.filter(({ hurt }) => !hurt || hurt.isUnharmed);
+  const hit = struck.filter(
+    (monster) => (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
+  );
   if (hit.length === 0) return { state, events: [] };
   const { monsterHurtSeconds, heartChance, heartSeconds } = config.combat;
   let { seed, nextId, shieldDue } = state;
@@ -141,16 +164,17 @@ export function hitMonsters(
     if (!hit.includes(monster)) return [monster];
     const at = { x: monster.x, y: monster.y };
     // Frozen monsters are brittle.
-    const loss = damage * (monster.bound?.by === 'ice' ? config.magic.brittle : 1);
+    const { weakness, crumbleSeconds } = traits[monster.kind];
+    const loss = (weakness && isFeared(monster) ? weakness.damage : damage) * (monster.bound?.by === 'ice' ? config.magic.brittle : 1);
     if (monster.health > loss) {
-      events.push({ type: 'monster-hit', at });
+      events.push({ type: crumbleSeconds ? 'monster-crumbled' : 'monster-hit', at });
       return [
         {
           ...monster,
           health: monster.health - loss,
-          mood: 'rest' as const,
-          remaining: 0,
-          hurt: { direction, remaining: monsterHurtSeconds },
+          mood: crumbleSeconds ? ('heap' as const) : ('rest' as const),
+          remaining: crumbleSeconds ?? 0,
+          hurt: { direction: { x: direction.x * knock, y: direction.y * knock }, remaining: monsterHurtSeconds },
         },
       ];
     }
@@ -181,6 +205,7 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
   const attacker = state.monsters.find(
     (monster) =>
       monster.mood !== 'sleep' &&
+      monster.mood !== 'heap' &&
       !monster.hurt &&
       !monster.bound &&
       touches(monster, monsters[monster.kind].size, player, playerHitSize),

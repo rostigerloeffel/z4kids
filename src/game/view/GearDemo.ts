@@ -2,13 +2,15 @@ import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, CRACKED_STONE, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
-import type { Area, GearKind } from '../../core/place';
+import { breakableFrames, CRACKED_STONE, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, REMAINS_FRAMES, swingFrames, TREE_FRAME } from '../../content/tilesets/z4kids';
+import type { Area, GearKind, WeaponKind } from '../../core/place';
 
 const TILE = 16;
 /** Edge of the stage. */
 const BORDER = 3;
 const FEET_ORIGIN_Y = 0.625;
+const SWING_ORIGIN_Y = 36 / 64;
+const TREE_ORIGIN_Y = 0.75;
 const GRASS = 0;
 /** River from bank to bank. */
 const RIVER = [282, 283, 283, 284] as const;
@@ -27,7 +29,9 @@ interface Demo {
   readonly before?: Picture;
   readonly after?: Picture;
   readonly burst: readonly Picture[];
-  /** In the hand while acting. The sword is part of the picture of the hero. */
+  /** Weapons are part of the picture of the hero. */
+  readonly swing?: Exclude<WeaponKind, 'sword'>;
+  /** In the hand while acting. */
   readonly held?: Picture;
   readonly flying?: Picture;
   /** On the arm all the time. What flies comes from the target and bounces off. */
@@ -47,6 +51,23 @@ const { spell, burst, held, floes } = MAGIC_FRAMES;
 /** Everything explains itself with the thing it was made for. */
 const DEMOS: Readonly<Record<GearKind, Demo>> = {
   sword: { before: BUSH, after: ['breakables', stubble], burst: pictures('breakables', pieces) },
+  longsword: {
+    before: SLIME,
+    burst: pictures('items', ITEM_FRAMES.poof),
+    swing: 'longsword',
+  },
+  hammer: {
+    before: ['obstacles', obstacleFrames('peg', 'overworld')[0] ?? 0],
+    after: ['obstacles', REMAINS_FRAMES.peg],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    swing: 'hammer',
+  },
+  axe: {
+    before: ['trees', TREE_FRAME],
+    after: ['obstacles', REMAINS_FRAMES.chips],
+    burst: pictures('items', ITEM_FRAMES.poof),
+    swing: 'axe',
+  },
   wood: {
     before: SLIME,
     after: SLIME,
@@ -161,7 +182,9 @@ export class GearDemo {
       this.renderFuse(demo, demo.fuse, time - ACT_AT);
       return;
     }
-    if (isActing && demo && !demo.held) this.show(this.hero, ['heroSword', at(HERO_SWORD_FRAMES.right, acting)]);
+    const swing = demo?.swing;
+    if (isActing && swing) this.show(this.hero, ['weapons', at(swingFrames(swing, 'right'), acting)]);
+    else if (isActing && demo && !demo.held) this.show(this.hero, ['heroSword', at(HERO_SWORD_FRAMES.right, acting)]);
     else this.show(this.hero, ['hero', HERO_WALK_FRAMES.right[0]]);
     this.show(this.target, time < hitAt ? demo?.before : demo?.after);
     this.show(this.held, isActing ? demo?.held : undefined);
@@ -229,7 +252,13 @@ export class GearDemo {
 
   private show(image: Phaser.GameObjects.Image, picture: Picture | undefined): void {
     image.setVisible(picture !== undefined);
-    if (picture) image.setTexture(SHEETS[picture[0]].key, picture[1]);
+    if (!picture) return;
+    const [sheet, frame] = picture;
+    image.setTexture(SHEETS[sheet].key, frame);
+    // Large pictures stand on the same ground.
+    if (sheet === 'weapons') image.setOrigin(0.5, SWING_ORIGIN_Y);
+    else if (image === this.hero) image.setOrigin(0.5, FEET_ORIGIN_Y);
+    else image.setOrigin(0.5, sheet === 'trees' ? TREE_ORIGIN_Y : 0.5);
   }
 }
 

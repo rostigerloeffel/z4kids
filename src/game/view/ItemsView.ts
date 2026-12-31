@@ -59,14 +59,13 @@ export class ItemsView {
       () => this.scene.add.image(0, 0, SHEETS.items.key),
       (image, shot) => {
         const from = shotsBefore.get(shot.id) ?? shot;
-        const { coal } = ITEM_FRAMES;
         image
           .setPosition(
             Math.round(Phaser.Math.Linear(from.x, shot.x, alpha)),
             Math.round(Phaser.Math.Linear(from.y, shot.y, alpha)),
           )
-          .setFrame(coal[Math.floor(this.scene.time.now / GLOW_MS) % coal.length] ?? coal[0])
           .setDepth(shot.y + 1);
+        this.animateShot(image, shot.isHot);
       },
     );
     syncSprites(
@@ -114,6 +113,20 @@ export class ItemsView {
       .setFrame(isHot ? GEAR_FRAMES.hotBomb : GEAR_FRAMES.fuse[beat === 1 ? 1 : 0])
       // At the feet it lies in front of the player, otherwise nobody sees it.
       .setDepth(bomb.y + 12);
+  }
+
+  /** Coal glows, mallets turn over and over. */
+  private animateShot(image: Phaser.GameObjects.Image, isHot: boolean): void {
+    const beat = Math.floor(this.scene.time.now / GLOW_MS);
+    if (isHot) {
+      const { coal } = ITEM_FRAMES;
+      image.setTexture(SHEETS.items.key, coal[beat % coal.length]);
+      return;
+    }
+    const [lying, upright] = GEAR_FRAMES.mallet;
+    image
+      .setTexture(SHEETS.gear.key, beat % 2 === 0 ? lying : upright)
+      .setFlip(beat % 4 >= 2, beat % 4 >= 2);
   }
 
   destroy(): void {

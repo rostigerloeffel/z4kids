@@ -22,6 +22,7 @@ describe('World', () => {
 });
 
 describe('Dungeons', () => {
+  const everything = travel(PLACES, START);
   const dungeons = places
     .filter(({ place }) => place.gates.length > 0)
     .flatMap(({ id, place }) => {
@@ -31,9 +32,9 @@ describe('Dungeons', () => {
       const { x, y, width, height } = door.trigger;
       const isInside = door.direction === 'down';
       const entry = tileOf(place, { x: x + width / 2 - 1, y: isInside ? y - 1 : y + height + 1 });
-      // Whatever the world holds elsewhere may be brought along. A land is part of the way to that.
-      const { gear } = travel(PLACES, START, OUTSIDE.includes(id) ? {} : { sealed: id });
-      return [{ id, place, entry, brought: [...gear] }];
+      // Whatever the world holds elsewhere may be brought along. What lies here has to be found here.
+      const own = place.chests.flatMap(({ content }) => (content.kind === 'gear' ? [content.gear] : []));
+      return [{ id, place, entry, brought: [...everything.gear].filter((kind) => !own.includes(kind)) }];
     });
   const isStaff = (kind: GearKind): boolean => STAFFS.some((staff) => staff === kind);
 
@@ -64,7 +65,6 @@ describe('Dungeons', () => {
   });
 
   it('treasure outside takes some gear, and all gear together reaches all of it', () => {
-    const everything = [...travel(PLACES, START).gear];
     const outside = places
       .filter(({ id }) => OUTSIDE.includes(id))
       .flatMap(({ id, place }) => {
@@ -74,7 +74,7 @@ describe('Dungeons', () => {
         const entry = tileOf(place, { x: x + width / 2 - 1, y: y + height + 1 });
         const chests = (gear: readonly GearKind[]): string[] =>
           solve(place, [entry], gear).flatMap(({ lost }) => lost.filter((name) => name.startsWith('Chest')));
-        return [{ id, without: chests([]).length, all: place.chests.length, withAll: chests(everything) }];
+        return [{ id, without: chests([]).length, all: place.chests.length, withAll: chests([...everything.gear]) }];
       });
     outside.forEach(({ without, all, withAll }) => {
       expect(all).toBeGreaterThan(0);
@@ -165,6 +165,7 @@ describe('Monsters', () => {
     frostling: ['snow', 'ice', 'icetemple'],
     scorpion: ['desert', 'sandstone'],
     ember: ['mine'],
+    rattler: ['sandstone'],
   };
   const SAFE = ['village', 'castle-court', 'snow-village', 'caravan-camp', 'autumn-hamlet'];
   const populated = scenes.map(({ map, id, area }) => ({

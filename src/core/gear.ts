@@ -1,8 +1,8 @@
 import type { GearKind, ShieldKind, StaffKind, WeaponKind } from './place';
-import type { GameState, Gear, StepResult } from './state';
+import type { GameState, Gear, StepResult, Tool } from './state';
 
 export const STAFFS: readonly StaffKind[] = ['fire', 'ice', 'earth'];
-const WEAPONS: readonly WeaponKind[] = ['sword'];
+const WEAPONS: readonly WeaponKind[] = ['sword', 'longsword', 'hammer', 'axe'];
 const SHIELDS: readonly ShieldKind[] = ['wood', 'metal'];
 
 export function isStaff(item: GearKind | undefined): item is StaffKind {
@@ -18,8 +18,13 @@ export function isShield(kind: GearKind): kind is ShieldKind {
   return SHIELDS.some((shield) => shield === kind);
 }
 
-function isWeapon(kind: GearKind): kind is WeaponKind {
+export function isWeapon(kind: GearKind | Tool | undefined): kind is WeaponKind {
   return WEAPONS.some((weapon) => weapon === kind);
+}
+
+/** The long sword needs both hands. The shield rests on the back meanwhile. */
+export function isShieldResting({ weapon }: Gear): boolean {
+  return weapon === 'longsword';
 }
 
 /** Adds something found. Whoever finds something wants to try it right away. */
@@ -47,13 +52,19 @@ export function swapItem(state: GameState): StepResult {
   return previousItem ? equip(state, previousItem) : { state, events: [] };
 }
 
-export function isWorn({ weapon, shield, item }: Gear, kind: GearKind): boolean {
-  return kind === weapon || kind === shield || kind === item;
+export function isWorn(gear: Gear, kind: GearKind): boolean {
+  const { weapon, shield, item } = gear;
+  return kind === weapon || (kind === shield && !isShieldResting(gear)) || kind === item;
 }
 
 function wear(gear: Gear, kind: GearKind): Gear {
   if (!gear.owned.includes(kind) || isWorn(gear, kind)) return gear;
-  if (isWeapon(kind)) return { ...gear, weapon: kind };
-  if (isShield(kind)) return { ...gear, shield: kind };
+  if (isWeapon(kind)) {
+    const armed = { ...gear, weapon: kind };
+    return isShieldResting(armed) ? { ...armed, lastOneHanded: gear.weapon } : armed;
+  }
+  if (isShield(kind)) {
+    return { ...gear, shield: kind, ...(isShieldResting(gear) && { weapon: gear.lastOneHanded ?? 'sword' }) };
+  }
   return { ...gear, item: kind, ...(gear.item && { previousItem: gear.item }) };
 }

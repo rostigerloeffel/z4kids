@@ -23,6 +23,7 @@ const DEAD_ZONE = 0.12;
 export class TouchInput {
   private readonly pad = button('pad', 'Laufen', TOUCH_IMAGES.pad);
   private readonly sound = button('sound', 'Ton', TOUCH_IMAGES.sound);
+  private readonly weapon = button('weapon', 'Waffe und reden', TOUCH_IMAGES.weapons.sword);
   private readonly item = button('item', 'Gegenstand', TOUCH_IMAGES.items.bow);
   private readonly bag = button('bag', 'Rucksack', TOUCH_IMAGES.bag);
   private readonly swap = button('swap', 'Tauschen', TOUCH_IMAGES.swaps.bow);
@@ -39,8 +40,7 @@ export class TouchInput {
 
   constructor(picture: HTMLCanvasElement) {
     const { signal } = this.listeners;
-    const weapon = button('weapon', 'Waffe und reden', TOUCH_IMAGES.sword);
-    const elements = [this.pad, this.sound, weapon, this.item, this.bag, this.swap];
+    const elements = [this.pad, this.sound, this.weapon, this.item, this.bag, this.swap];
     document.body.append(...elements);
     signal.addEventListener('abort', () => {
       elements.forEach((element) => {
@@ -51,7 +51,7 @@ export class TouchInput {
     });
 
     this.listenToPad();
-    this.onPress(weapon, () => (this.pendingUse = 'weapon'));
+    this.onPress(this.weapon, () => (this.pendingUse = 'weapon'));
     this.onPress(this.item, () => (this.pendingUse = 'item'));
     this.onPress(this.bag, () => (this.pendingMenu = true));
     this.onPress(this.swap, () => (this.pendingSwap = true));
@@ -138,7 +138,8 @@ export class TouchInput {
   showGear(gear: Gear): void {
     if (gear === this.shownGear) return;
     this.shownGear = gear;
-    const { item, previousItem, owned } = gear;
+    const { weapon, item, previousItem, owned } = gear;
+    setImage(this.weapon, TOUCH_IMAGES.weapons[weapon]);
     this.item.hidden = item === undefined;
     this.swap.hidden = previousItem === undefined;
     this.bag.hidden = owned.length < 2;

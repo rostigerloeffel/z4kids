@@ -1,16 +1,16 @@
-import { isShield, loseShield } from './gear';
+import { isShield, isShieldResting, loseShield } from './gear';
 import { DIRECTIONS, type Point } from './place';
 import type { GameState, SimulationConfig, StepResult } from './state';
 
 /** Cosine of the angle to both sides that still counts as the front. Diagonal hits are held off as well. */
 const FRONT = 0.5;
 
-/** The shield works on its own against everything from the front, as long as the hands are not busy. */
+/** The shield works on its own against everything from the front, as long as a hand is free for it. */
 export function isGuarded({ player, gear }: GameState, from: Point): boolean {
   const isBusy = player.action !== undefined || player.knock !== undefined || player.carrying !== undefined;
   const ahead = DIRECTIONS[player.facing];
   const isFront = from.x * ahead.x + from.y * ahead.y >= FRONT * Math.hypot(from.x, from.y);
-  return gear.shield !== undefined && !isBusy && isFront;
+  return gear.shield !== undefined && !isShieldResting(gear) && !isBusy && isFront;
 }
 
 /** The shield holds off a hit. Fire still does no harm, but wood burns afterwards. */
@@ -34,7 +34,7 @@ export function dropsShield(
   luck: () => number,
   { combat }: SimulationConfig,
 ): { readonly isDropped: boolean; readonly shieldDue: number } {
-  if (gear.owned.some(isShield)) return { isDropped: false, shieldDue };
+  if (gear.owned.some(isShield) || isShieldResting(gear)) return { isDropped: false, shieldDue };
   const isDropped = shieldDue <= 1 || luck() < combat.shieldChance;
   return { isDropped, shieldDue: isDropped ? 1 : shieldDue - 1 };
 }

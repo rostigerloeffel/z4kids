@@ -69,7 +69,7 @@ export class GameScene extends Phaser.Scene {
     this.saved = this.current;
     this.controls = new Controls(this);
     this.worldView = new WorldView(this, this.config, this.maps);
-    this.playerView = new PlayerView(this, combat.swordSeconds);
+    this.playerView = new PlayerView(this, combat.weapons);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.frame = undefined;
     this.screenView = new ScreenView(this, places);
@@ -260,6 +260,7 @@ export class GameScene extends Phaser.Scene {
       case 'boomerang-bounced':
         showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
         break;
+      case 'monster-crumbled':
       case 'boomerang-thrown':
       case 'boomerang-caught':
       case 'bomb-placed':
@@ -273,7 +274,7 @@ export class GameScene extends Phaser.Scene {
       case 'floor-cracked':
       case 'player-fell':
       case 'talk-started':
-      case 'sword-swung':
+      case 'weapon-swung':
       case 'arrow-shot':
       case 'monster-alerted':
       case 'block-pushed':

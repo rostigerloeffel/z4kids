@@ -1,3 +1,4 @@
+import { clearedTiles } from './obstacles';
 import { isSameTile, touches, type Place, type Point } from './place';
 import type { Floe, GameState, SimulationConfig, StepResult } from './state';
 
@@ -12,11 +13,14 @@ export function rememberShore(before: GameState, after: GameState, { tileSize }:
 export function meltFloes(
   state: GameState,
   config: SimulationConfig,
-  { tileSize }: Place,
+  place: Place,
   stepSeconds: number,
 ): StepResult {
   if (state.frozen.length === 0) return { state, events: [] };
   const { player } = state;
+  const { tileSize } = place;
+  // A felled tree carries the player, whatever happens to the ice below.
+  const bridges = clearedTiles(place, state);
   const frozen: Floe[] = [];
   let isSinking = false;
   for (const floe of state.frozen) {
@@ -25,7 +29,7 @@ export function meltFloes(
     // It holds while only a foot is on it, otherwise the player would be stuck in the bank.
     const isHeld = isBelow ? player.knock !== undefined : touches(player, config.playerSize, floe, tileSize);
     if (remaining > 0 || isHeld) frozen.push({ ...floe, remaining });
-    else isSinking ||= isBelow;
+    else isSinking ||= isBelow && !bridges.some((tile) => isSameTile(tile, floe, tileSize));
   }
   const melted = { ...state, frozen };
   if (!isSinking) return { state: melted, events: [] };

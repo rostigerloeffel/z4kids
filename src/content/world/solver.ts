@@ -122,6 +122,8 @@ function canShoot(
 /** What removes an obstacle. Every kind belongs to exactly one thing. */
 const TOOLS: Readonly<Record<ObstacleKind, GearKind>> = {
   boulder: 'bombs',
+  peg: 'hammer',
+  'notched-tree': 'axe',
 };
 
 /** The same riddle comes up in every order of the doors and with every new gear. */
@@ -300,15 +302,13 @@ interface Limits {
   readonly ignored?: readonly GearKind[];
   /** In the bag from the start. */
   readonly brought?: Iterable<GearKind>;
-  /** This place is never entered. */
-  readonly sealed?: string;
 }
 
 /** Plays the whole world from the start through all doors until nothing new turns up. */
 export function travel(
   places: Readonly<Partial<Record<string, Place>>>,
   start: { readonly place: string; readonly position: Point },
-  { ignored = [], brought = [], sealed }: Limits = {},
+  { ignored = [], brought = [] }: Limits = {},
 ): Journey {
   const gear = new Set<GearKind>(['sword', ...brought]);
   const entries = new Map<string, Map<string, Tile>>();
@@ -316,7 +316,7 @@ export function travel(
   const solved = new Map<string, string>();
   const enter = (id: string, position: Point): boolean => {
     const place = places[id];
-    if (!place || id === sealed) return false;
+    if (!place) return false;
     const tile = tileOf(place, position);
     const known = entries.get(id) ?? new Map<string, Tile>();
     if (known.has(key(tile)) || reached.get(id)?.has(key(tile))) return false;

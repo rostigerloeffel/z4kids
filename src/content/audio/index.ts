@@ -22,6 +22,8 @@ import clangUrl from './sounds/clang.wav';
 import coinUrl from './sounds/coin.wav';
 import coinsUrl from './sounds/coins.wav';
 import crackUrl from './sounds/crack.wav';
+import crumbleUrl from './sounds/crumble.wav';
+import rattlerUrl from './sounds/rattler.wav';
 import crabUrl from './sounds/crab.ogg';
 import doorUrl from './sounds/door.wav';
 import earthUrl from './sounds/earth.wav';
@@ -172,6 +174,8 @@ export const SOUNDS = {
   solved: { url: solvedUrl, volume: 0.2 },
   door: { url: doorUrl, volume: 0.6 },
   crack: { url: crackUrl, volume: 0.6 },
+  crumble: { url: crumbleUrl, volume: 0.3 },
+  rattler: { url: rattlerUrl, volume: 0.25 },
   fall: { url: fallUrl, volume: 0.28 },
   talk: { url: talkUrl, volume: 0.16 },
   goods: { url: goodsUrl, volume: 0.3 },

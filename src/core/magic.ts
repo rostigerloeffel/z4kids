@@ -72,7 +72,7 @@ function burn(state: GameState, spell: Spell, config: SimulationConfig, place: P
       Math.hypot(monster.x - spell.x, monster.y - spell.y) <= blastRadius &&
       !config.combat.monsters[monster.kind].isHot,
   );
-  const hit = hitMonsters(grass.state, struck, DIRECTIONS[spell.direction], config, fireDamage);
+  const hit = hitMonsters(grass.state, struck, DIRECTIONS[spell.direction], config, { damage: fireDamage });
   const plants = burnPlants(hit.state, square(spell, 2 * blastRadius), 'all', config, place);
   return {
     state: plants.state,

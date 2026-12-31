@@ -54,7 +54,7 @@ describe('Puzzles', () => {
       low: water,
       switches: [{ kind: 'lever', position: { x: 105, y: 95 } }],
     });
-    expect(run(start, { ...idle, use: 'weapon' }, 0.5).events).toEqual(['sword-swung']);
+    expect(run(start, { ...idle, use: 'weapon' }, 0.5).events).toEqual(['weapon-swung']);
     expect(run({ ...start, gear: WITH_BOW }, { ...idle, use: 'item' }, 0.5).events).toContain('lever-pulled');
   });
 

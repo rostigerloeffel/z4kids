@@ -40,7 +40,7 @@ describe('Villagers', () => {
 
   it('only listen to someone who stands in front of them and faces them', () => {
     const { start, run } = setup({ villagers: [{ id: 'ben', position: { x: 100, y: 37 } }] });
-    expect(run(start, press).events).toEqual(['sword-swung']);
+    expect(run(start, press).events).toEqual(['weapon-swung']);
     expect(run(start, { ...press, moveY: -1 }).events).toEqual(['talk-started']);
   });
 

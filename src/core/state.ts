@@ -19,7 +19,7 @@ import type {
 } from './place';
 
 /** What the hero is doing with the hands. */
-export type Tool = 'sword' | 'bow' | 'staff' | 'bombs' | 'boomerang';
+export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang';
 
 /** What the player has found and what is at hand. */
 export interface Gear {
@@ -30,6 +30,19 @@ export interface Gear {
   readonly item?: ItemKind;
   /** The swap key brings it back. */
   readonly previousItem?: ItemKind;
+  /** The last weapon that leaves a hand for the shield. Choosing a shield brings it back. */
+  readonly lastOneHanded?: WeaponKind;
+}
+
+/** A swing of a weapon. */
+export interface WeaponTraits {
+  readonly seconds: number;
+  /** Hit area in front of the player. */
+  readonly reach: number;
+  readonly width: number;
+  readonly damage: number;
+  /** How many times further than usual a monster is pushed. */
+  readonly knock: number;
 }
 
 /** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
@@ -52,6 +65,10 @@ export interface MonsterTraits {
   readonly throws?: boolean;
   /** Burns: its touch and its shots set wood on fire, fire does not harm it. */
   readonly isHot?: boolean;
+  /** This weapon hurts it more than any other. */
+  readonly weakness?: { readonly to: WeaponKind; readonly damage: number };
+  /** Falls into a heap after a hit and puts itself together again after this time. */
+  readonly crumbleSeconds?: number;
 }
 
 /** Times in seconds, distances in pixels, health in half hearts. */
@@ -62,9 +79,7 @@ export interface CombatConfig {
   readonly invulnerableSeconds: number;
   readonly knockSeconds: number;
   readonly knockSpeed: number;
-  readonly swordSeconds: number;
-  readonly swordReach: number;
-  readonly swordWidth: number;
+  readonly weapons: Readonly<Record<WeaponKind, WeaponTraits>>;
   readonly bowSeconds: number;
   readonly arrowSpeed: number;
   readonly arrowSize: number;
@@ -236,7 +251,8 @@ export interface MonsterState extends Point {
   readonly home: Point;
   readonly facing: Direction;
   readonly health: number;
-  readonly mood: 'sleep' | 'rest' | 'windup' | 'walk';
+  /** A heap is harmless, and only the weapon it fears does anything to it. */
+  readonly mood: 'sleep' | 'rest' | 'windup' | 'walk' | 'heap';
   /** Time left in the current mood. */
   readonly remaining: number;
   readonly heading: Point;
@@ -403,12 +419,13 @@ export interface GameState {
 export type GameEvent =
   | { readonly type: 'coin-collected'; readonly at: Point }
   | { readonly type: 'heart-collected'; readonly at: Point }
-  | { readonly type: 'sword-swung' }
+  | { readonly type: 'weapon-swung'; readonly weapon: WeaponKind }
   | { readonly type: 'arrow-shot' }
   /** A monster has spotted the player and winds up. */
   | { readonly type: 'monster-alerted'; readonly at: Point; readonly kind: MonsterKind }
   | { readonly type: 'monster-hit'; readonly at: Point }
   | { readonly type: 'monster-defeated'; readonly at: Point }
+  | { readonly type: 'monster-crumbled'; readonly at: Point }
   | { readonly type: 'object-broken'; readonly at: Point; readonly kind: BreakableKind }
   | { readonly type: 'obstacle-cleared'; readonly at: Point; readonly kind: ObstacleKind }
   | { readonly type: 'boomerang-thrown' }

@@ -58,7 +58,7 @@ export class WorldView {
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
       this.cracks = new CracksView(this.scene, place, map.sheet);
       this.puzzle = new PuzzleView(this.scene, place);
-      this.obstacles = new ObstaclesView(this.scene, place);
+      this.obstacles = new ObstaclesView(this.scene, place, map.sheet);
       this.goods = new GoodsView(this.scene, place);
       this.villagers = new VillagersView(this.scene, place, map);
       this.spells = new SpellsView(this.scene, map);

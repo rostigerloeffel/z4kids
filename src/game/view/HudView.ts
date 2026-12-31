@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { isShieldResting, isWeapon } from '../../core/gear';
 import type { GearKind } from '../../core/place';
 import type { GameState } from '../../core/state';
 import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
@@ -15,6 +16,8 @@ const DIGITS = 3;
 const GEAR_OFFSET = 17;
 const ICON_SPACING = 15;
 const GROUP_SPACING = 6;
+/** The shield stays visible while both hands hold the weapon. */
+const RESTING_ALPHA = 0.4;
 
 type Action = 'weapon' | 'shield' | 'item' | 'swap' | 'bag';
 const ACTIONS: readonly Action[] = ['weapon', 'shield', 'item', 'swap', 'bag'];
@@ -98,7 +101,7 @@ export class HudView {
 
   /** The touch buttons show the gear themselves, except for the shield. */
   private renderGear({ gear, player }: GameState, isTouch: boolean): void {
-    if (player.action) this.learned.add(player.action.tool === 'sword' ? 'weapon' : 'item');
+    if (player.action) this.learned.add(isWeapon(player.action.tool) ? 'weapon' : 'item');
     // Something found is at hand at once, that was no swap.
     const before = this.lastGear;
     if (before && before.item !== gear.item && before.owned.length === gear.owned.length) this.learned.add('swap');
@@ -122,7 +125,7 @@ export class HudView {
       picture.setVisible(isVisible).setPosition(x, y);
       key.setVisible(hasKey).setPosition(x + ICON_SPACING, y);
       const { sheet, frame } = kind ? GEAR_ICONS[kind] : ({ sheet: 'items', frame: ITEM_FRAMES.bag } as const);
-      picture.setTexture(SHEETS[sheet].key, frame);
+      picture.setTexture(SHEETS[sheet].key, frame).setAlpha(action === 'shield' && isShieldResting(gear) ? RESTING_ALPHA : 1);
       if (isVisible) x += (hasKey ? 2 : 1) * ICON_SPACING + GROUP_SPACING;
     }
   }

@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
-import { isStaff } from '../../core/gear';
+import { isShieldResting, isStaff, isWeapon } from '../../core/gear';
 import { DIRECTIONS, type Direction, type ShieldKind } from '../../core/place';
-import type { GameState, PlayerState } from '../../core/state';
-import { HELD_SHIELDS, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import type { CombatConfig, GameState, PlayerState } from '../../core/state';
+import { HELD_SHIELDS, MAGIC_FRAMES, swingFrames } from '../../content/tilesets/z4kids';
 import { ANGLES } from './ItemsView';
 import { addItem } from './sprites';
 
@@ -12,6 +12,8 @@ const GAITS = { walk: HERO_WALK_FRAMES, carry: HERO_CARRY_FRAMES } as const;
 const WALK_FPS = 8;
 /** The position in the core is at the feet, not in the center of the picture. */
 const FEET_ORIGIN_Y = 0.625;
+/** The same feet in the larger pictures of the other weapons. */
+const SWING_ORIGIN_Y = 36 / 64;
 const BOW_DISTANCE = 9;
 const STAFF_DISTANCE = 8;
 /** Where the shield sits on the arm. From behind only its edge looks out. */
@@ -31,10 +33,10 @@ export class PlayerView {
   private readonly bow: Phaser.GameObjects.Image;
   private readonly staff: Phaser.GameObjects.Image;
   private readonly shield: Phaser.GameObjects.Image;
-  private readonly swordSeconds: number;
+  private readonly weapons: CombatConfig['weapons'];
 
-  constructor(scene: Phaser.Scene, swordSeconds: number) {
-    this.swordSeconds = swordSeconds;
+  constructor(scene: Phaser.Scene, weapons: CombatConfig['weapons']) {
+    this.weapons = weapons;
     this.bow = addItem(scene, { x: 0, y: 0 }, 'bow');
     this.staff = scene.add.image(0, 0, SHEETS.magic.key);
     this.shield = scene.add.image(0, 0, SHEETS.items.key);
@@ -78,6 +80,7 @@ export class PlayerView {
     }
     this.shield.setVisible(false);
     this.sprite.setCrop();
+    this.sprite.setOrigin(0.5, FEET_ORIGIN_Y);
     if (fall > 0) {
       const turn = FALL_TURNS[Math.floor(fall * FALL_TURNS.length)] ?? 'down';
       this.sprite.anims.stop();
@@ -88,12 +91,14 @@ export class PlayerView {
       this.sprite.y += sunk;
       return;
     }
-    if (action?.tool === 'sword') {
-      const frames = HERO_SWORD_FRAMES[facing];
-      const progress = 1 - action.remaining / this.swordSeconds;
+    if (action && isWeapon(action.tool)) {
+      const { tool, remaining } = action;
+      const frames = tool === 'sword' ? HERO_SWORD_FRAMES[facing] : swingFrames(tool, facing);
+      const progress = 1 - remaining / this.weapons[tool].seconds;
       const frame = frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))];
       this.sprite.anims.stop();
-      this.sprite.setTexture(SHEETS.heroSword.key, frame);
+      this.sprite.setTexture((tool === 'sword' ? SHEETS.heroSword : SHEETS.weapons).key, frame);
+      if (tool !== 'sword') this.sprite.setOrigin(0.5, SWING_ORIGIN_Y);
       return;
     }
     const gait = current.carrying === undefined ? 'walk' : 'carry';
@@ -103,7 +108,7 @@ export class PlayerView {
       this.sprite.anims.stop();
       this.sprite.setTexture(SHEETS.hero.key, GAITS[gait][facing][0]);
     }
-    if (gear.shield && !action && current.carrying === undefined) this.showShield(gear.shield, current);
+    if (gear.shield && !isShieldResting(gear) && !action && current.carrying === undefined) this.showShield(gear.shield, current);
   }
 
   /** Visible exactly as long as it holds something off. */

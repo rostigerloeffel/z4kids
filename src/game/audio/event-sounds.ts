@@ -4,7 +4,7 @@ import type { GameEvent } from '../../core/state';
 /** Which sounds belong to an event. */
 export function soundsFor(event: GameEvent): readonly SoundName[] {
   switch (event.type) {
-    case 'sword-swung':
+    case 'weapon-swung':
       return ['sword1'];
     case 'arrow-shot':
       return ['bow'];
@@ -14,6 +14,8 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return [event.kind];
     case 'monster-hit':
       return ['monsterHit'];
+    case 'monster-crumbled':
+      return ['crumble'];
     case 'monster-defeated':
       return ['monsterDefeated'];
     case 'player-hurt':
@@ -37,7 +39,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'bomb-burst':
       return ['blast'];
     case 'obstacle-cleared':
-      return ['shatter', 'solved'];
+      return ({ boulder: ['shatter', 'solved'], peg: ['block'], 'notched-tree': ['crack', 'block', 'solved'] } as const)[event.kind];
     case 'pot-lifted':
       return ['lift'];
     case 'pot-thrown':
