@@ -4,9 +4,9 @@
 - **`letters.png`**: aus `armm1998/font.png` (ArMM1998, CC0) umgesetzt, ä, ö, ü und ß ergänzt.
 - **`touch-*.png`**: Knöpfe für den Touchscreen, zusammengesetzt aus den Tastensymbolen, Waffen und dem Lautsprecher aus `items.png`.
 - **`bubble.png`**: die Sprechblase 200 aus `armm1998/objects.png`, verbreitert, damit ein Gegenstand hineinpasst.
-- **`monsters.png`, `items.png`, `nature.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Schilde und Glutling nehmen ihre Farben aus Fässern, Gitter und Fackel. Eine Lizenz ist noch nicht festgelegt.
+- **`monsters.png`, `items.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Schilde und Glutling nehmen ihre Farben aus Fässern, Gitter und Fackel. Eine Lizenz ist noch nicht festgelegt.
 - **`mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`**: aus `armm1998/cave.png` (ArMM1998, CC0) umgefärbt, Framenummern sind gleich. In den Spalten 16 bis 31 kommen Podest, Treppe, Pflaster, Bodenbelag, Risse, Säulen und Wandvarianten dazu, zusammengesetzt aus Kacheln von `cave.png`, `overworld.png` und `interior.png`.
-- **Tanne in `nature.png`**: Nadeln und Schnee aus Blattpixeln der Bäume in `armm1998` (ArMM1998, CC0).
+- **`nature.png`**: Nadeln und Schnee der Tanne aus Blattpixeln, Kakteen in den Farben und mit der Körnung der Bäume in `armm1998` (ArMM1998, CC0).
 - **`gates.png`**: Gittertore mit Pfosten, für dieses Projekt gezeichnet in den Farben des Gitters aus `items.png`. Eine Lizenz ist noch nicht festgelegt.
 - **`gear.png`, `obstacles.png`**: Items und Hindernisse. Felsbrocken, Stamm, Pflöcke, der Ringpfosten in den Farben der Pflöcke, Späne und Kerbbäume stammen aus Kacheln von `armm1998`, die Lichtkristalle sind aus `cavern.png` umgefärbt, die Symbole sind in dessen Farben gezeichnet. Für das Gezeichnete ist noch keine Lizenz festgelegt.
 - **`weapons.png`**: der Held aus `armm1998/character.png` (ArMM1998, CC0) mit Waffen aus `gear.png` und Zauberstäben aus `magic.png`.
