@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { SOUNDS, type SoundName } from '../../content/audio';
+import { DRUMS, SOUNDS, type SoundName } from '../../content/audio';
 import { SHEETS } from '../../content/tilesets';
+import { drumsKeyFor } from '../audio/MusicPlayer';
 import { soundKey } from '../audio/SoundPlayer';
 import { SCENE_KEYS } from './scene-keys';
 
@@ -16,6 +17,9 @@ export class BootScene extends Phaser.Scene {
     });
     (Object.keys(SOUNDS) as SoundName[]).forEach((name) => {
       this.load.audio(soundKey(name), SOUNDS[name].url);
+    });
+    ([3, 4] as const).forEach((bar) => {
+      this.load.audio(drumsKeyFor(bar), DRUMS[bar].url);
     });
   }
 

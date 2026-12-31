@@ -14,7 +14,7 @@ Vor dem Download nennst du Datei, Quelle, Lizenz und Größe und wartest auf ein
 
 ## Dateien
 
-- `src/content/audio/music/`: Ogg in Stereo, benannt nach dem Ort. Höchstens 4 MB, nahtlose Schleife.
+- `src/content/audio/music/`: Ogg in Stereo, benannt nach dem Ort. Höchstens 4 MB, nahtlose Schleife aus ganzen Takten. `beats` und `bar` in `MUSIC` sagen der Trommelspur den Takt: Schläge = Dauer x Tempo / 60, das muss eine ganze Zahl ergeben.
 - `src/content/audio/sounds/`: WAV in Mono mit 16 Bit oder Ogg, benannt nach dem Ereignis. Stille am Anfang wegschneiden, sonst kommt der Klang zu spät.
 - Jede Datei steht mit Urheber, Quelle, Lizenz und Änderung in `QUELLE.md`.
 

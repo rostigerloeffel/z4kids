@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from '../world';
-import { battleMusicFor, musicFor, type MusicName } from '.';
+import { musicFor, type MusicName } from '.';
 
 const scenes = Object.entries(MAPS).flatMap(([place, map]) =>
   (map?.scenes ?? []).map(({ id }) => ({ place, id })),
@@ -27,10 +27,9 @@ describe('Music', () => {
     expect(musicIn(scene)).toBe(music);
   });
 
-  it('tells caves and temples apart, also in combat', () => {
+  it('tells caves and temples apart', () => {
     expect(musicFor('mine', '')).toBe('cave');
     expect(musicFor('ice-temple', '')).toBe('temple');
-    expect(battleMusicFor('temple')).not.toBe(battleMusicFor('cave'));
   });
 
   it('falls back to village music only for houses', () => {

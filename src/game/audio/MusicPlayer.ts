@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { battleMusicFor, MUSIC, MUSIC_TIMING, musicFor, type MusicName } from '../../content/audio';
+import { DRUMS, MUSIC, MUSIC_TIMING, musicFor, type MusicName } from '../../content/audio';
 import { isInCombat } from '../../core/combat';
 import type { GameState } from '../../core/state';
+import { approach, drumPosition, drumRate } from './battle-beat';
 import { BattleMood } from './battle-mood';
 
 type Track = Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | Phaser.Sound.NoAudioSound;
@@ -9,10 +10,7 @@ type Track = Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | Phaser.
 /** This many decoded tracks stay in memory. Each takes about 40 MB. */
 const MAX_LOADED = 4;
 
-/**
- * Fades between tracks. The music of the place pauses during combat
- * and continues at the same position afterwards.
- */
+/** Fades between tracks. In combat the music of the place gets faster and drums join in. */
 export class MusicPlayer {
   private readonly scene: Phaser.Scene;
   private readonly sceneName: (state: GameState) => string;
@@ -23,6 +21,11 @@ export class MusicPlayer {
   /** Volume from 0 to 1, without the gain per track. */
   private readonly levels = new Map<MusicName, number>();
 
+  /** 1 is the normal speed. */
+  private tempo = 1;
+  private drums?: Track;
+  private drumLevel = 0;
+
   constructor(scene: Phaser.Scene, sceneName: (state: GameState) => string) {
     this.scene = scene;
     this.sceneName = sceneName;
@@ -30,6 +33,7 @@ export class MusicPlayer {
       [...this.tracks.keys()].forEach((name) => {
         this.unload(name);
       });
+      this.stopDrums();
     });
   }
 
@@ -40,34 +44,58 @@ export class MusicPlayer {
 
   render(state: GameState, seconds: number): void {
     const region = musicFor(state.place, this.sceneName(state));
-    const battle = battleMusicFor(region);
     const isFighting = this.mood.update(isInCombat(state), seconds);
+    const battleChange = seconds / MUSIC_TIMING.battleFadeSeconds;
+    const { battleTempo } = MUSIC_TIMING;
+    this.tempo = approach(this.tempo, isFighting ? battleTempo : 1, battleChange * (battleTempo - 1));
 
     this.request(region);
-    // Load early when monsters are near so that the change is audible at once.
-    if (isFighting || state.monsters.length > 0) this.request(battle);
-
-    const wanted = isFighting && this.tracks.has(battle) ? battle : region;
-    const fadeSeconds = isFighting ? MUSIC_TIMING.battleFadeSeconds : MUSIC_TIMING.fadeSeconds;
     for (const [name, track] of this.tracks) {
       const level = this.levels.get(name) ?? 0;
-      const target = name === wanted ? 1 : 0;
-      const change = seconds / fadeSeconds;
-      const next = target > level ? Math.min(1, level + change) : Math.max(0, level - change);
-      if (target > 0 && !track.isPlaying) {
-        if (track.isPaused) track.resume();
-        else track.play({ loop: true, volume: 0 });
-      }
+      const target = name === region ? 1 : 0;
+      const next = approach(level, target, seconds / MUSIC_TIMING.fadeSeconds);
+      if (target > 0 && !track.isPlaying) track.play({ loop: true, volume: 0 });
+      if (track.rate !== this.tempo) track.setRate(this.tempo);
       if (next !== level) {
         track.setVolume(next * MUSIC[name].volume);
         this.levels.set(name, next);
       }
-      if (next === 0 && track.isPlaying && target === 0) {
-        if (name === region) track.pause();
-        else track.stop();
-      }
+      if (next === 0 && track.isPlaying && target === 0) track.stop();
     }
-    this.unloadOldest(region, battle);
+    this.renderDrums(region, isFighting, battleChange);
+    this.unloadOldest(region);
+  }
+
+  private renderDrums(region: MusicName, isFighting: boolean, change: number): void {
+    const track = this.tracks.get(region);
+    // While the music of a new place is still loading, there is nothing to drum along to.
+    if (this.drums?.key !== drumsKey(region) || !track?.isPlaying) this.stopDrums();
+    this.drumLevel = approach(this.drumLevel, isFighting ? 1 : 0, change);
+    if (this.drumLevel === 0 || !track?.isPlaying) {
+      this.stopDrums();
+      return;
+    }
+    const meter = MUSIC[region];
+    if (!this.drums) {
+      const key = drumsKey(region);
+      if (!this.scene.cache.audio.exists(key)) return;
+      this.drums = this.scene.sound.add(key, { loop: true, volume: 0 });
+      this.drums.play({
+        loop: true,
+        volume: 0,
+        rate: drumRate(meter, track.duration, this.drums.duration) * this.tempo,
+        seek: drumPosition(meter, track.duration, this.drums.duration, track.seek),
+      });
+    }
+    const rate = drumRate(meter, track.duration, this.drums.duration) * this.tempo;
+    if (this.drums.rate !== rate) this.drums.setRate(rate);
+    this.drums.setVolume(this.drumLevel * DRUMS[meter.bar].volume);
+  }
+
+  private stopDrums(): void {
+    this.drums?.destroy();
+    this.drums = undefined;
+    this.drumLevel = 0;
   }
 
   private request(name: MusicName): void {
@@ -108,4 +136,13 @@ export class MusicPlayer {
 
 function musicKey(name: MusicName): string {
   return `music-${name}`;
+}
+
+/** The drums that fit the bar of a piece. BootScene loads them. */
+export function drumsKeyFor(bar: keyof typeof DRUMS): string {
+  return `drums-${String(bar)}`;
+}
+
+function drumsKey(name: MusicName): string {
+  return drumsKeyFor(MUSIC[name].bar);
 }

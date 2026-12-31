@@ -16,10 +16,10 @@ Unverändert, nur umbenannt.
 | `mountains.ogg` | Castle on the Mountain | ebenso |
 | `autumn.ogg` | Rainy Streets | ebenso |
 | `meadow.ogg` | Airship | ebenso |
-| `battle.ogg` | Battle 1 | ebenso |
-| `temple-battle.ogg` | Battle 2 | ebenso |
 | `desert.ogg` | Desert theme | [yd](https://opengameart.org/content/desert-theme) |
 | `snow.ogg` | Snowfall (Looped ver.) | [Kistol](https://opengameart.org/content/snowfall) |
+
+`drums-3.wav` und `drums-4.wav` sind für dieses Projekt berechnet: je ein Takt leise Trommel und Rassel für den Kampf.
 
 ## Klänge
 

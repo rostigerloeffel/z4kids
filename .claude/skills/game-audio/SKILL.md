@@ -16,7 +16,7 @@ core: GameEvent, isInCombat()  ->  game/audio: Auswahl, Überblenden  ->  Phaser
 
 - **Ort**: `musicFor(place, scene)` in `content/audio/index.ts`. Ein Land hat ein Stück, abweichende Szenen stehen in `SCENE_MUSIC`. Häuser klingen wie ein Dorf.
 - **Dorf** ist überall dasselbe Stück. Es bedeutet Sicherheit, deshalb gibt es dort keine Monster und keine Kampfmusik.
-- **Kampf** beginnt, sobald ein Monster die Figur entdeckt, und klingt 3 Sekunden nach. Die Musik des Ortes pausiert und geht danach an derselben Stelle weiter.
+- **Kampf** beginnt, sobald ein Monster die Figur entdeckt, und klingt 3 Sekunden nach. Die Musik des Ortes läuft weiter, wird etwas schneller (`battleTempo`) und bekommt eine leise Trommelspur im selben Takt. Kein eigenes Kampfstück, das wirkte zu unruhig.
 - **Neue Orte**: erst ein vorhandenes Stück prüfen. Ein neues lohnt sich, wenn der Ort eine eigene Stimmung hat und mehrere Szenen füllt.
 
 ## Klänge

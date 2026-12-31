@@ -1,15 +1,15 @@
 import { DUNGEONS } from '../world/dungeons';
 import type { MonsterKind } from '../../core/place';
 import autumnUrl from './music/autumn.ogg';
-import battleUrl from './music/battle.ogg';
 import caveUrl from './music/cave.ogg';
 import coastUrl from './music/coast.ogg';
 import desertUrl from './music/desert.ogg';
+import drums3Url from './music/drums-3.wav';
+import drums4Url from './music/drums-4.wav';
 import forestUrl from './music/forest.ogg';
 import meadowUrl from './music/meadow.ogg';
 import mountainsUrl from './music/mountains.ogg';
 import snowUrl from './music/snow.ogg';
-import templeBattleUrl from './music/temple-battle.ogg';
 import templeUrl from './music/temple.ogg';
 import villageUrl from './music/village.ogg';
 import arrowStoppedUrl from './sounds/arrow-stopped.ogg';
@@ -51,28 +51,40 @@ export interface AudioClip {
   readonly volume: number;
 }
 
+export interface MusicClip extends AudioClip {
+  /** Beats in the whole loop. The first bar starts with the file. */
+  readonly beats: number;
+  /** Beats per bar, selects the drums. */
+  readonly bar: keyof typeof DRUMS;
+}
+
+/** One bar of quiet drums, joins the music of the place in combat. */
+export const DRUMS = {
+  3: { url: drums3Url, volume: 0.35 },
+  4: { url: drums4Url, volume: 0.42 },
+} as const satisfies Record<number, AudioClip>;
+
 /** Music loops and is loaded only when needed. */
 export const MUSIC = {
-  meadow: { url: meadowUrl, volume: 0.22 },
-  coast: { url: coastUrl, volume: 0.26 },
-  forest: { url: forestUrl, volume: 0.22 },
-  mountains: { url: mountainsUrl, volume: 0.3 },
-  snow: { url: snowUrl, volume: 0.6 },
-  desert: { url: desertUrl, volume: 1.9 },
-  autumn: { url: autumnUrl, volume: 0.28 },
-  village: { url: villageUrl, volume: 0.25 },
-  cave: { url: caveUrl, volume: 0.26 },
-  temple: { url: templeUrl, volume: 0.25 },
-  battle: { url: battleUrl, volume: 0.28 },
-  templeBattle: { url: templeBattleUrl, volume: 0.3 },
-} as const satisfies Record<string, AudioClip>;
+  meadow: { url: meadowUrl, volume: 0.22, beats: 192, bar: 4 },
+  coast: { url: coastUrl, volume: 0.26, beats: 80, bar: 4 },
+  forest: { url: forestUrl, volume: 0.22, beats: 144, bar: 4 },
+  mountains: { url: mountainsUrl, volume: 0.3, beats: 128, bar: 4 },
+  snow: { url: snowUrl, volume: 0.6, beats: 132, bar: 3 },
+  desert: { url: desertUrl, volume: 1.9, beats: 164, bar: 4 },
+  autumn: { url: autumnUrl, volume: 0.28, beats: 128, bar: 4 },
+  village: { url: villageUrl, volume: 0.25, beats: 192, bar: 4 },
+  cave: { url: caveUrl, volume: 0.26, beats: 128, bar: 4 },
+  temple: { url: templeUrl, volume: 0.25, beats: 128, bar: 4 },
+} as const satisfies Record<string, MusicClip>;
 
 export type MusicName = keyof typeof MUSIC;
 
 export const MUSIC_TIMING = {
-  /** Battle music starts quickly, everything else changes gently. */
-  battleFadeSeconds: 0.3,
   fadeSeconds: 1.2,
+  /** In combat the music of the place continues a little faster, with drums. */
+  battleTempo: 1.08,
+  battleFadeSeconds: 0.8,
   /** How long combat lingers. Otherwise the music would flip on every short escape. */
   battleLingerSeconds: 3,
 } as const;
@@ -108,10 +120,6 @@ const SCENE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
 /** Houses sound like a village. */
 export function musicFor(place: string, scene: string): MusicName {
   return SCENE_MUSIC[scene] ?? PLACE_MUSIC[place] ?? 'village';
-}
-
-export function battleMusicFor(music: MusicName): MusicName {
-  return music === 'temple' ? 'templeBattle' : 'battle';
 }
 
 export const SOUNDS = {
