@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { createConfig, createPlace, EMPTY_GRID, WITH_BOW } from './fixtures';
+import type { Chest, Place } from './place';
+import { hasProgressed, restoreGame, toSavedGame } from './save';
+import { createInitialState, step, type GameState } from './simulation';
+
+const START = { x: 45, y: 45 };
+const key: Chest = { position: { x: 45, y: 25 }, content: { kind: 'key' } };
+const door: Partial<Place> = {
+  chests: [key],
+  gates: [{ tiles: [{ x: 95, y: 45 }], opens: { by: 'key' } }],
+};
+
+const configOf = (place: Partial<Place>) => createConfig({ field: createPlace(place) }, START);
+
+describe('Saved game', () => {
+  it('brings back everything that outlasts a door', () => {
+    const config = configOf({
+      ...door,
+      coins: [{ x: 15, y: 15 }, { x: 25, y: 15 }],
+      switches: [{ kind: 'lever', position: { x: 65, y: 15 } }],
+      goods: [{ kind: 'apple', position: { x: 75, y: 15 } }],
+    });
+    const played: GameState = {
+      ...createInitialState(config),
+      score: 7,
+      gear: WITH_BOW,
+      bag: { apple: 1 },
+      helped: ['emil'],
+      coins: { field: [{ x: 25, y: 15 }] },
+      keys: { field: 1 },
+      opened: { field: [0] },
+      pulled: { field: [0] },
+      taken: { field: [0] },
+      unlocked: { field: [] },
+    };
+    const saved = JSON.parse(JSON.stringify(toSavedGame(played, config))) as ReturnType<typeof toSavedGame>;
+    expect(restoreGame(saved, config)).toEqual(played);
+  });
+
+  it('still opens the key door after a break', () => {
+    const config = configOf(door);
+    const found = { ...createInitialState(config), opened: { field: [0] }, keys: { field: 1 } };
+    let state = restoreGame(toSavedGame(found, config), config);
+    for (let i = 0; i < 60; i++) state = step(state, { moveX: 1, moveY: 0 }, config, 1 / 60).state;
+    expect(state).toMatchObject({ unlocked: { field: [0] }, keys: { field: 0 } });
+    expect(restoreGame(toSavedGame(state, config), config).keys).toEqual({ field: 0 });
+  });
+
+  it('finds the same chest in a world with more of them', () => {
+    const before = configOf(door);
+    const saved = toSavedGame({ ...createInitialState(before), opened: { field: [0] } }, before);
+    const after = configOf({ ...door, chests: [{ position: { x: 15, y: 25 }, content: { kind: 'heart' } }, key] });
+    expect(restoreGame(saved, after).opened).toEqual({ field: [1] });
+  });
+
+  it('starts at the beginning if the saved spot is blocked or gone', () => {
+    const config = configOf({ solid: EMPTY_GRID.map((line, row) => line.map(() => row === 7)) });
+    const saved = toSavedGame(createInitialState(config), config);
+    for (const spot of [
+      { place: 'field', position: { x: 45, y: 75 }, facing: 'up' },
+      { place: 'gone', position: START, facing: 'up' },
+    ] as const) {
+      expect(restoreGame({ ...saved, spot, score: 3 }, config)).toMatchObject({ place: 'field', player: START, score: 3 });
+    }
+  });
+
+  it('is only due when something lasting has changed', () => {
+    const config = configOf({ coins: [{ x: 75, y: 45 }] });
+    const start = createInitialState(config);
+    const walk = (state: GameState, steps: number): GameState =>
+      Array.from({ length: steps }).reduce<GameState>((now) => step(now, { moveX: 1, moveY: 0 }, config, 1 / 60).state, state);
+    expect(hasProgressed(start, walk(start, 5))).toBe(false);
+    expect(hasProgressed(start, walk(start, 60))).toBe(true);
+  });
+});

@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import type { SavedGame } from '../core/save';
+import { BrowserSaves } from './saves';
+
+const game: SavedGame = {
+  version: 1,
+  spot: { place: 'field', position: { x: 1, y: 2 }, facing: 'up' },
+  score: 3,
+  gear: { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' },
+  bag: { apple: 1 },
+  helped: ['emil'],
+  places: { field: { coins: ['1,2'], opened: [], pulled: [], unlocked: [], taken: [] } },
+};
+
+function createStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    get length() {
+      return items.size;
+    },
+    key: (index) => [...items.keys()][index] ?? null,
+    getItem: (name) => items.get(name) ?? null,
+    setItem: (name, value) => void items.set(name, value),
+    removeItem: (name) => void items.delete(name),
+    clear: () => {
+      items.clear();
+    },
+  };
+}
+
+describe('Saves in the browser', () => {
+  it('returns what was saved until it is cleared', () => {
+    const saves = new BrowserSaves(createStorage);
+    expect(saves.load()).toBeUndefined();
+    const storage = createStorage();
+    const lasting = new BrowserSaves(() => storage);
+    lasting.save(game);
+    expect(lasting.load()).toEqual(game);
+    lasting.clear();
+    expect(lasting.load()).toBeUndefined();
+  });
+
+  it.each([
+    ['broken text', '{"version":1,'],
+    ['another version', JSON.stringify({ ...game, version: 99 })],
+    ['unknown gear', JSON.stringify({ ...game, gear: { owned: ['spoon'], weapon: 'spoon' } })],
+    ['gear nobody owns', JSON.stringify({ ...game, gear: { owned: ['sword'], weapon: 'sword', item: 'bow' } })],
+    ['a missing part', JSON.stringify({ ...game, places: { field: {} } })],
+  ])('treats %s like a missing game', (_, text) => {
+    const storage = createStorage();
+    new BrowserSaves(() => storage).save(game);
+    storage.setItem(storage.key(0) ?? '', text);
+    expect(new BrowserSaves(() => storage).load()).toBeUndefined();
+  });
+
+  it('keeps the game running without storage', () => {
+    const saves = new BrowserSaves(() => {
+      throw new Error('Access denied');
+    });
+    expect(() => {
+      saves.save(game);
+    }).not.toThrow();
+    expect(saves.load()).toBeUndefined();
+  });
+});

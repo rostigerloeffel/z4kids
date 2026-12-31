@@ -5,10 +5,17 @@ import { BootScene } from './game/scenes/BootScene';
 import { GameScene } from './game/scenes/GameScene';
 import { OverlayScene } from './game/scenes/OverlayScene';
 import { SCENE_KEYS } from './game/scenes/scene-keys';
+import { BrowserSaves } from './platform/saves';
 
-// For reviewing: ?scene=farm starts directly in that scene.
-const requested = new URLSearchParams(window.location.search).get('scene');
-const start = spotInScene(requested ?? '') ?? START;
+const options = new URLSearchParams(window.location.search);
+// For reviewing: ?scene=farm starts directly in that scene and leaves the saved game alone.
+const requested = spotInScene(options.get('scene') ?? '');
+const saves = requested ? undefined : new BrowserSaves();
+// ?new starts over. The address is cleaned up, otherwise every reload would do so again.
+if (saves && options.has('new')) {
+  saves.clear();
+  window.history.replaceState(null, '', window.location.pathname);
+}
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -22,5 +29,5 @@ new Phaser.Game({
     mode: Phaser.Scale.NONE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [new BootScene(), new GameScene({ ...BALANCING, places: PLACES, start }, MAPS), new OverlayScene(SCENE_KEYS.overlay), new OverlayScene(SCENE_KEYS.menu)],
+  scene: [new BootScene(), new GameScene({ ...BALANCING, places: PLACES, start: requested ?? START }, MAPS, saves), new OverlayScene(SCENE_KEYS.overlay), new OverlayScene(SCENE_KEYS.menu)],
 });

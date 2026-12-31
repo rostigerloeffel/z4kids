@@ -11,6 +11,8 @@ import {
   type SimulationConfig,
 } from '../../core/simulation';
 import { equip } from '../../core/gear';
+import { hasProgressed, restoreGame, toSavedGame } from '../../core/save';
+import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
@@ -30,9 +32,12 @@ import { SCENE_KEYS } from './scene-keys';
 export class GameScene extends Phaser.Scene {
   private readonly config: SimulationConfig;
   private readonly maps: Readonly<Partial<Record<string, PlaceMap>>>;
+  private readonly saves?: Saves | undefined;
   private clock!: FixedStepClock;
   private previous!: GameState;
   private current!: GameState;
+  /** State in the last saved game. */
+  private saved!: GameState;
   private controls!: Controls;
   private worldView!: WorldView;
   private playerView!: PlayerView;
@@ -47,18 +52,21 @@ export class GameScene extends Phaser.Scene {
   private sounds!: SoundPlayer;
   private music!: MusicPlayer;
 
-  constructor(config: SimulationConfig, maps: Readonly<Partial<Record<string, PlaceMap>>>) {
+  constructor(config: SimulationConfig, maps: Readonly<Partial<Record<string, PlaceMap>>>, saves?: Saves) {
     super(SCENE_KEYS.game);
     this.config = config;
     this.maps = maps;
+    this.saves = saves;
   }
 
   // Phaser reuses the instance on every restart, so the state is created here.
   create(): void {
     const { places, scrollSeconds, combat } = this.config;
     this.clock = new FixedStepClock();
-    this.current = createInitialState(this.config);
+    const saved = this.saves?.load();
+    this.current = saved ? restoreGame(saved, this.config) : createInitialState(this.config);
     this.previous = this.current;
+    this.saved = this.current;
     this.controls = new Controls(this);
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, combat.swordSeconds);
@@ -89,9 +97,17 @@ export class GameScene extends Phaser.Scene {
     this.fitScreen(isTouch);
     if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
     else this.play(isTouch, deltaMs);
+    this.saveProgress();
     this.hudView.render(this.current, this.sound.mute, isTouch);
     this.sounds.render();
     this.music.render(this.current, deltaMs / 1000);
+  }
+
+  /** Saves on its own whenever something lasting has happened. */
+  private saveProgress(): void {
+    if (!this.saves || !hasProgressed(this.saved, this.current)) return;
+    this.saves.save(toSavedGame(this.current, this.config));
+    this.saved = this.current;
   }
 
   private play(isTouch: boolean, deltaMs: number): void {
