@@ -58,8 +58,32 @@ export function carveHills(
       }
     }
   }
+  closeSlits(terrain, plan);
   uncover(terrain, wasCliff);
   growLedges(terrain, isKept);
+}
+
+/** A wall takes two rows and one of ground in front of it. Where that does not fit, the rock stays whole. */
+const SLIT = 3;
+
+function closeSlits(terrain: Terrain, plan: Plan): void {
+  for (let changed = true; changed; ) {
+    changed = false;
+    terrain.each((column, row) => {
+      const above = terrain.height(column, row - 1);
+      if (row === 0 || above <= terrain.height(column, row)) return;
+      for (let length = 1; length <= SLIT && row + length < terrain.rows; length++) {
+        const level = Math.min(above, terrain.height(column, row + length));
+        const slit = Array.from({ length }, (_, i) => row + i);
+        if (!slit.every((r) => terrain.height(column, r) < level && plan.height(column, r) >= level)) continue;
+        slit.forEach((r) => {
+          terrain.lift(column, r, level);
+        });
+        changed = true;
+        return;
+      }
+    });
+  }
 }
 
 interface Ledge {

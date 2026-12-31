@@ -22,11 +22,15 @@ Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim S
 - `log.png` (6 Spalten): Baumstamm-Gegner. Gehen 0 bis 3, 6 bis 9, 12 bis 15 und 18 bis 21, schlafen 4, 10, 16 und 22
 - `font.png`: Dialograhmen (`PANEL`) und eine Schrift ohne Umlaute. Für Texte `letters.png` nehmen.
 
+Vor dem Übernehmen eines Ausschnitts die Nachbarkacheln ansehen: Reicht das Bild darüber oder daneben weiter, ist es ein Teil eines größeren Gegenstands und wirkt allein abgeschnitten (gestapelte Fässer 34, Stuhl 215).
+
+Was wen verdeckt, entscheidet `baseOf` in `props.ts` nach der Unterkante des Gegenstands. Kann man hineingehen wie in ein umzäuntes Beet, braucht er `isOpen`, dann zählt jede Reihe für sich. `layers.test.ts` prüft das für jede Karte.
+
 ## Eigenes Paket `z4kids`
 
 Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 
-- `snow.png`, `desert.png`, `autumn.png`: `overworld.png` in anderen Farben, gleiche Framenummern. Wer `overworld.png` ändert, muss sie nachziehen.
+- `snow.png`, `desert.png`, `autumn.png`: `overworld.png` in anderen Farben, gleiche Framenummern. Wer `overworld.png` ändert, muss sie nachziehen. Felsen haben in jedem Land die Farbe der Klippen. Ergänzt sind Findling 830 und Uferlinie ohne Land 832 bis 837 und 872 bis 877, sie liegt dort über dem Boden, wo Wasser, Sand und Gras zusammentreffen.
 - `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern

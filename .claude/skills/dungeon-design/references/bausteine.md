@@ -61,7 +61,7 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 - **Flach**: `rail`, `railDown`, `tile`, `starfish`, `cavePebbles`, `lightRay` (Licht von oben, passt unter ein Loch)
 - **Im Wasser**: `caveWaterStone`, `seaweed`
 
-`crates` und `barrels` haben Gras am Fuß und gehören nach draußen.
+`crates` und `barrels` sind je zwei davon nebeneinander.
 
 ## Rätsel
 

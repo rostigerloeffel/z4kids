@@ -3,6 +3,7 @@ import {
   type Diagonal,
   type Side,
   type TerrainRules,
+  type TransitionFrames,
 } from '../tilesets/armm1998/terrain';
 
 /** Rectangle in tiles. */
@@ -181,8 +182,11 @@ export class Terrain {
   }
 
   contact(column: number, row: number, other: string): Contact {
-    const has = (columnOffset: number, rowOffset: number): boolean =>
-      other.includes(this.at(column + columnOffset, row + rowOffset));
+    // Water in the valley has no shore on the plateau above it, and none along the wall between them.
+    const has = (columnOffset: number, rowOffset: number): boolean => {
+      const [c, r] = [column + columnOffset, row + rowOffset];
+      return other.includes(this.at(c, r)) && this.height(c, r) === this.height(column, row) && this.wallRow(c, r) === 0;
+    };
     const [n, e, s, w] = [has(0, -1), has(1, 0), has(0, 1), has(-1, 0)];
     // Corners only count if no side next to them already covers them.
     const corners: Diagonal[] = [];
@@ -222,39 +226,17 @@ export class Terrain {
       line.map((_, column) => this.cliffFrame(column, row) ?? this.groundFrame(column, row, rules)),
     );
     const overlay = this.ground.map((line, row) =>
-      line.map((_, column) => this.overlayFrame(column, row)),
+      line.map((_, column) => this.edgeOverlay(column, row, rules) ?? this.overlayFrame(column, row)),
     );
     return [ground, overlay];
   }
 
   private groundFrame(column: number, row: number, rules: TerrainRules): number {
     const symbol = this.at(column, row);
-    for (const { base, other, frames } of rules.transitions) {
-      const contact = symbol === base ? this.contact(column, row, other) : 'none';
-      switch (contact) {
-        case 'none':
-        case 'broken':
-          break;
-        case 'n':
-        case 'e':
-        case 's':
-        case 'w':
-          return frames.edge[contact];
-        case 'ne':
-        case 'se':
-        case 'sw':
-        case 'nw':
-          return frames.bend[contact];
-        case 'corner-ne':
-          return frames.corner.ne;
-        case 'corner-se':
-          return frames.corner.se;
-        case 'corner-sw':
-          return frames.corner.sw;
-        case 'corner-nw':
-          return frames.corner.nw;
-      }
-    }
+    const edges = this.edges(column, row, rules);
+    // Where three grounds meet, the first edge moves to the layer above.
+    const edge = edges.length > 1 && edges[0]?.overlay !== undefined ? edges[1] : edges[0];
+    if (edge) return edge.frame;
     const pattern = rules.patterns?.[symbol];
     if (pattern) {
       const line = pattern[row % pattern.length] ?? [];
@@ -267,6 +249,23 @@ export class Terrain {
       if (frame !== undefined) return frame;
     }
     return rules.fill[symbol] ?? 0;
+  }
+
+  /** All transitions of a tile that have a picture. */
+  private edges(column: number, row: number, rules: TerrainRules): { frame: number; overlay?: number }[] {
+    const symbol = this.at(column, row);
+    return rules.transitions.flatMap(({ base, other, frames, overlay }) => {
+      if (symbol !== base) return [];
+      const contact = this.contact(column, row, other);
+      const frame = frameOf(frames, contact);
+      return frame === undefined ? [] : [{ frame, overlay: overlay && frameOf(overlay, contact) }];
+    });
+  }
+
+  private edgeOverlay(column: number, row: number, rules: TerrainRules): number | undefined {
+    if (this.cliffFrame(column, row) !== undefined) return undefined;
+    const [first, second] = this.edges(column, row, rules);
+    return second && first?.overlay;
   }
 
   private cliffFrame(column: number, row: number): number | undefined {
@@ -298,6 +297,32 @@ export class Terrain {
 
   private isLower(column: number, row: number, columnOffset: number, rowOffset: number): boolean {
     return this.height(column + columnOffset, row + rowOffset) < this.height(column, row);
+  }
+}
+
+function frameOf(frames: TransitionFrames, contact: Contact): number | undefined {
+  switch (contact) {
+    case 'none':
+    case 'broken':
+      return undefined;
+    case 'n':
+    case 'e':
+    case 's':
+    case 'w':
+      return frames.edge[contact];
+    case 'ne':
+    case 'se':
+    case 'sw':
+    case 'nw':
+      return frames.bend[contact];
+    case 'corner-ne':
+      return frames.corner.ne;
+    case 'corner-se':
+      return frames.corner.se;
+    case 'corner-sw':
+      return frames.corner.sw;
+    case 'corner-nw':
+      return frames.corner.nw;
   }
 }
 

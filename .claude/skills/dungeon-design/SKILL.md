@@ -46,6 +46,8 @@ Jeder Dungeon hat mindestens einen Raum mit Höhe oder Tiefe, ab sechs Räumen m
 
 Neue Teile entstehen aus Pixeln der Kacheln in `armm1998`: ausschneiden, umfärben, zusammensetzen. Selbst gefüllte Flächen fallen sofort auf, weil den Kacheln drei Dinge gemeinsam sind, die ihnen fehlen: vier bis fünf Töne je Material mit gestreuter Körnung, ein dunkler farbiger Umriss statt Schwarz, ein Schatten nach rechts unten. Neben Originalkacheln in Originalgröße vergleichen, bevor das Teil in einen Raum kommt.
 
+Eine Wand ist zwei Kacheln hoch und braucht oben den Abschluss und unten den Sockel der Vorlage. Schnee, Moos oder Erz darauf läuft zu beiden Seiten aus, sonst sieht man die Kachelgrenze. Neben einem Podest liegt normaler Boden mit schmalem Schatten.
+
 ## Prüfen
 
 `npm run check` spielt jeden Dungeon in jeder Reihenfolge der Schlüsseltüren durch, prüft den Rückweg nach Stürzen und dass sich alle Räume unterscheiden. Ob sie gut aussehen, zeigt nur das Bild:
