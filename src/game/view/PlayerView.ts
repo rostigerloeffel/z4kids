@@ -136,12 +136,12 @@ export class PlayerView {
   /** Visible exactly as long as it holds something off. */
   private showShield(kind: ShieldKind, { facing, moving, y }: PlayerState): void {
     const { x: offsetX, y: offsetY } = SHIELD_PLACES[facing];
-    const [front, side] = HELD_SHIELDS[kind];
+    const { sheet, front, side } = HELD_SHIELDS[kind];
     // The body dips with every second picture of the walk.
     const dip = moving && (this.sprite.anims.currentFrame?.index ?? 1) % 2 === 0 ? 1 : 0;
     this.shield
       .setVisible(true)
-      .setFrame(facing === 'down' || facing === 'up' ? front : side)
+      .setTexture(SHEETS[sheet].key, facing === 'down' || facing === 'up' ? front : side)
       .setFlipX(facing === 'left')
       .setPosition(this.sprite.x + offsetX, this.sprite.y + offsetY + dip)
       .setAlpha(this.sprite.alpha)

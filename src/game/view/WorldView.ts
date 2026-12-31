@@ -7,6 +7,7 @@ import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
 import { CracksView } from './CracksView';
 import { CrossingsView } from './CrossingsView';
+import { LightView } from './LightView';
 import { DarknessView } from './DarknessView';
 import { GoodsView } from './GoodsView';
 import { ItemsView } from './ItemsView';
@@ -31,6 +32,7 @@ export class WorldView {
   private coins?: CoinsView;
   private cracks?: CracksView;
   private crossings?: CrossingsView;
+  private light?: LightView;
   private puzzle?: PuzzleView;
   private obstacles?: ObstaclesView;
   private goods?: GoodsView;
@@ -63,6 +65,7 @@ export class WorldView {
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
       this.cracks = new CracksView(this.scene, place, map.sheet);
       this.crossings = new CrossingsView(this.scene, place, map.sheet);
+      this.light = new LightView(this.scene, place);
       this.puzzle = new PuzzleView(this.scene, place);
       this.obstacles = new ObstaclesView(this.scene, place, map.sheet);
       this.goods = new GoodsView(this.scene, place);
@@ -72,6 +75,7 @@ export class WorldView {
     this.coins?.render(state.coins[state.place] ?? []);
     this.cracks?.render(state);
     this.crossings?.render(state);
+    this.light?.render(state);
     this.puzzle?.render(state);
     this.obstacles?.render(state);
     this.goods?.render(state);
@@ -156,6 +160,7 @@ export class WorldView {
     this.coins?.destroy();
     this.cracks?.destroy();
     this.crossings?.destroy();
+    this.light?.destroy();
     this.puzzle?.destroy();
     this.obstacles?.destroy();
     this.goods?.destroy();

@@ -294,6 +294,8 @@ export interface Shot extends Point {
   readonly isHot: boolean;
   /** Distance it still flies. */
   readonly range: number;
+  /** Thrown back by the mirror shield, now it hits monsters. */
+  readonly isReturned?: boolean;
 }
 
 /** Fireball, ice beam or the spell of the earth on its way. */
@@ -395,7 +397,7 @@ export interface GameState {
   readonly unlocked: PerPlace<number>;
   /** Coins still lying around. */
   readonly coins: PerPlace<Point>;
-  /** Indices of the pulled levers and lit torches. */
+  /** Indices of the pulled levers, lit torches and crystals. */
   readonly pulled: PerPlace<number>;
   /** Cracked floor the player has stepped on. At 0 it is a hole. Whole again on the next visit. */
   readonly breaking: readonly { readonly index: number; readonly remaining: number }[];
@@ -471,6 +473,8 @@ export type GameEvent =
   | { readonly type: 'arrow-stopped'; readonly at: Point }
   | { readonly type: 'lever-pulled'; readonly at: Point }
   | { readonly type: 'torch-lit'; readonly at: Point }
+  | { readonly type: 'crystal-lit'; readonly at: Point }
+  | { readonly type: 'shot-returned'; readonly at: Point }
   | { readonly type: 'shot-thrown'; readonly at: Point }
   | { readonly type: 'shot-stopped'; readonly at: Point }
   | { readonly type: 'shield-blocked'; readonly at: Point; readonly shield: ShieldKind }

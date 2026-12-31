@@ -179,8 +179,11 @@ export function lightTorches(state: GameState, hit: Area, config: SimulationConf
   return turnOn('torch', state, hit, config, place);
 }
 
-function turnOn(
-  wanted: 'lever' | 'torch',
+/** What makes a switch show that it is on. */
+const TURNED = { lever: 'lever-pulled', torch: 'torch-lit', crystal: 'crystal-lit' } as const;
+
+export function turnOn(
+  wanted: keyof typeof TURNED,
   state: GameState,
   hit: Area,
   config: SimulationConfig,
@@ -210,7 +213,7 @@ function turnOn(
       pulled: { ...state.pulled, [state.place]: [...(state.pulled[state.place] ?? []), ...indices] },
       ...(at && { transition: { kind: 'reveal', at, remaining: config.puzzle.revealSeconds } }),
     },
-    events: pulled.map(({ position }) => ({ type: wanted === 'lever' ? 'lever-pulled' : 'torch-lit', at: position })),
+    events: pulled.map(({ position }) => ({ type: TURNED[wanted], at: position })),
   };
 }
 

@@ -5,12 +5,18 @@ import type { GameState, SimulationConfig, StepResult } from './state';
 /** Cosine of the angle to both sides that still counts as the front. Diagonal hits are held off as well. */
 const FRONT = 0.5;
 
-/** The shield works on its own against everything from the front, as long as a hand is free for it. */
-export function isGuarded({ player, gear }: GameState, from: Point): boolean {
+/** The shield is up as long as a hand is free for it. */
+export function isShieldUp({ player, gear }: GameState): boolean {
   const isBusy = player.action !== undefined || player.knock !== undefined || player.carrying !== undefined;
+  return gear.shield !== undefined && !isShieldResting(gear) && !isBusy;
+}
+
+/** It works on its own against everything from the front. */
+export function isGuarded(state: GameState, from: Point): boolean {
+  const { player } = state;
   const ahead = DIRECTIONS[player.facing];
   const isFront = from.x * ahead.x + from.y * ahead.y >= FRONT * Math.hypot(from.x, from.y);
-  return gear.shield !== undefined && !isShieldResting(gear) && !isBusy && isFront;
+  return isShieldUp(state) && isFront;
 }
 
 /** The shield holds off a hit. Fire still does no harm, but wood burns afterwards. */

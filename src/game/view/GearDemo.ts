@@ -2,8 +2,9 @@ import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, CRACKED_STONE, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME } from '../../content/tilesets/z4kids';
+import { breakableFrames, CRACKED_STONE, CRYSTAL_FRAMES, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME } from '../../content/tilesets/z4kids';
 import type { Area, GearKind, WeaponKind } from '../../core/place';
+import { addRay, showRay } from './sprites';
 
 const TILE = 16;
 /** Edge of the stage. */
@@ -42,6 +43,8 @@ interface Demo {
   readonly ground?: 'river' | 'soil';
   /** The stage is dark until the hero acts. */
   readonly isNight?: boolean;
+  /** Light from above that the shield turns to the target. */
+  readonly shines?: boolean;
   /** What flies takes the hero along to the target. */
   readonly pulls?: boolean;
   /** Lies beside the target from the first moment on until everything bursts. */
@@ -80,14 +83,21 @@ const DEMOS: Readonly<Record<GearKind, Demo>> = {
     after: SLIME,
     burst: pictures('objects', OBJECT_FRAMES.sparkle),
     flying: SLIME,
-    shield: ['items', HELD_SHIELDS.wood[1]],
+    shield: ['items', HELD_SHIELDS.wood.side],
   },
   metal: {
     before: EMBER,
     after: EMBER,
     burst: pictures('objects', OBJECT_FRAMES.sparkle),
     flying: ['items', ITEM_FRAMES.coal[0]],
-    shield: ['items', HELD_SHIELDS.metal[1]],
+    shield: ['items', HELD_SHIELDS.metal.side],
+  },
+  mirror: {
+    before: ['posts', CRYSTAL_FRAMES[0]],
+    after: ['posts', CRYSTAL_FRAMES[1]],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    held: ['gear', HELD_SHIELDS.mirror.side],
+    shines: true,
   },
   bow: {
     before: ['objects', OBJECT_FRAMES.lever[0]],
@@ -155,6 +165,8 @@ export class GearDemo {
   private readonly target: Phaser.GameObjects.Image;
   private readonly flying: Phaser.GameObjects.Image;
   private readonly burst: Phaser.GameObjects.Image;
+  private readonly stageTop: number;
+  private readonly rays: readonly Phaser.GameObjects.Rectangle[][];
   private readonly night: Phaser.GameObjects.Rectangle;
   private readonly demo?: Demo | undefined;
   private readonly startX: number;
@@ -176,7 +188,7 @@ export class GearDemo {
     this.addGround(inner, columns, column);
 
     this.targetX = columnX(column);
-    const isFar = this.demo?.flying ?? this.demo?.fuse;
+    const isFar = this.demo?.flying ?? this.demo?.fuse ?? this.demo?.shines;
     this.startX = columnX(column - (this.demo?.pulls ? 4 : isFar ? 3 : 1)) - (isFar ? 0 : 4);
     const tileY = inner.bottom - TILE / 2;
     this.feetY = tileY + 3;
@@ -186,6 +198,8 @@ export class GearDemo {
     this.hero = this.add(this.startX, this.feetY, ['hero', HERO_WALK_FRAMES.right[0]]).setOrigin(0.5, FEET_ORIGIN_Y);
     this.flying = this.add(0, tileY, ['objects', 0]);
     this.burst = this.add(this.targetX, tileY, ['objects', 0]);
+    this.stageTop = inner.top;
+    this.rays = [addRay(scene), addRay(scene)];
     this.night = scene.add
       .rectangle(inner.x, inner.top, inner.width, inner.bottom - inner.top, NIGHT, NIGHT_ALPHA)
       .setOrigin(0);
@@ -202,6 +216,10 @@ export class GearDemo {
     const bursting = (time - hitAt) / BURST_SECONDS;
 
     this.night.setVisible(demo?.isNight === true && time < hitAt);
+    if (demo?.shines) {
+      this.renderMirror(demo, time >= ACT_AT, time - ACT_AT);
+      return;
+    }
     if (demo?.shield) {
       this.renderGuard(demo, demo.shield, flight, bursting);
       return;
@@ -222,6 +240,21 @@ export class GearDemo {
     this.show(this.flying, flight >= 0 && flight < 1 ? demo?.flying : undefined);
     this.flying.x = Math.round(this.startX + 10 + (this.targetX - this.startX - 10) * Math.max(0, flight));
     this.show(this.burst, demo && bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
+  }
+
+  /** Light falls from above. As soon as the shield is up, it goes on to the target. */
+  private renderMirror(demo: Demo, isUp: boolean, shining: number): void {
+    const [falling, turned] = this.rays;
+    const middle = { x: this.startX, y: this.feetY - 6 };
+    const top = { x: this.startX, y: this.stageTop };
+    if (falling) showRay(falling, { from: top, to: middle });
+    if (turned) showRay(turned, isUp ? { from: middle, to: { x: this.targetX - 4, y: middle.y } } : undefined);
+    const bursting = shining / BURST_SECONDS;
+    this.show(this.target, isUp ? demo.after : demo.before);
+    this.show(this.held, isUp ? demo.held : undefined);
+    this.held.setPosition(this.startX + 5, this.feetY + 1);
+    this.show(this.flying, undefined);
+    this.show(this.burst, bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
   }
 
   private renderFuse(demo: Demo, bomb: Picture, burning: number): void {
@@ -247,7 +280,7 @@ export class GearDemo {
   }
 
   destroy(): void {
-    [...this.images, this.night].forEach((image) => {
+    [...this.images, ...this.rays.flat(), this.night].forEach((image) => {
       image.destroy();
     });
   }

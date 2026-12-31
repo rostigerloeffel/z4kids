@@ -3,7 +3,7 @@ import type { GameState, Gear, StepResult, Tool } from './state';
 
 export const STAFFS: readonly StaffKind[] = ['fire', 'ice', 'earth'];
 const WEAPONS: readonly WeaponKind[] = ['sword', 'longsword', 'hammer', 'axe'];
-const SHIELDS: readonly ShieldKind[] = ['wood', 'metal'];
+const SHIELDS: readonly ShieldKind[] = ['wood', 'metal', 'mirror'];
 
 export function isStaff(item: GearKind | undefined): item is StaffKind {
   return STAFFS.some((staff) => staff === item);

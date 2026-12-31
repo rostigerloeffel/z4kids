@@ -79,6 +79,8 @@ function protect(exits: readonly Exit[], scenes: readonly SceneContent[]): (tile
       ...(scene.coins ?? []),
       ...(scene.blocks ?? []),
       ...(scene.posts ?? []),
+      ...(scene.beams ?? []).map(({ at: tile }) => tile),
+      ...Object.values(scene.crystals ?? {}),
       ...Object.values(scene.levers ?? {}),
       ...Object.values(scene.plates ?? {}),
       ...Object.values(scene.torches ?? {}),
@@ -261,7 +263,7 @@ export function dungeon<Id extends string>(dungeonPlan: DungeonPlan<Id>): Interi
         ...room,
         id,
         area: areaOf(room.cell),
-        gates: passages.flatMap(({ from, gate }) => (from === id && gate ? [gate] : [])),
+        gates: [...(room.gates ?? []), ...passages.flatMap(({ from, gate }) => (from === id && gate ? [gate] : []))],
         ...(below &&
           lower && {
             landing: [corner(lower).column + below.at[0], corner(lower).row + below.at[1]] as const,

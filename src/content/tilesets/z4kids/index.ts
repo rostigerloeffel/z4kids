@@ -80,7 +80,7 @@ export const SHEETS = {
   obstacles: { key: 'obstacles', url: obstaclesUrl, frameWidth: 16, frameHeight: 16 },
   /** The same file on a 32 pixel grid for the notched trees. */
   trees: { key: 'trees', url: obstaclesUrl, frameWidth: 32, frameHeight: 32 },
-  /** The same file as `gear` for the post that is two tiles high. */
+  /** The same file as `gear` for posts and crystals, which are two tiles high. */
   posts: { key: 'posts', url: gearUrl, frameWidth: 16, frameHeight: 32 },
   /** Staffs, spells and what they do to the world. 16 columns. */
   magic: { key: 'magic', url: magicUrl, frameWidth: 16, frameHeight: 16 },
@@ -261,6 +261,7 @@ export const GEAR_FRAMES = {
   longsword: 4,
   hook: 5,
   lantern: 6,
+  mirrorShield: 7,
   /** Small enough for the hand. */
   heldLantern: 25,
   /** Pointing right, and one link of its chain. */
@@ -272,6 +273,8 @@ export const GEAR_FRAMES = {
 
 /** From `posts`. */
 export const POST_FRAME = 12;
+/** Crystal without and with light in it. */
+export const CRYSTAL_FRAMES = [13, 14] as const;
 
 /** Paving in every cave sheet by row and column, and the edge above the abyss. */
 export const FOOTBRIDGE_FRAMES = [[263, 264], [303, 304]] as const;
@@ -306,10 +309,17 @@ export const REMAINS_FRAMES = {
 /** A single cracked stone, from `obstacles`. */
 export const CRACKED_STONE = 2;
 
-/** Shields on the arm, from `items`: seen from the front and from the side. */
-export const HELD_SHIELDS: Readonly<Record<ShieldKind, readonly [front: number, side: number]>> = {
-  wood: [26, 27],
-  metal: [28, 29],
+interface HeldShield {
+  readonly sheet: 'items' | 'gear';
+  readonly front: number;
+  readonly side: number;
+}
+
+/** Shields on the arm: seen from the front and from the side. */
+export const HELD_SHIELDS: Readonly<Record<ShieldKind, HeldShield>> = {
+  wood: { sheet: 'items', front: 26, side: 27 },
+  metal: { sheet: 'items', front: 28, side: 29 },
+  mirror: { sheet: 'gear', front: 8, side: 9 },
 };
 
 /** Frames from `menu`. */
@@ -323,6 +333,7 @@ export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | '
   axe: { sheet: 'gear', frame: GEAR_FRAMES.axe },
   wood: { sheet: 'items', frame: ITEM_FRAMES.woodShield },
   metal: { sheet: 'items', frame: ITEM_FRAMES.metalShield },
+  mirror: { sheet: 'gear', frame: GEAR_FRAMES.mirrorShield },
   bow: { sheet: 'items', frame: ITEM_FRAMES.bowIcon },
   bombs: { sheet: 'gear', frame: GEAR_FRAMES.bombs },
   boomerang: { sheet: 'gear', frame: GEAR_FRAMES.boomerang },

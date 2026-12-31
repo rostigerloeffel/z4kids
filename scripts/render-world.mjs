@@ -34,7 +34,7 @@ const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, FOOTBRIDGE_FRAMES, POST_FRAME } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
@@ -147,7 +147,9 @@ const items = [
   })),
   ...[
     ...map.switches.map(({ kind, tile }) =>
-      kind === 'torch'
+      kind === 'crystal'
+        ? [tile, SHEETS.gear, CRYSTAL_FRAMES[0] + 16, 1]
+        : kind === 'torch'
         ? [tile, SHEETS.magic, MAGIC_FRAMES.coldBowl, 1]
         : [tile, SHEETS.objects, OBJECT_FRAMES[kind][0], kind === 'plate' ? 0 : 1],
     ),
@@ -161,6 +163,13 @@ const items = [
     ),
     // Drawn as in the light.
     ...map.hidden.map(([column, row]) => [[column, row], SHEETS[map.sheet], FOOTBRIDGE_FRAMES[row % 2][column % 2], 0]),
+    ...map.switches
+      .filter(({ kind }) => kind === 'crystal')
+      .map(({ tile: [column, row] }) => [[column, row - 1], SHEETS.gear, CRYSTAL_FRAMES[0], 1]),
+    ...map.beams.flatMap(({ tile: [column, row] }) => [
+      [[column, row - 1], SHEETS.gear, CRYSTAL_FRAMES[1], 1],
+      [[column, row], SHEETS.gear, CRYSTAL_FRAMES[1] + 16, 1],
+    ]),
     ...map.posts.flatMap(([column, row]) => [
       [[column, row - 1], SHEETS.gear, POST_FRAME, 1],
       [[column, row], SHEETS.gear, POST_FRAME + 16, 1],

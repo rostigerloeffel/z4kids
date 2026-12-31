@@ -35,7 +35,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     shotSpeed: 84,
     shotSize: 6,
     shotRange: 112,
-    dazeSeconds: { wood: 0.5, metal: 1 },
+    dazeSeconds: { wood: 0.5, metal: 1, mirror: 1 },
     shieldChance: 1 / 3,
     shieldAfter: 3,
     shieldAfterFire: 2,

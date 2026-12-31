@@ -87,6 +87,14 @@ describe('Shots', () => {
     expect(state.player.health).toBe(start.player.health);
   });
 
+  it('come back from the mirror and hit whoever threw them', () => {
+    const { start, run } = setup([at('ember', 100, 90)], 'mirror');
+    const { state, events } = run(start, idle, 2.2);
+    expect(events).toContain('shot-returned');
+    expect(events.some((type) => type === 'monster-hit' || type === 'monster-defeated')).toBe(true);
+    expect(state.player.health).toBe(start.player.health);
+  });
+
   it('fly past whoever steps aside and end at last', () => {
     const { start, run } = setup([at('ember', 40, 50)]);
     const thrown = run(start, idle, 1.2);

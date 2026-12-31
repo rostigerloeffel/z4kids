@@ -30,6 +30,7 @@ export function createPlace(place: Partial<Place> = {}): Place {
     dark: [],
     hidden: [],
     posts: [],
+    beams: [],
     villagers: [],
     ...place,
   };
@@ -85,7 +86,7 @@ export function createConfig(
       shotSpeed: 100,
       shotSize: 4,
       shotRange: 100,
-      dazeSeconds: { wood: 0.3, metal: 0.8 },
+      dazeSeconds: { wood: 0.3, metal: 0.8, mirror: 0.8 },
       shieldChance: 0,
       shieldAfter: 3,
       shieldAfterFire: 2,

@@ -1,4 +1,4 @@
-import { harmPlayer } from './combat';
+import { harmPlayer, hitMonsters } from './combat';
 import { contains, touches, type Place, type Point } from './place';
 import { currentSolid } from './puzzle';
 import { holdOff, isGuarded } from './shield';
@@ -19,7 +19,7 @@ export function aimShot(
 
 export function flyShots(state: GameState, config: SimulationConfig, place: Place, stepSeconds: number): StepResult {
   if (state.shots.length === 0) return { state, events: [] };
-  const { shotSpeed, shotSize, playerHitSize } = config.combat;
+  const { shotSpeed, shotSize, shotRange, playerHitSize, monsters } = config.combat;
   const solid = currentSolid(place, state);
   const area = place.scenes[state.scene];
   const events: GameEvent[] = [];
@@ -34,8 +34,24 @@ export function flyShots(state: GameState, config: SimulationConfig, place: Plac
       range: shot.range - distance,
     };
     const at = { x: moved.x, y: moved.y };
-    if (touches(moved, shotSize, next.player, playerHitSize)) {
+    if (shot.isReturned) {
+      const target = next.monsters.find(
+        (monster) => monster.mood !== 'heap' && touches(monster, monsters[monster.kind].size, moved, shotSize),
+      );
+      if (target) {
+        const hit = hitMonsters(next, [target], shot.heading, config);
+        next = hit.state;
+        events.push(...hit.events);
+        continue;
+      }
+    } else if (touches(moved, shotSize, next.player, playerHitSize)) {
       const isHeld = isGuarded(next, { x: -shot.heading.x, y: -shot.heading.y });
+      if (isHeld && next.gear.shield === 'mirror') {
+        const heading = { x: -shot.heading.x, y: -shot.heading.y };
+        next = { ...next, shots: [...next.shots, { ...shot, heading, range: shotRange, isReturned: true }] };
+        events.push({ type: 'shot-returned', at });
+        continue;
+      }
       const result = isHeld ? holdOff(next, at, shot.isHot, config) : harmPlayer(next, shot.heading, config);
       next = result.state;
       events.push(...result.events);

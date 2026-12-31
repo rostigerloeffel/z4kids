@@ -41,6 +41,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['bow'];
     case 'hook-caught':
       return ['lock'];
+    case 'shot-returned':
     case 'hook-bounced':
       return ['arrowStopped'];
     case 'bomb-placed':
@@ -78,6 +79,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return [event.staff];
     case 'spell-ended':
       return event.staff === 'fire' ? ['blast'] : [];
+    case 'crystal-lit':
     case 'torch-lit':
       return ['lever'];
     case 'monster-bound':

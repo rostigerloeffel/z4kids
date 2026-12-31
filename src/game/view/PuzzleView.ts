@@ -2,11 +2,11 @@ import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { CRYSTAL_FRAMES, GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { chestTiles, type Place, type Point, type Treasure } from '../../core/place';
 import { isGateOpen, isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
-import { addItem, play } from './sprites';
+import { addCrystal, addItem, play } from './sprites';
 
 const LAMP_SPACING = 12;
 const LAMP_OFFSET = 14;
@@ -37,7 +37,7 @@ export class PuzzleView {
       scene.add.image(x, y, SHEETS.objects.key);
 
     this.switches = place.switches.map(({ kind, position }) =>
-      object(position).setDepth(kind === 'plate' ? 0.1 : position.y + half),
+      (kind === 'crystal' ? addCrystal(scene, position, place.tileSize) : object(position)).setDepth(kind === 'plate' ? 0.1 : position.y + half),
     );
     this.fires = place.switches.map(({ kind, position: { x, y } }) => {
       if (kind !== 'torch') return undefined;
@@ -82,6 +82,10 @@ export class PuzzleView {
       if (kind === 'torch') {
         image.setTexture(SHEETS.magic.key, MAGIC_FRAMES.coldBowl);
         this.fires[index]?.forEach((fire) => fire.setVisible(isOn));
+        return;
+      }
+      if (kind === 'crystal') {
+        image.setFrame(CRYSTAL_FRAMES[isOn ? 1 : 0]);
         return;
       }
       const frames =

@@ -261,6 +261,8 @@ export class GameScene extends Phaser.Scene {
       case 'lantern-flashed':
         this.worldView.showFlash(event.at);
         break;
+      case 'crystal-lit':
+      case 'shot-returned':
       case 'boomerang-bounced':
       case 'hook-bounced':
       case 'hook-caught':

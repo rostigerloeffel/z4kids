@@ -35,12 +35,18 @@ export interface MonsterSpawn {
 export type StaffKind = 'fire' | 'ice' | 'earth';
 
 /**
- * A lever stays pulled once a sword or arrow hits it, a torch stays lit once fire touches it.
+ * A lever stays pulled once a sword or arrow hits it, a torch stays lit once fire touches it,
+ * a crystal keeps shining once light falls on it.
  * A plate only works while the player, a block or a grown bush stands on it.
  */
 export interface Switch {
-  readonly kind: 'lever' | 'plate' | 'torch';
+  readonly kind: 'lever' | 'plate' | 'torch' | 'crystal';
   readonly position: Point;
+}
+
+export interface Beam {
+  readonly position: Point;
+  readonly direction: Direction;
 }
 
 /** Blocks its tiles until the condition is met. */
@@ -66,7 +72,7 @@ export interface Chest {
 export type WeaponKind = 'sword' | 'longsword' | 'hammer' | 'axe';
 /** What the item key can use. */
 export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang' | 'lantern' | 'hook';
-export type ShieldKind = 'wood' | 'metal';
+export type ShieldKind = 'wood' | 'metal' | 'mirror';
 export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
 export type Treasure =
@@ -177,6 +183,8 @@ export interface Place {
   readonly hidden: readonly Point[];
   /** Posts that the hook grabs. They are solid. */
   readonly posts: readonly Point[];
+  /** Shining crystals and where their light goes. They are solid. */
+  readonly beams: readonly Beam[];
   readonly villagers: readonly Villager[];
 }
 

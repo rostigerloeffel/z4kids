@@ -6,7 +6,7 @@ type Row = readonly [GearKind?, GearKind?, GearKind?, GearKind?];
 /** Everything has a fixed place in the inventory, children remember places. */
 export const GEAR_PLACES = {
   weapons: ['sword', 'longsword', 'hammer', 'axe'] satisfies Row,
-  shields: ['wood', 'metal', undefined] satisfies Row,
+  shields: ['wood', 'metal', 'mirror'] satisfies Row,
   items: [
     ['bow', 'bombs', 'boomerang', 'hook'] satisfies Row,
     ['fire', 'ice', 'earth', 'lantern'] satisfies Row,

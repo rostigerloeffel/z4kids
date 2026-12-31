@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { ITEM_FRAMES } from '../../content/tilesets/z4kids';
+import { CRYSTAL_FRAMES, ITEM_FRAMES } from '../../content/tilesets/z4kids';
 import type { Point } from '../../core/place';
 
 const EFFECT_FPS = 12;
@@ -48,6 +48,48 @@ export function addItem(
   item: Exclude<keyof typeof ITEM_FRAMES, 'poof' | 'coal' | 'burningShield'>,
 ): Phaser.GameObjects.Image {
   return scene.add.image(x, y, SHEETS.items.key, ITEM_FRAMES[item]);
+}
+
+/** A crystal is two tiles high and stands on the lower one. */
+export function addCrystal(scene: Phaser.Scene, { x, y }: Point, tileSize: number): Phaser.GameObjects.Image {
+  return scene.add.image(x, y - tileSize / 2, SHEETS.posts.key, CRYSTAL_FRAMES[0]);
+}
+
+/** Glow, light and core, from the outside to the inside. */
+const RAY_PARTS = [
+  { width: 8, color: 0xffd860, alpha: 0.25 },
+  { width: 4, color: 0xfff096, alpha: 0.55 },
+  { width: 2, color: 0xfffce1, alpha: 0.9 },
+] as const;
+/** On the ground, below everybody. */
+const RAY_DEPTH = 0.5;
+
+export function addRay(scene: Phaser.Scene): Phaser.GameObjects.Rectangle[] {
+  return RAY_PARTS.map(({ color, alpha }) =>
+    scene.add.rectangle(0, 0, 1, 1, color, alpha).setOrigin(0).setDepth(RAY_DEPTH).setVisible(false),
+  );
+}
+
+/** Lays the parts of a ray between two points of a row or column. */
+export function showRay(
+  parts: readonly Phaser.GameObjects.Rectangle[],
+  ray: { readonly from: Point; readonly to: Point } | undefined,
+): void {
+  parts.forEach((part, index) => {
+    part.setVisible(ray !== undefined);
+    const width = RAY_PARTS[index]?.width ?? 1;
+    if (!ray) return;
+    const { from, to } = ray;
+    const isLevel = Math.abs(to.x - from.x) > Math.abs(to.y - from.y);
+    const left = Math.round(Math.min(from.x, to.x) - (isLevel ? 0 : width / 2));
+    const top = Math.round(Math.min(from.y, to.y) - (isLevel ? width / 2 : 0));
+    part
+      .setPosition(left, top)
+      .setSize(
+        isLevel ? Math.round(Math.abs(to.x - from.x)) : width,
+        isLevel ? width : Math.round(Math.abs(to.y - from.y)),
+      );
+  });
 }
 
 /** Syncs sprites with a list: new ones are created, vanished ones are removed. */

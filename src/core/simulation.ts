@@ -6,6 +6,7 @@ import { breakFloor, isOverHole, landing } from './falling';
 import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
 import { flyHook, isPulled, throwHook } from './hook';
+import { shineOnCrystals } from './light';
 import { flashLantern, lightScene } from './lantern';
 import { castSpell, flySpells } from './magic';
 import { moveMonsters, spawnMonsters } from './monsters';
@@ -159,6 +160,7 @@ function act(
   next = apply(collectGoods(next, config, place));
   next = apply(collectLoot(next, config, stepSeconds));
   next = apply(openChests(next, config, place));
+  next = apply(shineOnCrystals(next, config, place));
   next = apply(unlockGates(next, config, place));
 
   if (next.player.health <= 0) {

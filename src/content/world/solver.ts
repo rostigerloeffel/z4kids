@@ -1,4 +1,4 @@
-import { chestTiles, isSameTile, sceneAt, type Area, type GearKind, type ObstacleKind, type Place, type Point } from '../../core/place';
+import { chestTiles, DIRECTIONS, isSameTile, sceneAt, type Area, type GearKind, type ObstacleKind, type Place, type Point } from '../../core/place';
 import { BALANCING } from '../balancing';
 import { magicGround } from './magic-ground';
 
@@ -152,6 +152,22 @@ function canShoot(
   });
 }
 
+/** Is there a place in a beam from which the mirror sends the light to the crystal? */
+function canShine(place: Place, crystal: Tile, reached: ReadonlySet<string>): boolean {
+  const isClear = ([column, row]: Tile): boolean =>
+    place.solid[row]?.[column] === false || place.low[row]?.[column] === true;
+  const line = ([column, row]: Tile, [dx, dy]: Tile): Tile[] => {
+    const tiles: Tile[] = [];
+    for (let tile: Tile = [column + dx, row + dy]; isClear(tile); tile = [tile[0] + dx, tile[1] + dy]) tiles.push(tile);
+    return tiles;
+  };
+  const targets = new Set(near([0, 0]).flatMap((way) => line(crystal, way)).map(key));
+  return place.beams.some(({ position, direction }) => {
+    const { x, y } = DIRECTIONS[direction];
+    return line(tileOf(place, position), [x, y]).some((tile) => reached.has(key(tile)) && targets.has(key(tile)));
+  });
+}
+
 /** What removes an obstacle. Every kind belongs to exactly one thing. */
 const TOOLS: Readonly<Record<ObstacleKind, GearKind>> = {
   boulder: 'bombs',
@@ -245,6 +261,7 @@ export function solve(
       if (!target) return false;
       const tile = tileOf(place, target.position);
       if (target.kind === 'plate') return true;
+      if (target.kind === 'crystal') return gear.has('mirror') && canShine(place, tile, reached);
       if (target.kind === 'torch') {
         return gear.has('fire') && (touches(tile) || canShoot(place, tile, reached, BALANCING.magic.spellRange));
       }

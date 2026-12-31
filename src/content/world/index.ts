@@ -167,6 +167,7 @@ function createPlace(id: string, map: PlaceMap): Place {
     dark: map.dark,
     hidden: map.hidden.map(center),
     posts: map.posts.map(center),
+    beams: map.beams.map(({ tile, direction }) => ({ position: center(tile), direction })),
     drops: map.drops.map(({ scene, landing }) => ({ scene, landing: center(landing) })),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     breakables: map.breakables.map(({ kind, tile }) => ({ kind, position: center(tile) })),
