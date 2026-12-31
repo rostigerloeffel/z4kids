@@ -1,6 +1,6 @@
 # Eigene Grafik für z4kids
 
-- **`snow.png`, `desert.png`, `autumn.png`**: aus `armm1998/overworld.png` (ArMM1998, CC0) umgefärbt. Raster und Framenummern sind gleich. Die Frames 1390 bis 1395 (auch in `armm1998/overworld.png`) sind ergänzt: Wegkachel gespiegelt und mit Gras und Kieseln aus demselben Blatt.
+- **`snow.png`, `desert.png`, `autumn.png`**: aus `armm1998/overworld.png` (ArMM1998, CC0) umgefärbt. Raster und Framenummern sind gleich. Die Frames 1390 bis 1395 (auch in `armm1998/overworld.png`) sind ergänzt: Wegkachel gespiegelt und mit Gras und Kieseln aus demselben Blatt. Ebenfalls in allen vier Blättern ergänzt: Findling (830) aus `armm1998/objects.png` und die Uferlinie ohne Land (832 bis 877). Der Strand in `armm1998/overworld.png` hat die Sandfarbe aus `desert.png`.
 - **`letters.png`**: aus `armm1998/font.png` (ArMM1998, CC0) umgesetzt, ä, ö, ü und ß ergänzt.
 - **`touch-*.png`**: Knöpfe für den Touchscreen, zusammengesetzt aus den Tastensymbolen, Waffen und dem Lautsprecher aus `items.png`.
 - **`monsters.png`, `items.png`, `nature.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Eine Lizenz ist noch nicht festgelegt.

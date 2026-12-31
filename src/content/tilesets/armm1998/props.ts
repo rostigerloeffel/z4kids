@@ -36,6 +36,15 @@ export function baseOf({ prop, row }: PlacedProp, offset: number): number {
   return row + (prop.isOpen ? offset + 1 : prop.frames.length);
 }
 
+/** The same object several times side by side. */
+function repeat({ frames, footprint, ...rest }: Prop, times: number): Prop {
+  return {
+    ...rest,
+    frames: frames.map((line) => Array.from({ length: times }, () => line).flat()),
+    ...(footprint && { footprint: footprint.map((line) => line.repeat(times)) }),
+  };
+}
+
 /** Connected section. Solid from row `solidFrom` on, flat without it. */
 function block(
   sheet: BlockSheet,
@@ -198,7 +207,8 @@ export const PROPS = {
   stump: block('overworld', 151, 2, 2, 0),
   trunk: block('overworld', 203, 3, 1, 0),
   rocks: block('overworld', 44, 2, 2, 1),
-  boulder: block('objects', 20, 2, 2, 0),
+  /** Has the colors of the land, like all rocks. */
+  boulder: block('overworld', 830, 2, 2, 0),
   stone: block('overworld', 208, 1, 1, 0),
   stones: block('overworld', 209, 1, 1, 0),
   pebbles: block('overworld', 210, 1, 1),
@@ -222,11 +232,11 @@ export const PROPS = {
   statue: block('overworld', 1248, 2, 3, 1),
   bench: block('overworld', 188, 3, 2, 1),
   stall: block('overworld', 898, 5, 6, 2),
-  /** Without the grass at the foot, for indoors. */
   crate: block('overworld', 30, 1, 2, 1),
   barrel: block('overworld', 33, 1, 2, 1),
-  crates: block('overworld', 30, 2, 2, 1),
-  barrels: block('overworld', 33, 2, 2, 1),
+  /** The tileset also has frames for stacks (31, 34). They lack their upper half when used alone. */
+  crates: repeat(block('overworld', 30, 1, 2, 1), 2),
+  barrels: repeat(block('overworld', 33, 1, 2, 1), 2),
   sack: block('overworld', 32, 1, 1, 0),
   cornCrate: block('overworld', 826, 1, 2, 1),
   cabbageCrate: block('overworld', 827, 1, 2, 1),
@@ -283,7 +293,9 @@ export const PROPS = {
   laidTable: block('interior', 53, 3, 3, 0),
   bedYellow: block('interior', 56, 1, 3, 0),
   bedPurple: block('interior', 59, 1, 3, 0),
-  stool: block('interior', 215, 1, 2, 0),
+  /** Named after the side of the table they stand on. */
+  chairWest: block('interior', 176, 1, 3, 1),
+  chairEast: block('interior', 178, 1, 3, 1),
   bookshelf: block('interior', 483, 3, 2, 0),
   cupboard: block('interior', 366, 3, 3, 0),
   shelf: block('interior', 480, 3, 3, 0),

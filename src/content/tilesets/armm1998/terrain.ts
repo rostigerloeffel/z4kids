@@ -39,6 +39,8 @@ export interface TerrainRules {
     /** One or more characters. The first one fills spots without a matching transition. */
     readonly other: string;
     readonly frames: TransitionFrames;
+    /** Only the edge without the base ground, to lay over the transition to a third ground. */
+    readonly overlay?: TransitionFrames;
   }[];
 }
 
@@ -52,13 +54,20 @@ function transition(ring: number, bend: number): TransitionFrames {
   };
 }
 
+/** Shoreline without the land. In the order of `transition`: ring, then bend. */
+const SHORELINE: TransitionFrames = {
+  corner: { se: 832, sw: 834, ne: 837, nw: 873 },
+  edge: { s: 833, e: 835, w: 836, n: 872 },
+  bend: { nw: 874, ne: 875, sw: 876, se: 877 },
+};
+
 /** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass. Frames from `overworld`. */
 export const OVERWORLD_TERRAIN: TerrainRules = {
   fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215 },
   // Mostly the turned tile, now and then a tuft of grass or a stone
   variants: { p: { frames: [1390, 1391, 1392, 1390, 1391, 1392, 1393, 1390, 1391, 1392, 1394, 1395], share: 0.8 } },
   transitions: [
-    { base: '.', other: '~', frames: transition(242, 362) },
+    { base: '.', other: '~', frames: transition(242, 362), overlay: SHORELINE },
     { base: '.', other: 'p', frames: transition(1160, 1280) },
     { base: '.', other: 's', frames: transition(120, 240) },
     { base: '.', other: 'd', frames: transition(1174, 1294) },
