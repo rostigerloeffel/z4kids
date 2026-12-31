@@ -1515,19 +1515,22 @@ export const DUNGEONS = {
           ##..,,,,,,,,..##
           ##..,,,,,,,,..##
           ##............##
-          ####........####
-          ####........####
-          ######....######
+          #######..#######
+          #######..#######
+          #######..#######
           ################`,
         props: [
-          ...at(PROPS.lightRay, [7, 6]),
           ...at(PROPS.brazier, [4, 4], [11, 4]),
           ...at(PROPS.caveIdol, [2, 7], [13, 7]),
-          ...at(PROPS.urn, [4, 11], [11, 11]),
         ],
+        // The mirror lies right beside the light. Turned down, it opens the last chamber.
+        beams: [{ at: [2, 6], direction: 'right' }],
+        crystals: { 'vault-light': [11, 9] },
+        gates: [{ tiles: [[7, 10], [8, 10]], lock: ['vault-light'] }],
         chests: [
-          { at: [6, 9], content: coins(50) },
-          { at: [9, 9], content: HEART },
+          { at: [7, 8], content: gear('mirror') },
+          { at: [4, 9], content: HEART },
+          { at: [7, 12], content: coins(50) },
         ],
         coins: [[5, 7], [6, 6], [9, 6], [10, 7]],
       },

@@ -59,6 +59,18 @@ describe('Gear', () => {
     expect(behind.filter((room) => !isOpen(everything, room))).toEqual([]);
   });
 
+  const namesOf = () => Object.fromEntries(maps.map(({ id, map }) => [id, map.scenes.map((scene) => scene.id)]));
+
+  it.each([
+    { gear: 'mirror', scenes: ['castle-hall', 'crystal-cave', 'sand-vault'] },
+    { gear: 'bombs', scenes: ['mountain-lake', 'crystal-cave'] },
+    { gear: 'hook', scenes: ['waterfall', 'sand-hall'] },
+    { gear: 'lantern', scenes: ['mine-cellar', 'root-cellar'] },
+  ] as const)('$gear opens hidden chests', ({ gear, scenes }) => {
+    const chests = promisesOf(PLACES, namesOf(), START, gear, everything).filter(({ what }) => what === 'chest');
+    expect(scenes.filter((scene) => !chests.some((chest) => chest.scene === scene))).toEqual([]);
+  });
+
   // Swords and shields are only for fighting, they open nothing.
   const promised = [...everything.gear].filter((kind) => !['sword', 'longsword'].includes(kind) && !isShield(kind));
   it.each(promised)('%s is promised before it is found', (gear) => {

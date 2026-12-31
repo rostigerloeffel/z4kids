@@ -36,7 +36,12 @@ export const MOUNTAINS: readonly SceneContent[] = [
     monsters: [{ kind: 'stoneling', tiles: [[21, 14], [24, 13], [23, 16]] }],
     levers: { 'lake-lever': [8, 14] },
     gates: [{ tiles: [[22, 9], [23, 9]], lock: ['lake-lever'] }],
-    chests: [{ at: [22, 8], content: { kind: 'coins', amount: 15 } }],
+    // A rock blocks the nook next to it.
+    obstacles: [{ kind: 'boulder', at: [23, 10] }],
+    chests: [
+      { at: [22, 8], content: { kind: 'coins', amount: 15 } },
+      { at: [25, 10], content: { kind: 'coins', amount: 20 } },
+    ],
     coins: [[4, 13], [18, 24], [28, 18]],
   },
   {

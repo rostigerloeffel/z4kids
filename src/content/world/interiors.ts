@@ -102,12 +102,17 @@ export const INTERIORS = {
   // Castle hall: long carpet between statues.
   'castle-hall': build({
     rules: CASTLE_TERRAIN,
-    size: [20, 22],
-    rooms: [{ column: 3, row: 1, columns: 14, rows: 19 }],
+    size: [28, 22],
+    // The treasury lies behind the bars on the right.
+    rooms: [
+      { column: 3, row: 1, columns: 14, rows: 19 },
+      { column: 17, row: 6, columns: 2, rows: 4 },
+      { column: 19, row: 5, columns: 6, rows: 7 },
+    ],
     exits: [{ column: 9, row: 20, columns: 2 }],
     scenes: [{
     id: 'castle-hall',
-    area: { column: 0, row: 0, columns: 20, rows: 22 },
+    area: { column: 0, row: 0, columns: 28, rows: 22 },
     props: [
       ...at(PROPS.banner, [5, 1], [8, 1], [11, 1], [14, 1]),
       ...at(PROPS.statue, [4, 5], [14, 5], [4, 10], [14, 10]),
@@ -115,6 +120,13 @@ export const INTERIORS = {
       ...at(PROPS.bookshelf, [3, 15]),
       ...at(PROPS.plant, [16, 17], [3, 18]),
       ...at(PROPS.flowerPot, [7, 3], [12, 3]),
+    ],
+    beams: [{ at: [3, 14], direction: 'right' }],
+    crystals: { 'castle-light': [12, 8] },
+    gates: [{ tiles: [[17, 8], [17, 9]], lock: ['castle-light'] }],
+    chests: [
+      { at: [21, 7], content: { kind: 'coins', amount: 50 } },
+      { at: [23, 7], content: { kind: 'coins', amount: 50 } },
     ],
     figures: [{ person: 'theo', facing: 'down', column: 9, row: 4 }],
     coins: [[4, 14], [15, 14]],
@@ -128,10 +140,10 @@ export const INTERIORS = {
       ####################################
       ######wwwwwww#######################
       ######wwwwwww#######################
-      ######.......########wwwwwwwwww#####
-      ######.......######wwwwwwwwwwwwww###
-      ######.......######ww..........ww###
-      ######.......######..............###
+      ######.......www#####wwwwwwwwww#####
+      ######.......www###wwwwwwwwwwwwww###
+      ######..........###ww..........ww###
+      ######..........###..............###
       #########..########..............###
       #########..########~~~~~~~~~~~~~~###
       ###wwwwww..www#####~~~~~~~~~~~~~~###
@@ -149,9 +161,9 @@ export const INTERIORS = {
       ###...........#####..............###
       ####..........######............####
       ######........########........######
-      ####################################
-      ####################################
-      ####################################
+      #############################..#####
+      #############################..#####
+      #############################..#####
       ####################################`,
     exits: [
       { column: 10, row: 24, columns: 2 },
@@ -184,11 +196,20 @@ export const INTERIORS = {
           { kind: 'bat', tiles: [[5, 15], [11, 17]] },
         ],
         levers: { crystal: [26, 6] },
-        gates: [{ tiles: [[9, 10], [10, 10]], lock: ['crystal'] }],
+        // The light crosses both halves. From the right spot on the far side it reaches over the lake.
+        beams: [{ at: [3, 16], direction: 'right' }],
+        crystals: { 'cave-light': [23, 6] },
+        gates: [
+          { tiles: [[9, 10], [10, 10]], lock: ['crystal'] },
+          { tiles: [[13, 5], [13, 6]], lock: ['cave-light'] },
+        ],
+        obstacles: [{ kind: 'boulder', at: [29, 24] }],
         chests: [
           { at: [30, 16], content: { kind: 'gear', gear: 'bow' } },
           { at: [8, 3], content: { kind: 'coins', amount: 10 } },
           { at: [10, 3], content: { kind: 'heart' } },
+          { at: [15, 5], content: { kind: 'coins', amount: 50 } },
+          { at: [29, 26], content: { kind: 'coins', amount: 20 } },
         ],
       },
     ],
