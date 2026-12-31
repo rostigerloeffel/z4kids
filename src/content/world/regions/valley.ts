@@ -120,8 +120,7 @@ export const VALLEY: readonly SceneContent[] = [
       // Grove in the fork of the path
       ...at(PROPS.tree, [12, 5], [14, 6], [17, 4]),
       ...flowerPatch([19, 5]),
-      // Resting place at the bridgehead
-      ...at(PROPS.bench, [31, 11]),
+      // Tree at the bridgehead
       ...at(PROPS.tree, [34, 10]),
       ...bushGroup([36, 11], [28, 2]),
       ...flowerPatch([36, 3]),

@@ -83,7 +83,6 @@ export const AUTUMN: readonly SceneContent[] = [
     props: [
       ...at(PROPS.caveEntrance, [14, 15]),
       ...rockGroup([10, 17], [19, 17]),
-      ...at(PROPS.bench, [22, 24]),
       ...at(PROPS.stump, [6, 12]),
       ...at(PROPS.boulder, [23, 14]),
       // Whoever lets something grow on the plate opens the niche.
@@ -126,7 +125,6 @@ export const AUTUMN: readonly SceneContent[] = [
       ...bushField(27, 14, 5, 1),
       ...at(fence(5), [27, 16]),
       ...bushGroup([13, 12], [30, 18]),
-      ...at(PROPS.bench, [17, 11]),
     ],
     figures: [{ person: 'knut', facing: 'down', column: 25, row: 13 }],
     coins: [[18, 14], [33, 15], [19, 6], [28, 19]],

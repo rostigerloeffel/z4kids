@@ -67,7 +67,6 @@ export const COAST: readonly SceneContent[] = [
       ...at(PROPS.waterPebbles, [25, 19], [9, 21]),
       ...at(PROPS.lily, [24, 5]),
       ...at(PROPS.lilies, [23, 9]),
-      ...at(PROPS.bench, [15, 7]),
     ],
     monsters: [{ kind: 'crab', tiles: [[6, 12], [8, 14], [5, 14]] }, { kind: 'crab', tiles: [[36, 12], [37, 15], [34, 13]] }],
     coins: [[6, 15], [31, 15], [42, 11], [17, 13]],

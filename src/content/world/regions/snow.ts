@@ -143,7 +143,6 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.stump, [32, 13]),
       ...at(PROPS.barrels, [24, 10]),
       ...at(PROPS.pot, [23, 12], [24, 13]),
-      ...at(PROPS.bench, [15, 14]),
       // Snow fort of the children, with their treasure inside
       ...hedgeRing(5, 14, 3, 3),
       ...at(PROPS.pot, [6, 14]),
@@ -169,7 +168,6 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.waterRocks, [15, 12]),
       ...at(PROPS.waterStone, [22, 15], [13, 16]),
       ...at(PROPS.waterPebbles, [17, 14]),
-      ...at(PROPS.bench, [15, 21]),
       ...rockGroup([28, 17], [6, 17]),
       ...at(PROPS.trunk, [8, 7]),
     ],
