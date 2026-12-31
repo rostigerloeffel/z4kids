@@ -65,12 +65,17 @@ const RAY_PARTS = [
 const RAY_DEPTH = 0.5;
 
 export function addRay(scene: Phaser.Scene): Phaser.GameObjects.Rectangle[] {
-  return RAY_PARTS.map(({ color, alpha }) =>
+  return [...RAY_PARTS, ...SPOT_PARTS].map(({ color, alpha }) =>
     scene.add.rectangle(0, 0, 1, 1, color, alpha).setOrigin(0).setDepth(RAY_DEPTH).setVisible(false),
   );
 }
 
 /** Lays the parts of a ray between two points of a row or column. */
+/** Bright spot across the end, so that the light visibly hits something. */
+const SPOT_PARTS = [
+  { length: 4, width: 12, color: 0xffd860, alpha: 0.35 },
+  { length: 2, width: 8, color: 0xfffce1, alpha: 0.8 },
+] as const;
 export function showRay(
   parts: readonly Phaser.GameObjects.Rectangle[],
   ray: { readonly from: Point; readonly to: Point } | undefined,
@@ -79,8 +84,16 @@ export function showRay(
     part.setVisible(ray !== undefined);
     const width = RAY_PARTS[index]?.width ?? 1;
     if (!ray) return;
-    const { from, to } = ray;
-    const isLevel = Math.abs(to.x - from.x) > Math.abs(to.y - from.y);
+    const { to } = ray;
+    const isLevel = Math.abs(to.x - ray.from.x) > Math.abs(to.y - ray.from.y);
+    const spot = SPOT_PARTS[index - RAY_PARTS.length];
+    const width = spot?.width ?? RAY_PARTS[index]?.width ?? 1;
+    const from = spot
+      ? {
+          x: to.x - Math.sign(to.x - ray.from.x) * spot.length,
+          y: to.y - Math.sign(to.y - ray.from.y) * spot.length,
+        }
+      : ray.from;
     const left = Math.round(Math.min(from.x, to.x) - (isLevel ? 0 : width / 2));
     const top = Math.round(Math.min(from.y, to.y) - (isLevel ? width / 2 : 0));
     part

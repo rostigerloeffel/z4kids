@@ -179,7 +179,7 @@ export const INTERIORS = {
         ],
         props: [
           ...at(PROPS.candle, [14, 12], [18, 12], [7, 1], [11, 1], [23, 3], [28, 3]),
-          ...at(PROPS.caveIdol, [24, 13], [28, 13]),
+          ...at(PROPS.caveIdol, [24, 13], [28, 14]),
           ...at(PROPS.crystalPink, [4, 11], [21, 5]),
           ...at(PROPS.crystalBlue, [12, 12], [29, 5], [20, 19], [7, 21]),
           ...at(PROPS.crystalBlueSmall, [6, 13], [22, 21], [31, 7], [9, 20]),
@@ -196,7 +196,7 @@ export const INTERIORS = {
           { kind: 'bat', tiles: [[5, 15], [11, 17]] },
         ],
         levers: { crystal: [26, 6] },
-        // The light crosses both halves. From the right spot on the far side it reaches over the lake.
+        // The light crosses both halves and ends at a statue. From the right spot on the far side it reaches over the lake.
         beams: [{ at: [3, 16], direction: 'right' }],
         crystals: { 'cave-light': [23, 6] },
         gates: [
