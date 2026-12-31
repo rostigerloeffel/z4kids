@@ -6,10 +6,10 @@
 
 | Waffe | Beschlossen | Vorschlag | Stand |
 | --- | --- | --- | --- |
-| Schwert | von Anfang an da, mit Schild | schneidet Büsche und Gras | im Spiel |
-| Langschwert | kein Schild, solange es getragen wird | größere Reichweite, mehr Schaden | offen |
-| Hammer | treibt Pflöcke ein, stark gegen Skelette | langsamer Schlag, wirft Monster zurück | offen |
-| Axt | fällt bestimmte Bäume, beseitigt Hindernisse | gefällter Baum wird zur Brücke | offen |
+| Schwert | von Anfang an da, mit Schild | schneidet Büsche und Gras, hebt Töpfe | im Spiel |
+| Langschwert | kein Schild, solange es getragen wird | größere Reichweite, doppelter Schaden | im Spiel, in `root-garden` |
+| Hammer | treibt Pflöcke ein, stark gegen Skelette | langsamer Schlag, wirft Monster weit zurück, zerschlägt Töpfe, schneidet nichts | im Spiel, in `sand-treasure` |
+| Axt | fällt bestimmte Bäume, beseitigt Hindernisse | gefällter Baum wird zur Brücke, doppelter Schaden bei Holzmonstern | im Spiel, in `wood-hut` |
 
 ## Schilde
 
@@ -27,9 +27,9 @@
 | Feuerstab | verbrennt Dürres, schmilzt Eiszapfen, zündet Schalen | Schaden mit Explosion | im Spiel |
 | Eisstab | macht Wasser für 7 Sekunden begehbar | friert 4 Sekunden ein | im Spiel |
 | Erdstab | lässt auf Erde Büsche wachsen | Ranken halten fest | im Spiel |
-| Bomben | sprengen rissige Wände und Felsbrocken. Unbegrenzt, es liegt immer nur eine | Schaden im Umkreis, der Held wird nur weggeschoben | beschlossen |
+| Bomben | sprengen rissige Wände und Felsbrocken. Unbegrenzt, es liegt immer nur eine | Schaden im Umkreis, der Held wird nur weggeschoben | im Spiel, in `caravan-house` |
 | Enterhaken | zieht zu Ringpfosten über Abgrund und Wasser | zieht kleine heran, betäubt große | beschlossen |
-| Bumerang | holt über Lücken heran, was lose liegt, auch Schlüssel. Bewegt keine Hebel | betäubt kurz | beschlossen |
+| Bumerang | holt über Lücken heran, was lose liegt, auch Schlüssel. Bewegt keine Hebel | betäubt kurz | im Spiel, in `pearl-room` |
 | Laterne | erhellt dunkle Räume, solange sie gewählt ist | lichtscheue fliehen | beschlossen |
 
 ## Abgrenzung
@@ -39,6 +39,7 @@ Diese Paare kommen sich nahe. Jedes Hindernis gehört genau einem Item, sonst wi
 - **Bombe, Hammer, Axt, Feuer** räumen alle etwas weg: Stein, Pflock, Holz, Dürres.
 - **Bogen und Bumerang** reichen über Lücken: Der Bogen bewegt Hebel, der Bumerang holt Loses.
 - **Eisstab und Enterhaken** überwinden Lücken: Wasser, oder Abgrund mit Pfosten.
+- **Kerbbaum**: Die Axt fällt nur Bäume mit sichtbarer Kerbe. Alle anderen gehören zur Landschaft.
 - **Laterne und Feuerstab** haben beide Feuer: Die Laterne zeigt, der Stab entzündet.
 
 ## Klapperer

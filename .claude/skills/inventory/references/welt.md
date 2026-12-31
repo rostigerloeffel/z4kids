@@ -18,7 +18,7 @@ Fest ist nur Heimat, dann Wüste. 3a und 3b gehen in beliebiger Reihenfolge.
 - **Rückweg**: Von jeder erreichbaren Kachel geht es zurück zum Start.
 - **Später lohnt sich**: Neue Items öffnen Truhen, Nischen und Abkürzungen in bekannten Szenen. Das Kind hat sie vorher gesehen, siehe Vorgeschmack im Skill.
 
-Gebaut sind die Sperren zur Wüste (Hebel, Schlüsselinsel) und zur Mine. Der `frost-tunnel` steht bis zum Hammer offen. Deshalb kann man heute ohne Bogen in den `ice-temple` geraten und muss für den Hebel `ice-lake` noch einmal zurück.
+Alle Sperren sind gebaut.
 
 ## Vorgeschmack
 
@@ -29,6 +29,8 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | Bogen | Hebel im See, Gittertor am Fels in `mountain-lake` | Lagune in `beach-cave`, Truhen in `crystal-cave` |
 | Bumerang | Münzinseln neben dem Steg in `fishing-bay` und `river-meadows` | Schlüssel in `pearl-room` |
 | Bomben | Felsbrocken vor dem Stollen in `hills`, Truhe zwischen Bäumen in `north-forest` | Nische in `caravan-camp` |
+| Hammer | Pflöcke vor dem Stollen in `waterfall` | Nische in `sand-treasure` |
+| Axt | Kerbbaum vor der Truhe in `deep-forest`, am Ufer in `river-mouth` | `golden-wood`, `pine-forest` |
 | Feuerstab | Dürrgestrüpp in `deep-forest` | Eiszapfen in `ice-peaks` |
 | Eisstab | keins | Inseltruhen in `oasis` und `frozen-lake` |
 | Erdstab | Tor am Turm mit Platte im Beet, `castle` | Beet in `lookout` |

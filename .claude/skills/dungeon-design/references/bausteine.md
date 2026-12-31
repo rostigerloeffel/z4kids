@@ -70,6 +70,8 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 | Hebel | `levers: { name: [x, y] }` | bleibt umgelegt, geht mit Schwert und Pfeil |
 | Hebel hinter Wasser oder Abgrund | dazu `~` oder `x` über die ganze Breite | mit dem Bogen, höchstens 9 Kacheln weit, oder mit dem Eisstab zu Fuß. `tile` oder Statue zeigt, von wo |
 | Platte und Block | `plates`, `blocks` | Der Block hält das Tor offen, die Figur nur, solange sie darauf steht |
+| Hindernis | `obstacles`, Art `boulder` (Bombe), `peg` (Hammer), `notched-tree` (Axt, mit `across` wird er zur Brücke) | bleibt nach dem Räumen für immer offen |
+| Loser Schlüssel | `goods` der Art `key` | siehe `pearl-room`, nur der Bumerang holt ihn über Wasser |
 | Schlüsseltür | `lock: 'key'`, Schlüssel als `chests` | Schlüssel gelten nur in ihrem Dungeon |
 | Kampftor | `lock: 'monsters'` | öffnet, wenn der Raum `from` geräumt ist, mindestens zwei Monster |
 | Mehrere Schalter | `lock: ['a', 'b']` | je Schalter ein Licht über dem Tor |
