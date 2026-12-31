@@ -151,6 +151,13 @@ export interface PlacedBreakable {
   readonly sheet: SheetName;
   readonly frame: number;
   readonly tile: Tile;
+  /** Only for parts of something bigger. */
+  readonly part?: {
+    /** The same number for all parts that belong together. */
+    readonly of: number;
+    /** What is left once another part is gone. */
+    readonly rest: number;
+  };
 }
 
 export function at(prop: Prop, ...positions: readonly Tile[]): PlacedProp[] {
@@ -195,11 +202,19 @@ export function assemble(
 
   const placed = scenes.flatMap((scene) => scene.props.map((prop) => shift(prop, scene.area)));
   const props = placed.filter(({ prop }) => !BREAKABLE_PROPS.has(prop));
-  const breakables = placed.flatMap(({ prop, column, row }): PlacedBreakable[] => {
+  const breakables = placed.flatMap(({ prop, column, row }, of): PlacedBreakable[] => {
     const kind = BREAKABLE_PROPS.get(prop);
     if (!kind) return [];
+    const rest = PROPS.bush.frames[0]?.[0] ?? 0;
+    const isWhole = prop.frames.flat().length === 1;
     return prop.frames.flatMap((line, dy) =>
-      line.map((frame, dx) => ({ kind, sheet: prop.sheet, frame, tile: [column + dx, row + dy] })),
+      line.map((frame, dx) => ({
+        kind,
+        sheet: prop.sheet,
+        frame,
+        tile: [column + dx, row + dy],
+        ...(!isWhole && { part: { of, rest } }),
+      })),
     );
   });
   const figures = scenes.flatMap((scene) =>

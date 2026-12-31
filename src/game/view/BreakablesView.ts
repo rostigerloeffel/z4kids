@@ -49,6 +49,8 @@ export class BreakablesView {
 
   render(state: GameState, config: SimulationConfig, visible: ReadonlySet<number>, isTouch: boolean): void {
     const broken = new Set(state.broken);
+    // What remains of a hedge gets a clean end instead of a cut edge.
+    const cut = new Set(state.broken.map((index) => this.map.breakables[index]?.part?.of));
     this.place.breakables.forEach(({ kind, position: { x, y } }, index) => {
       const image = this.images.get(index);
       const isGone = broken.has(index);
@@ -66,7 +68,7 @@ export class BreakablesView {
       } else {
         const { tuft } = breakableFrames(this.map.sheet);
         if (kind === 'grass') sway(shown, SHEETS.breakables.key, tuft, this.scene.time.now / 1000);
-        else this.dress(shown, index);
+        else this.dress(shown, index, cut);
         // Grass lies flat on the ground, one walks over it. Everything else stands in the way.
         shown.setDepth(kind === 'grass' ? 0 : y + this.place.tileSize / 2);
       }
@@ -130,8 +132,10 @@ export class BreakablesView {
       .setDepth(y + 2 * this.place.tileSize);
   }
 
-  private dress(image: Phaser.GameObjects.Image, index: number): void {
+  private dress(image: Phaser.GameObjects.Image, index: number, cut?: ReadonlySet<number | undefined>): void {
     const item = this.map.breakables[index];
-    if (item) image.setTexture(SHEETS[sheetOf(item.sheet, this.map.sheet)].key, item.frame);
+    if (!item) return;
+    const frame = item.part && cut?.has(item.part.of) ? item.part.rest : item.frame;
+    image.setTexture(SHEETS[sheetOf(item.sheet, this.map.sheet)].key, frame);
   }
 }
