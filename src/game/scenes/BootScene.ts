@@ -3,6 +3,7 @@ import { SHAKERS, SOUNDS, type ShakerName, type SoundName } from '../../content/
 import { SHEETS } from '../../content/tilesets';
 import { shakerKey } from '../audio/MusicPlayer';
 import { soundKey } from '../audio/SoundPlayer';
+import { createOutfit } from '../view/outfit';
 import { createSwayTextures } from '../view/wind';
 import { SCENE_KEYS } from './scene-keys';
 
@@ -26,6 +27,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     createSwayTextures(this);
+    createOutfit(this);
     this.scene.start(SCENE_KEYS.game);
   }
 }

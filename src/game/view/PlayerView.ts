@@ -3,9 +3,10 @@ import { SHEETS } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
 import { isShieldResting, isStaff, isWeapon } from '../../core/gear';
 import { DIRECTIONS, type Direction, type ShieldKind } from '../../core/place';
-import type { CombatConfig, GameState, PlayerState, SimulationConfig } from '../../core/state';
+import type { CombatConfig, GameState, PlayerState, SimulationConfig, Wardrobe } from '../../core/state';
 import { GEAR_FRAMES, HELD_SHIELDS, swingFrames } from '../../content/tilesets/z4kids';
 import { ANGLES } from './ItemsView';
+import { dress, dressedKey } from './outfit';
 import { addItem } from './sprites';
 
 const GAITS = { walk: HERO_WALK_FRAMES, carry: HERO_CARRY_FRAMES } as const;
@@ -36,6 +37,8 @@ const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down',
 /** Draws the hero. Reads the state from the core and never changes it. */
 export class PlayerView {
   readonly sprite: Phaser.GameObjects.Sprite;
+  private readonly scene: Phaser.Scene;
+  private worn?: Wardrobe['worn'];
   private readonly bow: Phaser.GameObjects.Image;
   private readonly shield: Phaser.GameObjects.Image;
   private readonly lantern: Phaser.GameObjects.Image;
@@ -43,18 +46,19 @@ export class PlayerView {
   private readonly staffSeconds: number;
 
   constructor(scene: Phaser.Scene, { combat, magic }: Pick<SimulationConfig, 'combat' | 'magic'>) {
+    this.scene = scene;
     this.weapons = combat.weapons;
     this.staffSeconds = magic.staffSeconds;
     this.bow = addItem(scene, { x: 0, y: 0 }, 'bow');
     this.lantern = scene.add.image(0, 0, SHEETS.gear.key, GEAR_FRAMES.heldLantern);
     this.shield = scene.add.image(0, 0, SHEETS.items.key);
-    this.sprite = scene.add.sprite(0, 0, SHEETS.hero.key).setOrigin(0.5, FEET_ORIGIN_Y);
+    this.sprite = scene.add.sprite(0, 0, dressedKey('hero')).setOrigin(0.5, FEET_ORIGIN_Y);
 
     for (const [name, directions] of Object.entries(GAITS)) {
       for (const [direction, frames] of Object.entries<readonly number[]>(directions)) {
         this.sprite.anims.create({
           key: `${name}-${direction}`,
-          frames: frames.map((frame) => ({ key: SHEETS.hero.key, frame })),
+          frames: frames.map((frame) => ({ key: dressedKey('hero'), frame })),
           frameRate: WALK_FPS,
           repeat: -1,
         });
@@ -84,7 +88,7 @@ export class PlayerView {
     if (fall > 0) {
       const turn = FALL_TURNS[Math.floor(fall * FALL_TURNS.length)] ?? 'down';
       this.sprite.anims.stop();
-      this.sprite.setTexture(SHEETS.hero.key, HERO_WALK_FRAMES[turn][0]);
+      this.sprite.setTexture(dressedKey('hero'), HERO_WALK_FRAMES[turn][0]);
       const { width, height } = this.sprite;
       const sunk = Math.round(height * FEET_ORIGIN_Y * fall);
       this.sprite.setCrop(0, 0, width, Math.max(0, Math.round(height * FEET_ORIGIN_Y) + 4 - sunk));
@@ -107,16 +111,23 @@ export class PlayerView {
       this.sprite.anims.play(`${gait}-${facing}`, true);
     } else {
       this.sprite.anims.stop();
-      this.sprite.setTexture(SHEETS.hero.key, GAITS[gait][facing][0]);
+      this.sprite.setTexture(dressedKey('hero'), GAITS[gait][facing][0]);
     }
     if (gear.item === 'lantern' && current.carrying === undefined) this.showLantern(current);
     if (gear.shield && !isShieldResting(gear) && !action && current.carrying === undefined) this.showShield(gear.shield, current);
   }
 
+  /** Changes clothes as soon as others are worn. */
+  dress({ worn }: Wardrobe): void {
+    if (worn === this.worn) return;
+    this.worn = worn;
+    dress(this.scene, worn);
+  }
+
   /** What the hero swings is part of the picture. */
   private showAction(sheet: 'heroSword' | 'weapons', frames: readonly number[], progress: number): void {
     this.sprite.anims.stop();
-    this.sprite.setTexture(SHEETS[sheet].key, frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))]);
+    this.sprite.setTexture(dressedKey(sheet), frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))]);
     if (sheet === 'weapons') this.sprite.setOrigin(0.5, SWING_ORIGIN_Y);
   }
 
