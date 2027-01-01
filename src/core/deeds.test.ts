@@ -84,6 +84,14 @@ describe('Somebody who comes and goes', () => {
     const met = run({ ...start, deeds: ['peace'] }, { moveX: 0, moveY: 1 }, config, 1).state;
     expect(met.player.y).toBe(55);
   });
+
+  it('never locks in whoever stands where it turns up', () => {
+    const { start, config } = setup({ villagers: [guest] });
+    const inside = { ...start, deeds: ['peace'], player: { ...start.player, ...guest.position } };
+    const left = run(inside, { moveX: 0, moveY: -1 }, config, 1).state;
+    expect(left.player.y).toBeLessThan(40);
+    expect(run(left, { moveX: 0, moveY: 1 }, config, 1).state.player.y).toBe(55);
+  });
 });
 
 describe('Gate of the story', () => {
