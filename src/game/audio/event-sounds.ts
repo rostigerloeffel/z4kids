@@ -74,8 +74,8 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'block-pushed':
       return ['block'];
     case 'gate-opened':
-      // A key door clicks, solved puzzles and cleared rooms sound like success.
-      return event.by === 'key' ? ['lock', 'gate'] : ['gate', 'solved'];
+      // A key door clicks, solved puzzles and cleared rooms have a little tune of their own.
+      return event.by === 'key' ? ['lock', 'gate'] : ['gate', 'puzzle'];
     case 'chest-opened':
       return [({ coins: 'coins', key: 'key', heart: 'fullHeart', container: 'reward', gear: 'reward', costume: 'reward' } as const)[event.content.kind]];
     case 'shot-thrown':

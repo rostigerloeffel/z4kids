@@ -21,7 +21,7 @@ function setup(place: Partial<Place>) {
     let current = state;
     const events: string[] = [];
     for (let i = 0; i < Math.round(seconds / STEP); i++) {
-      const input = i === 0 ? command : { moveX: command.moveX, moveY: command.moveY };
+      const input = i === 0 ? command : { ...command, use: undefined };
       const result = step(current, input, config, STEP);
       current = result.state;
       events.push(...result.events.map(({ type }) => type));
@@ -139,5 +139,47 @@ describe('Puzzles', () => {
     expect(isGateOpen(field, start, 0)).toBe(false);
     const { state } = run(start, { ...idle, use: 'weapon' }, 0.3);
     expect(isGateOpen(field, state, 0)).toBe(true);
+  });
+
+  describe('A gate out of sight', () => {
+    const lever = {
+      switches: [{ kind: 'lever', position: { x: 105, y: 75 } }],
+      gates: [{ tiles: GATE, opens: { by: 'switches', switches: [0] } }],
+    } as const;
+    const pull = { ...idle, use: 'weapon' } as const;
+    const HERE = { x: 50, y: 0, width: 80, height: 100 };
+
+    it('opens only when the picture has arrived and lets the player go afterwards', () => {
+      const { field, start, run } = setup(lever);
+      const pulled = run(start, { ...pull, view: HERE }, 0.3);
+      expect(pulled.events).toEqual(['weapon-swung', 'lever-pulled']);
+      expect(pulled.state.transition).toMatchObject({ kind: 'reveal', phase: 'there', gate: 0, at: GATE[0] });
+      expect(isGateOpen(field, pulled.state, 0)).toBe(false);
+
+      const shown = run(pulled.state, right, 0.4);
+      expect(shown.events).toEqual(['gate-opened']);
+      expect(shown.state.transition).toMatchObject({ phase: 'hold' });
+      expect(isGateOpen(field, shown.state, 0)).toBe(true);
+      expect(shown.state.player.x).toBe(start.player.x);
+
+      const back = run(shown.state, idle, 0.3).state;
+      expect(back.transition).toMatchObject({ phase: 'back' });
+      expect(run(back, idle, 0.5).state.transition).toBeUndefined();
+    });
+
+    it('is not shown if it is in the picture anyway', () => {
+      const { field, start, run } = setup(lever);
+      const view = { ...HERE, width: 110 };
+      const { state, events } = run(start, { ...pull, view }, 0.3);
+      expect(events).toEqual(['weapon-swung', 'lever-pulled', 'gate-opened']);
+      expect(state.transition).toBeUndefined();
+      expect(isGateOpen(field, state, 0)).toBe(true);
+    });
+
+    it('is shown if the edge of the picture cuts it off', () => {
+      const { start, run } = setup(lever);
+      const view = { ...HERE, width: 109 };
+      expect(run(start, { ...pull, view }, 0.3).state.transition).toMatchObject({ kind: 'reveal' });
+    });
   });
 });

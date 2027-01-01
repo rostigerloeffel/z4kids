@@ -18,7 +18,7 @@ import {
   type Treasure,
 } from './place';
 import { addPiece } from './wardrobe';
-import type { GameEvent, GameState, PlayerCommand, SimulationConfig, StepResult } from './state';
+import type { GameEvent, GameState, PlayerCommand, SimulationConfig, StepResult, Transition } from './state';
 
 type Grid = Place['solid'];
 
@@ -34,8 +34,14 @@ export function isSwitchOn(place: Place, state: GameState, index: number): boole
   );
 }
 
+/** The gate opens only when the picture has arrived, otherwise nobody would see it. */
+function isAwaited({ transition }: GameState, index: number): boolean {
+  return transition?.kind === 'reveal' && transition.phase === 'there' && transition.gate === index;
+}
+
 export function isGateOpen(place: Place, state: GameState, index: number): boolean {
   if (state.unlocked[state.place]?.includes(index)) return true;
+  if (isAwaited(state, index)) return false;
   const opens = place.gates[index]?.opens;
   if (opens?.by === 'deed') {
     return state.deeds.includes(opens.deed) && !(opens.until !== undefined && state.deeds.includes(opens.until));
@@ -173,15 +179,15 @@ export function pushBlock(
   };
 }
 
-/** Pulls all levers whose tile touches the area and then shows the gate. */
-export function pullLevers(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
-  return turnOn('lever', state, hit, config, place);
+/** Pulls all levers whose tile touches the area. */
+export function pullLevers(state: GameState, hit: Area, place: Place): StepResult {
+  return turnOn('lever', state, hit, place);
 }
 
 /** Like `pullLevers`, but only fire can do it. */
-export function lightTorches(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
-  const torches = turnOn('torch', state, hit, config, place);
-  const hearths = turnOn('hearth', torches.state, hit, config, place);
+export function lightTorches(state: GameState, hit: Area, place: Place): StepResult {
+  const torches = turnOn('torch', state, hit, place);
+  const hearths = turnOn('hearth', torches.state, hit, place);
   return { state: hearths.state, events: [...torches.events, ...hearths.events] };
 }
 
@@ -192,7 +198,6 @@ export function turnOn(
   wanted: keyof typeof TURNED,
   state: GameState,
   hit: Area,
-  config: SimulationConfig,
   place: Place,
 ): StepResult {
   const half = place.tileSize / 2;
@@ -209,18 +214,58 @@ export function turnOn(
   if (pulled.length === 0) return { state, events: [] };
 
   const indices = pulled.map(({ index }) => index);
-  const gate = place.gates.find(
-    ({ opens }) => opens.by === 'switches' && opens.switches.some((id) => indices.includes(id)),
-  );
-  const at = gate && middle(gate.tiles);
   return {
     state: {
       ...state,
       pulled: { ...state.pulled, [state.place]: [...(state.pulled[state.place] ?? []), ...indices] },
-      ...(at && { transition: { kind: 'reveal', at, remaining: config.puzzle.revealSeconds } }),
     },
     events: pulled.map(({ position }) => ({ type: TURNED[wanted], at: position })),
   };
+}
+
+/** Shows the gate of a switch that has been turned on since `before`, unless it is in the picture anyway. */
+export function showGate(
+  before: GameState,
+  state: GameState,
+  view: Area | undefined,
+  { puzzle }: SimulationConfig,
+  place: Place,
+): GameState {
+  const known = before.pulled[state.place] ?? [];
+  const turned = (state.pulled[state.place] ?? []).filter((id) => !known.includes(id));
+  if (turned.length === 0) return state;
+  const gate = place.gates.findIndex(
+    ({ tiles, opens }) =>
+      opens.by === 'switches' &&
+      opens.switches.some((id) => turned.includes(id)) &&
+      !(view && tiles.some((tile) => isInside(view, tile, place.tileSize))),
+  );
+  const tiles = place.gates[gate]?.tiles;
+  if (!tiles) return state;
+  const at = middle(tiles);
+  const [shortest, longest] = puzzle.panSeconds;
+  const way = Math.hypot(at.x - state.player.x, at.y - state.player.y) / puzzle.panSpeed;
+  const panSeconds = Math.min(Math.max(way, shortest), longest);
+  return { ...state, transition: { kind: 'reveal', phase: 'there', gate, at, panSeconds, remaining: panSeconds } };
+}
+
+/** The picture has arrived at the gate, has seen enough of it or is back at the player. */
+export function continueReveal(
+  state: GameState,
+  reveal: Extract<Transition, { kind: 'reveal' }>,
+  config: SimulationConfig,
+  place: Place,
+): StepResult {
+  switch (reveal.phase) {
+    case 'there': {
+      const transition = { ...reveal, phase: 'hold', remaining: config.puzzle.holdSeconds } as const;
+      return unlockGates({ ...state, transition }, config, place);
+    }
+    case 'hold':
+      return { state: { ...state, transition: { ...reveal, phase: 'back', remaining: reveal.panSeconds } }, events: [] };
+    case 'back':
+      return { state: { ...state, transition: undefined }, events: [] };
+  }
 }
 
 /** Keeps solved gates open. Opens doors in front of a player with a key, and gates of cleared scenes. */
@@ -237,7 +282,7 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
   }
   const opened = place.gates.flatMap(({ tiles, opens }, index): Opened[] => {
     // The story opens and closes its gates itself.
-    if (opens.by === 'deed' || state.unlocked[state.place]?.includes(index)) return [];
+    if (opens.by === 'deed' || state.unlocked[state.place]?.includes(index) || isAwaited(state, index)) return [];
     const at = middle(tiles);
     if (opens.by === 'switches') {
       return isSolved(place, state, opens.switches) ? [{ index, at, by: opens.by }] : [];
@@ -326,6 +371,14 @@ export function moveInScene(
 export function towards(direction: Point): Direction {
   if (Math.abs(direction.x) > Math.abs(direction.y)) return direction.x > 0 ? 'right' : 'left';
   return direction.y < 0 ? 'up' : 'down';
+}
+
+/** Is the whole tile within the area? */
+function isInside(area: Area, { x, y }: Point, tileSize: number): boolean {
+  const half = tileSize / 2;
+  return (
+    x - half >= area.x && x + half <= area.x + area.width && y - half >= area.y && y + half <= area.y + area.height
+  );
 }
 
 function middle(points: readonly Point[]): Point {

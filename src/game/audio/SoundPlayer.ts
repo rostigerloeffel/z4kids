@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { SOUNDS, type SoundName } from '../../content/audio';
+import { SOUNDS, type AudioClip, type SoundName } from '../../content/audio';
 import type { GameEvent } from '../../core/state';
 import { soundsFor } from './event-sounds';
 
@@ -34,7 +34,8 @@ export class SoundPlayer {
       const key = soundKey(variant);
       // Older iPhones cannot decode Ogg. The game goes on without those sounds.
       if (this.sound.game.cache.audio.exists(key)) {
-        this.sound.play(key, { volume: SOUNDS[variant].volume });
+        const { volume, delay = 0 }: AudioClip = SOUNDS[variant];
+        this.sound.play(key, { volume, delay });
       }
     }
     this.waiting.clear();

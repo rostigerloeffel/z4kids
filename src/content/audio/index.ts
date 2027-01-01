@@ -52,6 +52,7 @@ import scorpionUrl from './sounds/scorpion.ogg';
 import shatterUrl from './sounds/shatter.wav';
 import slimeUrl from './sounds/slime.wav';
 import solvedUrl from './sounds/solved.wav';
+import puzzleUrl from './sounds/puzzle.wav';
 import stonelingUrl from './sounds/stoneling.ogg';
 import sword1Url from './sounds/sword-1.wav';
 import sword2Url from './sounds/sword-2.wav';
@@ -63,6 +64,8 @@ export interface AudioClip {
   readonly url: string;
   /** Evens out recordings of different loudness. 1 is unchanged. */
   readonly volume: number;
+  /** Waits so many seconds, so that it does not drown in a louder sound of the same event. */
+  readonly delay?: number;
 }
 
 export interface MusicClip extends AudioClip {
@@ -172,6 +175,8 @@ export const SOUNDS = {
   shatter: { url: shatterUrl, volume: 0.4 },
   lift: { url: liftUrl, volume: 0.14 },
   solved: { url: solvedUrl, volume: 0.2 },
+  // The gate is loudest at the beginning.
+  puzzle: { url: puzzleUrl, volume: 0.3, delay: 0.3 },
   door: { url: doorUrl, volume: 0.6 },
   crack: { url: crackUrl, volume: 0.6 },
   crumble: { url: crumbleUrl, volume: 0.3 },
