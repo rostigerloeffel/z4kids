@@ -10,7 +10,8 @@ const REQUIRED = [
   { skill: 'game-design', path: /^(content|game)\//i },
   { skill: 'game-audio', path: /^(content|game)\/audio\//i },
   { skill: 'world-building', path: /^content\/world\//i },
-  { skill: 'dungeon-design', path: /^content\/world\/(dungeons|floor-plan|rooms)\.ts$/i },
+  { skill: 'dungeon-design', path: /^content\/world\/(dungeons|castle|floor-plan|rooms)\.ts$/i },
+  { skill: 'story-design', path: /^content\/(story|people)\.ts$/i },
 ];
 
 const input = JSON.parse(readFileSync(0, 'utf8'));
