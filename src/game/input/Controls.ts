@@ -82,6 +82,11 @@ export class Controls {
     return this.gamepad.take('back');
   }
 
+  /** True if escape went down. It opens and closes the inventory, but never confirms anything. */
+  takeEscape(): boolean {
+    return this.keyboard.takeEscape();
+  }
+
   /** What happened in the open inventory since the last picture. */
   takeChoice(): { readonly step?: Direction | undefined; readonly isConfirmed: boolean; readonly tap?: Point | undefined } {
     this.touch.takeUse();

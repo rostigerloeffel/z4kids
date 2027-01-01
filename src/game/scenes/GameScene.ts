@@ -145,7 +145,8 @@ export class GameScene extends Phaser.Scene {
     const { device } = this.controls;
     if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
     const isLeaving = this.controls.takeBack() && this.isMenuOpen;
-    if (this.controls.takeMenu() || isLeaving) this.toggleInventory();
+    const isEscape = this.controls.takeEscape();
+    if (this.controls.takeMenu() || isEscape || isLeaving) this.toggleInventory();
     this.controls.showMuted(this.sound.mute);
     this.controls.showGear(this.current.gear);
     this.controls.showTalk(this.current.talk !== undefined);

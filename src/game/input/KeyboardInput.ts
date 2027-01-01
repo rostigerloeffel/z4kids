@@ -4,13 +4,14 @@ import type { PlayerCommand } from '../../core/state';
 
 type MoveKeys = Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>;
 
-/** Turns keys into commands: WASD or arrows walk, space uses the weapon or talks, X uses the item, V swaps it, enter opens the inventory, M toggles the sound. */
+/** Turns keys into commands: WASD or arrows walk, space uses the weapon or talks, X uses the item, V swaps it, enter or escape opens the inventory, M toggles the sound. */
 export class KeyboardInput {
   private readonly keySets: readonly MoveKeys[];
   /** Remembered until a simulation step uses it up. */
   private pendingUse?: PlayerCommand['use'];
   private pendingStep?: Direction | undefined;
   private pendingMenu = false;
+  private pendingEscape = false;
   private pendingSwap = false;
   private pendingMute = false;
 
@@ -29,11 +30,12 @@ export class KeyboardInput {
     keyboard.addKey('X').on('down', () => {
       this.pendingUse = 'item';
     });
-    for (const name of ['ENTER', 'ESC']) {
-      keyboard.addKey(name).on('down', () => {
-        this.pendingMenu = true;
-      });
-    }
+    keyboard.addKey('ENTER').on('down', () => {
+      this.pendingMenu = true;
+    });
+    keyboard.addKey('ESC').on('down', () => {
+      this.pendingEscape = true;
+    });
     for (const keys of this.keySets) {
       for (const direction of ['up', 'down', 'left', 'right'] as const) {
         keys[direction].on('down', () => {
@@ -68,6 +70,13 @@ export class KeyboardInput {
     const menu = this.pendingMenu;
     this.pendingMenu = false;
     return menu;
+  }
+
+  /** True exactly once per key press. */
+  takeEscape(): boolean {
+    const escape = this.pendingEscape;
+    this.pendingEscape = false;
+    return escape;
   }
 
   /** True exactly once per key press. */

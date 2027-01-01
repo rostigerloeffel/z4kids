@@ -69,7 +69,8 @@ export class TitleScene extends Phaser.Scene {
     const { step: direction, isConfirmed, tap } = this.controls.takeChoice();
     // Enter is the other key children try.
     const isPressed = this.controls.takeMenu() || isConfirmed;
-    if (this.controls.takeBack()) this.titleView.cancel();
+    const isEscape = this.controls.takeEscape();
+    if (this.controls.takeBack() || isEscape) this.titleView.cancel();
     if (direction) this.titleView.move(direction);
     if (!tap && !isPressed) return undefined;
     this.sounds.play('lift');
