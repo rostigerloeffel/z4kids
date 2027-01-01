@@ -1,4 +1,4 @@
-import type { Area, Door, Place, Point, Spot } from '../../core/place';
+import type { Area, Door, Place, Point, Shaft, Spot } from '../../core/place';
 import { insectsIn } from '../insects';
 import { personOf } from '../people';
 import { catchesIn, pondsIn } from '../species';
@@ -63,6 +63,26 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'village', column: 31, row: 9, columns: 1, interior: 'herb-house', exit: 0 },
   { scene: 'golden-wood', column: 11, row: 11, columns: 1, interior: 'wood-hut', exit: 0 },
   { scene: 'deep-forest', column: 18, row: 6, columns: 1, interior: 'root-cave', exit: 0 },
+];
+
+/** Hole below a bush, a crate or a pot. The cave lies right below it, its stairs come out beside the hole. */
+interface ShaftPlan {
+  readonly scene: string;
+  /** Counted from the corner of the scene, like the tile on which one comes out again. */
+  readonly hole: Tile;
+  readonly out: Tile;
+  readonly interior: keyof typeof INDOORS;
+  readonly landing: Tile;
+  /** Lower left tile of the stairwell. */
+  readonly stairs: Tile;
+}
+
+const SHAFTS: readonly ShaftPlan[] = [
+  // The tunnel of the smugglers leads from the quay below the river to the herb garden.
+  { scene: 'village', hole: [28, 13], out: [28, 14], interior: 'smugglers-tunnel', landing: [19, 4], stairs: [18, 2] },
+  { scene: 'village', hole: [12, 26], out: [12, 25], interior: 'smugglers-tunnel', landing: [3, 17], stairs: [3, 14] },
+  // Below the vases of the tailor
+  { scene: 'village', hole: [6, 8], out: [7, 8], interior: 'dye-cellar', landing: [9, 6], stairs: [4, 2] },
 ];
 
 /** Every land is its own map with its own climate. There is always a mountain in between. */
@@ -148,17 +168,45 @@ function doorsOf(id: string): Door[] {
 /** One walks up into a stairwell and comes out of the one right above or below it, back into the room. */
 function stairsOf(id: string): Door[] {
   const interior = Object.entries(INDOORS).find(([name]) => name === id)?.[1];
-  return (interior?.stairs ?? []).map(({ tile: [column, row], to, way }) => ({
-    trigger: {
-      x: column * TILE_SIZE - TRIGGER_MARGIN,
-      y: row * TILE_SIZE,
-      width: 2 * TILE_SIZE + 2 * TRIGGER_MARGIN,
-      height: STAIRS_DEPTH,
-    },
+  return (interior?.stairs ?? []).map(({ tile, to, way }) => ({
+    trigger: stairwell(tile),
     direction: 'up',
     target: { place: id, position: tileCenter(to[0] + 0.5, to[1] + 1), facing: 'down' },
     stairs: way,
   }));
+}
+
+/** The land of a scene and a tile of the scene on its map. */
+function onLand(scene: string, [column, row]: Tile): { readonly land: string; readonly tile: Tile } {
+  for (const [land, { scenes }] of Object.entries(LANDS)) {
+    const area = scenes.find(({ id }) => id === scene)?.area;
+    if (area) return { land, tile: [area.column + column, area.row + row] };
+  }
+  throw new Error(`There is no scene "${scene}" outside.`);
+}
+
+function shaftsOf(id: string): Shaft[] {
+  return SHAFTS.flatMap(({ scene, hole, interior, landing }) => {
+    const { land, tile } = onLand(scene, hole);
+    return land === id ? [{ position: tileCenter(...tile), target: { place: interior, position: tileCenter(...landing), facing: 'down' } }] : [];
+  });
+}
+
+/** From a cave below a shaft back into the daylight. */
+function waysOut(id: string): Door[] {
+  return SHAFTS.filter(({ interior }) => interior === id).map(({ scene, out, stairs }) => {
+    const { land, tile } = onLand(scene, out);
+    return { trigger: stairwell(stairs), direction: 'up', target: { place: land, position: tileCenter(...tile), facing: 'down' }, isWayOut: true };
+  });
+}
+
+function stairwell([column, row]: Tile): Area {
+  return {
+    x: column * TILE_SIZE - TRIGGER_MARGIN,
+    y: row * TILE_SIZE,
+    width: 2 * TILE_SIZE + 2 * TRIGGER_MARGIN,
+    height: STAIRS_DEPTH,
+  };
 }
 
 function strip(tiles: { column: number; columns: number }, y: number): Door['trigger'] {
@@ -191,7 +239,7 @@ function createPlace(id: string, map: PlaceMap): Place {
     })),
     coins: map.coins.map(center),
     // The ways out come first.
-    doors: [...doorsOf(id), ...stairsOf(id)],
+    doors: [...doorsOf(id), ...waysOut(id), ...stairsOf(id)],
     monsters: map.monsters.map(({ tile, ...monster }) => ({ ...monster, position: center(tile) })),
     switches: map.switches.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     gates: map.gates.map(({ tiles, lock }) => ({
@@ -213,6 +261,7 @@ function createPlace(id: string, map: PlaceMap): Place {
     posts: map.posts.map(center),
     beams: map.beams.map(({ tile, direction }) => ({ position: center(tile), direction })),
     drops: map.drops.map(({ scene, offset: [x, y] }) => ({ scene, offset: { x: x * TILE_SIZE, y: y * TILE_SIZE } })),
+    shafts: shaftsOf(id),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     breakables: map.breakables.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     obstacles: map.obstacles.map(({ kind, tiles, trunk }) => ({

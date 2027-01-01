@@ -123,6 +123,8 @@ const PLACE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
   desert: 'desert',
   autumn: 'autumn',
   'crystal-cave': 'cave',
+  'smugglers-tunnel': 'cave',
+  'dye-cellar': 'cave',
   ...Object.fromEntries(Object.keys(DUNGEONS).map((id) => [id, 'cave'])),
   'ice-temple': 'temple',
   'sand-temple': 'temple',

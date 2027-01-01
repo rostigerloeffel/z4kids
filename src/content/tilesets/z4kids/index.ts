@@ -200,6 +200,9 @@ export const CAVE_FRAMES = {
   hole: 17,
 } as const;
 
+/** Hole in the ground outside, in `village`. */
+export const SHAFT_FRAME = 249;
+
 /** Row in `breakables` per land. Pots and crates have their own pieces. */
 const BREAKABLE_ROWS: Readonly<Partial<Record<string, number>>> = { overworld: 0, snow: 1, desert: 2, autumn: 3, pot: 4, crate: 6 };
 

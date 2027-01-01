@@ -110,9 +110,10 @@ function canStand(
     [-1, 0, 1].every((dx) => isOwn(column + dx, row + dy) || solid[row + dy]?.[column + dx] === false),
   );
   if (!isOpen) return false;
-  // Nobody stands on something the player wants to pick up.
+  // Nobody stands over a hole or on something the player wants to pick up.
   const taken = state.taken[state.place] ?? [];
   const lying = [
+    ...place.shafts.map(({ position }) => position),
     ...(state.coins[state.place] ?? []),
     ...place.goods.filter((_, index) => !taken.includes(index)).map(({ position }) => position),
   ];

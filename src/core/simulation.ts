@@ -426,16 +426,18 @@ function continueTransition(
 
 /** Falling costs little: a room further down is an adventure, the entrance half a heart. */
 function land(state: GameState, config: SimulationConfig): StepResult {
-  const place = findPlace(config, state.place);
-  const { spot, health, isDrop } = landing(state, place);
+  const { spot, health, isDrop } = landing(state, findPlace(config, state.place));
+  const isElsewhere = spot.place !== state.place;
+  const place = findPlace(config, spot.place);
   const { maxHealth } = state.player;
-  const fresh = appearAt(spot, { health, maxHealth }, state.defeated, state.deeds, config);
+  const fresh = appearAt(spot, { health, maxHealth }, isElsewhere ? [] : state.defeated, state.deeds, config);
   return {
     state: {
       ...state,
       ...fresh,
+      ...(isElsewhere && { lit: [] }),
       player: { ...fresh.player, invulnerable: config.combat.invulnerableSeconds },
-      blocks: resetBlocks(state, place, fresh.scene),
+      blocks: isElsewhere ? fresh.blocks : resetBlocks(state, place, fresh.scene),
       transition: isDrop
         ? { kind: 'drop', remaining: config.fall.dropSeconds }
         : { kind: 'door', remaining: config.doorSeconds },

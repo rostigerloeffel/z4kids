@@ -17,6 +17,14 @@ export interface Door {
   readonly target: Spot;
   /** Stairs to the storey above or below, they stay in the same place. */
   readonly stairs?: 'up' | 'down';
+  /** Comes out beside a shaft. Nobody gets in this way. */
+  readonly isWayOut?: boolean;
+}
+
+/** Hole that lies below something one can remove. It leads to another place. */
+export interface Shaft {
+  readonly position: Point;
+  readonly target: Spot;
 }
 
 /** A spot where the player can appear. */
@@ -274,6 +282,8 @@ export interface Place {
   /** Cracked floor that breaks away shortly after the player steps on it. */
   readonly cracks: readonly Point[];
   readonly drops: readonly Drop[];
+  /** Nobody sees them as long as something stands on them. They do not count as solid. */
+  readonly shafts: readonly Shaft[];
   /** Indices of the scenes that stay dark without the lantern. */
   readonly dark: readonly number[];
   /** Footbridges over a chasm in the dark. They also count as pits until their scene is lit. */

@@ -64,6 +64,21 @@ describe('Falling', () => {
     expect(from(135, -1)).toMatchObject({ x: 125, y: 85 });
   });
 
+  it('leads through a shaft to another place, but only once nothing stands on it', () => {
+    const cave = { place: 'cave', position: { x: 35, y: 45 }, facing: 'down' } as const;
+    const field = createPlace({ breakables: [{ kind: 'bush', position: HOLE }], shafts: [{ position: HOLE, target: cave }] });
+    const config = createConfig({ field, cave: createPlace({}) }, { x: 105, y: 55 });
+    const walk = (from: GameState): GameState => {
+      let state = from;
+      for (let i = 0; i < 51; i++) state = step(state, right, config, STEP).state;
+      return state;
+    };
+    const start = createInitialState(config);
+    expect(walk(start).place).toBe('field');
+    const { place, player, broken } = walk({ ...start, broken: [0] });
+    expect({ place, health: player.health, broken }).toEqual({ place: 'cave', health: 6, broken: [] });
+  });
+
   it('does not begin during knockback', () => {
     const { start, run } = setup({ solid: chasm, pits: [HOLE] });
     const pushed: GameState = {

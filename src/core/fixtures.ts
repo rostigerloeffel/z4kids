@@ -27,6 +27,7 @@ export function createPlace(place: Partial<Place> = {}): Place {
     pits: [],
     cracks: [],
     drops: [],
+    shafts: [],
     dark: [],
     hidden: [],
     posts: [],

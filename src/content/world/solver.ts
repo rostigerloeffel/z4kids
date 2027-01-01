@@ -537,6 +537,9 @@ export function travel(
         });
         if (isOpen && enter(target.place, target.position)) isNew = true;
       }
+      for (const { position, target } of place.shafts) {
+        if (certain.has(key(tileOf(place, position))) && enter(target.place, target.position)) isNew = true;
+      }
       if (notice(id, place, certain)) isNew = true;
     }
   }

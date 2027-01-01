@@ -197,6 +197,91 @@ export const INTERIORS = {
       ...at(PROPS.crate, [10, 8], [11, 8], [11, 9]),
     ],
   }),
+  // Long ago smugglers brought their goods below the river. Nobody knows about it any more: the ways in lie
+  // below a crate on the quay and a bush in the herb garden. Their boat still waits for them.
+  'smugglers-tunnel': cave({
+    sheet: 'grotto',
+    plan: `
+      ########################
+      ###############wwwwwww##
+      ###############wwwwwww##
+      ###############.......##
+      ####wwwwww#####.......##
+      ####wwwwww#####.......##
+      ####......wwwww.......##
+      ####......wwwww......###
+      ####.................###
+      ####................####
+      ####~~~~~~~~||~~~~~~####
+      ####~~~~~~~~||~~~~~~####
+      ########.........#######
+      #wwwwwww..........######
+      #wwwwwww..........######
+      #.................######
+      #................#######
+      #...............########
+      ##.............#########
+      ###..........###########
+      ########################
+      ########################`,
+    exits: [],
+    scenes: [
+      {
+        id: 'smugglers-tunnel',
+        area: { column: 0, row: 0, columns: 24, rows: 22 },
+        meadows: [{ center: [16, 8], radiusX: 2.5, radiusY: 1.5 }, { center: [10, 16], radiusX: 3, radiusY: 1.5 }],
+        landings: [[19, 4], [18, 3], [19, 3], [3, 17], [3, 15], [4, 15]],
+        props: [
+          ...at(PROPS.stairsUp, [18, 1], [3, 13]),
+          ...at(PROPS.hangingRoots, [15, 1]),
+          ...at(PROPS.candle, [5, 4], [8, 4]),
+          ...at(PROPS.boat, [5, 10]),
+          // What they have left behind, in rows like on the quay
+          ...at(PROPS.crate, [8, 18], [9, 18], [10, 18]),
+          ...at(PROPS.barrels, [11, 17]),
+          ...at(PROPS.pot, [4, 8], [9, 7]),
+          ...at(PROPS.glowShrooms, [15, 13]),
+          ...at(PROPS.glowShroom, [19, 8], [8, 12]),
+        ],
+        chests: [{ at: [6, 7], content: { kind: 'coins', amount: 60 } }],
+      },
+    ],
+  }),
+  // Cellar of the tailor below her vases, with cloth that she has forgotten. The treasure lies behind the rock.
+  'dye-cellar': cave({
+    sheet: 'mine',
+    plan: `
+      ################
+      ##wwwwwwwwwwww##
+      ##wwwwwwwwwwww##
+      ##............##
+      ##............##
+      ###..........###
+      ###..........###
+      ###...####...###
+      ###...####...###
+      ###...wwww...###
+      ###...wwww...###
+      ####........####
+      ####........####
+      ################`,
+    exits: [],
+    scenes: [
+      {
+        id: 'dye-cellar',
+        area: { column: 0, row: 0, columns: 16, rows: 14 },
+        landings: [[9, 6], [4, 3], [5, 3]],
+        props: [
+          ...at(PROPS.stairsUp, [4, 1]),
+          ...at(PROPS.candle, [7, 1], [13, 1]),
+          ...at(PROPS.clothRolls, [9, 2], [10, 2], [11, 2]),
+          ...at(PROPS.dressForm, [12, 2]),
+          ...at(PROPS.pot, [3, 9], [3, 10], [12, 9], [12, 10]),
+        ],
+        chests: [{ at: [8, 11], content: { kind: 'coins', amount: 40 } }],
+      },
+    ],
+  }),
   // Connects mountain lake and waterfall. The boomerang lies on the stage. A lever beyond the water opens
   // the treasure chamber: only an arrow gets there. Two guardian statues show where to shoot from.
   'crystal-cave': cave({

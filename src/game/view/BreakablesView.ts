@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { SHEETS, sheetOf } from '../../content/tilesets';
-import { breakableFrames, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { breakableFrames, MAGIC_FRAMES, SHAFT_FRAME } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
 import { scatter } from '../../content/world/terrain';
 import { potAhead } from '../../core/breakables';
@@ -30,6 +30,8 @@ export class BreakablesView {
   private readonly place: Place;
   private readonly map: PlaceMap;
   private readonly homes: readonly number[];
+  /** What hides a shaft. */
+  private readonly shafts: ReadonlySet<number>;
   private readonly images = new Map<number, Phaser.GameObjects.Image>();
   /** Blades in front of whoever wades through the grass. */
   private readonly feet: Phaser.GameObjects.Image;
@@ -41,6 +43,11 @@ export class BreakablesView {
     this.place = place;
     this.map = map;
     this.homes = place.breakables.map(({ position }) => sceneAt(place, position));
+    this.shafts = new Set(
+      place.breakables.flatMap(({ position }, index) =>
+        place.shafts.some((shaft) => isSameTile(shaft.position, position, place.tileSize)) ? [index] : [],
+      ),
+    );
     this.feet = scene.add
       .image(0, 0, SHEETS.breakables.key, breakableFrames(map.sheet).feet)
       .setVisible(false);
@@ -55,14 +62,17 @@ export class BreakablesView {
     this.place.breakables.forEach(({ kind, position: { x, y } }, index) => {
       const image = this.images.get(index);
       const isGone = broken.has(index);
-      if (!visible.has(this.homes[index] ?? -1) || (isGone && !LEAVES_STUBBLE.includes(kind))) {
+      const isShaft = this.shafts.has(index);
+      if (!visible.has(this.homes[index] ?? -1) || (isGone && !isShaft && !LEAVES_STUBBLE.includes(kind))) {
         image?.destroy();
         this.images.delete(index);
         return;
       }
       const shown = image ?? this.scene.add.image(x, y, SHEETS.objects.key).setFlipX(kind === 'grass' && isMirrored(x, y));
       this.images.set(index, shown);
-      if (isGone) {
+      if (isGone && isShaft) {
+        shown.setTexture(SHEETS.village.key, SHAFT_FRAME).setDepth(0);
+      } else if (isGone) {
         // The stubble shows where something has been cut.
         const { stubble } = breakableFrames(this.map.sheet);
         shown.setTexture(SHEETS.breakables.key, stubble).setDepth(0);
