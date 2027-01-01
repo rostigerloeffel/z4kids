@@ -174,6 +174,7 @@ export const PROPS = {
   closedHouse: closedHouse(),
   /** Hangs on the front of a house. */
   tailorSign: { ...block('costumes', 13, 1, 1), lift: 1 },
+  shopSign: { ...block('costumes', 15, 1, 1), lift: 1 },
   herbSign: { ...block('costumes', 14, 1, 1), lift: 1 },
   tower: block('overworld', 840, 3, 7, 1),
   /** Stands in front of a `castleWall`, which already makes it solid. */
@@ -322,7 +323,6 @@ export const PROPS = {
   shelfHerbs: block('furniture', 12, 3, 3, 0),
   bookshelf: block('furniture', 148, 3, 2, 0),
   counterFood: block('furniture', 48, 3, 3, 0),
-  counterGoods: block('furniture', 51, 3, 3, 0),
   rugRed: block('furniture', 54, 3, 3),
   rugBlue: block('furniture', 57, 3, 3),
   rugPurple: block('furniture', 60, 3, 3),

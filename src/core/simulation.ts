@@ -72,6 +72,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     lit: [],
     gear: { owned: ['sword'], weapon: 'sword' } as const,
     wardrobe: PLAIN,
+    containers: 0,
     shieldDue: config.combat.shieldAfter,
     nextId: 0,
     seed: FIRST_SEED,

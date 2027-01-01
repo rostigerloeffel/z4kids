@@ -1,6 +1,6 @@
 import { personOf, type PersonId } from '../../content/people';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { costumeIcon, GEAR_FRAMES, GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
+import { costumeIcon, GEAR_FRAMES, GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS, wareIcon } from '../../content/tilesets/z4kids';
 import { isGear } from '../../core/gear';
 import type { Condition, CostumePiece, GoodsKind, Reward } from '../../core/place';
 import type { Talk } from '../../core/state';
@@ -98,8 +98,7 @@ function pictures(name: string, id: PersonId | undefined, coins: number): Glyph[
 
 function rewardPictures(reward: Reward): Glyph[] {
   if (reward.kind === 'heart') return [object(OBJECT_FRAMES.heart[0], ICON_WIDTH)];
-  if (reward.kind === 'gear') return [{ ...GEAR_ICONS[reward.gear], width: ICON_WIDTH }];
-  if (reward.kind === 'costume') return [costume(reward.piece)];
+  if (reward.kind !== 'coins') return [{ ...wareIcon(reward), width: ICON_WIDTH }];
   return [
     ...Array.from(String(reward.amount), (digit) =>
       object(DIGIT_FRAMES[Number(digit)] ?? DIGIT_FRAMES[0], DIGIT_WIDTH),

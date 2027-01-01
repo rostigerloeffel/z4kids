@@ -290,7 +290,7 @@ export class GameScene extends Phaser.Scene {
         this.worldView.showTreasure(event.at, { kind: 'gear', gear: event.kind });
         break;
       case 'ware-bought':
-        this.worldView.showTreasure(event.at, { kind: 'costume', piece: event.piece });
+        this.worldView.showTreasure(event.at, event.content);
         break;
       case 'ware-refused':
         this.worldView.refuseWare(event.at);

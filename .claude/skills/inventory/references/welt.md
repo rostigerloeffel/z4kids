@@ -5,11 +5,11 @@ Die Welt öffnet sich nach und nach durch Funde. Die Heimat ist von Anfang an ga
 | Etappe | Öffnet sich durch | Sperre | Funde |
 | --- | --- | --- | --- |
 | 0 Auftakt | Start im Schloss | Tore der Geschichte | Schwert |
-| 1 Flusstal und Wald | Ende des Auftakts | Kerbbaum vor `root-cave` | Holzschild (von Monstern), Axt in `deep-forest`, Bogen in `root-hoard` |
+| 1 Flusstal und Wald | Ende des Auftakts | Kerbbaum vor `root-cave` | Holzschild (von Monstern oder aus dem Laden), Langschwert und Herzcontainer (Laden), Axt in `deep-forest`, Bogen in `root-hoard` |
 | 2 Grotte und Wüste | Axt, dann Bogen | Kerbbaum am Bach in `cliff-beach`, Hebel jenseits der Lagune in `beach-cave` | Bomben in `canyon`, Hammer, Feuerstab in `sand-treasure` |
 | 3 Frosttal | Feuerstab | Eiszapfen vor dem `frost-tunnel` in `waterfall`, drei Feuerschalen vor dem Eistempel | Enterhaken in `ice-treasure`, Laterne, Eisstab |
 | 4 Schloss | Enterhaken | Burggraben in `castle-moat` | Spiegelschild in `castle-armory` |
-| Zugabe Mine und Herbsthöhen | Bomben | Felsbrocken vor dem Stollen in `hills` | Erdstab, Metallschild, Langschwert |
+| Zugabe Mine und Herbsthöhen | Bomben | Felsbrocken vor dem Stollen in `hills` | Erdstab, Metallschild |
 
 Die Etappen 1 bis 4 folgen aufeinander, die Zugabe ist ab den Bomben offen.
 

@@ -22,6 +22,7 @@ import type {
   Spot,
   StaffKind,
   Treasure,
+  Ware,
   WeaponKind,
 } from './place';
 
@@ -596,6 +597,8 @@ export interface GameState {
   readonly shots: readonly Shot[];
   readonly gear: Gear;
   readonly wardrobe: Wardrobe;
+  /** How many heart containers the player has got so far. */
+  readonly containers: number;
   /** The how manieth monster from now on leaves a shield for certain, while the player has none. */
   readonly shieldDue: number;
   readonly spells: readonly Spell[];
@@ -666,9 +669,9 @@ export type GameEvent =
   | { readonly type: 'gear-equipped'; readonly kind: GearKind }
   /** Put on or taken off. */
   | { readonly type: 'costume-changed'; readonly piece: CostumePiece; readonly isWorn: boolean }
-  | { readonly type: 'ware-bought'; readonly at: Point; readonly piece: CostumePiece }
+  | { readonly type: 'ware-bought'; readonly at: Point; readonly content: Ware['content'] }
   /** Not enough coins. */
-  | { readonly type: 'ware-refused'; readonly at: Point; readonly piece: CostumePiece }
+  | { readonly type: 'ware-refused'; readonly at: Point }
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
   | { readonly type: 'monster-bound'; readonly at: Point; readonly by: BondKind }

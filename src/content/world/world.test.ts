@@ -79,7 +79,7 @@ describe('Gear', () => {
   });
 
   // Swords and shields are only for fighting, they open nothing.
-  const promised = [...everything.gear].filter((kind) => !['sword', 'longsword'].includes(kind) && !isShield(kind));
+  const promised = [...everything.gear].filter((kind) => kind !== 'sword' && !isShield(kind));
   it.each(promised)('%s is promised before it is found', (gear) => {
     const names = Object.fromEntries(maps.map(({ id, map }) => [id, map.scenes.map((scene) => scene.id)]));
     const promises = promisesOf(PLACES, names, gear, everything, explore);
@@ -399,7 +399,9 @@ describe('Doors', () => {
 });
 
 describe('Costumes', () => {
-  const wares = places.flatMap(({ id, place }) => place.wares.map((ware) => ({ id, place, ...ware })));
+  const wares = places.flatMap(({ place }) =>
+    place.wares.flatMap(({ content, price }) => (content.kind === 'costume' ? [{ piece: content.piece, price }] : [])),
+  );
   const chests = places.flatMap(({ place }) => place.chests.map(({ content }) => content));
   const rewards = places.flatMap(({ place }) => place.villagers.flatMap(({ quest }) => quest?.reward ?? []));
   const pieces = [...chests, ...rewards].flatMap((content) => (content.kind === 'costume' ? [content.piece] : []));
@@ -414,13 +416,32 @@ describe('Costumes', () => {
     expect(rewards.some(({ kind }) => kind === 'costume')).toBe(true);
   });
 
-  it.each(wares)('$piece can be reached in the shop', ({ id, place, position }) => {
-    expect(isReached(id, tileAt(place, { x: position.x, y: position.y + place.tileSize }))).toBe(true);
-  });
-
   it('can be paid with what lies in the chests', () => {
     const coins = chests.reduce((sum, content) => sum + (content.kind === 'coins' ? content.amount : 0), 0);
     expect(wares.reduce((sum, { price }) => sum + price, 0)).toBeLessThan(coins / 2);
+  });
+});
+
+describe('Shops', () => {
+  const wares = places.flatMap(({ id, place }) => place.wares.map((ware) => ({ id, place, ...ware })));
+
+  it.each(wares)('$id: $content can be reached', ({ id, place, position }) => {
+    expect(isReached(id, tileAt(place, { x: position.x, y: position.y + place.tileSize }))).toBe(true);
+  });
+
+  it('sell no gear that also lies in a chest', () => {
+    const found = places.flatMap(({ place }) => place.chests.flatMap(({ content }) => (content.kind === 'gear' ? [content.gear] : [])));
+    const sold = wares.flatMap(({ content }) => (content.kind === 'gear' ? [content.gear] : []));
+    expect(sold.sort()).toEqual(['longsword', 'wood']);
+    expect(sold.filter((gear) => found.includes(gear))).toEqual([]);
+  });
+
+  it('sell heart containers that get dearer, as many as fit beside the coins', () => {
+    const containers = wares.filter(({ content }) => content.kind === 'container');
+    expect(containers).toHaveLength(1);
+    const { raise = 0, limit = 0 } = containers[0]?.restock ?? {};
+    expect(raise).toBeGreaterThan(0);
+    expect(BALANCING.combat.maxHealth / 2 + limit).toBeLessThanOrEqual(10);
   });
 });
 

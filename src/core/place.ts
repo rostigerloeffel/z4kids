@@ -106,13 +106,17 @@ export type Treasure =
   /** Heals the player completely. */
   | { readonly kind: 'heart' }
   | { readonly kind: 'costume'; readonly piece: CostumePiece }
+  /** One more heart for good. Heals the player completely as well. */
+  | { readonly kind: 'container' }
   /** Lies in a big chest that is two tiles wide. */
   | { readonly kind: 'gear'; readonly gear: GearKind };
 
-/** Lies in a shop. There is only one of each piece. */
+/** Lies in a shop. */
 export interface Ware {
-  readonly piece: CostumePiece;
+  readonly content: Extract<Treasure, { readonly kind: 'costume' | 'gear' | 'container' }>;
   readonly price: number;
+  /** Heart containers come back, each one dearer by `raise`, until the player has found `limit` of them. */
+  readonly restock?: { readonly raise: number; readonly limit: number };
   readonly position: Point;
 }
 

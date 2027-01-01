@@ -299,8 +299,29 @@ const SIGN = [
 ];
 /** What hangs at the door of the herbalist. */
 const SMALL_HERB = ['....ooooo', '..ooGGGGo', '.oGGGGgGo', '.oGGGgGGo', '.oGGgGGo.', '.oGgGGo..', '.ogooo...', 'oo.......'];
+/** And at the one of the shop. */
+const SMALL_COIN = ['..oooo..', '.oYYYYo.', 'oYYyyYYo', 'oYyYYyzo', 'oYyYYyzo', 'oYYyyYzo', '.oYYzzo.', '..oooo..'];
+/** One more heart in a golden setting, larger than the hearts that only heal. */
+const CONTAINER = [
+  '................',
+  '..oooo....oooo..',
+  '.oYYYYo..oYYYYo.',
+  'oYYooYYooYYooYzo',
+  'oYoHHooYYooRRozo',
+  'oYoHRRRooRRRRozo',
+  'oYoRRRRRRRRRrozo',
+  'oYoRRRRRRRRRrozo',
+  '.oYoRRRRRRRrozo.',
+  '..oYoRRRRRrozo..',
+  '...oYoRRRrozo...',
+  '....oYoRrozo....',
+  '.....oYoozo.....',
+  '......oYzo......',
+  '.......oo.......',
+  '................',
+];
 const SMALL_SHIRT = ['.oo..oo.', 'oRRooRRo', 'oRRRRRRo', '.oRRRro.', '.oRRRro.', '.oooooo.'];
-const WOOD = { o: '43281c', W: 'b47c48', w: '845430', R: 'c43c3c', r: '882e2e', P: 'e8d4b2', p: 'bfa787', G: '6cac48', g: '3f7a38' };
+const WOOD = { o: '43281c', W: 'b47c48', w: '845430', R: 'c43c3c', r: '882e2e', P: 'e8d4b2', p: 'bfa787', G: '6cac48', g: '3f7a38', Y: 'f4c850', y: 'c88c30', z: 'c88c30', H: 'f0a0a0' };
 
 const load = (name) => decodePng(readFileSync(`${TILESETS}/${name}.png`));
 const hero = load('armm1998/character');
@@ -435,7 +456,7 @@ for (const { source, side, width, from, to, sheet, nudge = 0, isCovered = () => 
 }
 
 /** Rows: hats, tops, trousers. Columns: costumes. The fourth row holds the stand and the sign. */
-const icons = blank(COSTUMES.length * 16, 4 * 16);
+const icons = blank(COSTUMES.length * 16, 5 * 16);
 function stamp(lines, left, top, inkOf) {
   lines.forEach((line, y) => {
     [...line].forEach((ink, x) => {
@@ -470,6 +491,9 @@ stamp(SIGN, 16, 48, (ink) => WOOD[ink]);
 stamp(SMALL_SHIRT, 20, 55, (ink) => WOOD[ink]);
 stamp(SIGN, 32, 48, (ink) => WOOD[ink]);
 stamp(SMALL_HERB, 35, 54, (ink) => WOOD[ink]);
+stamp(SIGN, 48, 48, (ink) => WOOD[ink]);
+stamp(SMALL_COIN, 52, 54, (ink) => WOOD[ink]);
+stamp(CONTAINER, 0, 64, (ink) => WOOD[ink]);
 
 const save = (name, image) => {
   writeFileSync(`${TILESETS}/z4kids/${name}.png`, encodePng(image));

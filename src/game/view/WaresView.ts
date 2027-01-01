@@ -1,9 +1,9 @@
 import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { costumeIcon, STAND_FRAME } from '../../content/tilesets/z4kids';
+import { STAND_FRAME, wareIcon } from '../../content/tilesets/z4kids';
 import { isSameTile, type Place, type Point, type Ware } from '../../core/place';
-import { isAffordable, isSold, wareAhead } from '../../core/shop';
+import { isAffordable, isSold, priceOf, wareAhead } from '../../core/shop';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { talkKeyFrame } from './sprites';
 
@@ -20,10 +20,12 @@ interface Display {
   readonly stand: Phaser.GameObjects.Image;
   readonly piece: Phaser.GameObjects.Image;
   readonly price: Phaser.GameObjects.Container;
+  /** What the price says at the moment. It may rise after a purchase. */
+  amount: number;
   readonly key: Phaser.GameObjects.Image;
 }
 
-/** What the shop sells. A sold piece leaves its empty stand behind. */
+/** What the shop sells. Something sold leaves its empty stand behind. */
 export class WaresView {
   private readonly scene: Phaser.Scene;
   private readonly place: Place;
@@ -35,11 +37,13 @@ export class WaresView {
     const depth = (y: number): number => y + place.tileSize / 2;
     this.displays = place.wares.map((ware) => {
       const { x, y } = ware.position;
+      const icon = wareIcon(ware.content);
       return {
         ware,
+        amount: ware.price,
         stand: scene.add.image(x, y, SHEETS.costumes.key, STAND_FRAME).setDepth(depth(y)),
-        piece: scene.add.image(x, y + PIECE_OFFSET, SHEETS.costumes.key, costumeIcon(ware.piece)).setDepth(depth(y) + 0.1),
-        price: this.addPrice(ware),
+        piece: scene.add.image(x, y + PIECE_OFFSET, SHEETS[icon.sheet].key, icon.frame).setDepth(depth(y) + 0.1),
+        price: scene.add.container(x, y + PRICE_OFFSET, this.priceImages(ware.price)).setDepth(y + 2 * place.tileSize),
         key: scene.add.image(x, y + KEY_OFFSET, SHEETS.items.key).setDepth(y + 2 * place.tileSize),
       };
     });
@@ -47,8 +51,14 @@ export class WaresView {
 
   render(state: GameState, config: SimulationConfig, isTouch: boolean): void {
     const ahead = state.talk || state.transition ? -1 : wareAhead(state, this.place, config);
-    this.displays.forEach(({ ware, piece, price, key }, index) => {
+    this.displays.forEach((display, index) => {
+      const { ware, piece, price, key } = display;
       const isHere = !isSold(state, ware);
+      const amount = priceOf(state, ware);
+      if (amount !== display.amount) {
+        price.removeAll(true).add(this.priceImages(amount));
+        display.amount = amount;
+      }
       piece.setVisible(isHere);
       price.setVisible(isHere);
       // The key only shows where it does something.
@@ -82,8 +92,8 @@ export class WaresView {
     });
   }
 
-  private addPrice({ price, position: { x, y } }: Ware): Phaser.GameObjects.Container {
-    const digits = Array.from(String(price), Number);
+  private priceImages(amount: number): Phaser.GameObjects.Image[] {
+    const digits = Array.from(String(amount), Number);
     const left = -Math.round((digits.length * DIGIT_WIDTH + COIN_WIDTH) / 2);
     const images = digits.map((digit, index) =>
       this.scene.add.image(left + (index + 0.5) * DIGIT_WIDTH, 0, SHEETS.objects.key, DIGIT_FRAMES[digit]),
@@ -94,6 +104,6 @@ export class WaresView {
       SHEETS.objects.key,
       OBJECT_FRAMES.coin[0],
     );
-    return this.scene.add.container(x, y + PRICE_OFFSET, [...images, coin]).setDepth(y + 2 * this.place.tileSize);
+    return [...images, coin];
   }
 }

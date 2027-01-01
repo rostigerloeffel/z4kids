@@ -70,18 +70,22 @@ export const INTERIORS = {
       ...at(PROPS.broom, [10, 3]),
       ...at(PROPS.hangingHerbs, [11, 2]),
       ...at(PROPS.dresser, [12, 3]),
-      ...laid(PROPS.counterFood, [3, 6], [[PROPS.bread, 0, 0], [PROPS.cheese, 1, 0], [PROPS.blueFlower, 2, 0]]),
-      ...laid(PROPS.counterGoods, [6, 6], [[PROPS.cups, 0, 0], [PROPS.plates, 1, 0], [PROPS.openBook, 2, 0]]),
+      ...laid(PROPS.counterFood, [2, 6], [[PROPS.bread, 0, 0], [PROPS.cheese, 1, 0], [PROPS.blueFlower, 2, 0]]),
       ...at(PROPS.breadBasket, [2, 5]),
-      ...at(PROPS.barrels, [12, 5]),
-      ...at(PROPS.crate, [12, 8], [13, 8], [13, 9]),
-      ...at(PROPS.appleBasket, [11, 8]),
-      ...at(PROPS.sack, [11, 9], [11, 10]),
-      ...at(PROPS.pot, [12, 10], [13, 10]),
+      ...at(PROPS.crate, [8, 4], [9, 4]),
+      ...at(PROPS.barrels, [12, 9]),
+      ...at(PROPS.sack, [10, 10], [11, 10]),
+      ...at(PROPS.appleBasket, [2, 9]),
       ...at(PROPS.leafPot, [2, 10]),
+      ...at(PROPS.pot, [3, 10], [4, 10]),
       ...at(PROPS.doormat, [7, 10]),
     ],
-    figures: [{ person: 'frieda', facing: 'down', column: 9, row: 7 }],
+    wares: [
+      { at: [6, 7], content: { kind: 'gear', gear: 'wood' }, price: 15 },
+      { at: [9, 7], content: { kind: 'container' }, price: 40, restock: { raise: 20, limit: 6 } },
+      { at: [12, 7], content: { kind: 'gear', gear: 'longsword' }, price: 100 },
+    ],
+    figures: [{ person: 'frieda', facing: 'right', column: 4, row: 9 }],
   }),
   // Tailor: one piece of every costume on a stand, cloth and thread around them.
   tailor: house({
@@ -103,10 +107,10 @@ export const INTERIORS = {
       ...at(PROPS.leafPot, [13, 10]),
     ],
     wares: [
-      { at: [3, 6], piece: 'ranger-hat', price: 10 },
-      { at: [6, 6], piece: 'pirate-top', price: 15 },
-      { at: [9, 6], piece: 'knight-trousers', price: 15 },
-      { at: [12, 6], piece: 'wizard-top', price: 20 },
+      { at: [3, 6], content: { kind: 'costume', piece: 'ranger-hat' }, price: 10 },
+      { at: [6, 6], content: { kind: 'costume', piece: 'pirate-top' }, price: 15 },
+      { at: [9, 6], content: { kind: 'costume', piece: 'knight-trousers' }, price: 15 },
+      { at: [12, 6], content: { kind: 'costume', piece: 'wizard-top' }, price: 20 },
     ],
     figures: [{ person: 'nadja', facing: 'right', column: 5, row: 9 }],
   }),
@@ -298,7 +302,7 @@ export const INTERIORS = {
     chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'hammer' } }],
     figures: [{ person: 'amira', facing: 'down', column: 6, row: 6 }],
   }),
-  // Hut in the golden wood: firewood along the walls, an old sword on show.
+  // Hut in the golden wood: firewood along the walls, the savings of the woodcutter.
   'wood-hut': house({
     id: 'wood-hut',
     size: [8, 8],
@@ -315,7 +319,7 @@ export const INTERIORS = {
       ...at(PROPS.crate, [11, 8], [10, 9], [11, 9]),
       ...at(PROPS.doormat, [7, 9]),
     ],
-    chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'longsword' } }],
+    chests: [{ at: [7, 4], content: { kind: 'coins', amount: 50 } }],
   }),
   // House of the herbalist: plants, books and the kettle that waits for three ingredients.
   'herb-house': house({

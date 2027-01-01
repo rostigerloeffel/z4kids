@@ -1,4 +1,4 @@
-import type { BreakableKind, Direction, CostumePiece, LooseKind, MonsterKind, ObstacleKind, Point, Switch, Treasure } from '../../core/place';
+import type { BreakableKind, Direction, LooseKind, MonsterKind, ObstacleKind, Point, Switch, Treasure, Ware } from '../../core/place';
 import { personOf, type PersonId } from '../people';
 import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
@@ -110,8 +110,8 @@ export interface SceneContent {
   readonly blocks?: readonly Tile[];
   /** A chest with a staff also takes the tile to the right. */
   readonly chests?: readonly { readonly at: Tile; readonly content: Treasure }[];
-  /** Costumes for sale. */
-  readonly wares?: readonly { readonly at: Tile; readonly piece: CostumePiece; readonly price: number }[];
+  /** For sale, each on a stand. */
+  readonly wares?: readonly (Omit<Ware, 'position'> & { readonly at: Tile })[];
   readonly gates?: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
   /**
    * What only the matching gear removes. A notched tree falls to the right `across` that many tiles
@@ -165,7 +165,7 @@ export interface PlaceMap {
   readonly gates: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
   readonly blocks: readonly Tile[];
   readonly chests: readonly { readonly tile: Tile; readonly content: Treasure }[];
-  readonly wares: readonly { readonly tile: Tile; readonly piece: CostumePiece; readonly price: number }[];
+  readonly wares: readonly (Omit<Ware, 'position'> & { readonly tile: Tile })[];
   readonly breakables: readonly PlacedBreakable[];
   readonly obstacles: readonly {
     readonly kind: ObstacleKind;

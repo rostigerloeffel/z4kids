@@ -51,6 +51,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.tailorSign, [13, 5]),
       ...at(PROPS.pot, [10, 7], [14, 7]),
       // Shop with goods in front of the door
+      ...at(PROPS.shopSign, [25, 6]),
       ...at(PROPS.cornCrate, [27, 6]),
       ...at(PROPS.tomatoCrate, [28, 6]),
       ...at(PROPS.crate, [20, 7], [21, 7], [21, 6]),

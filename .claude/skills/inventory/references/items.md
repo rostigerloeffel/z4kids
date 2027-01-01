@@ -7,7 +7,7 @@
 | Waffe | Beschlossen | Vorschlag | Stand |
 | --- | --- | --- | --- |
 | Schwert | von Anfang an da, mit Schild | schneidet Büsche und Gras, hebt Töpfe | im Spiel |
-| Langschwert | kein Schild, solange es getragen wird | größere Reichweite, doppelter Schaden | im Spiel, in `root-garden` |
+| Langschwert | kein Schild, solange es getragen wird | größere Reichweite, doppelter Schaden | im Spiel, in Friedas Laden für 100 Münzen |
 | Hammer | treibt Pflöcke ein, stark gegen Skelette | langsamer Schlag, wirft Monster weit zurück, zerschlägt Töpfe, schneidet nichts | im Spiel, in `sand-treasure` |
 | Axt | fällt bestimmte Bäume, beseitigt Hindernisse | gefällter Baum wird zur Brücke, doppelter Schaden bei Holzmonstern | im Spiel, in `wood-hut` |
 
@@ -15,7 +15,7 @@
 
 | Schild | Beschlossen | Vorschlag | Stand |
 | --- | --- | --- | --- |
-| Holzschild | Monster lassen ihn fallen, wenn der Held keinen hat. Verbrennt bei manchen Monstern | nur Monster mit sichtbarem Feuer verbrennen ihn | im Spiel |
+| Holzschild | Monster lassen ihn fallen, wenn der Held keinen hat, Frieda verkauft ihn für 15 Münzen. Verbrennt bei manchen Monstern | nur Monster mit sichtbarem Feuer verbrennen ihn | im Spiel |
 | Metallschild | wird gefunden | verbrennt nicht, abgeprallte Monster sind länger benommen | im Spiel, in `mine-ember` |
 | Spiegelschild | reflektiert auch Lichtstrahlen | lenkt Licht auf Kristalle, die Tore öffnen, wirft Geschosse zurück | im Spiel, in `sand-vault` |
 

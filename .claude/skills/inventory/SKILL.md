@@ -19,7 +19,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 | Schild | Holz-, Metall-, Spiegelschild | einer oder keiner, für den Kampf |
 | Item | alles andere, auch Bogen und Zauberstäbe | eines gewählt, kommt situativ zum Einsatz |
 
-- Alles wird gefunden, nur das erste Schwert ist von Anfang an da.
+- Alles wird gefunden, nur das erste Schwert ist von Anfang an da. Zu kaufen gibt es in Friedas Laden, was nur im Kampf hilft und nichts öffnet: Langschwert, Holzschild und Herzcontainer.
 - Das Langschwert braucht beide Hände. Solange es getragen wird, ruht der Schild. Der Platz bleibt sichtbar und zeigt, warum er gesperrt ist. Mit der nächsten einhändigen Waffe ist der Schild von selbst wieder da.
 - **Zauber sind befristet**: Eis taut, Ranken lösen sich. Das Ende kündigt sich sichtbar an, und wer es verpasst, verliert nichts.
 - Gefundenes geht nicht verloren. Einzige Ausnahme ist der Holzschild, der verbrennen kann und nachkommt.
@@ -61,7 +61,8 @@ Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer, frei kombini
 - **Sofort an**: Ein neues Teil wird gleich getragen. Ein Tipp auf ein getragenes Teil zieht es aus, darunter sind die eigenen Kleider.
 - **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Darunter liegt das Sammelwerkzeug (`tools` in `GEAR_PLACES`). Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil oder Werkzeug.
 - **Jedes Teil gibt es genau einmal**: im Laden, in einer Truhe oder als Dank. Nichts geht verloren.
-- **Laden**: Preis in Ziffern und Münze über dem Ständer. Die Taste erscheint nur, wenn die Münzen reichen, sonst wackelt der Preis.
+- **Läden**: Kostüme in der Schneiderei, Kampfhilfen bei Frieda. Preis in Ziffern und Münze über dem Ständer. Die Taste erscheint nur, wenn die Münzen reichen, sonst wackelt der Preis. Was der Held hat, fehlt auf dem Ständer. Der Holzschild ist wieder da, sobald der Held keinen Schild mehr hat.
+- **Herzcontainer**: ein Herz mehr, heilt ganz. Der erste kostet 40 Münzen, jeder weitere 20 mehr (`restock` an der Ware). Nach sechs Stück ist Schluss, mehr als zehn Herzen passen nicht neben die Münzen.
 - Ein neues Kostüm braucht eine Spalte in `scripts/draw-costumes.mjs`, einen Eintrag in `CostumeKind` und für jedes Teil einen Ort. Der Test "have every piece in exactly one place" prüft Letzteres.
 
 ## Neues Item

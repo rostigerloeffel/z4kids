@@ -187,7 +187,7 @@ export const PEOPLE = {
     name: 'Frieda',
     look: 2,
     stone: VILLAGE_STONE,
-    greeting: 'Der Kuchen ist im Ofen. Riechst du ihn?',
+    greeting: 'Schau dich um! Ein Herz mehr hilft jedem Helden.',
     quest: {
       kind: 'apple', amount: 3, reward: coins(8),
       ask: 'Ich backe Kuchen! Hol mir {goal} aus dem Obstgarten.',

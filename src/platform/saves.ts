@@ -80,6 +80,7 @@ function isSavedGame(value: unknown): value is SavedGame {
     isCount(value.score) &&
     isGearSet(value.gear) &&
     (value.wardrobe === undefined || isWardrobe(value.wardrobe)) &&
+    (value.containers === undefined || isCount(value.containers)) &&
     isObject(value.bag) &&
     Object.values(value.bag).every(isCount) &&
     isListOf(value.helped, isText) &&

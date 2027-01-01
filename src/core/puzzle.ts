@@ -293,6 +293,10 @@ export function receive(state: GameState, content: Treasure): GameState {
       };
     case 'heart':
       return { ...state, player: { ...state.player, health: state.player.maxHealth } };
+    case 'container': {
+      const maxHealth = state.player.maxHealth + 2;
+      return { ...state, containers: state.containers + 1, player: { ...state.player, maxHealth, health: maxHealth } };
+    }
     case 'costume':
       return { ...state, wardrobe: addPiece(state.wardrobe, content.piece) };
     case 'gear':

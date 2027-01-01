@@ -26,6 +26,8 @@ describe('Saved game', () => {
       score: 7,
       gear: WITH_BOW,
       wardrobe: { owned: ['pirate-hat', 'wizard-top'], worn: { top: 'wizard' } },
+      containers: 2,
+      player: { ...createInitialState(config).player, maxHealth: 10, health: 10 },
       bag: { apple: 1 },
       helped: ['emil'],
       catches: ['carp', 'pike'],
@@ -40,6 +42,12 @@ describe('Saved game', () => {
     };
     const saved = JSON.parse(JSON.stringify(toSavedGame(played, config))) as ReturnType<typeof toSavedGame>;
     expect(restoreGame(saved, config)).toEqual(played);
+  });
+
+  it('starts with the usual hearts in a game from before the containers', () => {
+    const config = configOf({});
+    const old = { ...toSavedGame(createInitialState(config), config), containers: undefined };
+    expect(restoreGame(JSON.parse(JSON.stringify(old)) as typeof old, config)).toMatchObject({ containers: 0, player: { maxHealth: 6, health: 6 } });
   });
 
   it('hands over costumes to whoever played before they existed', () => {

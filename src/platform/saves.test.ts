@@ -9,6 +9,7 @@ const game: SavedGame = {
   score: 3,
   gear: { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' },
   wardrobe: { owned: ['pirate-hat', 'knight-top'], worn: { hat: 'pirate' } },
+  containers: 2,
   bag: { apple: 1 },
   helped: ['emil'],
   deeds: ['dog'],
@@ -34,6 +35,13 @@ function createStorage(): Storage {
 describe('Saves in the browser', () => {
   it('still reads a game from before there were costumes', () => {
     const old = { ...game, wardrobe: undefined };
+    const storage = createStorage();
+    storage.setItem('z4kids-save', JSON.stringify(old));
+    expect(new BrowserSaves(() => storage).load()).toEqual(old);
+  });
+
+  it('still reads a game from before the heart containers', () => {
+    const old = { ...game, containers: undefined };
     const storage = createStorage();
     storage.setItem('z4kids-save', JSON.stringify(old));
     expect(new BrowserSaves(() => storage).load()).toEqual(old);

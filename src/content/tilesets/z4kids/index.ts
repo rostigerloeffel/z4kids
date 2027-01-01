@@ -1,4 +1,4 @@
-import type { CostumeKind, CostumePiece, CostumeSlot, Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, Point, Rarity, ShieldKind, WeaponKind } from '../../../core/place';
+import type { CostumeKind, CostumePiece, CostumeSlot, Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, Point, Rarity, ShieldKind, Ware, WeaponKind } from '../../../core/place';
 import type { Habitat, SpeciesId } from '../../species';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
@@ -522,6 +522,8 @@ const COSTUME_ROWS: Readonly<Record<CostumeSlot, number>> = { hat: 0, top: 1, tr
 
 /** What a ware lies on, from `costumes`. */
 export const STAND_FRAME = 12;
+/** One more heart in its golden setting, from `costumes`. */
+const CONTAINER_FRAME = 16;
 
 /** Sheets with what is drawn over the hero, with and without a large weapon. */
 export const COSTUME_LAYERS = {
@@ -561,3 +563,9 @@ export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | '
   ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },
   earth: { sheet: 'magic', frame: MAGIC_FRAMES.staff.earth },
 };
+
+/** What can be bought, the same wherever it is found. */
+export function wareIcon(content: Ware['content']): { readonly sheet: 'costumes' | 'items' | 'magic' | 'gear'; readonly frame: number } {
+  if (content.kind === 'gear') return GEAR_ICONS[content.gear];
+  return { sheet: 'costumes', frame: content.kind === 'costume' ? costumeIcon(content.piece) : CONTAINER_FRAME };
+}
