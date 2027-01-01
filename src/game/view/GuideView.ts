@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { isPersonId, personOf } from '../../content/people';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { GEAR_ICONS, GOODS_FRAMES, lookFrame, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
-import { OVERWORLD } from '../../content/world';
+import { isLand } from '../../content/world';
 import { findWay, pointAhead, type Way } from '../../core/guide';
 import type { Point } from '../../core/place';
 import type { Chapter, GameState, SimulationConfig } from '../../core/state';
@@ -93,7 +93,7 @@ export class GuideView {
   }
 
   private hint({ place, told, talk }: GameState, chapter: Chapter | undefined, seconds: number): void {
-    if (place !== OVERWORLD || talk) {
+    if (!isLand(place) || talk) {
       this.hintSeconds = 0;
       return;
     }
