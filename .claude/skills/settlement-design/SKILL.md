@@ -25,6 +25,7 @@ Jeder Raum hat einen Namen in einem Wort und einen Grund. Ein Lager oder Weiler 
 
 - **Ein Ort, ein Gedanke.** Was nicht dazu passt, zieht um oder entfällt.
 - **Rand und Schwelle**: Man spürt, wo ein Raum beginnt. Das leisten Hauswand, Ufer, Böschung, Baumreihe, Bodenwechsel oder Engstelle. Nimm, was die Leitidee hergibt, und wechsle ab. Derselbe Zaun um jedes Haus ist kein Rand, sondern ein Muster. Alle Haustüren zeigen nach Süden, ein Haus schließt seinen Raum also nach Norden ab. Die anderen Seiten müssen Ufer, Böschung, Bäume oder Boden übernehmen.
+- **Häuser erzählen, wer darin lebt**: Form und Größe folgen dem Bewohner, der Laden ist eine breite Halle, der Großvater wohnt niedrig. Nachbarn haben nie dieselbe Silhouette, eine andere Dachfarbe allein reicht nicht. Ein Vorgarten gehört nur zu jemandem, der gärtnert, höchstens zu jedem dritten Haus.
 - **Rhythmus**: Nachbarn unterscheiden sich in Größe, Dichte und Stimmung. Auf eng folgt weit, auf belebt still. Häuser stehen unregelmäßig, aber zum selben Raum hin.
 - **Mitte**: Ein Raum ist das Ziel. Er hat einen Blickfang und drei Gründe zu bleiben, etwa reden, kaufen, sich erholen. Führt der Hauptweg mittendurch, wird er zur Durchfahrt. Der Hauptweg führt zu ihm hin und an seinem Rand entlang.
 
