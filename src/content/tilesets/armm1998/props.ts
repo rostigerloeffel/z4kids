@@ -298,12 +298,12 @@ export const PROPS = {
   /** Named after the side of the table they stand on. */
   chairWest: block('interior', 176, 1, 3, 1),
   chairEast: block('interior', 178, 1, 3, 1),
+  /** Waits for the fire staff wherever it stands. */
   fireplace: block('interior', 412, 2, 3, 0),
-  /** The same with a fire in it. */
-  warmFireplace: {
-    ...block('interior', 412, 2, 3, 0),
-    frames: [[412, 413], [452, 453], [490, 491]],
-  },
+  /** The same with a fire in it. Whoever lights the cold one gets to see its last row. */
+  warmFireplace: { ...block('furniture', 176, 2, 3, 0), animation: [0, 2, 4, 6] },
+  /** Slabs on a wooden floor for an open fire. */
+  hearth: { ...block('furniture', 184, 3, 2), flat: true },
   plant: block('interior', 488, 1, 2, 1),
   leafPot: block('interior', 451, 1, 1, 0),
   window: block('interior', 169, 2, 2),

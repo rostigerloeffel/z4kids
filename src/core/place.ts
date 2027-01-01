@@ -51,12 +51,13 @@ export type Condition =
 export type StaffKind = 'fire' | 'ice' | 'earth';
 
 /**
- * A lever stays pulled once a sword or arrow hits it, a torch stays lit once fire touches it,
+ * A lever stays pulled once a sword or arrow hits it, a torch or hearth stays lit once fire touches it,
  * a crystal keeps shining once light falls on it.
  * A plate only works while the player, a block or a grown bush stands on it.
  */
 export interface Switch {
-  readonly kind: 'lever' | 'plate' | 'torch' | 'crystal';
+  /** A hearth only warms its house, gates never wait for it. */
+  readonly kind: 'lever' | 'plate' | 'torch' | 'hearth' | 'crystal';
   readonly position: Point;
 }
 

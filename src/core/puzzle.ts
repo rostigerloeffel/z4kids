@@ -180,11 +180,13 @@ export function pullLevers(state: GameState, hit: Area, config: SimulationConfig
 
 /** Like `pullLevers`, but only fire can do it. */
 export function lightTorches(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
-  return turnOn('torch', state, hit, config, place);
+  const torches = turnOn('torch', state, hit, config, place);
+  const hearths = turnOn('hearth', torches.state, hit, config, place);
+  return { state: hearths.state, events: [...torches.events, ...hearths.events] };
 }
 
 /** What makes a switch show that it is on. */
-const TURNED = { lever: 'lever-pulled', torch: 'torch-lit', crystal: 'crystal-lit' } as const;
+const TURNED = { lever: 'lever-pulled', torch: 'torch-lit', hearth: 'torch-lit', crystal: 'crystal-lit' } as const;
 
 export function turnOn(
   wanted: keyof typeof TURNED,

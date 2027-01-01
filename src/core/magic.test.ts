@@ -122,6 +122,18 @@ describe('Fire', () => {
     expect(types).toContain('torch-lit');
     expect(types).toContain('gate-opened');
   });
+
+  it('lights a fireplace for good', () => {
+    const { start, run } = setup(
+      { solid: grid((column, row) => column === 6 && row === 4), switches: [{ kind: 'hearth', position: { x: 65, y: 45 } }] },
+      'fire',
+    );
+    expect(run(start, sword, 0.4).state.pulled).toEqual({});
+    const lit = run(start, cast, 1.5);
+    expect(lit.types).toContain('torch-lit');
+    expect(lit.state.pulled[lit.state.place]).toEqual([0]);
+    expect(run(lit.state, cast, 1.5).types).not.toContain('torch-lit');
+  });
 });
 
 describe('Ice', () => {

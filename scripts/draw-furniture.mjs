@@ -6,7 +6,7 @@ import { decodePng, encodePng } from './png.mjs';
 
 const TILE = 16;
 const COLUMNS = 16;
-const ROWS = 11;
+const ROWS = 14;
 
 /** Colors of `interior.png`, below them a few stronger ones for food and cloth. */
 const INKS = {
@@ -16,6 +16,8 @@ const INKS = {
   T: '799979', U: '85a785', V: '2b7d3c', W: '29973b', X: '2eca35',
   1: 'dc6050', 2: 'b04040', 3: '702c38', 4: 'f4d468', 5: 'cc9434', 6: '8c5428', 7: 'e0ac64', 8: 'b87840',
   9: 'b090c8', 0: '7c60a0', f: 'f0a04c', g: 'c06c30', y: 'fcf0b0',
+  // Flames of `interior.png`, from the edge to the core
+  j: 'a97a1e', z: 'f8b838', h: 'f8f880', i: 'ffffff',
 };
 const SHADOW = [0x20, 0x17, 0x29, 0x51];
 
@@ -658,5 +660,79 @@ thing(2, 9, [
   '..CACDDDDDDDDDDDDDDDDDDCACDD....',
   '..CCDDDDDDDDDDDDDDDDDDDDCCD.....',
 ]);
+
+/** A calm fire, only its tips move. */
+const FLAMES = [
+  [
+    '.......j........',
+    '....j..z...j....',
+    '....z.jhz..z....',
+    '...jhz.zhzjhj...',
+    '..jzhhzhihzhzj..',
+    '..zhihzhiihihz..',
+    '.jzhiihihihihzj.',
+    '.zzhhzhhzhhzhzz.',
+  ],
+  [
+    '................',
+    '......j....j....',
+    '...j..zj..jz....',
+    '..jz.jhz..zhj...',
+    '..zhzzhhzjhhzj..',
+    '.jzhihhihzhihz..',
+    '.zhiihiihhiihzj.',
+    '.zzhzhhzhhzhhzz.',
+  ],
+  [
+    '....j...........',
+    '....zj...j..j...',
+    '...jhz...z.jz...',
+    '...zhzj.jhzzhj..',
+    '..jhihzzhhzhhz..',
+    '..zhiihhihhihzj.',
+    '.jzhihiiihihihz.',
+    '.zzhhzhhzhhzhzz.',
+  ],
+  [
+    '.........j......',
+    '.....j...zj.....',
+    '....jz..jhz.j...',
+    '..j.zhjzhhzjz...',
+    '..zjhhzhihzhhj..',
+    '.jzhihhiihhihz..',
+    '.zhihiihihiihzj.',
+    '.zzhzhhzhhzhhzz.',
+  ],
+];
+const LOGS = ['.PRRPRRRPPRRRPP.', '.QPPQPPPQQPPPQQ.'];
+// The cold fireplace with a fire on its floor. Its light reddens the wall behind.
+FLAMES.forEach((flames, index) => {
+  const column = 2 * index;
+  copy([12, 10], 2, 2, [column, 11]);
+  copy([12, 12], 2, 1, [column, 13], { '302c34': 'C' });
+  stamp([...flames, ...LOGS], column * TILE + 8, 13 * TILE + 2);
+});
+
+/** Slabs on the wooden floor below an open fire, black in the middle. */
+const HEARTH = [
+  '..QQQQQQQQQQQQQQQQQQQQQQQQQQ..',
+  '.QSSSSSSSSJSSSSSSSSSSJSSSSSSQ.',
+  'QSIIIIIIIIJSIIIIIIIIIJSIIIIISQ',
+  'QSIIIIIIIIJSIIIIIIIIIJSIIIIIIQ',
+  'QSIIIIIIIIJSIIIJJJIIIJSIIIIIIQ',
+  'QSIIIIIIIJJJJJJJJJJJJJJIIIIIIQ',
+  'QJJJJJJJJJMMMMMMMMMMMJJJJJJJJQ',
+  'QSSSSJSJJMMMMMMMMMMMMMMJJSSSSQ',
+  'QSIIIJJJMMMMMMMMMMMMMMMMJJIIIQ',
+  'QSIIIJJJMMMMMMMMMMMMMMMMJJIIIQ',
+  'QSIIIJSJJMMMMMMMMMMMMMMJJSIIIQ',
+  'QJJJJJJJJJJMMMMMMMMMMJJJJJJJJQ',
+  'QSSSSSSSSSJJJJMMMMJJJJSSSSSSSQ',
+  'QSIIIIIIIJSSJJJJJJJSJSIIIIIIIQ',
+  'QSIIIIIIIJSIIIIIIIIIJSIIIIIIIQ',
+  '.QIIIIIIIJIIIIIIIIIIJIIIIIIIQ.',
+  '..QQQQQQQQQQQQQQQQQQQQQQQQQQ..',
+];
+stamp(HEARTH, 8 * TILE + 9, 11 * TILE + 8);
 
 writeFileSync('src/content/tilesets/z4kids/furniture.png', encodePng(sheet));

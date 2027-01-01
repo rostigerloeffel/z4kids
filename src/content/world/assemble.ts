@@ -367,6 +367,13 @@ export function assemble(
     dark: scenes.flatMap(({ isDark }, scene) => (isDark ? [scene] : [])),
     drops: scenes.flatMap(({ drop }, scene) => (drop ? [{ scene, offset: drop }] : [])),
     ...things,
+    // The opening lies in the middle of the two lower tiles.
+    switches: [
+      ...things.switches,
+      ...props
+        .filter(({ prop }) => prop === PROPS.fireplace)
+        .map(({ column, row }) => ({ id: `hearth ${key(column, row)}`, kind: 'hearth' as const, tile: [column + 0.5, row + 2] as const })),
+    ],
     breakables,
   };
 }

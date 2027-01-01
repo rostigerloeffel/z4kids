@@ -303,7 +303,7 @@ export function solve(
       const tile = tileOf(place, target.position);
       if (target.kind === 'plate') return true;
       if (target.kind === 'crystal') return gear.has('mirror') && canShine(place, tile, reached);
-      if (target.kind === 'torch') {
+      if (target.kind === 'torch' || target.kind === 'hearth') {
         return gear.has('fire') && (touches(tile) || canShoot(place, tile, reached, closed, BALANCING.magic.spellRange));
       }
       return touches(tile) || (gear.has('bow') && canShoot(place, tile, reached, closed));

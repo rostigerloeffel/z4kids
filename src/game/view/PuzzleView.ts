@@ -12,6 +12,8 @@ const LAMP_SPACING = 12;
 const LAMP_OFFSET = 14;
 const BLOCK_SLIDE = 0.25;
 const FLAME_FPS = 8;
+/** A fire in a house is calmer, as everywhere on the map. */
+const HEARTH_FPS = 6;
 const TREASURE_RISE = 18;
 const TREASURE_MS = 900;
 
@@ -26,7 +28,7 @@ export class PuzzleView {
   private readonly blocks: Phaser.GameObjects.Image[];
   /** One image per tile. */
   private readonly chests: Phaser.GameObjects.Image[][];
-  /** Flame and glowing bowl per torch, `undefined` for other switches. */
+  /** What burns in a torch or hearth, `undefined` for other switches. */
   private readonly fires: (readonly Phaser.GameObjects.Sprite[] | undefined)[];
 
   constructor(scene: Phaser.Scene, place: Place) {
@@ -40,15 +42,17 @@ export class PuzzleView {
       (kind === 'crystal' ? addCrystal(scene, position, place.tileSize) : object(position)).setDepth(kind === 'plate' ? 0.1 : position.y + half),
     );
     this.fires = place.switches.map(({ kind, position: { x, y } }) => {
-      if (kind !== 'torch') return undefined;
-      const { sheet, frames, animation } = PROPS.brazier;
-      return frames.map(([first = 0], row) => {
-        const sprite = scene.add
-          .sprite(x, y + (row - 1) * place.tileSize, SHEETS[sheet].key)
-          .setDepth(y + half + 0.1);
-        play(sprite, sheet, animation.map((offset) => first + offset), FLAME_FPS);
+      if (kind !== 'torch' && kind !== 'hearth') return undefined;
+      const { sheet, frames, animation } = kind === 'torch' ? PROPS.brazier : PROPS.warmFireplace;
+      const burn = (first: number, left: number, top: number): Phaser.GameObjects.Sprite => {
+        const sprite = scene.add.sprite(left, top, SHEETS[sheet].key).setDepth(y + half + 0.1);
+        play(sprite, sheet, animation.map((offset) => first + offset), kind === 'torch' ? FLAME_FPS : HEARTH_FPS);
         return sprite;
-      });
+      };
+      // Of a fireplace only the opening changes.
+      return kind === 'torch'
+        ? frames.map(([first = 0], row) => burn(first, x, y + (row - 1) * place.tileSize))
+        : (frames.at(-1) ?? []).map((first, column) => burn(first, x + (2 * column - 1) * half, y));
     });
     this.gates = place.gates.map(({ tiles, opens }) =>
       opens.by === 'key'
@@ -81,6 +85,12 @@ export class PuzzleView {
       const kind = place.switches[index]?.kind;
       if (kind === 'torch') {
         image.setTexture(SHEETS.magic.key, MAGIC_FRAMES.coldBowl);
+        this.fires[index]?.forEach((fire) => fire.setVisible(isOn));
+        return;
+      }
+      if (kind === 'hearth') {
+        // The cold fireplace is part of the map.
+        image.setVisible(false);
         this.fires[index]?.forEach((fire) => fire.setVisible(isOn));
         return;
       }

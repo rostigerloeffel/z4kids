@@ -156,7 +156,8 @@ const items = [
     },
   })),
   ...[
-    ...map.switches.map(({ kind, tile }) =>
+    // A cold fireplace is one of the props.
+    ...map.switches.filter(({ kind }) => kind !== 'hearth').map(({ kind, tile }) =>
       kind === 'crystal'
         ? [tile, SHEETS.gear, CRYSTAL_FRAMES[0] + 16, 1]
         : kind === 'torch'

@@ -565,7 +565,7 @@ export interface GameState {
   readonly unlocked: PerPlace<number>;
   /** Coins still lying around. */
   readonly coins: PerPlace<Point>;
-  /** Indices of the pulled levers, lit torches and crystals. */
+  /** Indices of the pulled levers, lit torches, hearths and crystals. */
   readonly pulled: PerPlace<number>;
   /** Cracked floor the player has stepped on. At 0 it is a hole. Whole again on the next visit. */
   readonly breaking: readonly { readonly index: number; readonly remaining: number }[];
