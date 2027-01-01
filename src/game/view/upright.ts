@@ -6,7 +6,7 @@ import type { Direction } from '../../core/place';
 /** Everything that is drawn pointing right, but also flies or is held up and down. */
 const POINTING = {
   items: [ITEM_FRAMES.arrow, ITEM_FRAMES.bow],
-  gear: [GEAR_FRAMES.hookHead, GEAR_FRAMES.link],
+  gear: [GEAR_FRAMES.hookHead, GEAR_FRAMES.hookGrip, GEAR_FRAMES.link],
   magic: MAGIC_FRAMES.spell.ice,
 } as const satisfies Partial<Record<SheetName, readonly number[]>>;
 

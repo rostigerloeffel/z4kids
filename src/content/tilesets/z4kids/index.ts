@@ -581,9 +581,10 @@ export const GEAR_FRAMES = {
   insectBook: 33,
   /** Small enough for the hand. */
   heldLantern: 25,
-  /** Pointing right, and one link of its chain. */
+  /** Pointing right, one link of its chain and the grip that stays in the hand. */
   hookHead: 26,
   link: 27,
+  hookGrip: 34,
   /** What the rattler throws. */
   mallet: [23, 24],
 } as const;
