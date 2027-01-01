@@ -3,8 +3,8 @@ import { isSameTile, sceneAt, type Place, type Point, type Spot } from './place'
 import { createInitialState } from './simulation';
 import type { GameState, Gear, SimulationConfig } from './state';
 
-/** Games from before the castle turned to stone have another number, they begin anew. */
-export const SAVE_VERSION = 2;
+/** Games that began before the feast in the castle have another number, they begin anew. */
+export const SAVE_VERSION = 3;
 
 /**
  * Raise it whenever a new barrier closes a way that used to be open. Whoever saved behind it

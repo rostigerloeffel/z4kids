@@ -3,7 +3,7 @@ import type { SavedGame } from '../core/save';
 import { BrowserSaves } from './saves';
 
 const game: SavedGame = {
-  version: 2,
+  version: 3,
   world: 1,
   spot: { place: 'field', position: { x: 1, y: 2 }, facing: 'up' },
   score: 3,
@@ -43,7 +43,7 @@ describe('Saves in the browser', () => {
   });
 
   it.each([
-    ['broken text', '{"version":2,'],
+    ['broken text', '{"version":3,'],
     ['another version', JSON.stringify({ ...game, version: 99 })],
     ['unknown gear', JSON.stringify({ ...game, gear: { owned: ['spoon'], weapon: 'spoon' } })],
     ['gear nobody owns', JSON.stringify({ ...game, gear: { owned: ['sword'], weapon: 'sword', item: 'bow' } })],
