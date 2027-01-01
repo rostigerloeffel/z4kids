@@ -22,7 +22,10 @@ export function createDesert(): Terrain {
   // Mesas of the canyon
   terrain.raise({ column: 8, row: 10, columns: 8, rows: 5 });
   terrain.raise({ column: 10, row: 10, columns: 4, rows: 2 }, 2);
-  terrain.raise({ column: 23, row: 10, columns: 7, rows: 6 });
+  // The one on the right has a niche, the miner keeps his bombs there.
+  terrain.raise({ column: 23, row: 8, columns: 8, rows: 3 });
+  terrain.raise({ column: 23, row: 8, columns: 3, rows: 8 });
+  terrain.raise({ column: 28, row: 8, columns: 3, rows: 8 });
   // Cliff with the beach cave
   terrain.raise({ column: 4, row: 31, columns: 13, rows: 6 });
   terrain.raise({ column: 82, row: 32, columns: 6, rows: 4 });
@@ -45,7 +48,8 @@ const tree = PROPS.cactus;
 
 export const DESERT: readonly SceneContent[] = [
   {
-    // Between mesas. Landmark: the stepped mesa.
+    // Between mesas. Landmark: the stepped mesa. A miner has laid rails to the barred niche,
+    // but his load does not get to the end of them.
     id: 'canyon',
     area: { column: 0, row: 0, columns: 36, rows: 30 },
     grass: [
@@ -55,16 +59,23 @@ export const DESERT: readonly SceneContent[] = [
     meadows: [{ center: [10, 24], radiusX: 5, radiusY: 2.6 }],
     woods: [{ column: 4, row: 20, columns: 12, rows: 9, density: 0.2, tree }],
     props: [
-      ...rockGroup([17, 9], [31, 17], [5, 17]),
-      ...at(PROPS.boulder, [20, 13]),
-      ...at(PROPS.stones, [19, 16]),
+      ...rockGroup([17, 9], [32, 17], [5, 17]),
+      ...at(PROPS.rail, [20, 19], [21, 19], [22, 19], [23, 19], [24, 19]),
+      ...at(PROPS.cart, [30, 18]),
+      ...at(PROPS.coalSmall, [29, 19]),
+      ...at(PROPS.stones, [18, 12]),
       ...at(PROPS.smallCactus, [32, 8], [28, 25]),
       ...at(PROPS.cactus, [30, 24]),
     ],
     monsters: [
-      { kind: 'stoneling', tiles: [[18, 12], [20, 18], [17, 17]] },
-      { kind: 'scorpion', tiles: [[8, 23], [11, 25], [25, 25]] },
+      { kind: 'stoneling', tiles: [[18, 7], [20, 9], [19, 13]] },
+      { kind: 'scorpion', tiles: [[8, 23], [11, 25], [25, 26]] },
     ],
+    figures: [{ person: 'emil', facing: 'down', column: 23, row: 21 }],
+    plates: { 'miner-rails': [24, 19] },
+    blocks: [[21, 19]],
+    gates: [{ tiles: [[26, 17], [27, 17]], lock: ['miner-rails'] }],
+    chests: [{ at: [26, 14], content: { kind: 'gear', gear: 'bombs' } }],
   },
   {
     // The only green spot. Landmark: the pond under trees.
@@ -91,6 +102,7 @@ export const DESERT: readonly SceneContent[] = [
   },
   {
     // Forecourt of the sand temple. Landmark: the entrance between statues in the red rock.
+    // A rock has come down in front of it.
     id: 'sand-temple-gate',
     area: { column: 72, row: 0, columns: 36, rows: 30 },
     paths: [{ column: 14, row: 13, columns: 10, rows: 4 }],
@@ -108,6 +120,7 @@ export const DESERT: readonly SceneContent[] = [
       { kind: 'scorpion', tiles: [[8, 14], [6, 17]] },
       { kind: 'scorpion', tiles: [[25, 22], [28, 24]] },
     ],
+    obstacles: [{ kind: 'boulder', at: [18, 11] }],
   },
   {
     // Arrival at the coast. Landmark: the cliff with the cave and the pier.

@@ -26,7 +26,7 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.lilies, [25, 25]),
       ...at(PROPS.lilySmall, [24, 26]),
       ...rockGroup([28, 21]),
-      ...bushGroup([21, 20]),
+      ...bushGroup([27, 18]),
       ...flowerField([25, 6]),
       ...at(PROPS.stump, [28, 8]),
       ...at(PROPS.bush, [23, 9], [28, 5]),
@@ -34,13 +34,19 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.stones, [22, 28]),
       // Old trees guard a chest, a rock blocks the only gap.
       ...at(PROPS.forestTree, [10, 26], [10, 28], [13, 27], [12, 29]),
+      // Another hiding place, here one of the trees has a notch.
+      ...at(PROPS.forestTree, [22, 18], [24, 18], [21, 20], [22, 22]),
     ],
-    obstacles: [{ kind: 'boulder', at: [12, 25] }],
-    chests: [{ at: [12, 28], content: { kind: 'coins', amount: 20 } }],
-    monsters: [{ kind: 'log', tiles: [[16, 13], [15, 19]] }, { kind: 'log', tiles: [[26, 9], [24, 7]] }, { kind: 'slime', tiles: [[22, 23], [27, 21], [23, 27]] }],
+    obstacles: [{ kind: 'boulder', at: [12, 25] }, { kind: 'notched-tree', at: [24, 20] }],
+    chests: [
+      { at: [12, 28], content: { kind: 'coins', amount: 20 } },
+      { at: [23, 20], content: { kind: 'coins', amount: 15 } },
+    ],
+    monsters: [{ kind: 'log', tiles: [[16, 13], [15, 19]] }, { kind: 'log', tiles: [[26, 9], [24, 7]] }, { kind: 'slime', tiles: [[20, 25], [27, 21], [23, 27]] }],
   },
   {
     // Old clearing with a statue between turquoise trees. A hidden trail leads east from here.
+    // The woodcutter sits in his camp, barred in by sleeping logs. His axe opens the root cave in the hill.
     id: 'deep-forest',
     area: { column: 0, row: 60, columns: 32, rows: 28 },
     paths: [{ column: 11, row: 11, columns: 8, rows: 7 }],
@@ -50,11 +56,14 @@ export const FOREST: readonly SceneContent[] = [
     ],
     woods: [
       { column: 5, row: 7, columns: 20, rows: 14, density: 1, tree: PROPS.magicTree },
+      { column: 11, row: 0, columns: 13, rows: 6, density: 0.5, plateau: true },
       { column: 0, row: 0, columns: 32, rows: 28, density: 1 },
     ],
     clearings: [
       { column: 9, row: 9, columns: 12, rows: 11 },
-      { column: 21, row: 5, columns: 9, rows: 9 },
+      { column: 22, row: 8, columns: 8, rows: 6 },
+      { column: 27, row: 5, columns: 2, rows: 3 },
+      { column: 26, row: 2, columns: 4, rows: 3 },
       { column: 18, row: 12, columns: 4, rows: 2 },
       { column: 3, row: 12, columns: 7, rows: 6 },
     ],
@@ -65,17 +74,23 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.pot, [12, 12], [17, 12], [12, 16]),
       ...flowerPatch([9, 10], [19, 17]),
       ...at(PROPS.bush, [20, 10], [9, 18]),
-      ...at(PROPS.stump, [25, 8]),
+      ...at(PROPS.caveEntrance, [18, 5]),
+      ...at(PROPS.magicTree, [16, 7]),
+      ...at(PROPS.stump, [28, 9]),
       ...flowerField([22, 10]),
-      ...at(PROPS.trunk, [26, 6]),
-      ...at(PROPS.stones, [28, 11]),
+      // Camp of the woodcutter
+      ...at(PROPS.forestTree, [24, 0], [26, 0], [28, 0], [30, 0], [24, 2], [30, 2], [25, 4], [29, 4], [25, 6], [29, 6]),
+      ...at(PROPS.stump, [26, 2]),
       // Trees around a chest, one of them has a notch.
       ...at(PROPS.forestTree, [9, 20], [11, 20], [8, 22], [9, 24]),
     ],
-    obstacles: [{ kind: 'notched-tree', at: [11, 22] }],
-    monsters: [{ kind: 'log', tiles: [[23, 7], [26, 10], [24, 12]] }, { kind: 'log', tiles: [[10, 10], [19, 15]] }],
-    goods: [{ kind: 'mushroom', tiles: [[22, 5], [18, 18]] }],
+    figures: [{ person: 'bert', facing: 'down', column: 27, row: 4, stays: true }],
+    gates: [{ tiles: [[27, 6], [28, 6]], lock: 'monsters' }],
+    obstacles: [{ kind: 'notched-tree', at: [11, 22] }, { kind: 'notched-tree', at: [18, 7] }],
+    monsters: [{ kind: 'log', tiles: [[24, 9], [27, 11], [23, 12]] }],
+    goods: [{ kind: 'mushroom', tiles: [[28, 13], [18, 18]] }],
     chests: [
+      { at: [28, 2], content: { kind: 'gear', gear: 'axe' } },
       { at: [5, 14], content: { kind: 'coins', amount: 15 } },
       { at: [10, 22], content: { kind: 'coins', amount: 20 } },
     ],

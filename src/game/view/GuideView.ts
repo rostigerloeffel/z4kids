@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
+import { isPersonId, personOf } from '../../content/people';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { GEAR_ICONS, GOODS_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { GEAR_ICONS, GOODS_FRAMES, lookFrame, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { OVERWORLD } from '../../content/world';
 import { findWay, pointAhead, type Way } from '../../core/guide';
 import type { Point } from '../../core/place';
@@ -24,6 +25,8 @@ const WAY_SECONDS = 7;
 /** So long it flies ahead, for a new goal and after the hero has set off again. */
 const HINT_SECONDS = 3;
 const BUBBLE_OFFSET = 18;
+/** Part of a person that fits into the bubble. */
+const FACE = { top: 5, height: 14, drop: 3 };
 /** Above everybody and also above the dark. */
 const DEPTH = 100_001;
 
@@ -117,16 +120,19 @@ export class GuideView {
     this.bubble.setVisible(isShown && chapter !== undefined);
     this.goal.setVisible(isShown && chapter !== undefined);
     if (!chapter) return;
-    const { sheet, frame } = iconOf(chapter);
+    const { sheet, frame, isFace } = iconOf(chapter);
     const [x, y] = [Math.round(this.at.x), Math.round(this.at.y) - BUBBLE_OFFSET];
     this.bubble.setPosition(x, y);
-    this.goal.setTexture(SHEETS[sheet].key, frame).setPosition(x, y - 1);
+    this.goal.setTexture(SHEETS[sheet].key, frame).setPosition(x, isFace ? y + FACE.drop : y - 1);
+    if (isFace) this.goal.setCrop(0, FACE.top, 16, FACE.height);
+    else this.goal.setCrop();
   }
 }
 
 /** What is wanted, as a picture. */
-function iconOf({ goal, icon }: Chapter): { readonly sheet: SheetName; readonly frame: number } {
+function iconOf({ goal, who }: Chapter): { readonly sheet: SheetName; readonly frame: number; readonly isFace?: boolean } {
+  if (who !== undefined && isPersonId(who)) return { ...lookFrame(personOf(who).look, 'down', 0), isFace: true };
   if (goal.by === 'gear') return GEAR_ICONS[goal.gear];
   if (goal.by === 'goods') return { sheet: 'goods', frame: GOODS_FRAMES[goal.kind] };
-  return icon === undefined ? { sheet: 'magic', frame: MAGIC_FRAMES.crystal } : { sheet: 'goods', frame: GOODS_FRAMES[icon] };
+  return GEAR_ICONS.fire;
 }

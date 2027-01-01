@@ -14,6 +14,7 @@
   - `gear.ts`: Waffen und Items besitzen, ausrüsten, tauschen
   - `save.ts`: Spielstand aus dem Zustand und zurück. Truhen, Tore und Münzen stehen darin als Kachel, nicht als Index, damit alte Stände neue Welten überstehen
   - `story.ts`, `guide.ts`: aktuelles Kapitel des Handlungsfadens und der Weg dorthin durch alle Orte
+  - `deeds.ts`: Taten der Geschichte und was sie an Toren und Bewohnern ändern
   - `falling.ts`: Abgründe, brechender Boden, Landung
   - `place.ts`: Ort mit Szenen, Türen und festen Kacheln, Bewegung mit Kollision
   - `fixed-step.ts`: gleich lange Zeitschritte, lange Frames werden gekürzt

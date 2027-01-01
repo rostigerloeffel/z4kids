@@ -44,7 +44,7 @@ export function build({ rules, size, rooms, exits, scenes }: HousePlan): Interio
 }
 
 /** Colors of what people have built. */
-const TEMPLES: ReadonlySet<CaveSheet> = new Set(['icetemple', 'sandstone']);
+const TEMPLES: ReadonlySet<CaveSheet> = new Set(['icetemple', 'sandstone', 'castle']);
 
 interface CavePlan {
   readonly sheet: CaveSheet;

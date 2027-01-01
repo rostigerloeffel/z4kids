@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCING } from '../balancing';
 import { PEOPLE } from '../people';
-import { isShield, STAFFS } from '../../core/gear';
-import { contains, type Place, type Point } from '../../core/place';
+import { storyIn } from '../story';
+import { isShield } from '../../core/gear';
+import { contains, sceneAt, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
 import { isCave } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
 import { CAVE_TERRAIN, CLIFF_FRAMES, OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { DUNGEONS } from './dungeons';
+import { explore } from './journey';
 import { MAPS, OVERWORLD, PLACES, spotInScene, START } from './index';
 import { createOverworld } from './overworld';
 import { promisesOf } from './promises';
-import { isCollected, travel, type Journey } from './solver';
+import { isCollected, type Journey } from './solver';
 
 const places = Object.entries(PLACES).flatMap(([id, place]) => (place ? [{ id, place }] : []));
 const maps = Object.entries(MAPS).flatMap(([id, map]) => (map ? [{ id, map }] : []));
@@ -23,9 +25,10 @@ function tileAt({ tileSize }: Place, { x, y }: Point): Tile {
   return [Math.floor(x / tileSize), Math.floor(y / tileSize)];
 }
 
-const everything = travel(PLACES, START);
-const withoutStaffs = travel(PLACES, START, { ignored: STAFFS });
-/** Outside and in houses nothing may depend on a staff, only bonus rooms of dungeons do. */
+const everything = explore();
+/** Fire belongs to the story, the other two staffs are a bonus. */
+const withoutStaffs = explore({ ignored: ['ice', 'earth'] });
+/** Outside and in houses nothing may depend on them, only bonus rooms of dungeons do. */
 const reached = new Map(places.map(({ id }) => [id, (id in DUNGEONS ? everything : withoutStaffs).reached.get(id) ?? new Set<string>()]));
 const isReached = (id: string, tile: Tile): boolean => reached.get(id)?.has(name(tile)) ?? false;
 
@@ -38,13 +41,15 @@ describe('Gear', () => {
   });
 
   it.each([
-    { needed: 'bow', behind: ['tide-room', 'sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
-    { needed: 'boomerang', behind: ['sand-gate', 'dune-coast', 'caravan-camp', 'sand-temple'] },
-    { needed: 'hammer', behind: ['frost-tunnel', 'snow-village', 'pine-forest', 'ice-temple-gate', 'ice-temple'] },
-    { needed: 'bombs', behind: ['mine', 'mine-gate', 'autumn-hamlet', 'golden-wood', 'root-cave'] },
+    { needed: 'axe', behind: ['root-cave', 'beach-cave', 'dune-coast', 'caravan-camp'] },
+    { needed: 'bow', behind: ['root-garden', 'tide-room', 'sand-gate', 'dune-coast', 'sand-temple'] },
+    { needed: 'bombs', behind: ['sand-temple', 'mine', 'mine-gate', 'autumn-hamlet', 'golden-wood'] },
+    { needed: 'fire', behind: ['sand-vault', 'frost-tunnel', 'snow-village', 'pine-forest', 'ice-temple'] },
+    { needed: 'hook', behind: ['castle-gatehouse', 'castle-armory', 'castle-tower'] },
+    { needed: 'mirror', behind: ['castle-throne', 'castle-treasury', 'castle-tower'] },
     { needed: 'lantern', behind: ['crevasse-posts'] },
   ] as const)('$needed opens a new land', ({ needed, behind }) => {
-    const without = travel(PLACES, START, { ignored: [needed] });
+    const without = explore({ ignored: [needed] });
     const isOpen = ({ reached: tiles }: Journey, room: string): boolean =>
       maps.some(({ id, map }) =>
         map.scenes.some(
@@ -62,12 +67,12 @@ describe('Gear', () => {
   const namesOf = () => Object.fromEntries(maps.map(({ id, map }) => [id, map.scenes.map((scene) => scene.id)]));
 
   it.each([
-    { gear: 'mirror', scenes: ['castle-hall', 'crystal-cave', 'sand-vault'] },
+    { gear: 'mirror', scenes: ['crystal-cave'] },
     { gear: 'bombs', scenes: ['mountain-lake', 'crystal-cave'] },
-    { gear: 'hook', scenes: ['waterfall', 'sand-hall'] },
+    { gear: 'hook', scenes: ['waterfall', 'sand-hall', 'crevasse-posts'] },
     { gear: 'lantern', scenes: ['mine-cellar', 'root-cellar'] },
   ] as const)('$gear opens hidden chests', ({ gear, scenes }) => {
-    const chests = promisesOf(PLACES, namesOf(), START, gear, everything).filter(({ what }) => what === 'chest');
+    const chests = promisesOf(PLACES, namesOf(), gear, everything, explore).filter(({ what }) => what === 'chest');
     expect(scenes.filter((scene) => !chests.some((chest) => chest.scene === scene))).toEqual([]);
   });
 
@@ -75,13 +80,15 @@ describe('Gear', () => {
   const promised = [...everything.gear].filter((kind) => !['sword', 'longsword'].includes(kind) && !isShield(kind));
   it.each(promised)('%s is promised before it is found', (gear) => {
     const names = Object.fromEntries(maps.map(({ id, map }) => [id, map.scenes.map((scene) => scene.id)]));
-    const promises = promisesOf(PLACES, names, START, gear, everything);
-    const home = places.find(({ place }) =>
-      place.chests.some(({ content }) => content.kind === 'gear' && content.gear === gear),
-    )?.id;
+    const promises = promisesOf(PLACES, names, gear, everything, explore);
+    const [home] = places.flatMap(({ id, place }) => {
+      const chest = place.chests.find(({ content }) => content.kind === 'gear' && content.gear === gear);
+      return chest ? [{ id, scene: names[id]?.[sceneAt(place, chest.position)] }] : [];
+    });
     // Seen in two scenes at least, one of them somewhere else than where the gear lies.
     expect(new Set(promises.map(({ scene }) => scene)).size).toBeGreaterThan(1);
-    expect(promises.filter(({ place }) => place !== home).length).toBeGreaterThan(0);
+    // The valley is a land of its own, there another scene will do.
+    expect(promises.filter(({ place, scene }) => (home?.id === OVERWORLD ? scene !== home.scene : place !== home?.id)).length).toBeGreaterThan(0);
   });
 
   it('nobody squeezes past an obstacle to a door', () => {
@@ -104,7 +111,7 @@ describe('Gear', () => {
     }
   });
 
-  it('only bonus rooms need a staff', () => {
+  it('only bonus rooms need ice or earth', () => {
     const rooms = maps.flatMap(({ id, map }) =>
       map.scenes
         .filter(({ area }) => {
@@ -119,7 +126,7 @@ describe('Gear', () => {
         })
         .map((scene) => scene.id),
     );
-    expect(rooms.sort()).toEqual(['mine-ember', 'root-garden', 'sand-vault']);
+    expect(rooms.sort()).toEqual(['mine-ember']);
   });
 });
 
@@ -413,9 +420,16 @@ describe('Quests of the villagers', () => {
     expect(amount).toBeLessThanOrEqual(20);
   });
 
+  const ingredients = new Set<string>(storyIn(PLACES).chapters.flatMap(({ goal }) => (goal.by === 'goods' ? [goal.kind] : [])));
+
+  it('never ask for an ingredient of the story', () => {
+    expect(ingredients.size).toBe(3);
+    expect(quests.filter(({ kind }) => ingredients.has(kind))).toEqual([]);
+  });
+
   it('need no goods that nobody wants or that are unreachable', () => {
     const useless = goods.filter(
-      ({ id, kind, tile }) => kind !== 'key' && (!isReached(id, tile) || !quests.some((quest) => quest.kind === kind)),
+      ({ id, kind, tile }) => kind !== 'key' && (!isReached(id, tile) || !(quests.some((quest) => quest.kind === kind) || ingredients.has(kind))),
     );
     expect(useless).toEqual([]);
   });

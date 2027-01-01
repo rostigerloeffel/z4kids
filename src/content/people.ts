@@ -1,4 +1,4 @@
-import type { Encounter, Quest, Villager } from '../core/place';
+import type { Condition, Encounter, GoodsKind, Quest, Villager } from '../core/place';
 
 /**
  * Villagers with a name, a quirk and short texts. A text fills two lines at most.
@@ -26,12 +26,80 @@ export interface Person {
 }
 
 const coins = (amount: number): Quest['reward'] => ({ kind: 'coins', amount });
+const deed = (name: string): Condition => ({ by: 'deed', deed: name });
+const has = (kind: GoodsKind): Condition => ({ by: 'goods', kind });
+
+/** Everybody in the castle turns to stone while the hero hides in the cellar. */
+const CASTLE_STONE = { since: deed('curse'), until: deed('witch') };
+/** The witch takes revenge on the village for the second ingredient. */
+const VILLAGE_STONE = { since: has('fireflower'), until: deed('witch') };
 
 export const PEOPLE = {
+  // The feast in the castle
+  lina: {
+    name: 'Lina',
+    look: 4,
+    greeting: 'Such dir ein Versteck! Im Keller findet dich keiner.',
+    stone: { since: deed('curse'), until: deed('lina') },
+    encounters: [
+      { deed: 'hide', needs: [], text: 'Wir spielen Verstecken! Lauf in den Keller, ich zähle.' },
+      { deed: 'lina', needs: [deed('brew'), deed('witch')], text: 'Gefunden! Oh, warum weinst du? Komm, ich drück dich!' },
+      { deed: 'party', needs: [deed('peace')], text: 'Jetzt sind alle da. Das Fest geht weiter!' },
+    ],
+  },
+  runa: {
+    name: 'Ritterin Runa',
+    look: 6,
+    greeting: 'Ich bewache die Waffenkammer. Und den Kuchen!',
+    stone: { since: deed('curse'), until: deed('knight') },
+    encounters: [
+      { deed: 'knight', needs: [deed('brew')], text: 'Ich lebe! Nimm {mirror} Er wirft den Zauber zurück.' },
+    ],
+  },
+  mina: {
+    name: 'Mina',
+    look: 2,
+    greeting: 'Ich tanze, bis die Schuhe qualmen!',
+    stone: CASTLE_STONE,
+  },
+  pelle: {
+    name: 'Koch Pelle',
+    look: 1,
+    greeting: 'Finger weg vom Kuchen! Na gut, ein Krümel.',
+    stone: CASTLE_STONE,
+  },
+  statue: {
+    name: 'Steinhexe',
+    look: 5,
+    greeting: 'Zum Fest? Ich? Da muss ich mich kämmen!',
+    stone: { until: deed('peace') },
+    stays: { from: deed('witch'), until: deed('party') },
+    encounters: [
+      { deed: 'peace', needs: [deed('lina')], text: 'Mich lud nie jemand ein ... Ich darf mitfeiern? Oh, danke!' },
+    ],
+  },
+  witch: {
+    name: 'Hexe Esmeralda',
+    look: 5,
+    greeting: 'Ich zaubere jetzt nur noch Seifenblasen. Versprochen!',
+    stays: { from: deed('party') },
+  },
+
+  // In front of the castle
+  flocke: {
+    name: 'Flocke',
+    look: 7,
+    isLively: true,
+    greeting: 'Wuff! Wuff!',
+    stone: { until: deed('dog') },
+    encounters: [{ deed: 'dog', needs: [has('heartleaf')], text: 'Wuff! Wuff! Schleck, schleck!' }],
+  },
+
   // Village by the river
   jonas: {
     name: 'Jonas',
     look: 0,
+    stone: VILLAGE_STONE,
     greeting: 'Schau, wie hoch mein {ball} fliegt!',
     quest: {
       kind: 'ball', amount: 1, reward: coins(5),
@@ -42,6 +110,7 @@ export const PEOPLE = {
   hilde: {
     name: 'Oma Hilde',
     look: 3,
+    stone: VILLAGE_STONE,
     greeting: 'Wie das duftet! Du bist ein Schatz.',
     quest: {
       kind: 'flower', amount: 3, reward: coins(8),
@@ -52,36 +121,43 @@ export const PEOPLE = {
   ben: {
     name: 'Ben',
     look: 1,
+    stone: VILLAGE_STONE,
     greeting: 'Was ist dürr und hat Angst vor Feuer? Der Busch im Wald!',
   },
   rosa: {
     name: 'Rosa',
     look: 2,
+    stone: VILLAGE_STONE,
     greeting: 'Pst! Meine Rüben schlafen noch.',
   },
   greta: {
     name: 'Greta',
     look: 0,
+    stone: VILLAGE_STONE,
     greeting: 'Der Brunnen flüstert. Hör mal: Blubb!',
   },
   otto: {
     name: 'Opa Otto',
     look: 3,
+    stone: VILLAGE_STONE,
     greeting: 'Ich warte auf Oma Hilde. Seit gestern!',
   },
   jule: {
     name: 'Jule',
     look: 2,
+    stone: VILLAGE_STONE,
     greeting: 'Wer zuerst am Brunnen ist! Oh, gewonnen.',
   },
   paul: {
     name: 'Paul',
     look: 1,
+    stone: VILLAGE_STONE,
     greeting: 'Schneid ruhig die Büsche. Die wachsen nach!',
   },
   frieda: {
     name: 'Frieda',
     look: 2,
+    stone: VILLAGE_STONE,
     greeting: 'Der Kuchen ist im Ofen. Riechst du ihn?',
     quest: {
       kind: 'apple', amount: 3, reward: coins(8),
@@ -92,6 +168,7 @@ export const PEOPLE = {
   alwin: {
     name: 'Opa Alwin',
     look: 3,
+    stone: VILLAGE_STONE,
     greeting: 'Wo ist meine Brille? Ach, auf der Nase!',
     quest: {
       kind: 'mushroom', amount: 2, reward: { kind: 'heart' },
@@ -105,6 +182,38 @@ export const PEOPLE = {
     greeting: 'Leise! Gleich beißt ein {fish} an. Ganz bestimmt.',
   },
 
+  // House of the herbalist
+  mila: {
+    name: 'Kräuterfrau Mila',
+    look: 3,
+    greeting: 'Wirf alles in den Kessel: {heartleaf} {fireflower} {springdrop}',
+    stone: { since: has('fireflower'), until: deed('wake') },
+    encounters: [
+      { deed: 'mila', needs: [], text: 'Alle aus Stein? Da hilft ein Trank: {heartleaf} {fireflower} {springdrop}' },
+      { deed: 'wake', needs: [deed('brew')], text: 'Ich kann mich bewegen! Du hast es allein geschafft!' },
+    ],
+  },
+  kettle: {
+    name: 'Kessel',
+    look: 8,
+    isLively: true,
+    greeting: 'Blubb! Hier fehlt noch: {heartleaf} {fireflower} {springdrop}',
+    encounters: [
+      {
+        deed: 'brew',
+        needs: [has('heartleaf'), has('fireflower'), has('springdrop')],
+        text: '{heartleaf} {fireflower} {springdrop} Blubb, zisch! Der Trank ist fertig!',
+      },
+    ],
+  },
+
+  // Forest
+  bert: {
+    name: 'Holzfäller Bert',
+    look: 2,
+    greeting: 'Danke! Nimm {axe} Die schafft jeden Baum mit einer Kerbe.',
+  },
+
   // Farm, hills and mountains
   karl: {
     name: 'Bauer Karl',
@@ -116,20 +225,15 @@ export const PEOPLE = {
       thanks: 'Alle heil! Hier, für dich: {reward}',
     },
   },
-  lina: {
-    name: 'Lina',
+  lotte: {
+    name: 'Lotte',
     look: 0,
     greeting: 'Die Beeren sind reif! Ernte sie mit dem Schwert.',
-  },
-  emil: {
-    name: 'Bergmann Emil',
-    look: 1,
-    greeting: 'Rumms! Ein Fels liegt vor dem Stollen. Da hilft nur {bombs}',
   },
   bruno: {
     name: 'Bruno',
     look: 1,
-    greeting: 'Im Stollen schläft ein Feuerstab. Ich warte lieber hier.',
+    greeting: 'Ein Fels liegt vor dem Stollen! Da hilft nur {bombs}',
   },
   gerda: {
     name: 'Gerda',
@@ -139,16 +243,19 @@ export const PEOPLE = {
   kuno: {
     name: 'Wache Kuno',
     look: 1,
+    stone: CASTLE_STONE,
     greeting: 'Halt! Wer da? Ach so, du bist es.',
   },
   udo: {
     name: 'Wache Udo',
     look: 1,
+    stone: CASTLE_STONE,
     greeting: 'Ich blinzle nie. Oh, jetzt doch.',
   },
   theo: {
     name: 'König Theo',
     look: 0,
+    stone: CASTLE_STONE,
     greeting: 'Sitzt sie gerade? Ein König muss gut aussehen!',
     quest: {
       kind: 'crown', amount: 1, reward: coins(20),
@@ -187,6 +294,11 @@ export const PEOPLE = {
   },
 
   // Desert
+  emil: {
+    name: 'Bergmann Emil',
+    look: 1,
+    greeting: 'Schieb den Block ans Ende der Schienen! Dort liegen {bombs}',
+  },
   samira: {
     name: 'Samira',
     look: 2,
@@ -213,11 +325,6 @@ export const PEOPLE = {
     name: 'Opa Knut',
     look: 3,
     greeting: 'Eins, zwei ... Der grüne Stab macht noch mehr Blätter!',
-  },
-  mila: {
-    name: 'Mila',
-    look: 3,
-    greeting: 'Mein Tee blubbert. Das ist ein gutes Zeichen!',
     quest: {
       kind: 'herb', amount: 3, reward: { kind: 'heart' },
       ask: 'Für meinen Tee brauche ich {goal} vom Teich.',

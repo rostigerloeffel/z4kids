@@ -1,5 +1,5 @@
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
-import { CASTLE_TERRAIN, HOUSE_TERRAIN } from '../tilesets/armm1998/terrain';
+import { HOUSE_TERRAIN } from '../tilesets/armm1998/terrain';
 import { at, type PlacedProp } from './assemble';
 import { build, cave, type Interior, type RoomContent } from './rooms';
 import type { Tile } from './terrain';
@@ -20,7 +20,7 @@ function house({ id, size, ...content }: RoomContent & { readonly id: string; re
 }
 
 /** Table or counter with things on it, their tiles count from its corner. */
-function laid(
+export function laid(
   table: Prop,
   [column, row]: Tile,
   things: readonly (readonly [thing: Prop, column: number, row: number])[],
@@ -125,39 +125,7 @@ export const INTERIORS = {
       ...at(PROPS.crates, [10, 8]),
     ],
   }),
-  // Castle hall: long carpet between statues.
-  'castle-hall': build({
-    rules: CASTLE_TERRAIN,
-    size: [28, 22],
-    // The treasury lies behind the bars on the right.
-    rooms: [
-      { column: 3, row: 1, columns: 14, rows: 19 },
-      { column: 17, row: 6, columns: 2, rows: 4 },
-      { column: 19, row: 5, columns: 6, rows: 7 },
-    ],
-    exits: [{ column: 9, row: 20, columns: 2 }],
-    scenes: [{
-    id: 'castle-hall',
-    area: { column: 0, row: 0, columns: 28, rows: 22 },
-    props: [
-      ...at(PROPS.banner, [5, 1], [8, 1], [11, 1], [14, 1]),
-      ...at(PROPS.statue, [4, 5], [14, 5], [4, 10], [14, 10]),
-      ...at(PROPS.rug, [8, 4]),
-      ...at(PROPS.bookshelf, [3, 15]),
-      ...at(PROPS.plant, [16, 17], [3, 18]),
-      ...at(PROPS.flowerPot, [7, 3], [12, 3]),
-    ],
-    beams: [{ at: [3, 14], direction: 'right' }],
-    crystals: { 'castle-light': [12, 8] },
-    gates: [{ tiles: [[17, 8], [17, 9]], lock: ['castle-light'] }],
-    chests: [
-      { at: [21, 7], content: { kind: 'coins', amount: 50 } },
-      { at: [23, 7], content: { kind: 'coins', amount: 50 } },
-    ],
-    figures: [{ person: 'theo', facing: 'down', column: 9, row: 4 }],
-    }],
-  }),
-  // Connects mountain lake and waterfall. The bow lies on the stage. A lever beyond the water opens
+  // Connects mountain lake and waterfall. The boomerang lies on the stage. A lever beyond the water opens
   // the treasure chamber: only an arrow gets there. Two guardian statues show where to shoot from.
   'crystal-cave': cave({
     sheet: 'crystal',
@@ -230,7 +198,7 @@ export const INTERIORS = {
         ],
         obstacles: [{ kind: 'boulder', at: [29, 24] }],
         chests: [
-          { at: [30, 16], content: { kind: 'gear', gear: 'bow' } },
+          { at: [30, 16], content: { kind: 'gear', gear: 'boomerang' } },
           { at: [8, 3], content: { kind: 'coins', amount: 10 } },
           { at: [10, 3], content: { kind: 'heart' } },
           { at: [15, 5], content: { kind: 'coins', amount: 50 } },
@@ -271,10 +239,10 @@ export const INTERIORS = {
       ...at(PROPS.barrels, [11, 6]),
       ...at(PROPS.crates, [11, 8]),
     ],
-    chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'bombs' } }],
+    chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'hammer' } }],
     figures: [{ person: 'amira', facing: 'down', column: 6, row: 6 }],
   }),
-  // Hut of the woodcutter: firewood along the walls, the axe on show.
+  // Hut in the golden wood: firewood along the walls, an old sword on show.
   'wood-hut': house({
     id: 'wood-hut',
     size: [8, 8],
@@ -287,9 +255,9 @@ export const INTERIORS = {
       ...at(PROPS.chairEast, [7, 6]),
       ...at(PROPS.crates, [10, 8]),
     ],
-    chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'axe' } }],
+    chests: [{ at: [7, 4], content: { kind: 'gear', gear: 'longsword' } }],
   }),
-  // House of the herbalist: plants, books, small table.
+  // House of the herbalist: plants, books and the kettle that waits for three ingredients.
   'herb-house': house({
     id: 'herb-house',
     size: [10, 9],
@@ -301,9 +269,11 @@ export const INTERIORS = {
       ...at(PROPS.leafPot, [3, 5], [12, 5], [12, 7], [11, 10]),
       ...laid(PROPS.table, [4, 6], [[PROPS.flowerVase, 0, 0], [PROPS.blueFlower, 1, 0], [PROPS.openBook, 2, 1]]),
       ...at(PROPS.chairEast, [7, 6]),
-      ...at(PROPS.rug, [9, 7]),
       ...at(PROPS.plant, [3, 9], [12, 9]),
     ],
-    figures: [{ person: 'mila', facing: 'left', column: 9, row: 6 }],
+    figures: [
+      { person: 'mila', facing: 'down', column: 8, row: 6, stays: true },
+      { person: 'kettle', facing: 'down', column: 10, row: 7, stays: true },
+    ],
   }),
 } as const satisfies Record<string, Interior>;

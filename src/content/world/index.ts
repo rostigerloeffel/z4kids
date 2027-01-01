@@ -1,4 +1,4 @@
-import type { Door, Place, Point, Spot } from '../../core/place';
+import type { Area, Door, Place, Point, Spot } from '../../core/place';
 import { personOf } from '../people';
 import { PROPS } from '../tilesets/armm1998/props';
 import { OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
@@ -38,13 +38,14 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'village', column: 6, row: 23, columns: 1, interior: 'elder', exit: 0 },
   { scene: 'farm', column: 23, row: 10, columns: 1, interior: 'farmhouse', exit: 0 },
   { scene: 'fishing-bay', column: 14, row: 5, columns: 1, interior: 'hut', exit: 0 },
-  { scene: 'castle', column: 16, row: 11, columns: 2, interior: 'castle-hall', exit: 0 },
+  { scene: 'castle-moat', column: 20, row: 11, columns: 2, interior: 'castle', exit: 0 },
+  { scene: 'castle-moat', column: 7, row: 21, columns: 1, interior: 'castle', exit: 1 },
   { scene: 'mountain-lake', column: 16, row: 7, columns: 1, interior: 'crystal-cave', exit: 0 },
-  { scene: 'waterfall', column: 9, row: 8, columns: 1, interior: 'crystal-cave', exit: 1 },
+  { scene: 'waterfall', column: 5, row: 8, columns: 1, interior: 'crystal-cave', exit: 1 },
   { scene: 'hills', column: 27, row: 9, columns: 1, interior: 'mine', exit: 0 },
   { scene: 'cliff-beach', column: 28, row: 8, columns: 1, interior: 'beach-cave', exit: 0 },
   // Passages to the other lands
-  { scene: 'waterfall', column: 38, row: 9, columns: 1, interior: 'frost-tunnel', exit: 0 },
+  { scene: 'waterfall', column: 26, row: 9, columns: 1, interior: 'frost-tunnel', exit: 0 },
   { scene: 'snow-village', column: 12, row: 10, columns: 1, interior: 'frost-tunnel', exit: 1 },
   { scene: 'dune-coast', column: 10, row: 8, columns: 1, interior: 'beach-cave', exit: 1 },
   { scene: 'autumn-hamlet', column: 10, row: 9, columns: 1, interior: 'mine', exit: 1 },
@@ -53,9 +54,9 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'ice-temple-gate', column: 18, row: 9, columns: 1, interior: 'ice-temple', exit: 0 },
   { scene: 'caravan-camp', column: 22, row: 7, columns: 1, interior: 'caravan-house', exit: 0 },
   { scene: 'sand-temple-gate', column: 18, row: 10, columns: 1, interior: 'sand-temple', exit: 0 },
-  { scene: 'autumn-hamlet', column: 29, row: 10, columns: 1, interior: 'herb-house', exit: 0 },
+  { scene: 'village', column: 27, row: 23, columns: 1, interior: 'herb-house', exit: 0 },
   { scene: 'golden-wood', column: 11, row: 11, columns: 1, interior: 'wood-hut', exit: 0 },
-  { scene: 'lookout', column: 14, row: 16, columns: 1, interior: 'root-cave', exit: 0 },
+  { scene: 'deep-forest', column: 18, row: 6, columns: 1, interior: 'root-cave', exit: 0 },
 ];
 
 /** Every land is its own map with its own climate. There is always a mountain in between. */
@@ -199,8 +200,18 @@ export const PLACES: Readonly<Partial<Record<string, Place>>> = Object.fromEntri
   Object.entries(MAPS).flatMap(([id, map]) => (map ? [[id, createPlace(id, map)]] : [])),
 );
 
-/** The game starts in front of the own house. */
-export const START: Spot = { place: OVERWORLD, position: tileCenter(37, 37), facing: 'down' };
+/** The game starts at the feast in the great hall, in front of the sister. */
+export const START: Spot = { place: 'castle', position: tileCenter(23, 35), facing: 'left' };
+
+/** Where a scene lies, in pixels. */
+export function areaOf(id: string): { readonly place: string; readonly area: Area } {
+  for (const [place, map] of Object.entries(MAPS)) {
+    const index = map?.scenes.findIndex((scene) => scene.id === id) ?? -1;
+    const area = PLACES[place]?.scenes[index];
+    if (area) return { place, area };
+  }
+  throw new Error(`There is no scene "${id}".`);
+}
 
 /** Enough connected floor around it, so not an island. */
 function isRoomy({ solid }: PlaceMap, column: number, row: number): boolean {

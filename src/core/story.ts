@@ -22,6 +22,8 @@ export function tellStory(state: GameState, { story, talk }: SimulationConfig, s
   const quiet = isBusy ? 0 : state.quiet + stepSeconds;
   if (quiet < story.quietSeconds) return { state: { ...state, quiet }, events: [] };
   const lines = chapter?.lines ?? story.epilogue;
+  // Before the companion turns up, nobody tells anything.
+  if (lines.length === 0) return { state, events: [] };
   const intro = state.told === undefined ? story.intro : [];
   return {
     state: {

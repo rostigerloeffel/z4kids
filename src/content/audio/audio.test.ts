@@ -18,7 +18,7 @@ describe('Music', () => {
     ['river-meadows', 'meadow'],
     ['deep-forest', 'forest'],
     ['cliff-beach', 'coast'],
-    ['castle', 'mountains'],
+    ['castle-hall', 'mountains'],
     ['glacier', 'snow'],
     ['cactus-field', 'desert'],
     ['golden-wood', 'autumn'],

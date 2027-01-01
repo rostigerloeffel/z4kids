@@ -1,5 +1,7 @@
-import type { GearKind, Place } from '../core/place';
+import type { Condition, GearKind, GoodsKind, Place, Point } from '../core/place';
 import type { Chapter, Story } from '../core/state';
+import type { PersonId } from './people';
+import { areaOf } from './world';
 
 /** The little light that helps whoever gets stuck. */
 export const GUIDE_NAME = 'Funkel';
@@ -8,20 +10,30 @@ export const GUIDE_NAME = 'Funkel';
  * What the companion says. A text fills two lines at most, placeholders become pictures as in `people.ts`.
  */
 export const STORY_LINES = {
-  hello: 'Hallo! Ich bin Funkel. Ich komme aus dem Licht im Schloss.',
-  dark: 'Aber der Kristall dort leuchtet nicht mehr. Hilfst du mir?',
+  hello: 'Psst! Ich bin Funkel, das Licht aus dem Schloss.',
+  curse: 'Die Steinhexe war da! Alle sind aus Stein, auch Lina.',
+  helper: 'Kräuterfrau Mila im Dorf weiß Rat. Im Keller ist ein Geheimgang!',
   follow: 'Kommst du nicht weiter? Bleib kurz stehen, dann helfe ich dir.',
-  bow: 'Zuerst brauchen wir {bow} aus der Höhle am Bergsee.',
-  boomerang: 'Am Strand ist eine Höhle. Irgendwo darin liegt {boomerang}',
-  bombs: 'Hinter der Höhle liegt die Wüste. Dort gibt es {bombs}',
-  hammer: 'Im Tempel in der Wüste liegt {hammer} Pass gut auf dich auf!',
-  mirrorHint: 'Hier wartet auch {mirror} Dafür brauchen wir drei Zauberstäbe.',
-  fire: 'Mit {bombs} kommen wir in den Stollen. Dort liegt {fire}',
-  earth: 'Hinter dem Stollen ist es Herbst. In der Wurzelhöhle liegt {earth}',
-  ice: 'Oben im Schnee liegt {ice} Aber Pflöcke versperren den Weg.',
-  mirror: '{fire} {ice} {earth} Alle da! Nun holen wir {mirror} aus dem Wüstentempel.',
-  light: 'Lenk mit {mirror} das Licht im Schloss auf den Kristall!',
-  shine: 'Der Kristall leuchtet wieder! Danke, du bist ein Held!',
+  axe: '{heartleaf} wächst im tiefen Wald. Da sitzt auch ein Holzfäller fest!',
+  bow: 'Mit {axe} kommen wir in die Wurzelhöhle. Dort liegt {bow}',
+  heartleaf: 'Tief in der Höhle wächst {heartleaf} Aber jemand passt darauf auf.',
+  dog: '{heartleaf} glüht ganz warm! Ob es Linas Hund am Schloss weckt?',
+  bombs: 'Es wirkt! {fireflower} blüht in der Wüste. Ein Baum am Strand hilft dir.',
+  fire: 'Jetzt sprengen wir den Tempel frei! Darin liegt {fire}',
+  fireflower: '{fireflower} Ich rieche sie schon! Mach Licht im Tempel.',
+  revenge: 'Oh nein! Die Hexe ist wütend. Das ganze Dorf ist aus Stein!',
+  flames: 'Nur {springdrop} fehlt noch. Im Schnee sind alle Feuer aus.',
+  hook: 'Das Tor ist offen! Im Eistempel liegt {hook}',
+  springdrop: '{springdrop} liegt hinter dem schwarzen Wasser. Flieg hinüber!',
+  brew: 'Wir haben alles! Mila ist aus Stein. Also braust du den Trank selbst.',
+  wake: 'Schnell, weck zuerst Mila!',
+  knight: 'Zum Schloss! {hook} bringt uns über den Graben. Weck die Ritterin!',
+  mirror: 'Die Waffenkammer ist offen! Hol dir {mirror}',
+  witch: 'Lenk mit {mirror} das Licht nach oben. Dann wirf ihren Zauber zurück!',
+  lina: 'Geschafft! Die Hexe ist aus Stein. Nun weck Lina!',
+  peace: 'Ein Tropfen ist noch da. Die Hexe sieht traurig aus, findest du nicht?',
+  party: 'Komm, wir holen alle zusammen. Lina wartet im Saal!',
+  feast: 'Alle sind wach, und keiner ist allein. Danke, du Held!',
   wander: 'Ich bleibe bei dir. Es gibt noch viel zu entdecken!',
 } as const;
 
@@ -31,40 +43,107 @@ export function isStoryLine(name: string): name is StoryLine {
   return Object.hasOwn(STORY_LINES, name);
 }
 
-/** In this order every thing can be found with nothing but the ones before it, `story.test.ts` checks that. */
-const FINDS: readonly { readonly gear: GearKind; readonly lines: readonly StoryLine[] }[] = [
-  { gear: 'bow', lines: ['bow'] },
-  { gear: 'boomerang', lines: ['boomerang'] },
-  { gear: 'bombs', lines: ['bombs'] },
-  { gear: 'hammer', lines: ['hammer'] },
-  { gear: 'fire', lines: ['mirrorHint', 'fire'] },
-  { gear: 'earth', lines: ['earth'] },
-  { gear: 'ice', lines: ['ice'] },
-  { gear: 'mirror', lines: ['mirror'] },
+/** What a chapter is about. The places know where it is. */
+type Aim =
+  | { readonly gear: GearKind }
+  | { readonly goods: GoodsKind }
+  /** A step with somebody, or the victory over a guardian. */
+  | { readonly deed: string; readonly who?: PersonId }
+  | { readonly torchesOf: string };
+
+interface Step {
+  readonly aim: Aim;
+  readonly lines: readonly StoryLine[];
+}
+
+/**
+ * In this order every step is possible with nothing but the ones before it, `story.test.ts` checks that.
+ * Every land follows the same chain: help somebody, get a tool, find gear in the dungeon, win an ingredient.
+ */
+const STEPS: readonly Step[] = [
+  // The feast. Nobody explains anything, the companion only turns up afterwards.
+  { aim: { deed: 'hide', who: 'lina' }, lines: [] },
+  { aim: { deed: 'curse' }, lines: [] },
+  { aim: { deed: 'funkel' }, lines: [] },
+  { aim: { deed: 'mila', who: 'mila' }, lines: ['helper', 'follow'] },
+  // Forest
+  { aim: { gear: 'axe' }, lines: ['axe'] },
+  { aim: { gear: 'bow' }, lines: ['bow'] },
+  { aim: { goods: 'heartleaf' }, lines: ['heartleaf'] },
+  { aim: { deed: 'dog', who: 'flocke' }, lines: ['dog'] },
+  // Desert
+  { aim: { gear: 'bombs' }, lines: ['bombs'] },
+  { aim: { gear: 'fire' }, lines: ['fire'] },
+  { aim: { goods: 'fireflower' }, lines: ['fireflower'] },
+  // Snow
+  { aim: { torchesOf: 'snow' }, lines: ['revenge', 'flames'] },
+  { aim: { gear: 'hook' }, lines: ['hook'] },
+  { aim: { goods: 'springdrop' }, lines: ['springdrop'] },
+  // Castle
+  { aim: { deed: 'brew', who: 'kettle' }, lines: ['brew'] },
+  { aim: { deed: 'wake', who: 'mila' }, lines: ['wake'] },
+  { aim: { deed: 'knight', who: 'runa' }, lines: ['knight'] },
+  { aim: { gear: 'mirror' }, lines: ['mirror'] },
+  { aim: { deed: 'witch', who: 'statue' }, lines: ['witch'] },
+  { aim: { deed: 'lina', who: 'lina' }, lines: ['lina'] },
+  { aim: { deed: 'peace', who: 'statue' }, lines: ['peace'] },
+  { aim: { deed: 'party', who: 'lina' }, lines: ['party'] },
 ];
 
-const CASTLE = 'castle-hall';
+const HALF_TILE = 8;
+
+type Places = Readonly<Partial<Record<string, Place>>>;
 
 /** The places know where everything lies, so the story follows when a chest moves. */
-export function storyIn(places: Readonly<Partial<Record<string, Place>>>): Story {
-  const finds = FINDS.map(({ gear, lines }): Chapter => {
-    for (const [place, { chests } = { chests: [] }] of Object.entries(places)) {
-      const chest = chests.find(({ content }) => content.kind === 'gear' && content.gear === gear);
-      if (chest) return { id: gear, goal: { by: 'gear', gear }, place, position: chest.position, lines };
+export function storyIn(places: Places): Story {
+  const cellar = areaOf('castle-cellar');
+  const hall = areaOf('castle-hall');
+  const visits: Story['visits'] = [
+    // Right down in the cellar between the barrels, so that one has really hidden.
+    { deed: 'curse', ...cellar, area: { ...cellar.area, y: cellar.area.y + 96, height: 64 }, needs: [{ by: 'deed', deed: 'hide' }], isCurse: true },
+    { deed: 'funkel', ...hall, needs: [{ by: 'deed', deed: 'curse' }] },
+  ];
+  const chapters = STEPS.map(({ aim, lines }): Chapter => {
+    const visit = 'deed' in aim && visits.find(({ deed }) => deed === aim.deed);
+    if (visit) {
+      const { x, y, width, height } = visit.area;
+      return { id: visit.deed, goal: { by: 'deed', deed: visit.deed }, place: visit.place, position: { x: x + width / 2 + HALF_TILE, y: y + height / 2 + HALF_TILE }, lines };
     }
-    throw new Error(`No chest holds "${gear}".`);
+    for (const [place, content] of Object.entries(places)) {
+      const spot = content && find(aim, place, content);
+      if (spot) return { ...spot, place, lines, ...('who' in aim && { who: aim.who }) };
+    }
+    throw new Error(`Nothing in the world belongs to ${JSON.stringify(aim)}.`);
   });
-  const switches = places[CASTLE]?.switches ?? [];
-  const index = switches.findIndex(({ kind }) => kind === 'crystal');
-  const crystal = switches[index];
-  if (!crystal) throw new Error('The castle has no crystal.');
   return {
-    intro: ['hello', 'dark', 'follow'],
-    chapters: [
-      ...finds,
-      { id: 'light', goal: { by: 'switch', place: CASTLE, index }, place: CASTLE, position: crystal.position, lines: ['light'] },
-    ],
-    epilogue: ['shine', 'wander'],
+    intro: ['hello', 'curse'],
+    chapters,
+    epilogue: ['feast', 'wander'],
     quietSeconds: 1.6,
+    visits,
   };
+}
+
+function find(aim: Aim, id: string, place: Place): { id: string; goal: Condition; position: Point } | undefined {
+  if ('gear' in aim) {
+    const { gear } = aim;
+    const chest = place.chests.find(({ content }) => content.kind === 'gear' && content.gear === gear);
+    return chest && { id: gear, goal: { by: 'gear', gear }, position: chest.position };
+  }
+  if ('goods' in aim) {
+    const { goods: kind } = aim;
+    const item = place.goods.find((other) => other.kind === kind);
+    return item && { id: kind, goal: { by: 'goods', kind }, position: item.position };
+  }
+  if ('torchesOf' in aim) {
+    const switches = place.switches.flatMap(({ kind }, index) => (kind === 'torch' ? [index] : []));
+    const first = place.switches[switches[0] ?? -1];
+    if (id !== aim.torchesOf || !first) return undefined;
+    return { id: 'flames', goal: { by: 'switches', place: id, switches }, position: first.position };
+  }
+  const { deed } = aim;
+  const monster = place.monsters.find((other) => other.deed === deed);
+  const villager = place.villagers.find(({ encounters = [] }) => encounters.some((other) => other.deed === deed));
+  const position = (monster ?? villager)?.position;
+  return position && { id: deed, goal: { by: 'deed', deed }, position };
 }

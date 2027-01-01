@@ -5,7 +5,7 @@ import { Terrain } from '../terrain';
 
 /**
  * The autumn heights east of the farmland. The tunnel of the mine ends at a hamlet.
- * A circular path leads past the leaf pond to the lookout rock with the root cave below it
+ * A circular path leads past the leaf pond to the lookout rock with its pegged niche
  * and back through the golden forest. Rock edges close off the highland.
  */
 export function createAutumn(): Terrain {
@@ -18,7 +18,10 @@ export function createAutumn(): Terrain {
   terrain.raise({ column: 0, row: 57, columns: 72, rows: 3 });
   terrain.raise({ column: 5, row: 33, columns: 12, rows: 5 });
   // Lookout rock with a second step
-  terrain.raise({ column: 44, row: 6, columns: 15, rows: 9 });
+  terrain.raise({ column: 44, row: 6, columns: 15, rows: 7 });
+  // Its niche faces the path
+  terrain.raise({ column: 44, row: 6, columns: 5, rows: 9 });
+  terrain.raise({ column: 52, row: 6, columns: 7, rows: 9 });
   terrain.raise({ column: 46, row: 7, columns: 9, rows: 4 }, 2);
   // Rock with a niche that opens to the south
   terrain.raise({ column: 60, row: 5, columns: 8, rows: 3 });
@@ -90,7 +93,6 @@ export const AUTUMN: readonly SceneContent[] = [
     ],
     clearings: [{ column: 25, row: 9, columns: 6, rows: 8 }],
     props: [
-      ...at(PROPS.caveEntrance, [14, 15]),
       ...rockGroup([10, 17], [19, 17]),
       ...at(PROPS.stump, [6, 12]),
       ...at(PROPS.boulder, [23, 14]),
@@ -99,14 +101,19 @@ export const AUTUMN: readonly SceneContent[] = [
     ],
     plates: { 'lookout-bed': [29, 18] },
     gates: [{ tiles: [[27, 14], [28, 14]], lock: ['lookout-bed'] }],
-    chests: [{ at: [27, 11], content: { kind: 'coins', amount: 20 } }],
+    // At the end of the path: pegs in front of the niche in the lookout rock.
+    obstacles: [{ kind: 'peg', at: [12, 16] }, { kind: 'peg', at: [13, 16] }, { kind: 'peg', at: [14, 16] }, { kind: 'peg', at: [15, 16] }],
+    chests: [
+      { at: [27, 11], content: { kind: 'coins', amount: 20 } },
+      { at: [14, 15], content: { kind: 'coins', amount: 25 } },
+    ],
     monsters: [
       { kind: 'stoneling', tiles: [[23, 17], [26, 19], [22, 20]] },
       { kind: 'slime', tiles: [[14, 25], [18, 26], [20, 24]] },
     ],
   },
   {
-    // Small hamlet of the herbalist. Landmark: her house with the garden.
+    // Small hamlet at the foot of the mine. Landmark: the lonely house with the garden.
     id: 'autumn-hamlet',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
     grass: [
@@ -125,7 +132,7 @@ export const AUTUMN: readonly SceneContent[] = [
     ],
     props: [
       ...at(PROPS.caveEntrance, [10, 8]),
-      ...at(PROPS.house, [27, 6]),
+      ...at(PROPS.closedHouse, [27, 5]),
       ...at(PROPS.cabbageCrate, [25, 9]),
       ...at(PROPS.flowerPot, [32, 10]),
       ...at(PROPS.pot, [33, 12], [33, 13]),

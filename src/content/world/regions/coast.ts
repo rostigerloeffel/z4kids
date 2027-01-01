@@ -74,7 +74,8 @@ export const COAST: readonly SceneContent[] = [
     obstacles: [{ kind: 'notched-tree', at: [21, 2], across: 4 }],
   },
   {
-    // End of the east road. Landmark: the cliff with the beach cave.
+    // End of the east road. Landmark: the cliff with the beach cave. A brook from the rock cuts it off,
+    // the notched tree on its bank becomes the bridge.
     id: 'cliff-beach',
     area: { column: 76, row: 88, columns: 36, rows: 28 },
     meadows: [{ center: [6, 5], radiusX: 6, radiusY: 3 }],
@@ -84,10 +85,9 @@ export const COAST: readonly SceneContent[] = [
     ],
     props: [
       ...at(PROPS.caveEntrance, [28, 7]),
-      ...rockGroup([24, 9], [3, 11]),
-      ...at(PROPS.boulder, [22, 11]),
+      ...rockGroup([3, 11]),
       ...at(PROPS.stones, [30, 10]),
-      ...at(PROPS.pebbles, [26, 13], [12, 14]),
+      ...at(PROPS.pebbles, [28, 13], [12, 14]),
       ...flowerField([6, 4]),
       ...bushGroup([11, 6]),
       ...at(PROPS.trunk, [14, 13]),
@@ -96,7 +96,8 @@ export const COAST: readonly SceneContent[] = [
       ...at(PROPS.waterPebbles, [26, 21], [10, 22]),
       ...at(PROPS.crates, [8, 11]),
     ],
-    monsters: [{ kind: 'crab', tiles: [[22, 14], [25, 14], [20, 16]] }],
+    obstacles: [{ kind: 'notched-tree', at: [21, 11], across: 3 }],
+    monsters: [{ kind: 'crab', tiles: [[16, 15], [19, 14], [17, 12]] }],
     goods: [{ kind: 'shell', tiles: [[10, 15]] }],
   },
 ];

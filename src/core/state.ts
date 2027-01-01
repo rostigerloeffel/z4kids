@@ -388,8 +388,8 @@ export interface Destination {
 export interface Chapter extends Destination {
   readonly id: string;
   readonly goal: Condition;
-  /** Picture for a goal that is a deed. */
-  readonly icon?: GoodsKind;
+  /** Villager whose face stands for the goal. */
+  readonly who?: string;
   /** Names of the texts. The last one tells what to do. */
   readonly lines: readonly string[];
 }

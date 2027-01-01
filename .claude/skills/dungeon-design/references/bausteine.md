@@ -88,7 +88,7 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 
 - Ein Tor steht im Raum `from` seiner Verbindung.
 - Jeder Dungeon beginnt mit einem Raum ohne Gefahr und endet mit einer Schatzkammer oder einem neuen Land.
-- Was einen Stab braucht, ist Zugabe: Münzen, Herzen, eigene Räume. Schlüssel, Aufgaben und der Weg zu einem Stab gehen immer ohne. `population.test.ts` prüft das.
+- Was Eis- oder Erdstab braucht, ist Zugabe: Münzen, Herzen, eigene Räume. Schlüssel, Aufgaben und der Weg zu einem Stab gehen immer ohne. `population.test.ts` prüft das.
 - Andere Items dürfen Wege öffnen, wenn die Etappe davor sie sicher liefert (Skill `inventory`, `references/welt.md`). Der Löser nimmt nur an, was man bis dahin finden kann.
 - Wo ein Item liegt, wartet gleich daneben die erste Gelegenheit, ihn auszuprobieren.
 - Ein Herz liegt vor dem schwersten Kampf.

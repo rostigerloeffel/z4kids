@@ -41,7 +41,7 @@ export type Condition =
   /** It is in the bag. Only for goods that nobody asks for. */
   | { readonly by: 'goods'; readonly kind: GoodsKind }
   /** Index in `Place.switches`. */
-  | { readonly by: 'switch'; readonly place: string; readonly index: number }
+  | { readonly by: 'switches'; readonly place: string; readonly switches: readonly number[] }
   /** Something the player has done, by its name. */
   | { readonly by: 'deed'; readonly deed: string };
 

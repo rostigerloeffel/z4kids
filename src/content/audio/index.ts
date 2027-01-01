@@ -115,11 +115,11 @@ const PLACE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
   snow: 'snow',
   desert: 'desert',
   autumn: 'autumn',
-  'castle-hall': 'mountains',
   'crystal-cave': 'cave',
   ...Object.fromEntries(Object.keys(DUNGEONS).map((id) => [id, 'cave'])),
   'ice-temple': 'temple',
   'sand-temple': 'temple',
+  castle: 'mountains',
 };
 
 const SCENE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
@@ -131,7 +131,7 @@ const SCENE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
   'deep-forest': 'forest',
   'mountain-lake': 'mountains',
   waterfall: 'mountains',
-  castle: 'mountains',
+  'castle-moat': 'mountains',
   'fishing-bay': 'coast',
   'river-mouth': 'coast',
   'cliff-beach': 'coast',

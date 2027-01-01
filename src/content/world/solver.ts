@@ -367,7 +367,7 @@ export interface Journey {
   readonly goods: ReadonlySet<GoodsKind>;
 }
 
-interface Limits {
+export interface Limits {
   /** Stays in its chest. */
   readonly ignored?: readonly GearKind[];
   /** In the bag from the start. */

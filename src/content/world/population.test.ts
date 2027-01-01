@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { STAFFS } from '../../core/gear';
-import { isSameTile, sceneAt, type Gate, type GearKind, type MonsterKind } from '../../core/place';
+import { chestTiles, isSameTile, sceneAt, type Gate, type GearKind, type MonsterKind } from '../../core/place';
 import { BALANCING } from '../balancing';
 import { isCave } from '../tilesets';
 import { CAVE_SHEETS } from '../tilesets/z4kids';
 import { createInitialState, step } from '../../core/simulation';
-import { MAPS, PLACES, START } from './index';
-import { center, flood, floodWithHook, hopsOf, key, near, solve, tileOf, travel, type Tile } from './solver';
+import { DUNGEONS } from './dungeons';
+import { MAPS, PLACES } from './index';
+import { explore } from './journey';
+import { center, flood, floodWithHook, hopsOf, key, near, solve, tileOf, type Tile } from './solver';
 
 const places = Object.entries(PLACES).flatMap(([id, place]) => (place ? [{ id, place }] : []));
 const scenes = Object.values(MAPS).flatMap((map) =>
   map ? map.scenes.map((scene) => ({ map, ...scene })) : [],
 );
 
-const everything = travel(PLACES, START);
+const everything = explore();
 const OUTSIDE = ['overworld', 'snow', 'desert', 'autumn'];
 
 describe('World', () => {
@@ -24,7 +26,7 @@ describe('World', () => {
 
 describe('Dungeons', () => {
   const dungeons = places
-    .filter(({ place }) => place.gates.length > 0)
+    .filter(({ id, place }) => place.gates.length > 0 || id in DUNGEONS)
     .flatMap(({ id, place }) => {
       // The first door to the outside is the way on which the place is found.
       const door = place.doors[0];
@@ -39,22 +41,25 @@ describe('Dungeons', () => {
   const isStaff = (kind: GearKind): boolean => STAFFS.some((staff) => staff === kind);
 
   it.each(dungeons)('$id can be solved completely in every order', ({ place, entry, brought }) => {
-    solve(place, [entry], brought).forEach(({ lost }) => {
+    solve(place, [entry], brought, [], everything).forEach(({ lost }) => {
       expect(lost).toEqual([]);
     });
   });
 
-  it('every staff can be found without owning another one', () => {
+  // Fire belongs to the story and comes before the other two.
+  const isBonus = (kind: GearKind): boolean => isStaff(kind) && kind !== 'fire';
+
+  it('every staff can be found with no other than fire', () => {
     const found = dungeons.flatMap(({ place, entry, brought }) => {
-      const endings = solve(place, [entry], brought.filter((kind) => !isStaff(kind)));
-      return STAFFS.filter((staff) => endings.every(({ gear }) => gear.has(staff)));
+      const endings = solve(place, [entry], brought.filter((kind) => !isBonus(kind)), [], everything);
+      return STAFFS.filter((staff) => !(staff === 'fire' && brought.includes(staff)) && endings.every(({ gear }) => gear.has(staff)));
     });
     expect(found.sort()).toEqual([...STAFFS].sort());
   });
 
-  it('without a staff only bonus treasure stays out of reach, never a key', () => {
+  it('without ice and earth only bonus treasure stays out of reach, never a key', () => {
     const needed = dungeons.flatMap(({ id, place, entry, brought }) =>
-      solve(place, [entry], brought.filter((kind) => !isStaff(kind))).flatMap(({ lost }) => {
+      solve(place, [entry], brought.filter((kind) => !isBonus(kind)), [], everything).flatMap(({ lost }) => {
         const keys = place.chests
           .filter(({ content }) => content.kind === 'key')
           .map(({ position }) => `Chest ${key(tileOf(place, position))}`);
@@ -64,6 +69,7 @@ describe('Dungeons', () => {
     expect(needed).toEqual([]);
   });
 
+  // Gear itself may wait for a deed only, somebody has to hand out the first piece.
   it('treasure outside takes some gear, and all gear together reaches all of it', () => {
     const outside = places
       .filter(({ id }) => OUTSIDE.includes(id))
@@ -72,13 +78,15 @@ describe('Dungeons', () => {
         if (!start) return [];
         const { x, y, width, height } = start.trigger;
         const entry = tileOf(place, { x: x + width / 2 - 1, y: y + height + 1 });
+        const treasure = place.chests.filter(({ content }) => content.kind !== 'gear');
+        const names = treasure.map((chest) => `Chest ${chestTiles(chest, place.tileSize).map((tile) => key(tileOf(place, tile))).join(' ')}`);
         const chests = (gear: readonly GearKind[]): string[] =>
-          solve(place, [entry], gear).flatMap(({ lost }) => lost.filter((name) => name.startsWith('Chest')));
-        return [{ id, without: chests([]).length, all: place.chests.length, withAll: chests([...everything.gear]) }];
+          solve(place, [entry], gear, gear.length > 0 ? [] : [...everything.gear], gear.length > 0 ? everything : undefined).flatMap(({ lost }) => lost.filter((name) => names.includes(name)));
+        return [{ id, without: chests([]), all: names, withAll: chests([...everything.gear]) }];
       });
     outside.forEach(({ without, all, withAll }) => {
-      expect(all).toBeGreaterThan(0);
-      expect(without).toBe(all);
+      expect(all.length).toBeGreaterThan(0);
+      expect(without).toEqual(all);
       expect(withAll).toEqual([]);
     });
   });
@@ -162,7 +170,7 @@ describe('Dungeons', () => {
     expect(keys).toBe(place.gates.filter(({ opens }) => opens.by === 'key').length);
   });
 
-  it.each(dungeons)('$id: rooms with a combat gate have monsters', ({ id, place }) => {
+  it.each(dungeons.filter(({ place }) => place.gates.length > 0))('$id: rooms with a combat gate have monsters', ({ id }) => {
     const map = MAPS[id];
     map?.gates
       .filter(({ lock }) => lock === 'monsters')
@@ -182,7 +190,6 @@ describe('Dungeons', () => {
         ).length;
         expect(count).toBeGreaterThan(1);
       });
-    expect(place.gates.length).toBeGreaterThan(0);
   });
 });
 
@@ -191,18 +198,20 @@ describe('Monsters', () => {
     slime: ['overworld', 'autumn', 'roots'],
     log: ['overworld', 'autumn', 'snow'],
     crab: ['overworld', 'desert', 'grotto'],
-    stoneling: ['overworld', 'autumn', 'snow', 'desert', 'mine', 'sandstone'],
+    // The witch has brought some stones of her own.
+    stoneling: ['overworld', 'autumn', 'snow', 'desert', 'mine', 'sandstone', 'castle'],
     bat: CAVE_SHEETS,
     frostling: ['snow', 'ice', 'icetemple'],
     scorpion: ['desert', 'sandstone'],
     ember: ['mine'],
     rattler: ['sandstone'],
+    // Guardians
     treant: ['roots'],
     golem: ['sandstone'],
     yeti: ['icetemple'],
     witch: ['castle'],
   };
-  const SAFE = ['village', 'castle-court', 'snow-village', 'caravan-camp', 'autumn-hamlet'];
+  const SAFE = ['village', 'castle-hall', 'castle-kitchen', 'snow-village', 'caravan-camp', 'autumn-hamlet'];
   const populated = scenes.map(({ map, id, area }) => ({
     id,
     area,
@@ -223,9 +232,10 @@ describe('Monsters', () => {
     expect(lost).toEqual([]);
   });
 
-  it('live in groups', () => {
+  it('live in groups, only guardians are alone', () => {
     const alone = populated.flatMap(({ id, monsters }) =>
       [...new Set(monsters.map(({ kind }) => kind))]
+        .filter((kind) => !BALANCING.combat.monsters[kind].isGuardian)
         .filter((kind) => monsters.filter((monster) => monster.kind === kind).length < 2)
         .map((kind) => `${id}: ${kind}`),
     );

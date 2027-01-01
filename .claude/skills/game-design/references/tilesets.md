@@ -31,10 +31,11 @@ Was wen verdeckt, entscheidet `baseOf` in `props.ts` nach der Unterkante des Geg
 Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 
 - `snow.png`, `desert.png`, `autumn.png`: `overworld.png` in anderen Farben, gleiche Framenummern. Wer `overworld.png` ändert, muss sie nachziehen. Felsen haben in jedem Land die Farbe der Klippen. Ergänzt sind Findling 830 und Uferlinie ohne Land 832 bis 837 und 872 bis 877, sie liegt dort über dem Boden, wo Wasser, Sand und Gras zusammentreffen.
-- `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
+- `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`, `castle.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit Langschwert, Hammer, Axt
-- `monsters.png`: je Zeile eine Monsterart mit zwei Bildern
+- `monsters.png`: je Zeile eine Monsterart mit zwei Bildern, `guardians.png`: große Wächter und die Hexe
+- `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
 - `magic.png`: Stäbe, Zauber, Schollen, Dürrgestrüpp, kalte Feuerschale, Beet (`MAGIC_FRAMES`, `soilBed`)
 - `breakables.png`: hohes Gras (nahtlos), Stoppeln und fliegende Blätter je Land, dazu Scherben und Halme vor den Füßen

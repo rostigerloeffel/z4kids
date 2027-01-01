@@ -9,7 +9,7 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 | Schauplatz | Anregung | In z4kids | Stand |
 | --- | --- | --- | --- |
 | Beerenfeld | Büsche schneiden, Beute finden | Reihen zum Abernten, Bäuerin bittet darum | steht: `farm` |
-| Geheimer Garten | Versteck hinter dem Burggebüsch | Hecke ohne Tor, innen Blumen und Münzen | steht: `castle` |
+| Geheimer Garten | Versteck hinter dem Burggebüsch | Hecke ohne Tor, innen Blumen und Münzen | entfallen, Platz für den Burggraben |
 | Schneeburg | dasselbe als Kinderspiel | Ring aus Schneebüschen mit Schatz | steht: `snow-village` |
 | Dorfplatz | Kakariko | Brunnen, Pflaster, Beete mit Zaun, viele Leute | steht: `village` |
 | Lichtung im Nebelwald | Verlorene Wälder | Mehrere gleiche Lichtungen, nur eine hat die Statue. Blumen zeigen den Weg | offen |

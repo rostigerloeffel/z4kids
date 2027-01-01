@@ -9,8 +9,8 @@ export function isMet(condition: Condition, { gear, bag, pulled, deeds }: Progre
       return gear.owned.includes(condition.gear);
     case 'goods':
       return (bag[condition.kind] ?? 0) > 0;
-    case 'switch':
-      return pulled[condition.place]?.includes(condition.index) ?? false;
+    case 'switches':
+      return condition.switches.every((index) => pulled[condition.place]?.includes(index) ?? false);
     case 'deed':
       return deeds.includes(condition.deed);
   }

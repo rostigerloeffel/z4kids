@@ -3,10 +3,11 @@ import { Terrain, type Tile } from './terrain';
 /**
  * Level 1: the river valley.
  *
- * A mountain range stands in the north. The river rises there, drops into the valley as a waterfall,
- * passes the village, flows through the meadows and reaches the sea in the south. Forest grows in the
- * west down to the coast, fields lie in the east because the land is flat. The castle at the foot of
- * the mountains watches over the fields. The main road follows the river, a second one crosses it in the village.
+ * A mountain range stands in the north. The river drops into the valley as a waterfall in the northeast,
+ * runs along the foot of the mountains, where it fills the moat of the castle, then turns south, passes the
+ * village, flows through the meadows and reaches the sea. Forest grows in the west down to the coast, fields
+ * lie in the east because the land is flat. The castle stands between two spurs of rock above the village.
+ * The main road follows the river, a second one crosses it in the village.
  *
  * Mountains, dense forest and the sea bound the world.
  */
@@ -33,28 +34,32 @@ function raiseMountains(terrain: Terrain): void {
   // Together with the next one it frames the barred niche by the lake.
   terrain.raise({ column: 19, row: 6, columns: 3, rows: 2 });
   terrain.raise({ column: 23, row: 0, columns: 13, rows: 9 });
-  terrain.raise({ column: 36, row: 0, columns: 11, rows: 7 });
-  terrain.raise({ column: 47, row: 0, columns: 8, rows: 6 });
-  terrain.raise({ column: 55, row: 0, columns: 17, rows: 8 });
-  terrain.raise({ column: 72, row: 0, columns: 9, rows: 6 });
-  terrain.raise({ column: 81, row: 0, columns: 24, rows: 3 });
+  // Two spurs hold the castle between them, the moat closes the third side.
+  terrain.raise({ column: 36, row: 0, columns: 8, rows: 20 });
+  terrain.raise({ column: 44, row: 0, columns: 21, rows: 3 });
+  terrain.raise({ column: 65, row: 0, columns: 7, rows: 16 });
+  terrain.raise({ column: 72, row: 0, columns: 15, rows: 7 });
+  terrain.raise({ column: 87, row: 0, columns: 18, rows: 8 });
   terrain.raise({ column: 105, row: 0, columns: 7, rows: 26 });
   terrain.raise({ column: 0, row: 0, columns: 3, rows: 24 });
   // Ledges so that the edge does not look like masonry
   terrain.raise({ column: 3, row: 9, columns: 3, rows: 1 });
   terrain.raise({ column: 27, row: 9, columns: 5, rows: 1 });
-  terrain.raise({ column: 49, row: 6, columns: 3, rows: 1 });
-  terrain.raise({ column: 74, row: 6, columns: 4, rows: 1 });
+  terrain.raise({ column: 74, row: 7, columns: 4, rows: 1 });
   terrain.raise({ column: 3, row: 19, columns: 1, rows: 4 });
   terrain.raise({ column: 104, row: 16, columns: 1, rows: 8 });
   // Second step
   terrain.raise({ column: 0, row: 0, columns: 9, rows: 4 }, 2);
   terrain.raise({ column: 12, row: 0, columns: 8, rows: 2 }, 2);
   terrain.raise({ column: 25, row: 0, columns: 9, rows: 4 }, 2);
-  terrain.raise({ column: 37, row: 0, columns: 6, rows: 2 }, 2);
-  terrain.raise({ column: 55, row: 0, columns: 5, rows: 3 }, 2);
-  terrain.raise({ column: 66, row: 0, columns: 6, rows: 3 }, 2);
+  terrain.raise({ column: 37, row: 0, columns: 5, rows: 9 }, 2);
+  terrain.raise({ column: 67, row: 0, columns: 4, rows: 7 }, 2);
+  terrain.raise({ column: 87, row: 0, columns: 5, rows: 3 }, 2);
+  terrain.raise({ column: 98, row: 0, columns: 6, rows: 3 }, 2);
   terrain.raise({ column: 107, row: 0, columns: 5, rows: 18 }, 2);
+  // Hill in the deep forest with the root cave
+  terrain.raise({ column: 14, row: 57, columns: 10, rows: 8 });
+  terrain.raise({ column: 11, row: 58, columns: 3, rows: 4 });
   // Hill with the mine
   terrain.raise({ column: 98, row: 62, columns: 10, rows: 6 });
   // Cliffs at the coast
@@ -75,9 +80,18 @@ function layRiver(terrain: Terrain): void {
   terrain.band(
     '~',
     3,
-    [62, 0],
-    [62, 25],
-    [65, 31],
+    [94, 0],
+    [94, 13],
+    [90, 18],
+    [86, 18],
+    [83, 17],
+    [79, 16],
+    [74, 17],
+    [70, 18],
+    [66, 17],
+    [62, 18],
+    [62, 29],
+    [65, 33],
     [65, 36],
     [64, 40],
     [64, 49],
@@ -93,11 +107,15 @@ function layRiver(terrain: Terrain): void {
     [55, 92],
     [55, 104],
   );
+  // Brook from the cliff in front of the beach cave
+  terrain.band('~', 3, [100, 97], [100, 109]);
   // Basin below the waterfall
-  terrain.ellipse([63, 13], 5.5, 3.6, '~');
+  terrain.ellipse([95, 13], 5.5, 3.6, '~');
   // Island below the waterfall, only hook or ice lead there.
-  terrain.fill({ column: 62, row: 12, columns: 3, rows: 3 }, '.');
-  terrain.fill({ column: 63, row: 13, columns: 3, rows: 3 }, '.');
+  terrain.fill({ column: 94, row: 12, columns: 3, rows: 3 }, '.');
+  terrain.fill({ column: 95, row: 13, columns: 3, rows: 3 }, '.');
+  // Moat
+  terrain.band('~', 3, [44, 17], [50, 17], [54, 18], [58, 17], [62, 18]);
   // River mouth, wider towards the south
   for (let row = 92; row < 107; row++) {
     const spread = Math.floor((row - 90) / 3);
@@ -114,15 +132,15 @@ function layRiver(terrain: Terrain): void {
 }
 
 function layRoads(terrain: Terrain): void {
-  // Main road: spring, village, meadows, beach
-  terrain.fadingRoad(3, [49, 19], [50, 23], [49, 29], [49, 57], [46, 61], [40, 64], [40, 70], [42, 76], [42, 82], [40, 88], [40, 93]);
+  // Main road: castle, village, meadows, beach
+  terrain.fadingRoad(3, [50, 23], [49, 29], [49, 57], [46, 61], [40, 64], [40, 70], [42, 76], [42, 82], [40, 88], [40, 93]);
   // Cross road: forest edge, village, bridge, farm
   terrain.road(3, [24, 43], [30, 42], [69, 42], [75, 43], [81, 42], [92, 42]);
-  // Mountain road: mountain lake, spring, bridge, castle
-  terrain.road(3, [30, 19], [37, 20], [44, 19], [67, 19], [73, 20], [80, 18], [86, 19], [92, 19]);
+  // Mountain road: mountain lake, castle, bridge, spring
+  terrain.road(3, [30, 19], [36, 23], [44, 23], [52, 24], [58, 22], [67, 22], [73, 24], [80, 22], [86, 23], [92, 22]);
   terrain.road(2, [12, 19], [17, 20], [24, 18], [30, 19]);
-  // East road: castle, farm, hills, cliff beach
-  terrain.fadingRoad(3, [92, 13], [92, 22], [94, 27], [92, 33], [92, 48], [91, 54], [93, 65], [92, 74], [90, 80], [92, 87], [92, 93]);
+  // East road: spring, farm, hills, cliff beach
+  terrain.fadingRoad(3, [92, 22], [94, 27], [92, 33], [92, 48], [91, 54], [93, 65], [92, 74], [90, 80], [92, 87], [92, 93]);
   // Forest path: mountain lake, northern forest, deep forest, fishing bay
   terrain.road(2, [24, 43], [18, 43], [18, 50], [13, 51], [8, 50], [6, 44], [8, 36], [12, 29], [12, 19]);
   terrain.road(2, [8, 50], [6, 56], [8, 62], [14, 68], [14, 83], [8, 89], [8, 94], [14, 94]);
@@ -132,8 +150,9 @@ function layRoads(terrain: Terrain): void {
   terrain.road(2, [50, 59], [55, 62], [58, 64], [58, 71], [62, 75], [70, 76], [78, 73], [84, 74], [92, 74]);
   // To the caves
   terrain.road(2, [16, 8], [16, 19]);
-  terrain.road(2, [41, 9], [41, 19]);
-  terrain.road(2, [70, 10], [70, 19]);
+  terrain.road(2, [81, 9], [82, 13], [82, 22]);
+  terrain.road(2, [102, 10], [102, 18], [98, 22], [92, 22]);
+  terrain.road(2, [17, 70], [15, 72]);
   terrain.road(2, [94, 72], [103, 72], [103, 70]);
 }
 

@@ -1,14 +1,14 @@
 # z4kids
 
-2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Testwelt hat 75 Szenen in vier Ländern: Flusstal, Frosttal, Wüste und Herbsthöhen. Höhlen und Dungeons mit Hebeln, Blöcken, Schlüsseln, Brücken und Fallgruben verbinden sie. 23 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen oder Herzen.
+2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Steinhexe hat beim großen Fest alle im Schloss versteinert, auch Lina, die Schwester des Helden. Drei Zutaten aus Wald, Wüste und Schnee brechen den Zauber. Die Welt hat 91 Szenen in vier Ländern, verbunden durch Höhlen und Dungeons mit Hebeln, Blöcken, Schlüsseln, Brücken und Fallgruben. 36 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen oder Herzen.
 
 | Taste | Auf Telefon und Tablet | Wirkung |
 | --- | --- | --- |
 | WASD oder Pfeiltasten | Steuerkreuz | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
 | Leertaste | Schwert | reden, wenn jemand vor einem steht, Vasen heben und werfen, sonst Schwert, schneidet Büsche und Gras, legt auch Hebel um |
-| X | Bogen | Bogen, trifft Hebel auch über Wasser |
-| C | Stab links oben | zaubert mit dem ausgerüsteten Stab: Feuer verbrennt Dürres und zündet Schalen an, Eis friert Monster und Wasser ein, Erde fesselt Monster und lässt Büsche wachsen |
-| V | kleiner Stab rechts unten | wechselt zum nächsten Stab, sobald zwei gefunden sind |
+| X | großer Knopf darüber | benutzt das gewählte Item, der Knopf zeigt es |
+| V | kleiner Knopf | tauscht zwischen den zwei zuletzt benutzten Items |
+| Eingabe | Rucksack | öffnet das Inventar |
 | M | Lautsprecher | Ton aus und an |
 
 Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unten, quer an den Seiten. Die Welt füllt dort den ganzen Bildschirm. Ein Tipp ins Bild blättert Texte weiter.

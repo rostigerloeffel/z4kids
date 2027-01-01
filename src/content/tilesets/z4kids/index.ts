@@ -4,6 +4,7 @@ import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
 import bridgesUrl from './bridges.png';
 import bubbleUrl from './bubble.png';
+import castleUrl from './castle.png';
 import cavernUrl from './cavern.png';
 import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
@@ -64,6 +65,7 @@ export const SHEETS = {
   roots: { key: 'roots', url: rootsUrl, frameWidth: 16, frameHeight: 16 },
   ice: { key: 'ice', url: iceUrl, frameWidth: 16, frameHeight: 16 },
   icetemple: { key: 'icetemple', url: iceTempleUrl, frameWidth: 16, frameHeight: 16 },
+  castle: { key: 'castle', url: castleUrl, frameWidth: 16, frameHeight: 16 },
   sandstone: { key: 'sandstone', url: sandstoneUrl, frameWidth: 16, frameHeight: 16 },
   crystal: { key: 'crystal', url: crystalUrl, frameWidth: 16, frameHeight: 16 },
   /** Wooden bridges with railings and beams on the banks, ramps for the stone bridge. 16 columns. */
@@ -108,7 +110,7 @@ export const SHEETS = {
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;
 
-export const CAVE_SHEETS = ['mine', 'grotto', 'roots', 'ice', 'icetemple', 'sandstone', 'crystal'] as const;
+export const CAVE_SHEETS = ['mine', 'grotto', 'roots', 'ice', 'icetemple', 'sandstone', 'crystal', 'castle'] as const;
 export type CaveSheet = (typeof CAVE_SHEETS)[number];
 
 /** Frames in every sheet of `CAVE_SHEETS`. */

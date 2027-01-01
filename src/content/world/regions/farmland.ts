@@ -64,7 +64,7 @@ export const FARMLAND: readonly SceneContent[] = [
     ],
     figures: [
       { person: 'karl', facing: 'down', column: 8, row: 13 },
-      { person: 'lina', facing: 'left', column: 27, row: 14 },
+      { person: 'lotte', facing: 'left', column: 27, row: 14 },
     ],
     monsters: [{ kind: 'slime', tiles: [[6, 22], [9, 23], [7, 25]] }],
     goods: [{ kind: 'egg', tiles: [[3, 7], [13, 6], [32, 20]] }],
@@ -105,7 +105,6 @@ export const FARMLAND: readonly SceneContent[] = [
     // The way to the mine and the autumn hills.
     obstacles: [{ kind: 'boulder', at: [27, 10] }],
     figures: [
-      { person: 'emil', facing: 'down', column: 25, row: 12, stays: true },
       { person: 'bruno', facing: 'left', column: 29, row: 13 },
     ],
     monsters: [{ kind: 'stoneling', tiles: [[23, 19], [26, 20], [27, 18]] }, { kind: 'slime', tiles: [[4, 6], [8, 6]] }],

@@ -1,5 +1,5 @@
 import { chestTiles, sceneAt, type GearKind, type Place, type Point } from '../../core/place';
-import { center, isCollected, key, near, tileOf, travel, type Journey } from './solver';
+import { center, isCollected, key, near, tileOf, type Journey, type Limits } from './solver';
 
 /** Something the player sees but only gets to with a certain gear. */
 export interface Promised {
@@ -21,16 +21,16 @@ type Places = Readonly<Partial<Record<string, Place>>>;
 export function promisesOf(
   places: Places,
   names: Readonly<Partial<Record<string, readonly string[]>>>,
-  start: { readonly place: string; readonly position: Point },
   gear: GearKind,
   /** The world with all gear. */
   everything: Journey,
+  explore: (limits: Omit<Limits, 'visits' | 'deeds'>) => Journey,
 ): Promised[] {
-  const without = travel(places, start, { ignored: [gear] });
+  const without = explore({ ignored: [gear] });
   // With everything else at hand, so that only what really waits for this gear counts.
   const missing = [gear, ...(gear === 'boomerang' || gear === 'bow' ? (['ice', 'hook'] as const) : gear === 'hook' ? (['ice'] as const) : [])];
   const others = [...everything.gear].filter((kind) => !missing.some((other) => other === kind));
-  const lacking = travel(places, start, { ignored: missing, brought: others });
+  const lacking = explore({ ignored: missing, brought: others });
   return Object.entries(places).flatMap(([id, place]) => {
     if (!place) return [];
     const entered = new Set(

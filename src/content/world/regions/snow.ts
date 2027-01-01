@@ -72,6 +72,7 @@ export const SNOW: readonly SceneContent[] = [
   },
   {
     // Square in front of the ice temple. Landmark: the entrance between two statues.
+    // Its gate only opens while the fires of the village burn.
     id: 'ice-temple-gate',
     area: { column: 36, row: 0, columns: 36, rows: 30 },
     grass: [
@@ -92,6 +93,7 @@ export const SNOW: readonly SceneContent[] = [
       ...rockGroup([5, 8], [29, 8]),
       ...at(PROPS.stump, [17, 24]),
     ],
+    gates: [{ tiles: [[17, 11], [18, 11], [19, 11], [20, 11]], lock: ['fire-west', 'fire-south', 'fire-east'] }],
     monsters: [{ kind: 'frostling', tiles: [[15, 21], [19, 21], [18, 23]] }],
   },
   {
@@ -121,7 +123,7 @@ export const SNOW: readonly SceneContent[] = [
     ],
   },
   {
-    // Rest for travellers from the tunnel. Landmark: the shelter with firewood.
+    // Rest for travellers from the tunnel. Landmark: the shelter with three cold fire bowls.
     id: 'snow-village',
     area: { column: 0, row: 30, columns: 36, rows: 30 },
     grass: [
@@ -147,6 +149,7 @@ export const SNOW: readonly SceneContent[] = [
       ...hedgeRing(5, 14, 3, 3),
       ...at(PROPS.pot, [6, 14]),
     ],
+    torches: { 'fire-west': [24, 15], 'fire-south': [28, 17], 'fire-east': [33, 15] },
     figures: [{ person: 'ida', facing: 'down', column: 29, row: 14 }],
     coins: [[5, 15], [7, 15], [6, 16]],
   },

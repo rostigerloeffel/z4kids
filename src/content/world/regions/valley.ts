@@ -6,6 +6,7 @@ import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../gr
 export const VALLEY: readonly SceneContent[] = [
   {
     // Village for about 20 people: five houses around a square, shop by the main road, vegetable garden.
+    // The herbalist lives by the river.
     // Landmark: fountain on the crossroads.
     id: 'village',
     area: { column: 32, row: 28, columns: 44, rows: 32 },
@@ -42,8 +43,8 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.stoneBridge, [31, 13]),
       ...at(PROPS.stoneRampWest, [30, 14]),
       ...at(PROPS.stoneRampEast, [35, 14]),
-      ...at(PROPS.house, [3, 3], [22, 3], [4, 19]),
-      ...at(PROPS.closedHouse, [10, 2], [25, 19]),
+      ...at(PROPS.house, [3, 3], [22, 3], [4, 19], [25, 19]),
+      ...at(PROPS.closedHouse, [10, 2]),
       // House of the hero
       ...flowerRow([7, 8]),
       ...at(PROPS.barrels, [8, 6]),
@@ -68,6 +69,8 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(fencedBed(5, 4), [20, 18]),
       ...at(PROPS.bush, [21, 19], [22, 19], [23, 19], [21, 20]),
       ...at(PROPS.flowersPair, [22, 20]),
+      // House of the herbalist
+      ...at(PROPS.leafPot, [25, 24]),
       // South side with garden
       ...at(PROPS.cabbages, [11, 21], [12, 21]),
       ...at(PROPS.tomatoes, [13, 21], [14, 21]),
@@ -91,7 +94,7 @@ export const VALLEY: readonly SceneContent[] = [
       { person: 'hilde', facing: 'left', column: 26, row: 15 },
       { person: 'ben', facing: 'down', column: 8, row: 10 },
       { person: 'greta', facing: 'right', column: 15, row: 13 },
-      { person: 'otto', facing: 'down', column: 21, row: 15 },
+      { person: 'otto', facing: 'down', column: 20, row: 13 },
       { person: 'jule', facing: 'up', column: 16, row: 19 },
       { person: 'paul', facing: 'up', column: 23, row: 22 },
     ],
