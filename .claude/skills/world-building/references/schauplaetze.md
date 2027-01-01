@@ -10,6 +10,8 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 | --- | --- | --- | --- |
 | Beerenfeld | Büsche schneiden, Beute finden | Reihen zum Abernten, Bäuerin bittet darum | steht: `farm` |
 | Insel im Dorf | Versteck hinter dem Burggebüsch | Insel im Fluss, von überall im Dorf zu sehen, Gittertore auf beiden Brücken, darauf ein altes Heiligtum mit Statue, ein Herz aus Münzen und zwei Truhen hinter Pflock und Dürrgestrüpp | steht: `village`, der Wetterhahn öffnet sie |
+| Schmugglertunnel | Geheimgang unter dem Busch | Unter einer Kiste am Kai und einem Busch im Kräutergarten geht es hinab, unter dem Fluss hindurch zu Boot und Schatz. Oma Hilde deutet es an | steht: `smugglers-tunnel` |
+| Vergessener Keller | dasselbe im Kleinen | Unter einem der vier Krüge der Schneiderin liegen Stoffe und eine Truhe | steht: `dye-cellar` |
 | Schneeburg | dasselbe als Kinderspiel | Ring aus Schneebüschen mit Schatz | steht: `snow-village` |
 | Markt am Brückenkopf | Dorf am Flussübergang | Brunnen, der heilt, Pflaster, Schneiderei und Laden. Die Straßen streifen ihn nur, das Dorf schaut aufs Wasser | steht: `village` |
 | Hühnerhof | Hühner in Kakariko | Hühner flattern weg. Wer sie sechsmal ärgert, den schubst der ganze Schwarm | steht: `village`, einzelne auf der `farm` und im Schuppen |

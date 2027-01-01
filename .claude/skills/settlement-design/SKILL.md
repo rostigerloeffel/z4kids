@@ -21,7 +21,7 @@ Das Stärkste am Gelände gehört ins Zentrum des Lebens, nicht an den Rand: Ein
 
 ### 2. Räume
 
-Jeder Raum hat einen Namen in einem Wort und einen Grund. Ein Lager oder Weiler bis drei Häuser braucht drei bis vier Räume und ein Geheimnis, ein Dorf fünf bis sieben Räume und zwei bis vier Geheimnisse. Erst die Räume, dann die Häuser: Ein Haus bildet mit dem Boden davor einen Raum oder es ist Teil eines größeren.
+Jeder Raum hat einen Namen in einem Wort und einen Grund. Ein Lager oder Weiler bis drei Häuser braucht drei bis vier Räume und ein Geheimnis, ein Dorf fünf bis sieben Räume und vier bis sieben Geheimnisse. Erst die Räume, dann die Häuser: Ein Haus bildet mit dem Boden davor einen Raum oder es ist Teil eines größeren.
 
 - **Ein Ort, ein Gedanke.** Was nicht dazu passt, zieht um oder entfällt.
 - **Rand und Schwelle**: Man spürt, wo ein Raum beginnt. Das leisten Hauswand, Ufer, Böschung, Baumreihe, Bodenwechsel oder Engstelle. Nimm, was die Leitidee hergibt, und wechsle ab. Derselbe Zaun um jedes Haus ist kein Rand, sondern ein Muster. Alle Haustüren zeigen nach Süden, ein Haus schließt seinen Raum also nach Norden ab. Die anderen Seiten müssen Ufer, Böschung, Bäume oder Boden übernehmen.
@@ -46,6 +46,7 @@ Erst wenn eine Regel gilt, fällt die Abweichung auf. Stehen alle Türen offen, 
 - Verschieden schwer: eines für Neugierige sofort, eines für ein späteres Item.
 - Abseits der Mitte und im stillen Teil, aber von einem belebten Weg aus zu sehen.
 - **Das Versteck lockt von Weitem**: Es ist selbst ein Blickfang mit eigenem Stil, strenger oder älter als der Rest des Orts, und die Truhen stehen offen sichtbar darin. Ein Stück Wiese mit Münzen macht niemanden neugierig.
+- **Sichtbare und unsichtbare mischen**: Mindestens die Hälfte verrät sich nicht auf den ersten Blick. Unter einem von sechs Büschen, einer Kiste der Reihe oder einem der Krüge liegt ein Loch in eine geheime Höhle (`SHAFTS`). Solche Verstecke brauchen keinen Gegenstand, nur Neugier, und sehen vorher aus wie alles daneben. Ein Bewohner darf es andeuten ("Unter einem Busch zieht es"), nie die Stelle nennen. Schön ist, wenn zwei Löcher sich unterirdisch als ein Weg entpuppen.
 - **Zweimal belohnen**: Wer hineinkommt, bekommt sofort etwas. Die Truhen daneben verlangen ein späteres Item und holen das Kind zurück. Truhen im Freien brauchen ohnehin eines, das prüft ein Test.
 - **Ein Grund zurückzukommen**: Was sieht man beim ersten Besuch, das man noch nicht bekommt? Was ist auch beim zehnten Besuch nützlich?
 
