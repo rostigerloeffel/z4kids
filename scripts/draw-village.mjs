@@ -1,4 +1,4 @@
-// Draws what makes the village special: houses with colored roofs, the shed, the weathercock, hens,
+// Draws what makes the village special: houses of different shapes with colored roofs, the shed, the weathercock, hens,
 // colored flowers, and the boards in front of the shed in `obstacles.png`.
 //   node scripts/draw-village.mjs
 // Houses and flowers are recolored pixels of `overworld.png`, everything else uses its colors.
@@ -7,7 +7,7 @@ import { decodePng, encodePng } from './png.mjs';
 
 const TILE = 16;
 const COLUMNS = 16;
-const ROWS = 14;
+const ROWS = 19;
 const TILESETS = 'src/content/tilesets';
 
 const overworld = decodePng(readFileSync(`${TILESETS}/armm1998/overworld.png`));
@@ -115,12 +115,88 @@ function drawShed(left, top) {
   }
 }
 
-['blue', 'red', 'yellow'].forEach((roof, index) => {
+/** Chimney of the second house of the package, without the planks around it. Its foot follows a slope of the roof. */
+function drawChimney(left, top) {
+  const CHIMNEY = { left: 11 * TILE + 14, top: 5, width: 15, height: 23 };
+  for (let y = 0; y < CHIMNEY.height; y++) {
+    for (let x = 0; x < CHIMNEY.width; x++) {
+      const isCap = y < 9;
+      if (!isCap && (x < 2 || x > 13)) continue;
+      const color = read(overworld, CHIMNEY.left + x, CHIMNEY.top + y);
+      if (color[3] === 255) write(sheet, left + x, top + y, color);
+    }
+  }
+}
+
+/**
+ * House that shows the long side of its roof: a low cottage or a hall, always an odd number of tiles wide
+ * with the door in the middle. Wall, door, windows and posts are those of the other houses, the roof has
+ * their planks and beams.
+ */
+function drawLongHouse(roof, left, top, { columns, rows, windows }) {
+  const width = columns * TILE;
+  const shift = (5 - rows) * TILE;
+  const put = (x, y, color) => write(sheet, left + x, top + y, color);
+  const { light, mid, dark } = ROOFS[roof];
+  const eave = 46 - shift;
+  const WALL = { left: 5 * TILE, from: 16, length: 48 };
+  // Wall of the house without windows, from the post on the left to the one on the right
+  for (let y = eave; y < 5 * TILE - shift; y++) {
+    for (let x = 0; x < width; x++) {
+      const right = width - 1 - x;
+      const source = x < 16 ? x : right < 16 ? HOUSE.size - 1 - right : WALL.from + ((x - 16) % WALL.length);
+      const isPost = x < 12 || right < 12;
+      const color = isPost ? house(source, Math.max(y + shift, 53)) : house(WALL.left + source, Math.min(y + shift, 76));
+      const isGround = !isPost && y + shift > 76;
+      if (!isGround) put(x, y, color);
+    }
+  }
+  const copy = (from, to, rowFrom, rowTo, target) => {
+    for (let y = rowFrom; y <= rowTo; y++) for (let x = from; x <= to; x++) put(target + x - from, y - shift, house(x, y));
+  };
+  copy(32, 47, 55, 76, (width - TILE) / 2);
+  windows.forEach((x) => {
+    copy(15, 30, 53, 69, x);
+  });
+  // Planks from the ridge to the eaves. The roof gets a little wider on its way down.
+  const ridge = 5;
+  const edge = (y) => Math.round(5 - (3 * (y - ridge)) / (eave - ridge));
+  for (let y = ridge; y < eave; y++) {
+    for (let x = edge(y); x < width - edge(y); x++) {
+      const plank = Math.floor(x / 11);
+      const seam = x % 11 === (y > ridge + 8 + ((plank * 13) % 17) ? 0 : 1);
+      const isShaded = x > width - 15;
+      const isGrain = (x * 7 + Math.floor(y / 2) * 11 + plank * 5) % 23 === 0;
+      const isSide = Math.min(x, width - 1 - x) - edge(y);
+      const beam = isSide === 0 ? INKS.a : isSide < 3 ? INKS[x < 9 ? 'b' : 'c'] : isSide === 3 ? INKS.d : undefined;
+      const shade = y === ridge + 3 || y === ridge + 4 ? dark : undefined;
+      put(x, y, colorOf(beam ?? shade ?? (seam ? dark : isGrain !== isShaded ? mid : light)));
+    }
+  }
+  // Beams along the ridge and the eaves, below it the shadow on the wall
+  const beam = (y, inks, inset) => {
+    [...inks].forEach((ink, row) => {
+      for (let x = inset; x < width - inset; x++) {
+        const isEnd = x === inset || x === width - 1 - inset;
+        const isNotch = ink === 'b' && (x * 5) % 37 < 3;
+        // The ends bend up a little, like the gables of the other houses.
+        const isBent = Math.min(x, width - 1 - x) < inset + 9;
+        put(x, y + row - (isBent ? 1 : 0), colorOf(INKS[isEnd ? 'a' : isNotch ? 'c' : ink]));
+      }
+    });
+  };
+  beam(ridge - 2, 'abbca', 3);
+  beam(eave - 4, 'abbcad', 1);
+  for (let x = 12; x < width - 12; x++) for (let y = eave + 2; y < eave + 4; y++) put(x, y, colorOf(y === eave + 2 ? INKS.d : INKS.a));
+}
+
+['blue', 'red', 'green'].forEach((roof, index) => {
   drawHouse(roof, index * HOUSE.size, 0);
 });
-['purple', 'green'].forEach((roof, index) => {
-  drawHouse(roof, index * HOUSE.size, HOUSE.size);
-});
+drawChimney(2 * HOUSE.size + 50, 4);
+drawLongHouse('purple', 0, HOUSE.size, { columns: 5, rows: 4, windows: [14, 50] });
+drawLongHouse('yellow', 0, 14 * TILE, { columns: 9, rows: 5, windows: [16, 38, 106] });
+drawChimney(112, 14 * TILE + 1);
 drawShed(10 * TILE, HOUSE.size);
 
 // Weathercock: looking right, to the front, left and to the back. First tarnished, then polished.

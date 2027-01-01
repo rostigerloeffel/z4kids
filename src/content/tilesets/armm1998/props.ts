@@ -110,6 +110,12 @@ export function fencedBed(columns: number, rows: number, entry = 1): Prop {
   };
 }
 
+/** Front garden: like `fencedBed`, but the wall of the house closes it in the north. */
+export function frontGarden(columns: number, rows: number): Prop {
+  const { frames, footprint = [], ...rest } = fencedBed(columns, rows + 1);
+  return { ...rest, frames: frames.slice(1), footprint: footprint.slice(1) };
+}
+
 /** Cobbled ground, at least 3 x 3 tiles. Its edge frays into the ground around it. */
 export function paving(columns: number, rows: number): Prop {
   const part = (index: number, length: number): number => (index === 0 ? 0 : index === length - 1 ? 2 : 1);
@@ -175,9 +181,12 @@ export const PROPS = {
   /** The same house, everybody in the village knows theirs by the roof. */
   blueHouse: block('village', 0, 5, 5, 1),
   redHouse: block('village', 5, 5, 5, 1),
-  yellowHouse: block('village', 10, 5, 5, 1),
-  purpleHouse: block('village', 80, 5, 5, 1),
-  greenHouse: block('village', 85, 5, 5, 1),
+  /** With a chimney. */
+  greenHouse: block('village', 10, 5, 5, 1),
+  /** Low, its door is in the middle of four rows. */
+  purpleCottage: block('village', 80, 5, 4, 1),
+  /** Nearly twice as wide as a house. */
+  yellowHall: block('village', 224, 9, 5, 1),
   /** Its door is the tile in the middle. */
   shed: block('village', 90, 3, 5, 1),
   nest: block('village', 216, 1, 1, 0),

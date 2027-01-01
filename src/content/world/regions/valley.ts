@@ -1,4 +1,4 @@
-import { jetty, paving, plankBridge, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
+import { frontGarden, jetty, paving, plankBridge, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, rockGroup } from '../groups';
 
@@ -18,6 +18,8 @@ export const VALLEY: readonly SceneContent[] = [
     paths: [
       // Market down to both roads
       { column: 7, row: 7, columns: 11, rows: 8 },
+      // To the tailor
+      { column: 2, row: 11, columns: 6, rows: 4 },
       // Quay
       { column: 16, row: 17, columns: 4, rows: 11 },
       // Hen lane and the way through to the forest road
@@ -25,15 +27,15 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 7, row: 16, columns: 2, rows: 8 },
       // From the doors on the other bank to the road
       { column: 30, row: 10, columns: 3, rows: 5 },
-      { column: 38, row: 8, columns: 3, rows: 7 },
+      { column: 37, row: 10, columns: 3, rows: 5 },
       // Down to the grove
       { column: 38, row: 16, columns: 2, rows: 8 },
     ],
     // Vegetables of the elder, herbs by the water
-    fields: [{ column: 34, row: 9, columns: 3, rows: 3 }, { column: 26, row: 10, columns: 3, rows: 2 }],
+    fields: [{ column: 36, row: 6, columns: 5, rows: 3 }, { column: 26, row: 10, columns: 3, rows: 2 }],
     meadows: [{ center: [40, 27], radiusX: 4, radiusY: 4 }, { center: [9, 29], radiusX: 5, radiusY: 2 }],
     woods: [
-      { column: 0, row: 0, columns: 6, rows: 12, density: 0.9 },
+      { column: 0, row: 0, columns: 6, rows: 5, density: 0.9 },
       { column: 0, row: 18, columns: 2, rows: 14, density: 1 },
       { column: 2, row: 27, columns: 12, rows: 5, density: 0.8 },
       { column: 34, row: 0, columns: 10, rows: 3, density: 0.9 },
@@ -47,12 +49,13 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(paving(10, 6), [7, 8]),
       ...at(PROPS.fountain, [10, 9]),
       ...at(PROPS.bench, [14, 9]),
-      ...at(PROPS.redHouse, [7, 3]),
-      ...at(PROPS.tailorSign, [10, 6]),
-      ...at(PROPS.yellowHouse, [12, 2]),
-      ...at(PROPS.shopSign, [15, 5]),
-      ...at(PROPS.cornCrate, [12, 7]),
-      ...at(PROPS.tomatoCrate, [16, 7]),
+      ...at(PROPS.redHouse, [1, 6]),
+      ...at(PROPS.tailorSign, [4, 9]),
+      // The shop is the biggest house, it stores what the boats bring.
+      ...at(PROPS.yellowHall, [7, 2]),
+      ...at(PROPS.shopSign, [12, 5]),
+      ...at(PROPS.cornCrate, [8, 7]),
+      ...at(PROPS.tomatoCrate, [9, 7]),
       // Quay: what the boats bring
       ...at(PROPS.crate, [15, 17], [15, 18], [14, 17]),
       ...at(PROPS.barrels, [13, 26]),
@@ -67,10 +70,11 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.yellowFlowersPair, [26, 10], [28, 11]),
       ...at(PROPS.pinkFlowersPair, [27, 10], [26, 11]),
       // Elder
-      ...at(PROPS.purpleHouse, [37, 3]),
-      ...at(PROPS.cabbages, [34, 9], [35, 9], [36, 9]),
-      ...at(PROPS.corn, [34, 10], [35, 10], [36, 10]),
-      ...at(PROPS.tomatoes, [34, 11], [35, 11], [36, 11]),
+      ...at(PROPS.purpleCottage, [36, 2]),
+      ...at(frontGarden(7, 4), [35, 6]),
+      ...at(PROPS.cabbages, [36, 6], [37, 6], [39, 6], [40, 6]),
+      ...at(PROPS.corn, [36, 7], [37, 7], [39, 7], [40, 7]),
+      ...at(PROPS.tomatoes, [36, 8], [37, 8], [39, 8], [40, 8]),
       // Grove with a view of the island
       ...at(PROPS.trunk, [37, 26]),
       ...at(PROPS.stump, [40, 22]),
@@ -83,7 +87,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.blueFlowers, [25, 25]),
       ...at(PROPS.pinkFlowers, [31, 25]),
       // Edges of the village
-      ...at(PROPS.bush, [2, 13], [3, 13], [4, 13], [5, 17], [27, 13], [28, 13], [34, 13], [35, 13]),
+      ...at(PROPS.bush, [6, 6], [6, 7], [5, 17], [27, 13], [28, 13], [34, 13], [35, 13]),
       ...at(PROPS.lily, [21, 26], [25, 28]),
       ...at(PROPS.waterStone, [26, 18]),
       ...flowerPatch([20, 3], [36, 18]),
@@ -94,7 +98,7 @@ export const VALLEY: readonly SceneContent[] = [
       { person: 'hilde', facing: 'left', column: 31, row: 13 },
       { person: 'ben', facing: 'down', column: 3, row: 15 },
       { person: 'greta', facing: 'right', column: 9, row: 15 },
-      { person: 'rosa', facing: 'left', column: 39, row: 11 },
+      { person: 'rosa', facing: 'up', column: 38, row: 12 },
       { person: 'otto', facing: 'left', column: 39, row: 20 },
       { person: 'paul', facing: 'down', column: 18, row: 20 },
       { person: 'trude', facing: 'up', column: 14, row: 24 },

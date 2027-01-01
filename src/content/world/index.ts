@@ -38,9 +38,9 @@ interface Passage {
 
 const PASSAGES: readonly Passage[] = [
   { scene: 'village', column: 4, row: 22, columns: 1, interior: 'home', exit: 0 },
-  { scene: 'village', column: 9, row: 7, columns: 1, interior: 'tailor', exit: 0 },
-  { scene: 'village', column: 14, row: 6, columns: 1, interior: 'shop', exit: 0 },
-  { scene: 'village', column: 39, row: 7, columns: 1, interior: 'elder', exit: 0 },
+  { scene: 'village', column: 3, row: 10, columns: 1, interior: 'tailor', exit: 0 },
+  { scene: 'village', column: 11, row: 6, columns: 1, interior: 'shop', exit: 0 },
+  { scene: 'village', column: 38, row: 5, columns: 1, interior: 'elder', exit: 0 },
   { scene: 'village', column: 10, row: 21, columns: 1, interior: 'shed', exit: 0 },
   { scene: 'farm', column: 23, row: 10, columns: 1, interior: 'farmhouse', exit: 0 },
   { scene: 'fishing-bay', column: 14, row: 5, columns: 1, interior: 'hut', exit: 0 },
