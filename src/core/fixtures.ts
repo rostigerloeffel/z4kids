@@ -104,7 +104,7 @@ export function createConfig(
         treant: { ...TRAITS, health: 4, weakness: { to: 'arrow', damage: 2 }, isGuardian: true },
         golem: { ...TRAITS, isGuardian: true },
         yeti: { ...TRAITS, isGuardian: true },
-        witch: { ...TRAITS, health: 2, throws: true, onlyBy: 'shot', isGuardian: true },
+        witch: { ...TRAITS, speed: 0, chaseSpeed: 0, health: 2, throws: true, onlyBy: 'shot', isGuardian: true },
       },
     },
     magic: {

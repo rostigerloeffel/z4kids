@@ -80,7 +80,8 @@ export function moveMonsters(
       const { hurt, ...rest } = monster;
       return {
         ...rest,
-        ...walk(direction, config.combat.monsterKnockSpeed),
+        // Whoever keeps its place is not pushed either.
+        ...walk(direction, traits.chaseSpeed > 0 ? config.combat.monsterKnockSpeed : 0),
         ...(remaining > 0 && { hurt: { ...hurt, remaining } }),
       };
     }
@@ -135,8 +136,8 @@ function changeMood(
             ...monster,
             mood: 'rest',
             remaining: traits.restSeconds,
-            // Whoever charges straight ahead winds up before every attack. The others keep chasing.
-            chasing: monster.chasing && seesPlayer && traits.movement !== 'straight',
+            // Whoever charges straight ahead or throws winds up before every attack. The others keep chasing.
+            chasing: monster.chasing && seesPlayer && traits.movement !== 'straight' && !traits.throws,
           };
     case 'rest':
       if (seesPlayer && !monster.chasing) {

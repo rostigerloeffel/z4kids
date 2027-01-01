@@ -95,6 +95,16 @@ describe('Shots', () => {
     expect(state.player.health).toBe(start.player.health);
   });
 
+  it('come again and again until the witch falls, who never leaves her place', () => {
+    const { start, run } = setup([at('witch', 100, 80)], 'mirror');
+    const { state, events } = run({ ...start, player: { ...start.player, facing: 'down' } }, idle, 15);
+    expect(events.filter((type) => type === 'shot-thrown').length).toBeGreaterThan(1);
+    expect(events).toContain('monster-defeated');
+    const before = run(start, idle, 3).state.monsters[0];
+    expect(before && [before.x, before.y]).toEqual([100, 80]);
+    expect(state.monsters).toEqual([]);
+  });
+
   it('fly past whoever steps aside and end at last', () => {
     const { start, run } = setup([at('ember', 40, 50)]);
     const thrown = run(start, idle, 1.2);
