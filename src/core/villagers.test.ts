@@ -159,6 +159,14 @@ describe('Roaming villagers', () => {
     expect(run(start, idle, 10).state.villagers).toEqual(start.villagers);
   });
 
+  it('turn back to their work after a talk, but only once the player has left', () => {
+    const { start, run } = setup({ villagers: [{ ...ben, facing: 'down', roams: false }] });
+    const turned = { ...start, villagers: [{ x: 35, y: 45, facing: 'up', remaining: 1 } as const] };
+    const near = { ...turned, player: { ...turned.player, x: 35, y: 30 } };
+    expect(run(near, idle, 2).state.villagers[0]?.facing).toBe('up');
+    expect(run(turned, idle, 0.1).state.villagers[0]?.facing).toBe('down');
+  });
+
   it('are found where they are, not where they live', () => {
     const { start, run } = setup({ villagers: [ben] });
     const moved = { ...start, villagers: [{ x: 100, y: 63, facing: 'up', remaining: 1 } as const] };
