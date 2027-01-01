@@ -13,6 +13,8 @@
 
 Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unten, quer an den Seiten. Die Welt füllt dort den ganzen Bildschirm. Ein Tipp ins Bild blättert Texte weiter.
 
+Nach dem Titel wählt man einen von drei Spielständen, jeder zeigt den Helden in seiner Kleidung. Gespeichert wird von selbst. Der Mülleimer löscht einen Spielstand nach einer Rückfrage.
+
 Spielen: <https://rostigerloeffel.github.io/z4kids/>
 
 ## Einrichtung

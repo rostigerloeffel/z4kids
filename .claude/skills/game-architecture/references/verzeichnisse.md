@@ -25,6 +25,7 @@
 - `content/`: Daten ohne Abläufe. Die Typen für Spielwerte stehen in `core`.
   - `balancing.ts`: Geschwindigkeiten, Größen, Dauern
   - `people.ts`: Bewohner mit Namen, Texten und Aufgaben
+  - `title.ts`: Ort hinter dem Titel
   - `story.ts`: Handlungsfaden mit Zielen und Texten
   - `species.ts`: fangbare Arten, ihre Gewässer und welche Szene welches Gewässer hat
   - `gear.ts`: feste Plätze im Inventar
@@ -32,16 +33,16 @@
   - `audio/`: Tondateien, `QUELLE.md` mit Lizenz, `index.ts` mit Zuordnung und Lautstärke
   - `tilesets/<paket>/`: Bilder, `QUELLE.md` mit Lizenz, `index.ts` mit Rastermaßen, `terrain.ts` mit Bodenübergängen, `props.ts` mit Gegenständen
 - `game/`: neben `main.ts` die einzige Schicht mit Phaser
-  - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder und Klänge.
+  - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder und Klänge, `TitleScene` zeigt Titel und Spielstände und übergibt den gewählten Platz an `GameScene`.
   - `input/`: übersetzt Geräte in `PlayerCommand`. `Controls` fasst Tastatur und Touch zusammen, die Touch-Knöpfe sind HTML neben dem Bild
   - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`. Aufteilungen von Menüs liegen ohne Phaser in `*-layout.ts` und sind für Telefongrößen getestet. `outfit.ts` zeichnet die getragenen Kostüm-Teile in die Bilder des Helden
   - `audio/`: Musik und Klänge, Regeln im Skill `game-audio`
 - `platform/`: Browser-Dienste, je Dienst ein Interface und eine Umsetzung
-  - `saves.ts`: Spielstand im Browser. `?scene=` lädt und speichert nie, `?new` beginnt von vorn
+  - `saves.ts`: drei Spielstände im Browser, der erste unter dem Namen aus der Zeit, als es nur einen gab. `?scene=` überspringt den Titel, lädt und speichert nie
 
 ## Außerhalb von `src/`
 
-- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`), `draw-furniture.mjs` für die Einrichtung der Häuser
+- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`), `draw-furniture.mjs` für die Einrichtung der Häuser, `draw-title.mjs` für Schriftzug und Symbole des Titels
 - `.husky/`: Git-Hooks, eingerichtet durch `npm install`
 - `.github/workflows/`: Prüfung auf dem Server
 - `.claude/`: Skills und Hooks für Claude Code

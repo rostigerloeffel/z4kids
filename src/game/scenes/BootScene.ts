@@ -7,10 +7,13 @@ import { createOutfit } from '../view/outfit';
 import { createSwayTextures } from '../view/wind';
 import { SCENE_KEYS } from './scene-keys';
 
-/** Loads images and sounds, then starts the game. */
+/** Loads images and sounds, then goes on to the title or straight into the game. */
 export class BootScene extends Phaser.Scene {
-  constructor() {
+  private readonly next: string;
+
+  constructor(next: typeof SCENE_KEYS.title | typeof SCENE_KEYS.game) {
     super(SCENE_KEYS.boot);
+    this.next = next;
   }
 
   preload(): void {
@@ -28,6 +31,6 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     createSwayTextures(this);
     createOutfit(this);
-    this.scene.start(SCENE_KEYS.game);
+    this.scene.start(this.next);
   }
 }

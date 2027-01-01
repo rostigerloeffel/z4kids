@@ -22,6 +22,11 @@ export class SoundPlayer {
     soundsFor(event).forEach((name) => this.waiting.add(name));
   }
 
+  /** For menus, where nothing happens in the world. */
+  play(name: SoundName): void {
+    this.waiting.add(name);
+  }
+
   render(): void {
     for (const name of this.waiting) {
       const variants = VARIANTS[name] ?? [name];

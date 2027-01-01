@@ -39,25 +39,42 @@ export function dress(scene: Phaser.Scene, worn: Wardrobe['worn']): void {
   for (const name of Object.keys(BODIES) as Body[]) {
     const texture = scene.textures.get(dressedKey(name));
     if (!(texture instanceof Phaser.Textures.CanvasTexture)) continue;
-    const { context } = texture;
     texture.clear();
-    context.drawImage(imageOf(scene, name), 0, 0);
-    for (const slot of ORDER) {
-      const kind = worn[slot];
-      if (!kind) continue;
-      const draw = (costume: number): void => {
-        if (BODIES[name] === 'swing') drawSwings(scene, context, COSTUME_LAYERS[slot].swing, costume);
-        else drawBody(scene, context, COSTUME_LAYERS[slot].body, costume);
-      };
-      if (slot === 'hat') {
-        // Hair would stick out above a flat hat.
-        context.globalCompositeOperation = 'destination-out';
-        draw(UNDER_HAT);
-        context.globalCompositeOperation = 'source-over';
-      }
-      draw(costumeColumn(kind));
-    }
+    drawOutfit(scene, texture.context, name, worn);
     texture.refresh();
+  }
+}
+
+/** The hero from the front in these clothes, as a texture of its own. Returns its key. */
+export function drawPortrait(scene: Phaser.Scene, name: string, worn: Wardrobe['worn']): string {
+  const key = `portrait-${name}`;
+  const { frameWidth, frameHeight } = SHEETS.hero;
+  const known = scene.textures.exists(key) ? scene.textures.get(key) : scene.textures.createCanvas(key, frameWidth, frameHeight);
+  if (known instanceof Phaser.Textures.CanvasTexture) {
+    known.clear();
+    // Only the first picture of the sheet fits.
+    drawOutfit(scene, known.context, 'hero', worn);
+    known.refresh();
+  }
+  return key;
+}
+
+function drawOutfit(scene: Phaser.Scene, context: CanvasRenderingContext2D, name: Body, worn: Wardrobe['worn']): void {
+  context.drawImage(imageOf(scene, name), 0, 0);
+  for (const slot of ORDER) {
+    const kind = worn[slot];
+    if (!kind) continue;
+    const draw = (costume: number): void => {
+      if (BODIES[name] === 'swing') drawSwings(scene, context, COSTUME_LAYERS[slot].swing, costume);
+      else drawBody(scene, context, COSTUME_LAYERS[slot].body, costume);
+    };
+    if (slot === 'hat') {
+      // Hair would stick out above a flat hat.
+      context.globalCompositeOperation = 'destination-out';
+      draw(UNDER_HAT);
+      context.globalCompositeOperation = 'source-over';
+    }
+    draw(costumeColumn(kind));
   }
 }
 

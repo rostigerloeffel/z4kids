@@ -36,7 +36,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 - Trefferflächen sind großzügig: beim Angriff größer als das Bild, bei der Figur kleiner.
 - Gegner kündigen Angriffe sichtbar an. Nach einem Treffer ist die Figur kurz unverwundbar.
 - Scheitern kostet wenig: Neustart am Eingang des Raums, Gesammeltes und gelöste Rätsel bleiben. Kein Game over, kein Zeitdruck, keine Sackgassen.
-- Gespeichert wird automatisch.
+- Gespeichert wird automatisch, in einen von drei Plätzen für Geschwister. Was ein Kind verlieren kann, fragt nach, und zweimal dieselbe Stelle antippen löscht nie.
 
 ## Zum Anfassen
 

@@ -32,11 +32,17 @@ import type { Frame } from '../view/frame';
 import type { OverlayScene } from './OverlayScene';
 import { SCENE_KEYS } from './scene-keys';
 
+/** What the title hands over. */
+export interface GameStart {
+  /** The chosen slot. Without one nothing is loaded or saved. */
+  readonly saves?: Saves;
+}
+
 /** Connects input, simulation and view. Contains no game rules itself. */
 export class GameScene extends Phaser.Scene {
   private readonly config: SimulationConfig;
   private readonly maps: Readonly<Partial<Record<string, PlaceMap>>>;
-  private readonly saves?: Saves | undefined;
+  private saves?: Saves | undefined;
   private clock!: FixedStepClock;
   private previous!: GameState;
   private current!: GameState;
@@ -59,15 +65,15 @@ export class GameScene extends Phaser.Scene {
   private sounds!: SoundPlayer;
   private music!: MusicPlayer;
 
-  constructor(config: SimulationConfig, maps: Readonly<Partial<Record<string, PlaceMap>>>, saves?: Saves) {
+  constructor(config: SimulationConfig, maps: Readonly<Partial<Record<string, PlaceMap>>>) {
     super(SCENE_KEYS.game);
     this.config = config;
     this.maps = maps;
-    this.saves = saves;
   }
 
   // Phaser reuses the instance on every restart, so the state is created here.
-  create(): void {
+  create({ saves }: GameStart): void {
+    this.saves = saves;
     const { places, scrollSeconds } = this.config;
     this.clock = new FixedStepClock();
     const saved = this.saves?.load();
