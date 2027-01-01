@@ -87,6 +87,7 @@ export const FARMLAND: readonly SceneContent[] = [
       { column: 20, row: 24, columns: 12, rows: 4, density: 0.7 },
       { column: 0, row: 24, columns: 14, rows: 4, density: 0.7 },
     ],
+    clearings: [{ column: 6, row: 22, columns: 2, rows: 6 }],
     props: [
       ...at(PROPS.caveEntrance, [27, 8]),
       ...at(PROPS.coal, [30, 10]),
@@ -103,7 +104,10 @@ export const FARMLAND: readonly SceneContent[] = [
       ...flowerPatch([4, 5], [8, 9]),
       ...flowerField([23, 20]),
       ...bushGroup([2, 21], [10, 17]),
+      // A gap between these trees leads to hidden coins in the next scene.
+      ...at(PROPS.forestTree, [4, 24], [8, 24], [4, 26], [8, 26]),
     ],
+    coins: [[6, 23], [7, 25]],
     // The way to the mine and the autumn hills.
     obstacles: [{ kind: 'boulder', at: [27, 10] }],
     figures: [

@@ -130,7 +130,10 @@ export const AUTUMN: readonly SceneContent[] = [
       { column: 26, row: 0, columns: 10, rows: 5, density: 0.8 },
       { column: 5, row: 3, columns: 12, rows: 5, density: 0.5, plateau: true },
     ],
+    clearings: [{ column: 32, row: 6, columns: 4, rows: 2 }, { column: 32, row: 8, columns: 2, rows: 2 }],
     props: [
+      // Behind the house a gap between these trees leads to hidden coins in the next scene.
+      ...at(PROPS.forestTree, [34, 4], [34, 8]),
       ...at(PROPS.caveEntrance, [10, 8]),
       ...at(PROPS.closedHouse, [27, 5]),
       ...at(PROPS.cabbageCrate, [25, 9]),
@@ -156,7 +159,10 @@ export const AUTUMN: readonly SceneContent[] = [
       { column: 0, row: 6, columns: 7, rows: 9, density: 0.7 },
       { column: 3, row: 24, columns: 28, rows: 3, density: 0.6 },
     ],
+    clearings: [{ column: 0, row: 6, columns: 2, rows: 2 }, { column: 2, row: 5, columns: 4, rows: 4 }],
     props: [
+      // The coins show between the trees, but the only way to it starts behind the house in the west.
+      ...at(PROPS.forestTree, [0, 4], [0, 8], [2, 3], [4, 3], [2, 9], [4, 9], [6, 4], [6, 6], [6, 8]),
       ...at(PROPS.lilies, [15, 13]),
       ...at(PROPS.lily, [19, 12], [17, 15]),
       ...at(PROPS.waterStone, [20, 14]),
@@ -169,5 +175,6 @@ export const AUTUMN: readonly SceneContent[] = [
       { kind: 'slime', tiles: [[11, 11], [10, 14], [13, 8]] },
       { kind: 'log', tiles: [[24, 13], [25, 16]] },
     ],
+    coins: [[3, 5], [5, 5], [4, 6], [3, 7], [5, 7]],
   },
 ];
