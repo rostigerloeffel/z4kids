@@ -44,6 +44,8 @@ Teile die Region in Szenen mit je einem Thema, das in einen Satz passt ("Marktpl
 
 ## 3. Szene
 
+Für Dorf, Lager, Markt oder Hof gilt zuerst der Skill `settlement-design`: Räume und Wege vor Häusern und Dingen.
+
 Erst aufschreiben, dann platzieren:
 
 1. **Bestand**: Wer lebt hier, wovon, was braucht es dafür? Weiler 2 bis 3 Häuser, Dorf 5 bis 8 mit Platz, Brunnen und Laden. Ein Hof hat Haus, Lager, Feld und Zaun.
