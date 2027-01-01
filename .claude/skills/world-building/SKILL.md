@@ -38,6 +38,8 @@ Teile die Region in Szenen mit je einem Thema, das in einen Satz passt ("Marktpl
 
 - **Größe**: 2 x 2 bis 3 x 2,5 Bildschirme (32 x 28 bis 48 x 36 Kacheln). So scrollt jede Szene, ohne dass man sich verläuft. Innenräume dürfen einen Bildschirm groß sein.
 - **Übergänge**: mindestens zwei Ausgänge je Außenszene. Was über den Rand läuft (Fluss, Weg, Klippe, Wald), läuft auf der anderen Seite weiter.
+- **Kein Weg am Rand entlang**: Beim Überschreiten der Grenze schwenkt das Bild. Verläuft ein schmaler Streifen an ihr entlang, springt es beim Laufen ständig hin und her. Wege kreuzen die Grenze deshalb quer, und wer hinübergeht, hat dahinter mindestens drei Kacheln Platz. Sonst ist der Rand zu.
+- **Versteckte Durchgänge**: Eine kleine Lücke am Rand darf in eine abgeschlossene Ecke der Nachbarszene führen, in der ein Schatz liegt. Man sieht ihn dort zwischen den Bäumen, kommt aber nur durch die Lücke hin. Sparsam einsetzen, dann bleibt es eine Entdeckung.
 - **Wechsel** von eng und weit, ruhig und belebt zwischen Nachbarn.
 
 ## 3. Szene

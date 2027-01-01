@@ -21,6 +21,7 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 | Insel mit Truhe | See mit Insel | Vom Ufer sichtbar, erreichbar nur mit dem Eisstab | steht: `oasis`, `frozen-lake` |
 | Dürrhecke | Büsche, die nur Feuer entfernt | Ring um eine Truhe (`thicketRing`, im Schnee `icicleRing`) | steht: `deep-forest`, `ice-peaks` |
 | Beet vor der Felsnische | Tor ohne Hebel | Busch auf der Platte im Beet öffnet das Tor | steht: `lookout` |
+| Lücke im Wald | Durchgänge am Bildrand | Münzen zwischen Bäumen sichtbar, hinein geht es nur aus der Nachbarszene | steht: `cliff-beach`, `leaf-pond` |
 | Felsen mit Aussicht | Brillenfels | Münze oben auf der Stufe sichtbar, Aufgang auf der Rückseite | offen |
 | Statuenallee | Vorhof des Ostpalasts | Zwei Reihen Statuen, eine steht schief: Dahinter liegt etwas | offen |
 | Buschlabyrinth | Heckengarten | Wege aus Hecken, das Schwert schafft Abkürzungen | offen |

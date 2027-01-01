@@ -39,6 +39,7 @@ Jede Außenszene außerhalb des Schnees braucht eine Landschaft in `content/inse
 - Klippenwände: Unter jeder Kante liegen zwei Reihen Wand.
 - `woods` hält eine Kachel Abstand zu Wegen und Wasser und weicht Gegenständen aus. Dichte 1 ist undurchdringlich, 0,5 ein lichter Hain. `plateau: true` bewaldet Hochflächen. Der Rand franst aus, an Szenengrenzen stehen lückige, versetzte Bäume (`woods.ts`).
 - Am Kartenrand steht auf jeder Hochfläche eine Reihe Bäume oder Felsen, denn von hinten ist eine Klippe nur eine dünne Linie. An Szenengrenzen bekommt jedes Hindernis ein Gegenstück auf der sichtbaren Seite (`borders.ts`, letztes Argument von `assemble`).
+- Schmale Streifen entlang einer Szenengrenze (weniger als drei Kacheln tief, ab drei Kacheln lang) schließt `closeLanes` in `borders.ts` mit Bäumen und Steinen. Offen bleiben sie, wo eine Straße kreuzt oder dahinter sonst etwas unerreichbar würde.
 - `meadows` hält zwei Kacheln Abstand zu anderem Boden. Bleibt ein Fleck aus, fehlt der Platz.
 
 ## Was man wissen muss
@@ -58,6 +59,7 @@ Jede Außenszene außerhalb des Schnees braucht eine Landschaft in `content/inse
 - `house` hat eine offene Tür und braucht einen Innenraum in `PASSAGES`. `closedHouse` ist Kulisse.
 - Ein Waldstreifen von nur vier Reihen sieht aus wie eine Hecke. Tiefer pflanzen oder mit `clearings` Lücken lassen.
 - Kein Gegenstand ragt über den Szenenrand. Szenen decken jede Karte lückenlos ab, nur in Dungeons darf ein Rasterplatz aus Fels frei bleiben. Wächst die Welt, wachsen Größe in `overworld.ts` und Szenen gemeinsam. Füllen die neuen Szenen nicht die ganze Höhe oder Breite, die Nachbarszenen in den Rest verlängern und dort unbegehbares Gebirge, Wald oder Meer anlegen. Nur dann darf eine Szene größer sein als vorgesehen.
+- Ein versteckter Durchgang ist zwei Kacheln breit und liegt abseits der Straße. Auf beiden Seiten der Grenze rahmen ihn feste Bäume in `props`, `clearings` halten Lücke und Ecke frei. Die Ecke dahinter ist mindestens drei Kacheln tief, rundum zu und birgt als Schatz einen Münzhaufen. Eine Truhe passt nur, wenn zusätzlich ein Item nötig ist, denn das gilt für jede Truhe im Freien (`population.test.ts`). Zwei Münzen oder ein Hof in der Nähe locken zur Lücke. Vorbilder: von `hills` nach `cliff-beach`, von `autumn-hamlet` nach `leaf-pond`. Neue kommen in die Liste in `crossings.test.ts`.
 - Schädel und Grabsteine aus dem Tileset bleiben ungenutzt.
 
 ## Wenn ein Test scheitert
@@ -65,6 +67,7 @@ Jede Außenszene außerhalb des Schnees braucht eine Landschaft in `content/inse
 `world.test.ts` nennt Kacheln in Weltkoordinaten. Ecke der Szene abziehen, dann im Bild mit `--grid` suchen.
 
 - **Unsichtbare Wand**: Hinter der Szenengrenze steht ein Hindernis, davor sperrt etwas Belegtes (Münze, Figur, Weg) die Lücke. Den Gegenstand verschieben.
+- **Streifen an der Szenengrenze** (`crossings.test.ts`): Den Rand mit Wald, Fels oder Wasser schließen oder dahinter mindestens drei Kacheln Platz schaffen. Häufige Ursache ist ein Hügel, der eine Kachel neben der Grenze beginnt.
 - **Rand offen**: Wald, Klippe oder Wasser bis an den Rand ziehen.
 - **Münze oder Szene nicht erreichbar**: mit `--solid` ansehen, meist versperrt ein Baum oder eine Einzelkachel zwischen Hindernissen.
 - **`organic.test.ts`**: Wald, Klippe oder Ufer verläuft zu lange gerade. Den Verlauf im Gelände versetzen, nicht die Grenze anheben.
