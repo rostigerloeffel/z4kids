@@ -68,24 +68,21 @@ function buttonsBeside({ x, y, width, height }: Area): ChartLayout {
 }
 
 const FRAME = 4;
-/** In pixels of the menu. A small cave is not blown up any further. */
-const MAX_ZOOM = 2;
+/** So many pixels a tile may take on the map in each direction, the largest that fits. A small cave is not blown up any further. */
+const SCALES = [4, 3, 2, 1.5, 1] as const;
 
 /**
- * Where a picture of this size lies on the paper, and how many pixels of the menu one of its pixels takes. On the
- * screen that is always a whole number, `menuZoom` says how many of its pixels one of the menu takes.
+ * Where a map of so many tiles lies on the paper, and how many pixels one of its tiles takes. The map is drawn in
+ * exactly that size and never enlarged, so its pixels are as large as all the others.
  */
-export function fitChart(paper: Area, size: Pick<Area, 'width' | 'height'>, menuZoom: number): Area & { readonly zoom: number } {
-  const [width, height] = [paper.width - 2 * FRAME, paper.height - 2 * FRAME];
-  const pixels = Math.min(MAX_ZOOM * menuZoom, (width * menuZoom) / size.width, (height * menuZoom) / size.height);
-  const zoom = Math.max(1, Math.floor(pixels)) / menuZoom;
-  const center = (start: number, whole: number, length: number): number =>
-    Math.round((start + (whole - length) / 2) * menuZoom) / menuZoom;
+export function fitChart(paper: Area, { columns, rows }: { readonly columns: number; readonly rows: number }): Area & { readonly scale: number } {
+  const scale = SCALES.find((pixels) => columns * pixels <= paper.width - 2 * FRAME && rows * pixels <= paper.height - 2 * FRAME) ?? 1;
+  const [width, height] = [Math.floor(columns * scale), Math.floor(rows * scale)];
   return {
-    x: center(paper.x, paper.width, size.width * zoom),
-    y: center(paper.y, paper.height, size.height * zoom),
-    width: size.width * zoom,
-    height: size.height * zoom,
-    zoom,
+    x: paper.x + Math.floor((paper.width - width) / 2),
+    y: paper.y + Math.floor((paper.height - height) / 2),
+    width,
+    height,
+    scale,
   };
 }

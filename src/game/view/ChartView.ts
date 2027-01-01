@@ -10,7 +10,7 @@ import { fitChart, layoutChart, type ChartLayout } from './chart-layout';
 import { heroOn, isOn, marksOn, pagesOf, type Page } from './chart-pages';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
 import { widen } from './inventory-layout';
-import { clearRock, drawMiniature, shrink, sketchEdge, TILE_PIXELS, type Pixels, type PlacedTile } from './miniature';
+import { clearRock, detailFor, drawMiniature, resample, shrink, sketchEdge, type Detail, type Pixels, type PlacedTile } from './miniature';
 import { addPanel, type PanelFrame } from './sprites';
 
 const SHADE = 0x0c0a18;
@@ -22,7 +22,7 @@ const PAPER_EDGE = [205, 178, 126] as const;
 const BORDER = 2;
 const TEXTURE = 'chart';
 const MARK = 16;
-/** From this size of a tile on, large marks do not cover each other. In pixels of the menu. */
+/** From this size of a tile on, large marks do not cover each other. */
 const ROOMY = 2;
 const BUTTON_ICON = 4;
 /** The hero hops on the spot, so a child finds them at once. */
@@ -41,8 +41,8 @@ export class ChartView {
   private readonly places: Readonly<Partial<Record<string, Place>>>;
   private readonly maps: Readonly<Partial<Record<string, PlaceMap>>>;
   private readonly images: Shape[] = [];
-  /** Tilesets with one pixel for eight. */
-  private readonly small = new Map<SheetName, Pixels>();
+  /** Shrunken tilesets by name and detail. */
+  private readonly small = new Map<string, Pixels>();
   private frame: Frame = DEFAULT_FRAME;
   private layout: ChartLayout = layoutChart(menuArea(DEFAULT_FRAME));
   private pages: readonly Page[] = [];
@@ -139,7 +139,7 @@ export class ChartView {
     this.clear();
     const { width, height, zoom } = this.frame;
     const { paper, done } = this.layout;
-    this.images.push(this.scene.add.rectangle(0, 0, width / zoom, height / zoom, SHADE, SHADE_ALPHA).setOrigin(0));
+    this.images.push(this.scene.add.rectangle(0, 0, Math.ceil(width / zoom), Math.ceil(height / zoom), SHADE, SHADE_ALPHA).setOrigin(0));
     this.addPanel(paper, 'panel');
     this.addRectangle({ x: paper.x + BORDER, y: paper.y + BORDER, width: paper.width - 2 * BORDER, height: paper.height - 2 * BORDER }, PAPER);
     this.drawMap(state);
@@ -162,21 +162,18 @@ export class ChartView {
     const { place } = page;
     const { area } = floor;
     // All floors take the same room, so the same spot stays in place from one to the next.
-    const whole = {
-      width: Math.max(...storeysOf(place).map(({ area: { columns } }) => columns)) * TILE_PIXELS,
-      height: Math.max(...storeysOf(place).map(({ area: { rows } }) => rows)) * TILE_PIXELS,
-    };
-    const at = fitChart(this.layout.paper, whole, this.frame.zoom);
-    this.images.push(this.addPicture(this.pixelsOf(state, place, map, area)).setPosition(at.x, at.y).setScale(at.zoom));
+    const at = fitChart(this.layout.paper, {
+      columns: Math.max(...storeysOf(place).map(({ area: { columns } }) => columns)),
+      rows: Math.max(...storeysOf(place).map(({ area: { rows } }) => rows)),
+    });
+    this.images.push(this.addPicture(this.pixelsOf(state, place, map, area, at.scale)).setPosition(at.x, at.y));
 
-    const tile = at.zoom * TILE_PIXELS;
-    // Marks stand on pixels of the menu, otherwise they would be blurred.
     const spot = (column: number, row: number): Point => ({
-      x: Math.round(at.x + (column - area.column) * tile - MARK / 2),
-      y: Math.round(at.y + (row - area.row) * tile - MARK / 2),
+      x: Math.round(at.x + (column - area.column) * at.scale - MARK / 2),
+      y: Math.round(at.y + (row - area.row) * at.scale - MARK / 2),
     });
     marksOn(state, place, area, this.places, this.maps).forEach(({ kind, column, row }) => {
-      this.add(spot(column, row), 'map', (tile < ROOMY ? MAP_FRAMES.small : MAP_FRAMES)[kind]);
+      this.add(spot(column, row), 'map', (at.scale < ROOMY ? MAP_FRAMES.small : MAP_FRAMES)[kind]);
     });
     const hero = heroOn(state, place, this.places);
     if (hero && isOn(area, hero)) {
@@ -185,18 +182,20 @@ export class ChartView {
     }
   }
 
-  private pixelsOf(state: GameState, place: string, map: PlaceMap, area: PlacedArea): Pixels {
+  private pixelsOf(state: GameState, place: string, map: PlaceMap, area: PlacedArea, scale: number): Pixels {
+    const detail = detailFor(scale);
     const cleared = state.cleared[place] ?? [];
     const obstacles = map.obstacles.flatMap(({ kind, tiles }, index): PlacedTile[] =>
       cleared.includes(index)
         ? []
         : tiles.map((tile, part) => ({ sheet: 'obstacles', frame: obstacleFrames(kind, map.sheet)[part] ?? -1, tile })),
     );
-    const smallSheet = (name: SheetName): Pixels => this.smallSheet(name);
-    const picture = drawMiniature(map, area, smallSheet, obstacles);
-    if (isCave(map.sheet)) clearRock(picture, smallSheet(map.sheet), map.pits.map(([column, row]) => [column - area.column, row - area.row]));
+    const smallSheet = (name: SheetName): Pixels => this.smallSheet(name, detail);
+    const drawn = drawMiniature(map, area, smallSheet, detail, obstacles);
+    if (isCave(map.sheet)) clearRock(drawn, smallSheet(map.sheet), map.pits.map(([column, row]) => [column - area.column, row - area.row]), detail);
+    const picture = resample(drawn, Math.floor(area.columns * scale), Math.floor(area.rows * scale));
     const lines = state.charted[place];
-    sketchEdge(picture, (column, row) => isCharted(lines, area.column + column, area.row + row), PAPER_EDGE);
+    sketchEdge(picture, (column, row) => isCharted(lines, area.column + column, area.row + row), PAPER_EDGE, scale);
     return picture;
   }
 
@@ -247,8 +246,9 @@ export class ChartView {
     this.add({ x: x + 12, y: y - 6 }, 'map', MAP_FRAMES.hero);
   }
 
-  private smallSheet(name: SheetName): Pixels {
-    const known = this.small.get(name);
+  private smallSheet(name: SheetName, detail: Detail): Pixels {
+    const id = `${name} ${String(detail)}`;
+    const known = this.small.get(id);
     if (known) return known;
     const source = this.scene.textures.get(SHEETS[name].key).getSourceImage() as HTMLImageElement;
     const canvas = document.createElement('canvas');
@@ -257,8 +257,8 @@ export class ChartView {
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('The browser does not draw pictures.');
     context.drawImage(source, 0, 0);
-    const small = shrink(context.getImageData(0, 0, source.width, source.height));
-    this.small.set(name, small);
+    const small = shrink(context.getImageData(0, 0, source.width, source.height), detail);
+    this.small.set(id, small);
     return small;
   }
 
