@@ -4,7 +4,7 @@ import type { SheetName } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
 import { BESTIARY_FRAMES, breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_NETS, HELD_RODS, HELD_SHIELDS, insectFrames, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
-import type { Area, Direction } from '../../core/place';
+import type { Area, Point } from '../../core/place';
 import { dressedKey } from './outfit';
 import { addRay, drawLine, showRay } from './sprites';
 
@@ -36,10 +36,20 @@ const HOLD = { rise: 24, half: 12, aside: 20, low: 5 };
 /** An insect flutters about, the net comes down, the hero shows the catch. `reach` is from the feet to the middle of the net. */
 const NETTING = { cycle: 4, swingAt: 1.4, swing: 0.35, catchAt: 1.9, reach: 28, flap: 0.09, height: 6 };
 
-/** Walking on the spot, seen from all sides. */
-const PARADE: readonly Direction[] = ['down', 'right', 'up', 'left'];
-const TURN_SECONDS = 1.5;
-const STRIDE_SECONDS = 0.5;
+/** The hero stands in the middle. Distance to the target beside, far away and across a river, which shares the middle. */
+const DISTANCE = { near: 20, far: 48, pulled: 64 };
+/** From the feet up to the middle of the hero. */
+const HALF_HERO = 9;
+
+const SOIL = [[48, 49, 50], [64, 65, 66], [80, 81, 82]] as const;
+
+/** What is inside of the edge. */
+interface Stage {
+  readonly x: number;
+  readonly width: number;
+  readonly top: number;
+  readonly bottom: number;
+}
 
 type Picture = readonly [sheet: SheetName, frame: number];
 
@@ -218,33 +228,33 @@ export class GearDemo {
   private readonly rays: readonly Phaser.GameObjects.Rectangle[][];
   private readonly night: Phaser.GameObjects.Rectangle;
   private readonly demo?: Demo | undefined;
-  /** The hero only shows the clothes from all sides. */
-  private readonly isParade: boolean;
   private readonly startX: number;
   private readonly targetX: number;
   private readonly feetY: number;
 
-  constructor(scene: Phaser.Scene, stage: Area, kind: Belonging | 'parade' | undefined) {
+  constructor(scene: Phaser.Scene, stage: Area, kind: Belonging | undefined) {
     this.scene = scene;
-    this.isParade = kind === 'parade';
-    this.demo = kind && kind !== 'parade' ? DEMOS[kind] : undefined;
+    this.demo = kind && DEMOS[kind];
     const inner = {
       x: stage.x + BORDER,
       width: stage.width - 2 * BORDER,
       top: stage.y + BORDER,
       bottom: stage.y + stage.height - BORDER,
     };
-    const columns = Math.ceil(inner.width / TILE);
-    const column = Math.floor(inner.width / TILE / 2) + 1;
-    const columnX = (index: number): number => inner.x + index * TILE + TILE / 2;
-    this.addGround(inner, columns, column);
-
-    this.targetX = columnX(column);
+    const middle = Math.round(inner.x + inner.width / 2);
     const isFar = this.demo?.flying ?? this.demo?.fuse ?? this.demo?.shines ?? this.demo?.prey ?? this.demo?.insect;
-    this.startX = this.isParade ? Math.round(inner.x + inner.width / 2) : columnX(column - (this.demo?.pulls ? 4 : isFar ? 3 : 1)) - (isFar ? 0 : 4);
-    const tileY = inner.bottom - TILE / 2;
-    this.feetY = tileY + 3;
-    if (this.demo?.ground === 'soil') this.addSoil(this.targetX, tileY);
+    if (this.demo?.pulls) {
+      this.startX = middle - Math.round((DISTANCE.pulled + TILE) / 2) + TILE / 2;
+      this.targetX = this.startX + DISTANCE.pulled;
+    } else {
+      this.startX = middle;
+      // On a narrow stage the target moves closer, so that it is there as a whole.
+      this.targetX = Math.min(middle + (isFar ? DISTANCE.far : DISTANCE.near), inner.x + inner.width - TILE / 2);
+    }
+    this.feetY = Math.round((inner.top + inner.bottom) / 2) + HALF_HERO;
+    const tileY = this.feetY - 3;
+    this.addGround(inner, { x: this.targetX - TILE / 2, y: tileY - TILE / 2 });
+    if (this.demo?.ground === 'soil') this.addSoil(inner, this.targetX, tileY);
     this.target = this.add(this.targetX, tileY, ['objects', 0]);
     this.held = this.add(0, 0, ['objects', 0]);
     this.hero = this.add(this.startX, this.feetY, ['hero', HERO_WALK_FRAMES.right[0]]).setOrigin(0.5, FEET_ORIGIN_Y);
@@ -278,12 +288,6 @@ export class GearDemo {
     const hitAt = ACT_AT + (demo?.flying ? FLIGHT_SECONDS : ACT_SECONDS / 2);
     const bursting = (time - hitAt) / BURST_SECONDS;
 
-    if (this.isParade) {
-      const turn = PARADE[Math.floor(seconds / TURN_SECONDS) % PARADE.length] ?? 'down';
-      this.show(this.hero, ['hero', at(HERO_WALK_FRAMES[turn], (seconds % STRIDE_SECONDS) / STRIDE_SECONDS)]);
-      [this.target, this.held, this.flying, this.burst, this.night].forEach((image) => image.setVisible(false));
-      return;
-    }
     this.night.setVisible(demo?.isNight === true && time < hitAt);
     if (demo?.shines) {
       this.renderMirror(demo, time >= ACT_AT, time - ACT_AT);
@@ -411,28 +415,35 @@ export class GearDemo {
     });
   }
 
-  /** Tiles from the bottom left. What reaches over the edge is cut off. */
-  private addGround(
-    { x, width, top, bottom }: { readonly x: number; readonly width: number; readonly top: number; readonly bottom: number },
-    columns: number,
-    target: number,
-  ): void {
+  /** Tiles around the one of the target. What reaches over the edge is cut off. */
+  private addGround(stage: Stage, target: Point): void {
+    const { x, width, top, bottom } = stage;
     // Whoever is pulled crosses the river, otherwise the target lies in it.
-    const start = target - (this.demo?.pulls ? 3 : 1);
-    for (let y = bottom - TILE; y > top - TILE; y -= TILE) {
-      for (let column = 0; column < columns; column++) {
+    const start = this.demo?.pulls ? -3 : -1;
+    const first = Math.floor((x - target.x) / TILE);
+    for (let y = target.y - Math.ceil((target.y - top) / TILE) * TILE; y < bottom; y += TILE) {
+      for (let column = first; target.x + column * TILE < x + width; column++) {
         const bank = this.demo?.ground === 'river' ? RIVER[column - start] : undefined;
-        const hidden = Math.max(0, top - y);
-        this.add(x + column * TILE, y, ['overworld', bank ?? GRASS])
-          .setOrigin(0)
-          .setCrop(0, hidden, Math.min(TILE, width - column * TILE), TILE - hidden);
+        this.addTile(stage, { x: target.x + column * TILE, y }, ['overworld', bank ?? GRASS]);
       }
     }
   }
 
-  private addSoil(x: number, y: number): void {
-    // Middle of the smallest bed, its upper and lower edge would leave the stage.
-    [64, 65, 66].forEach((frame, index) => this.add(x + (index - 1) * TILE, y, ['magic', frame]));
+  /** The smallest bed, as far as the stage shows it. */
+  private addSoil(stage: Stage, x: number, y: number): void {
+    SOIL.forEach((line, row) => {
+      line.forEach((frame, column) => {
+        this.addTile(stage, { x: x + (column - 1.5) * TILE, y: y + (row - 1.5) * TILE }, ['magic', frame]);
+      });
+    });
+  }
+
+  private addTile({ x, width, top, bottom }: Stage, corner: Point, picture: Picture): void {
+    const left = Math.max(0, x - corner.x);
+    const hidden = Math.max(0, top - corner.y);
+    const [right, low] = [Math.min(TILE, x + width - corner.x), Math.min(TILE, bottom - corner.y)];
+    if (right <= left || low <= hidden) return;
+    this.add(corner.x, corner.y, picture).setOrigin(0).setCrop(left, hidden, right - left, low - hidden);
   }
 
   private add(x: number, y: number, [sheet, frame]: Picture): Phaser.GameObjects.Image {

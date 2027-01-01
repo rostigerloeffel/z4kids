@@ -6,8 +6,9 @@ import { BESTIARY_FRAMES, CHECK_FRAME, costumeIcon, GEAR_ICONS, ITEM_FRAMES, MAP
 import { isShieldResting, isWorn } from '../../core/gear';
 import { contains, type Area, type CostumePiece, type Direction, type Point } from '../../core/place';
 import type { GameState, Gear } from '../../core/state';
-import { COSTUME_PIECES, isCostumePiece, isWearing } from '../../core/wardrobe';
+import { completeCostume, COSTUME_PIECES, isCostumePiece, isWearing, partsOf } from '../../core/wardrobe';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
+import { CostumeStage } from './CostumeStage';
 import { GearDemo } from './GearDemo';
 import { layoutInventory, nextSlot, SLOT_SIZE, widen, type Choice, type InventoryLayout, type MenuButton, type Side, type Slot } from './inventory-layout';
 import { addPanel } from './sprites';
@@ -16,6 +17,8 @@ const SHADE = 0x0c0a18;
 const SHADE_ALPHA = 0.62;
 const HOLLOW_COLOR = 0xa89a96;
 const RESTING_ALPHA = 0.6;
+/** Outline and gold, from the outside to the inside, in the colors of a worn piece. */
+const COLUMN_FRAME = [{ color: 0x1f1a2b, margin: 3 }, { color: 0xe8b13c, margin: 2 }] as const;
 
 type Possessions = Pick<GameState, 'gear' | 'wardrobe' | 'kills'>;
 
@@ -32,7 +35,7 @@ export class InventoryView {
   /** The other side appears with the first costume. */
   private hasFlip = false;
   private layout: InventoryLayout = layoutInventory(this.area);
-  private demo?: GearDemo | undefined;
+  private demo?: GearDemo | CostumeStage | undefined;
   private demoSeconds = 0;
   /** What is under the cursor, `undefined` while the inventory is closed. */
   private cursor?: Choice | undefined;
@@ -136,7 +139,11 @@ export class InventoryView {
       this.addPanel(area);
     });
     const shown = !isButton(cursor) && !isCostumePiece(cursor) && isOwned(possessions, cursor) ? cursor : undefined;
-    if (stage) this.demo = new GearDemo(this.scene, stage, shown ?? (this.side === 'costumes' ? 'parade' : undefined));
+    const complete = completeCostume(wardrobe);
+    if (stage) {
+      this.demo = this.side === 'costumes' ? new CostumeStage(this.scene, stage, complete) : new GearDemo(this.scene, stage, shown);
+    }
+    this.addColumnFrame(slots.filter(({ kind }) => isCostumePiece(kind) && partsOf(kind).kind === complete));
     slots.forEach((slot) => {
       const { kind } = slot;
       if (isCostumePiece(kind)) this.addPlace(slot, pictureOf(kind), wardrobe.owned.includes(kind), isWearing(wardrobe, kind));
@@ -189,6 +196,19 @@ export class InventoryView {
     if (isResting) image.setAlpha(RESTING_ALPHA);
     if (!isThere) image.setTint(HOLLOW_COLOR).setTintMode(Phaser.TintModes.FILL);
     if (isDown) this.add(x + 10, y - 4, SHEETS.goods.key, CHECK_FRAME);
+  }
+
+  /** The pieces of a complete costume grow together to one golden column. */
+  private addColumnFrame(column: readonly Slot[]): void {
+    const [first] = column;
+    const last = column.at(-1);
+    if (!first || !last) return;
+    COLUMN_FRAME.forEach(({ color, margin }) => {
+      const height = last.y + last.height - first.y + 2 * margin;
+      this.images.push(
+        this.scene.add.rectangle(first.x - margin, first.y - margin, first.width + 2 * margin, height, color).setOrigin(0),
+      );
+    });
   }
 
   private addPanel(area: Area): void {
