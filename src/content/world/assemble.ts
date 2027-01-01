@@ -5,7 +5,7 @@ import type { SheetName } from '../tilesets';
 import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
 import { closeGaps, closeLanes, plantRim, type Ground, type Rim } from './borders';
-import { arrangeTrees } from './crowns';
+import { arrangeTrees, footOf } from './crowns';
 import { noise2, scatter, type Terrain, type Tile, type TileArea } from './terrain';
 import { carveHills } from './hills';
 import { roughenShores } from './shores';
@@ -190,8 +190,6 @@ export interface PlaceMap {
   readonly obstacles: readonly {
     readonly kind: ObstacleKind;
     readonly tiles: readonly Tile[];
-    /** Those of them that another tree covers, they stay closed. */
-    readonly overgrown: readonly Tile[];
     /** Where the trunk of a felled tree lies, from its left end to the right one. */
     readonly trunk: readonly Tile[];
   }[];
@@ -415,9 +413,15 @@ export function assemble(
       isUsed: (tile) => occupied.has(key(...tile)) || 'pkc'.includes(terrain.at(...tile)),
     },
   );
+  // Some trees have moved.
+  all.filter(isTree).forEach(({ column, row }) => {
+    for (const [c, r] of [[column, row], [column + 1, row], [column, row + 1], [column + 1, row + 1]] as const) {
+      const line = solid[r];
+      if (line) line[c] = ground[r]?.[c] === true;
+      occupied.delete(key(c, r));
+    }
+  });
   arranged.trees.forEach(occupy);
-  const isOvergrown = ([c, r]: Tile): boolean =>
-    arranged.trees.some(({ prop, column, row }) => prop.footprint?.[r - row]?.[c - column] === '#');
   if (rim) breakables.push(...growGrass(sheet, scenes, surface));
   // Last of all, so that nothing grows there.
   arranged.opened.forEach(([column, row]) => {
@@ -447,8 +451,6 @@ export function assemble(
     dark: scenes.flatMap(({ isDark }, scene) => (isDark ? [scene] : [])),
     drops: scenes.flatMap(({ drop }, scene) => (drop ? [{ scene, offset: drop }] : [])),
     ...things,
-    // Behind a felled tree the one that closed up stays.
-    obstacles: things.obstacles.map(({ tiles, ...obstacle }) => ({ ...obstacle, tiles, overgrown: tiles.filter((tile) => isOvergrown(tile)) })),
     springs: props.filter(({ prop }) => prop === PROPS.fountain).map(({ column, row }): Tile => [column + 1, row + 1]),
     // The opening lies in the middle of the two lower tiles.
     switches: [
@@ -606,7 +608,6 @@ function placeThings(
         return {
           kind,
           tiles: obstacleTiles(kind, [column, row]),
-          overgrown: [],
           trunk: Array.from({ length }, (_, index): Tile => [column + 1 + index, row + 1]),
         };
       }),
@@ -693,11 +694,11 @@ function plant(scene: SceneContent, terrain: Terrain, occupied: ReadonlySet<stri
 
   for (const { density, tree = PROPS.forestTree, plateau = false, ...local } of woods) {
     const heights = plateau ? [1, 2] : [0];
-    const spots = growWood(shift(local, area), area, terrain, density, ([column, row]) =>
+    const spots = growWood(shift(local, area), area, density, ([column, row]) =>
       heights.some((height) => isFree(column, row, height)),
     );
     for (const [column, row] of spots) {
-      trees.push({ prop: tree, column, row });
+      trees.push(row < area.row ? { prop: footOf(tree), column, row: area.row } : { prop: tree, column, row });
       for (const [c, r] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
         taken.add(key(column + c, row + r));
       }

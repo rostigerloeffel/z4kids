@@ -27,31 +27,34 @@ function arrange(trees: readonly PlacedProp[], walls: (tile: Tile) => boolean = 
     ...rest,
   };
   const { trees: arranged, opened } = arrangeTrees(trees, [], canopy);
-  return { added: arranged.slice(trees.length), trees: arranged, opened: opened.map(key).sort() };
+  return { trees: arranged, opened: opened.map(key).sort() };
 }
 
 describe('Trees', () => {
   it('have room behind them, only the trunk stops anybody', () => {
-    expect(arrange(at(PROPS.forestTree, [5, 5]))).toMatchObject({ added: [], opened: ['5,5', '6,5'] });
+    expect(arrange(at(PROPS.forestTree, [5, 5]))).toMatchObject({ opened: ['5,5', '6,5'] });
   });
 
-  it('close up where they stand right behind each other', () => {
-    expect(arrange(at(PROPS.forestTree, [5, 3], [5, 5]))).toMatchObject({
-      added: at(PROPS.forestTree, [5, 4]),
-      opened: ['5,3', '6,3'],
-    });
-  });
-
-  // The wall ends at the crown on both sides, one row further down on the left.
+  // The wall ends at the crown on both sides, one row further up on the right.
   const wall = ([column, row]: Tile): boolean => (column < 5 && row === 5) || (column > 6 && row === 4);
 
-  it('close up instead of opening a way through a wall', () => {
-    const { added, opened } = arrange(at(PROPS.forestTree, [5, 5]), wall);
-    expect(added).toEqual(at(PROPS.forestTree, [5, 4]));
-    expect(opened).not.toContain('5,5');
+  it('grow a second, staggered row instead of opening a way', () => {
+    const column = at(PROPS.forestTree, [5, 0], [5, 2], [5, 4], [5, 6], [5, 8], [5, 10]);
+    const { trees, opened } = arrange(column);
+    const trunks = new Set(trees.filter(({ prop }) => prop !== PROPS.boulder).flatMap(({ prop, column: c, row: r }) => [c, c + 1].map((x) => key([x, r + prop.frames.length - 1]))));
+    expect(trees.length).toBeGreaterThan(column.length);
+    opened.forEach((crown) => {
+      expect(trunks).not.toContain(crown);
+    });
+    const taken = trees.flatMap(({ prop, column: c, row: r }) => prop.frames.flatMap((line, dy) => line.map((_, dx) => key([c + dx, r + dy]))));
+    expect(new Set(taken).size, 'no tree covers another one').toBe(taken.length);
   });
 
-  it('close up instead of opening a way around a bush', () => {
+  it('never open a way through a wall', () => {
+    expect(arrange(at(PROPS.forestTree, [5, 5]), wall).opened).not.toContain('5,5');
+  });
+
+  it('never open a way around a bush', () => {
     const isBlocked = (tile: Tile): boolean => key(tile) === '7,4';
     const { opened } = arrange(at(PROPS.forestTree, [5, 5]), (tile) => wall(tile) && !isBlocked(tile), { isBlocked });
     expect(opened).not.toContain('5,5');
@@ -69,7 +72,7 @@ describe('Trees', () => {
   });
 
   it('stay closed over cliffs and water', () => {
-    expect(arrange(at(PROPS.forestTree, [5, 5]), ([, row]) => row === 5)).toMatchObject({ added: [], opened: [] });
+    expect(arrange(at(PROPS.forestTree, [5, 5]), ([, row]) => row === 5)).toMatchObject({ opened: [] });
   });
 });
 

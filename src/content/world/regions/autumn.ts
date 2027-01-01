@@ -64,6 +64,7 @@ export const AUTUMN: readonly SceneContent[] = [
       ...at(PROPS.trunk, [18, 20]),
       ...at(PROPS.stump, [7, 12]),
       ...at(PROPS.stones, [8, 11]),
+      ...at(PROPS.stone, [16, 10]),
       ...at(PROPS.boulder, [30, 24]),
     ],
     obstacles: [{ kind: 'notched-tree', at: [16, 11] }],
@@ -162,7 +163,9 @@ export const AUTUMN: readonly SceneContent[] = [
     clearings: [{ column: 0, row: 6, columns: 2, rows: 2 }, { column: 2, row: 5, columns: 4, rows: 4 }],
     props: [
       // The coins show between the trees, but the only way to it starts behind the house in the west.
-      ...at(PROPS.forestTree, [0, 4], [0, 8], [2, 3], [4, 3], [2, 9], [4, 9], [6, 4], [6, 6], [6, 8]),
+      ...at(PROPS.forestTree, [0, 4], [0, 8], [2, 3], [4, 3], [2, 8], [4, 8], [6, 4], [6, 6], [6, 8]),
+      // A second row, staggered so that its trunks end the room below the crowns of the first one
+      ...at(PROPS.forestTree, [8, 5], [8, 7]),
       ...at(PROPS.lilies, [15, 13]),
       ...at(PROPS.lily, [19, 12], [17, 15]),
       ...at(PROPS.waterStone, [20, 14]),

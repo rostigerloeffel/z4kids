@@ -6,36 +6,25 @@ const FULL = 0.8;
 const FRAY = 5;
 
 /**
- * Corners of trees of 2 x 2 tiles. Nobody planted them, so they stand in no rows: each one takes
- * the next free spot in a random order, and the edge towards the open land frays. Along the border
- * of a scene the trees on both sides mirror each other, gaps included. Otherwise one could walk
- * against trees that are not in the picture. At the edge of the world there are no gaps.
+ * Corners of trees of 2 x 2 tiles. In a light wood they stand in no rows: each one takes the next free spot
+ * in a random order. A dense wood has to be closed although one can walk below the crowns, so it grows in
+ * staggered rows. The edge towards the open land frays in both.
  */
 export function growWood(
   area: TileArea,
   scene: TileArea,
-  world: { readonly columns: number; readonly rows: number },
   density: number,
   isFree: (tile: Tile) => boolean,
 ): Tile[] {
+  const isDense = density > 0.5;
   const spots: { readonly tile: Tile; readonly rank: number; readonly isAtBorder: boolean }[] = [];
   const right = scene.column + scene.columns - 2;
   const bottom = scene.row + scene.rows - 2;
-  for (let row = Math.max(scene.row, area.row - FRAY); row <= Math.min(bottom, area.row + area.rows + FRAY - 2); row++) {
+  // At the upper border of a scene the foot of a tree behind it may be in the picture.
+  for (let row = Math.max(isDense && scene.row > 0 ? scene.row - 1 : scene.row, area.row - FRAY); row <= Math.min(bottom, area.row + area.rows + FRAY - 2); row++) {
     for (let column = Math.max(scene.column, area.column - FRAY); column <= Math.min(right, area.column + area.columns + FRAY - 2); column++) {
-      // Distance, position along the border and its line, the same from both sides.
-      const borders = (
-        [
-          [column - scene.column, row, scene.column, scene.column === 0],
-          [right - column, row, right + 2, right + 2 === world.columns],
-          [row - scene.row, column, scene.row + 0.5, scene.row === 0],
-          [bottom - row, column, bottom + 2.5, bottom + 2 === world.rows],
-        ] as const
-      ).filter(([distance]) => distance < 2);
-      const isAtBorder = density > 0.5 && borders.length > 0;
-      const edges = borders.filter(([, , , isClosed]) => isClosed);
-      const lines = edges.length > 0 ? edges : borders;
-      if (isAtBorder && !lines.every((border) => isInLine(...border))) continue;
+      if (isDense && !isStaggered(column, row)) continue;
+      const isAtBorder = isDense && Math.min(column - scene.column, right - column, row - scene.row, bottom - row) < 2;
       if (!isInside(area, [column, row], isAtBorder)) continue;
       const group = noise2(column / 4, row / 4, 21);
       // In a dense wood chance decides, in a light one the groups.
@@ -44,7 +33,7 @@ export function growWood(
     }
   }
   spots.sort((a, b) => a.rank - b.rank);
-  let wanted = Math.ceil((density * FULL * spots.length) / 4);
+  let wanted = Math.ceil(isDense ? density * spots.length : (density * FULL * spots.length) / 4);
   const taken = new Set<string>();
   const trees: Tile[] = [];
   for (const { tile, isAtBorder } of spots) {
@@ -58,19 +47,9 @@ export function growWood(
   return trees;
 }
 
-/**
- * Whether a tree starts here near a border: two tiles per tree, now and then a gap of one. Some trees stand
- * back by one tile, but never two in a row: together with the other side they would leave a lane along the border.
- */
-function isInLine(distance: number, along: number, line: number, isClosed: boolean): boolean {
-  if (isClosed) return distance === 0 && along % 2 === 0;
-  let start = 0;
-  let isBack = false;
-  for (let index = 0; start < along; index++) {
-    start += scatter(index, line) < 0.45 ? 3 : 2;
-    isBack = !isBack && scatter(start + 0.7, line) < 0.5;
-  }
-  return start === along && distance === (isBack ? 1 : 0);
+/** Columns of trees, every other one a row further down: the trunks of one stand beside the crowns of the next. */
+function isStaggered(column: number, row: number): boolean {
+  return column % 2 === 0 && (row + column / 2) % 2 === 0;
 }
 
 function isInside(area: TileArea, [column, row]: Tile, isAtBorder: boolean): boolean {
