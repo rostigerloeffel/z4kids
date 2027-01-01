@@ -59,6 +59,8 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 
 Was sich im Wind wiegt, steht in `SWAYING_PROPS`. Das zweite Bild erzeugt `game/view/wind.ts` beim Start, im Tileset ist dafür nichts zu zeichnen.
 
+Wo der Held Fußspuren hinterlässt, steht in `SOFT_GROUNDS`. Ein neues Land oder eine neue Höhle mit Schnee oder Sand wird dort eingetragen.
+
 ## Lücken
 
 - **Ton**: Das Paket enthält keinen.

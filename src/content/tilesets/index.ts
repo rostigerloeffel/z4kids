@@ -15,3 +15,16 @@ export function sheetOf(prop: SheetName, map: SheetName): SheetName {
   if (prop === 'cave' && isCave(map)) return map;
   return prop === 'overworld' && (map === 'snow' || map === 'desert' || map === 'autumn') ? map : prop;
 }
+
+export type SoftGround = 'snow' | 'sand';
+
+/** Where one leaves footprints. All colors of these tiles count as soft, so a print stops right at the edge of a path. */
+export const SOFT_GROUNDS: Readonly<Partial<Record<SheetName, { readonly ground: SoftGround; readonly frames: readonly number[] }>>> = {
+  overworld: { ground: 'sand', frames: [161] },
+  desert: { ground: 'sand', frames: [0, 161, 1215] },
+  snow: { ground: 'snow', frames: [0, 161, 1215] },
+  grotto: { ground: 'sand', frames: [261] },
+  sandstone: { ground: 'sand', frames: [261] },
+  ice: { ground: 'snow', frames: [261] },
+  icetemple: { ground: 'snow', frames: [261] },
+};
