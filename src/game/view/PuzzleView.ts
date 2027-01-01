@@ -213,6 +213,7 @@ export class PuzzleView {
       ...this.lamps.map(({ image }) => image),
       ...this.blocks,
       ...this.chests.flat(),
+      ...this.rims.flatMap((rim) => rim ?? []),
       ...this.fires.flatMap((fire) => fire ?? []),
     ].forEach((image) => {
       image.destroy();
