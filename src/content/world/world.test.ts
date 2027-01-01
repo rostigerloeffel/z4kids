@@ -366,7 +366,7 @@ describe('Scenes', () => {
 describe('Doors', () => {
   const config = { ...BALANCING, places: PLACES, start: START };
   const doors = places.flatMap(({ id, place }) =>
-    place.doors.map((door) => ({ from: id, to: door.target.place, door })),
+    place.doors.filter(({ stairs }) => !stairs).map((door) => ({ from: id, to: door.target.place, door })),
   );
 
   it.each(doors)('$from to $to: leads there and back on the same way', ({ from, door }) => {

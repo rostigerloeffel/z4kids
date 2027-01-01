@@ -81,6 +81,8 @@ export const MAPS: Readonly<Partial<Record<string, PlaceMap>>> = {
 
 /** Depth of the strip in front of a door in which it triggers. */
 const TRIGGER_DEPTH = TILE_SIZE / 2;
+/** One has to walk into a stairwell, a gate in front of it would otherwise be no use. */
+const STAIRS_DEPTH = (5 / 8) * TILE_SIZE;
 /** How far next to the door one may stand. */
 const TRIGGER_MARGIN = 3;
 
@@ -123,6 +125,22 @@ function doorsOf(id: string): Door[] {
   });
 }
 
+/** One walks up into a stairwell and comes out of the one right above or below it, back into the room. */
+function stairsOf(id: string): Door[] {
+  const interior = Object.entries(INDOORS).find(([name]) => name === id)?.[1];
+  return (interior?.stairs ?? []).map(({ tile: [column, row], to, way }) => ({
+    trigger: {
+      x: column * TILE_SIZE - TRIGGER_MARGIN,
+      y: row * TILE_SIZE,
+      width: 2 * TILE_SIZE + 2 * TRIGGER_MARGIN,
+      height: STAIRS_DEPTH,
+    },
+    direction: 'up',
+    target: { place: id, position: tileCenter(to[0] + 0.5, to[1] + 1), facing: 'down' },
+    stairs: way,
+  }));
+}
+
 function strip(tiles: { column: number; columns: number }, y: number): Door['trigger'] {
   return {
     x: tiles.column * TILE_SIZE - TRIGGER_MARGIN,
@@ -152,7 +170,8 @@ function createPlace(id: string, map: PlaceMap): Place {
       height: area.rows * TILE_SIZE,
     })),
     coins: map.coins.map(center),
-    doors: doorsOf(id),
+    // The ways out come first.
+    doors: [...doorsOf(id), ...stairsOf(id)],
     monsters: map.monsters.map(({ tile, ...monster }) => ({ ...monster, position: center(tile) })),
     switches: map.switches.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     gates: map.gates.map(({ tiles, lock }) => ({
@@ -173,7 +192,7 @@ function createPlace(id: string, map: PlaceMap): Place {
     hidden: map.hidden.map(center),
     posts: map.posts.map(center),
     beams: map.beams.map(({ tile, direction }) => ({ position: center(tile), direction })),
-    drops: map.drops.map(({ scene, landing }) => ({ scene, landing: center(landing) })),
+    drops: map.drops.map(({ scene, offset: [x, y] }) => ({ scene, offset: { x: x * TILE_SIZE, y: y * TILE_SIZE } })),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     breakables: map.breakables.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     obstacles: map.obstacles.map(({ kind, tiles, trunk }) => ({

@@ -99,8 +99,10 @@ export interface SceneContent {
   readonly monsters?: readonly Pack[];
   /** What villagers wish for. */
   readonly goods?: readonly { readonly kind: LooseKind; readonly tiles: readonly Tile[] }[];
-  /** Landing spot on the map for holes in this scene. Without it one is back at the entrance. */
-  readonly landing?: Tile;
+  /** From every hole in this scene to the tile right below it. Without it one is back at the entrance. */
+  readonly drop?: Tile;
+  /** Where one arrives from another storey. Stays free. */
+  readonly landings?: readonly Tile[];
   /** Switch names are valid for the whole map. */
   readonly levers?: Readonly<Record<string, Tile>>;
   readonly plates?: Readonly<Record<string, Tile>>;
@@ -148,7 +150,7 @@ export interface PlaceMap {
   /** Chasms the player can fall into, without the bridges and their railings. */
   readonly pits: readonly Tile[];
   readonly cracks: readonly Tile[];
-  readonly drops: readonly { readonly scene: number; readonly landing: Tile }[];
+  readonly drops: readonly { readonly scene: number; readonly offset: Tile }[];
   readonly dark: readonly number[];
   readonly hidden: readonly Tile[];
   readonly posts: readonly Tile[];
@@ -363,7 +365,7 @@ export function assemble(
     pits,
     cracks,
     dark: scenes.flatMap(({ isDark }, scene) => (isDark ? [scene] : [])),
-    drops: scenes.flatMap(({ landing }, scene) => (landing ? [{ scene, landing }] : [])),
+    drops: scenes.flatMap(({ drop }, scene) => (drop ? [{ scene, offset: drop }] : [])),
     ...things,
     breakables,
   };

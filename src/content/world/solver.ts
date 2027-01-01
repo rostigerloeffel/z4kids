@@ -1,3 +1,4 @@
+import { below } from '../../core/falling';
 import { chestTiles, contains, DIRECTIONS, isSameTile, sceneAt, type Area, type Condition, type GearKind, type GoodsKind, type MonsterKind, type ObstacleKind, type Place, type Point } from '../../core/place';
 import type { Blade, Visit } from '../../core/state';
 import { BALANCING } from '../balancing';
@@ -37,29 +38,38 @@ export function flood(starts: readonly Tile[], isFree: (tile: Tile) => boolean):
 }
 
 /**
- * Like `flood`, but whoever touches a hole may also fall to the room below. Cracked floor counts
- * as a hole, so nothing may depend on crossing it.
+ * Like `flood`, but with everything that leads to another storey: stairs, and holes that one falls into
+ * from a tile beside them. Cracked floor counts as a hole, so nothing may depend on crossing it.
  */
 function floodWithFalls(place: Place, entries: readonly Tile[], isFree: (tile: Tile) => boolean): Set<string> {
   const isCracked = ([column, row]: Tile): boolean =>
     place.cracks.some((crack) => isSameTile(crack, center(place, [column, row]), place.tileSize));
-  const holes = [...place.pits, ...place.cracks];
+  const stairs = place.doors.filter((door) => door.stairs);
   const starts = [...entries];
   for (;;) {
     const reached = flood(starts, (tile) => isFree(tile) && !isCracked(tile));
-    const landings = place.drops
-      .filter(({ scene }) =>
-        holes.some(
-          (hole) =>
-            sceneAt(place, hole) === scene &&
-            near(tileOf(place, hole)).some((tile) => reached.has(key(tile))),
-        ),
-      )
-      .map(({ landing }) => tileOf(place, landing))
-      .filter((tile) => !reached.has(key(tile)));
+    const isBeside = (tile: Tile): boolean => near(tile).some((next) => reached.has(key(next)));
+    // It holds long enough to run on to the next cracked tile.
+    const cracked = flood(place.cracks.map((crack) => tileOf(place, crack)).filter(isBeside), isCracked);
+    const isFallen = (tile: Tile): boolean => (isCracked(tile) ? cracked.has(key(tile)) : isBeside(tile));
+    const landings = [
+      ...landingsOf(place).filter(({ hole }) => isFallen(hole)).map(({ landing }) => landing),
+      ...stairs
+        .filter(({ trigger: { x, y, width } }) => reached.has(key(tileOf(place, { x: x + width / 2, y }))))
+        .map(({ target }) => tileOf(place, target.position)),
+    ].filter((tile) => isFree(tile) && !reached.has(key(tile)));
     if (landings.length === 0) return reached;
     starts.push(...landings);
   }
+}
+
+/** Every hole that leads to the room below, and where. */
+export function landingsOf(place: Place): { readonly hole: Tile; readonly landing: Tile }[] {
+  return place.drops.flatMap((drop) =>
+    [...place.pits, ...place.cracks]
+      .filter((hole) => sceneAt(place, hole) === drop.scene)
+      .map((hole) => ({ hole: tileOf(place, hole), landing: tileOf(place, below(hole, drop, place.tileSize)) })),
+  );
 }
 
 /** From where the hook reaches a post, and where the player ends up in front of it. */
@@ -135,17 +145,19 @@ function canCoverPlates(place: Place, plates: readonly Tile[], entry: Tile): boo
   return false;
 }
 
-/** Does an arrow or a spell hit the target from a reachable distance? */
-function canShoot(
+/** Does an arrow or a spell hit the target from a reachable distance? It flies through no closed gate. */
+export function canShoot(
   place: Place,
   lever: Tile,
   reached: ReadonlySet<string>,
+  closed: ReadonlySet<string>,
   distanceInPixels: number = BALANCING.combat.arrowRange,
 ): boolean {
   const range = Math.floor(distanceInPixels / place.tileSize) - 1;
   return near([0, 0]).some(([dx, dy]) => {
     for (let distance = 1; distance <= range; distance++) {
       const tile: Tile = [lever[0] + dx * distance, lever[1] + dy * distance];
+      if (closed.has(key(tile))) return false;
       if (reached.has(key(tile))) return true;
       if (place.solid[tile[1]]?.[tile[0]] !== false && !place.low[tile[1]]?.[tile[0]]) return false;
     }
@@ -273,12 +285,12 @@ export function solve(
       if (target.kind === 'plate') return true;
       if (target.kind === 'crystal') return gear.has('mirror') && canShine(place, tile, reached);
       if (target.kind === 'torch') {
-        return gear.has('fire') && (touches(tile) || canShoot(place, tile, reached, BALANCING.magic.spellRange));
+        return gear.has('fire') && (touches(tile) || canShoot(place, tile, reached, closed, BALANCING.magic.spellRange));
       }
-      return touches(tile) || (gear.has('bow') && canShoot(place, tile, reached));
+      return touches(tile) || (gear.has('bow') && canShoot(place, tile, reached, closed));
     };
 
-    const isPickedUp = (at: Point): boolean => isCollected(place, at, reached, gear);
+    const isPickedUp = (at: Point): boolean => isCollected(place, at, reached, gear, closed);
     let keys =
       chests.filter(({ content, tiles }) => content.kind === 'key' && tiles.some(touches)).length +
       place.goods.filter(({ kind, position }) => kind === 'key' && isPickedUp(position)).length;
@@ -344,11 +356,12 @@ export function isCollected(
   at: Point,
   reached: ReadonlySet<string>,
   gear: ReadonlySet<GearKind>,
+  closed: ReadonlySet<string> = new Set(),
 ): boolean {
   const tile = tileOf(place, at);
   return (
     reached.has(key(tile)) ||
-    (gear.has('boomerang') && canShoot(place, tile, reached, BALANCING.items.boomerangRange))
+    (gear.has('boomerang') && canShoot(place, tile, reached, closed, BALANCING.items.boomerangRange))
   );
 }
 
