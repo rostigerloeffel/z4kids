@@ -5,6 +5,7 @@ import { sceneAt, type Area, type BreakableKind, type Place, type LooseKind, typ
 import { isRolling } from '../../core/rolling';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { BreakablesView } from './BreakablesView';
+import type { FallPose } from './fall';
 import { CoinsView } from './CoinsView';
 import { CracksView } from './CracksView';
 import { CrossingsView } from './CrossingsView';
@@ -137,9 +138,9 @@ export class WorldView {
   }
 
   /** `hero` is the drawn position of the player. */
-  renderPot(state: GameState, hero: Point): void {
+  renderPot(state: GameState, hero: Point, fall: FallPose | undefined): void {
     this.breakables?.renderFeet(state, hero);
-    this.breakables?.renderPot(state, this.config, hero);
+    this.breakables?.renderPot(state, this.config, hero, fall);
   }
 
   /** Dark scenes, with a circle of light around the hero. */

@@ -7,6 +7,7 @@ import type { CombatConfig, GameState, PlayerState, SimulationConfig, Wardrobe }
 import { GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, swingFrames } from '../../content/tilesets/z4kids';
 import { dress, dressedKey } from './outfit';
 import { figureDepth } from './depth';
+import { sinkInto, type FallPose } from './fall';
 import { addItem } from './sprites';
 import { pointTo } from './upright';
 
@@ -32,9 +33,6 @@ const LANTERN_PLACES: Readonly<Record<Direction, { readonly x: number; readonly 
   up: { x: 6, y: 0 },
 };
 const HURT_ALPHA = 0.55;
-/** While falling the hero turns around and sinks into the hole. */
-const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down', 'left', 'up', 'right'];
-
 /** From here the hero drops into a room from above. */
 const DROP_HEIGHT = 72;
 
@@ -74,7 +72,7 @@ export class PlayerView {
     previous: PlayerState,
     { player: current, gear, talk, fishing }: Pick<GameState, 'player' | 'gear' | 'talk' | 'fishing'>,
     alpha: number,
-    fall: number,
+    fall: FallPose | undefined,
     drop: number,
   ): void {
     this.sprite.setPosition(
@@ -92,16 +90,15 @@ export class PlayerView {
       .setDepth(figureDepth(current.y) + (facing === 'up' ? -1 : 1));
     this.shield.setVisible(false);
     this.lantern.setVisible(false);
-    this.sprite.setCrop();
+    this.sprite.setCrop().clearTint();
     this.sprite.setOrigin(0.5, FEET_ORIGIN_Y);
-    if (fall > 0) {
-      const turn = FALL_TURNS[Math.floor(fall * FALL_TURNS.length)] ?? 'down';
+    if (fall) {
       this.sprite.anims.stop();
-      this.sprite.setTexture(dressedKey('hero'), HERO_WALK_FRAMES[turn][0]);
+      this.sprite.setTexture(dressedKey('hero'), fall.frame);
       const { width, height } = this.sprite;
-      const sunk = Math.round(height * FEET_ORIGIN_Y * fall);
-      this.sprite.setCrop(0, 0, width, Math.max(0, Math.round(height * FEET_ORIGIN_Y) + 4 - sunk));
-      this.sprite.y += sunk;
+      const feet = height * FEET_ORIGIN_Y;
+      this.sprite.setDisplayOrigin(width / 2 - fall.offset.x, feet - fall.offset.y);
+      sinkInto(this.sprite, fall, this.sprite.y + fall.offset.y - feet);
       return;
     }
     if (drop > 0) {

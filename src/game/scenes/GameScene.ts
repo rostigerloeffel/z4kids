@@ -26,6 +26,7 @@ import { BestiaryView } from '../view/BestiaryView';
 import { ChartView } from '../view/ChartView';
 import { CatchView } from '../view/CatchView';
 import { CollectionView } from '../view/CollectionView';
+import { fallPose, holeAround, sinkPose, type FallPose } from '../view/fall';
 import { DialogView } from '../view/DialogView';
 import { FishingView } from '../view/FishingView';
 import { GuideView } from '../view/GuideView';
@@ -179,9 +180,10 @@ export class GameScene extends Phaser.Scene {
       });
     });
     this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
-    this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress(), this.dropProgress());
+    const fall = this.fallPose();
+    this.playerView.render(this.previous.player, this.current, alpha, fall, this.dropProgress());
     this.armorView.render(this.current, this.playerView.sprite, deltaMs / 1000);
-    this.worldView.renderPot(this.current, this.playerView.sprite);
+    this.worldView.renderPot(this.current, this.playerView.sprite, fall);
     this.worldView.renderLight(this.current, this.playerView.sprite);
     this.fishingView.render(this.current, this.playerView.sprite, isTouch);
     this.netView.render(this.current, this.playerView.sprite, isTouch);
@@ -344,10 +346,12 @@ export class GameScene extends Phaser.Scene {
     return this.frame ? this.frame.coveredBottom / this.frame.zoom : 0;
   }
 
-  /** From 0 at the edge to 1 at the bottom. */
-  private fallProgress(): number {
-    const { transition } = this.current;
-    return transition?.kind === 'fall' ? 1 - transition.remaining / this.config.fall.fallSeconds : 0;
+  private fallPose(): FallPose | undefined {
+    const { transition, player, place: id } = this.current;
+    const place = this.config.places[id];
+    if (transition?.kind !== 'fall' || !place) return undefined;
+    const progress = 1 - transition.remaining / this.config.fall.fallSeconds;
+    return transition.into === 'water' ? sinkPose(progress, player) : fallPose(progress, player, holeAround(this.current, place));
   }
 
   /** From 1 at the ceiling to 0 on the floor. */

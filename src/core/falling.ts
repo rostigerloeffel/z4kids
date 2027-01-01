@@ -4,12 +4,15 @@ import type { GameState, SimulationConfig, StepResult } from './state';
 
 /** The middle of the player decides, so nobody falls just by brushing an edge. */
 export function isOverHole(state: GameState, place: Place): boolean {
-  const { player, breaking } = state;
-  const { pits, cracks, shafts, tileSize } = place;
   // Knockback must not feel like a push into the abyss.
-  if (player.knock) return false;
-  const holes = breaking.flatMap(({ index, remaining }) => (remaining <= 0 ? (cracks[index] ?? []) : []));
-  const isOver = (tile: Point): boolean => isSameTile(player, tile, tileSize);
+  return !state.player.knock && isHole(state, place, state.player);
+}
+
+/** Whether the floor is open there, now that some of it may have given way. */
+export function isHole(state: GameState, place: Place, point: Point): boolean {
+  const { pits, cracks, shafts, tileSize } = place;
+  const holes = state.breaking.flatMap(({ index, remaining }) => (remaining <= 0 ? (cracks[index] ?? []) : []));
+  const isOver = (tile: Point): boolean => isSameTile(point, tile, tileSize);
   if (shafts.some(({ position }) => isOver(position))) return true;
   return [...pits, ...holes].some(isOver) && !shownTiles(place, state).some(isOver);
 }

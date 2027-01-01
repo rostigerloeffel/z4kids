@@ -7,6 +7,7 @@ import { potAhead } from '../../core/breakables';
 import { isSameTile, sceneAt, type BreakableKind, type Place, type Point } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { figureDepth } from './depth';
+import { sinkInto, type FallPose } from './fall';
 import { showEffect, talkKeyFrame } from './sprites';
 import { sway } from './wind';
 
@@ -100,16 +101,19 @@ export class BreakablesView {
   }
 
   /** After the hero, whose drawn position it follows. */
-  renderPot({ player, thrown }: GameState, config: SimulationConfig, hero: Point): void {
+  renderPot({ player, thrown }: GameState, config: SimulationConfig, hero: Point, fall: FallPose | undefined): void {
     const index = player.carrying ?? thrown?.pot;
     this.pot.setVisible(index !== undefined);
     if (index === undefined) return;
     this.dress(this.pot, index);
+    this.pot.setCrop().clearTint();
     if (thrown && player.carrying === undefined) {
       const height = Math.round(CARRY_HEIGHT * Math.sqrt(Math.max(0, thrown.range / config.breaking.throwRange)));
       this.pot.setPosition(Math.round(thrown.x), Math.round(thrown.y) - height).setDepth(figureDepth(thrown.y) + 1);
     } else {
-      this.pot.setPosition(hero.x, hero.y - CARRY_HEIGHT).setDepth(figureDepth(player.y) + 1);
+      const { x, y } = fall?.offset ?? { x: 0, y: 0 };
+      this.pot.setPosition(hero.x + x, hero.y + y - CARRY_HEIGHT).setDepth(figureDepth(player.y) + 1);
+      if (fall) sinkInto(this.pot, fall, this.pot.y - this.pot.height / 2);
     }
   }
 
