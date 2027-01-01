@@ -13,19 +13,20 @@ export function standingObstacles(
   return [...standing, ...grown];
 }
 
-const CUT: readonly BreakableKind[] = ['bush', 'grass'];
-const BURNT: readonly BreakableKind[] = ['bush', 'grass', 'withered', 'icicle'];
+const CUT: readonly BreakableKind[] = ['bush', 'grass', 'crate'];
+const SMASHED: readonly BreakableKind[] = ['pot', 'crate'];
+const BURNT: readonly BreakableKind[] = ['bush', 'grass', 'crate', 'withered', 'icicle'];
 
-const BLASTED: readonly BreakableKind[] = ['bush', 'grass', 'pot'];
+const BLASTED: readonly BreakableKind[] = ['bush', 'grass', 'pot', 'crate'];
 
-/** Blades cut bushes and grass. Pots withstand them, they are lifted. */
+/** Blades cut bushes and grass and split crates. Pots withstand them, they are lifted. */
 export function cutPlants(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
   return remove(CUT, state, hit, config, place);
 }
 
-/** The hammer cuts nothing but smashes pots. */
+/** The hammer cuts nothing but smashes pots and crates. */
 export function smashPots(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
-  return remove(['pot'], state, hit, config, place);
+  return remove(SMASHED, state, hit, config, place);
 }
 
 /** Fire takes everything but pots. */
@@ -39,7 +40,7 @@ export function burnPlants(
   return remove(what === 'grass' ? ['grass'] : BURNT, state, hit, config, place);
 }
 
-/** A bomb shatters pots as well, but only fire takes withered plants and ice. */
+/** A bomb shatters pots and crates as well, but only fire takes withered plants and ice. */
 export function blastPlants(state: GameState, hit: Area, config: SimulationConfig, place: Place): StepResult {
   return remove(BLASTED, state, hit, config, place);
 }

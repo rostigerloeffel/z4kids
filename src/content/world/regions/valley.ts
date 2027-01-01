@@ -53,7 +53,7 @@ export const VALLEY: readonly SceneContent[] = [
       // Shop with goods in front of the door
       ...at(PROPS.cornCrate, [27, 6]),
       ...at(PROPS.tomatoCrate, [28, 6]),
-      ...at(PROPS.crates, [20, 6]),
+      ...at(PROPS.crate, [20, 7], [21, 7], [21, 6]),
       ...at(PROPS.sack, [27, 9]),
       // Square
       ...at(PROPS.bench, [13, 11], [21, 11]),
@@ -150,6 +150,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(jetty(4), [35, 20]),
       ...at(PROPS.restingRod, [36, 23]),
       ...at(PROPS.sack, [34, 20]),
+      ...at(PROPS.crate, [34, 18], [34, 19]),
       ...bushGroup([26, 18]),
       ...flowerPatch([35, 18], [35, 25]),
       ...at(PROPS.lilies, [31, 20]),

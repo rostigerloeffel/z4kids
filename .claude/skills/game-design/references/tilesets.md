@@ -35,14 +35,14 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit allen Waffen und Stäben, gezeichnet von `scripts/swings.mjs`
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern (24 x 24 mit Schatten), `bosses.png` und `shots.png`: Bosse (48 x 48) und was sie werfen
-- `furniture.png`: gefüllte Regale und Theken, bunte Teppiche, Wandschmuck, Brennholz, Katze und was auf Tischen liegt. Nicht von Hand ändern, sondern `scripts/draw-furniture.mjs` anpassen und ausführen
+- `furniture.png`: gefüllte Regale und Theken, bunte Teppiche, Wandschmuck, Brennholz, Katze, brennender Kamin, Steinplatte, Holzkiste und was auf Tischen liegt. Nicht von Hand ändern, sondern `scripts/draw-furniture.mjs` anpassen und ausführen
 - `costumes.png`: Symbole der Kostüm-Teile, Ständer und Ladenschild. `costume-hats.png`, `costume-tops.png`, `costume-trousers.png` und die Fassungen mit `-swing` liegen über dem Helden aus `character.png` und `weapons.png`. Nicht von Hand ändern, sondern `scripts/swings.mjs` oder `scripts/draw-costumes.mjs` anpassen und `node scripts/draw-costumes.mjs` ausführen, es schreibt beides
 - `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
 - `catches.png`: was man fangen kann, 24 x 24, darunter der Umriss für Fehlendes (`catchFrames`)
 - `fishing.png`: Schwimmer, Ringe, springender Fisch, Gewässersymbole (`FISHING_FRAMES`, `WATER_FRAMES`), im Raster 32 x 32 als `angling` Schatten und Angel in der Hand (`SHADOW_FRAMES`, `HELD_RODS`)
 - `magic.png`: Stäbe, Zauber, Schollen, Dürrgestrüpp, kalte Feuerschale, Beet (`MAGIC_FRAMES`, `soilBed`)
-- `breakables.png`: hohes Gras (nahtlos), Stoppeln und fliegende Blätter je Land, dazu Scherben und Halme vor den Füßen
+- `breakables.png`: hohes Gras (nahtlos), Stoppeln und fliegende Blätter je Land, dazu Scherben, Holzsplitter und Halme vor den Füßen
 - `nature.png`: Tanne und Kakteen
 - `goods.png`: Mitbringsel, zugleich Piktogramme in Texten, und das Häkchen
 - `title.png`: Schriftzug (`logo`) und Symbole des Titels (`TITLE_FRAMES`). Nicht von Hand ändern, sondern `scripts/draw-title.mjs` anpassen und ausführen

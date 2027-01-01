@@ -24,7 +24,7 @@ export const COAST: readonly SceneContent[] = [
       // The fisherman buys every catch.
       ...at(PROPS.fishBucket, [16, 14]),
       ...at(PROPS.barrels, [17, 4]),
-      ...at(PROPS.crates, [20, 12]),
+      ...at(PROPS.crate, [20, 13], [21, 13], [21, 12], [21, 19]),
       ...at(PROPS.sack, [22, 13]),
       ...flowerRow([17, 6]),
       ...at(fence(4), [18, 2]),
@@ -97,7 +97,7 @@ export const COAST: readonly SceneContent[] = [
       ...at(PROPS.waterRocks, [27, 19]),
       ...at(PROPS.waterStone, [30, 21], [8, 21]),
       ...at(PROPS.waterPebbles, [26, 21], [10, 22]),
-      ...at(PROPS.crates, [8, 11]),
+      ...at(PROPS.crate, [8, 12], [9, 12], [8, 11]),
     ],
     obstacles: [{ kind: 'notched-tree', at: [21, 11], across: 3 }],
     monsters: [{ kind: 'crab', tiles: [[16, 15], [19, 14], [17, 12]] }],

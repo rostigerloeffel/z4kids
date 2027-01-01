@@ -40,7 +40,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 ## Zum Anfassen
 
-- Jede Szene lädt zum Ausprobieren ein: Büsche und Gras schneiden, ein Beerenfeld abernten, Vasen heben und werfen. Alles auf der Schwerttaste, über Hebbarem erscheint die Taste.
+- Jede Szene lädt zum Ausprobieren ein: Büsche und Gras schneiden, ein Beerenfeld abernten, Vasen heben und werfen, Holzkisten zerschlagen. Jede Waffe zerschlägt Kisten, sie stehen in Lagern, Kellern und an Stegen. Alles auf der Schwerttaste, über Hebbarem erscheint die Taste.
 - **Münzen** kommen aus Büschen, Vasen, Truhen und von Monstern. Frei herum liegen sie nur mit Absicht: als Spur, die einen Weg zeigt, als Schatz im Versteck oder auf einer Insel. Nie einzeln zum Füllen einer Fläche.
 - Manchmal steckt ein Herz oder eine Münze darin, nie etwas, das man zum Weiterkommen braucht. Nach einer Tür ist alles wieder da.
 - **Reste schließen sauber ab**: Wird von etwas Zusammenhängendem nur ein Teil zerstört, bekommt der Rest ein eigenes, vollständiges Bild. Keine Schnittkante.

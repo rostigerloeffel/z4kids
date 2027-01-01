@@ -81,9 +81,9 @@ describe('Bombs', () => {
     expect(state.monsters.map(({ id }) => id)).toEqual([1]);
   });
 
-  it('shatter bushes and pots, but nothing that belongs to fire', () => {
+  it('shatter bushes, pots and crates, but nothing that belongs to fire', () => {
     const position = { x: 65, y: 45 };
-    for (const [kind, isBroken] of [['bush', true], ['pot', true], ['withered', false], ['icicle', false]] as const) {
+    for (const [kind, isBroken] of [['bush', true], ['pot', true], ['crate', true], ['withered', false], ['icicle', false]] as const) {
       const { start, run } = setup({ breakables: [{ kind, position }] });
       expect(run(start, use, 1.1).state.broken).toEqual(isBroken ? [0] : []);
     }

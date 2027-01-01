@@ -21,6 +21,7 @@ const BREAKABLE_PROPS = new Map<Prop, BreakableKind>([
   [PROPS.thicket, 'withered'],
   [PROPS.thicketWide, 'withered'],
   [PROPS.iceSpikes, 'icicle'],
+  [PROPS.crate, 'crate'],
   [PROPS.pot, 'pot'],
   [PROPS.urn, 'pot'],
   [PROPS.leafPot, 'pot'],

@@ -15,7 +15,7 @@ function setup(place: Partial<Place>, lootChance = 0) {
     ...base,
     breaking: {
       ...base.breaking,
-      lootChance: { bush: lootChance, grass: lootChance, pot: lootChance, withered: 0, icicle: 0 },
+      lootChance: { bush: lootChance, grass: lootChance, pot: lootChance, crate: lootChance, withered: 0, icicle: 0 },
     },
   };
   const run = (state: GameState, command: PlayerCommand, seconds: number) => {
@@ -65,6 +65,17 @@ describe('Bushes and grass', () => {
     const { state, events } = run(cut, down, 0.4);
     expect(events).toContain('coin-collected');
     expect(state).toMatchObject({ score: 1, loot: [] });
+  });
+});
+
+describe('Crates', () => {
+  it.each(['sword', 'longsword', 'hammer', 'axe'] as const)('block the way until the %s smashes them', (weapon) => {
+    const { start, run } = setup({ breakables: [thing('crate', 105, 65)] });
+    const armed = { ...start, gear: { owned: [weapon], weapon } };
+    expect(run(armed, down, 1).state.player.y).toBeLessThanOrEqual(55);
+    const { state, events } = run(armed, sword, 0.5);
+    expect(events).toContain('object-broken');
+    expect(state.broken).toEqual([0]);
   });
 });
 

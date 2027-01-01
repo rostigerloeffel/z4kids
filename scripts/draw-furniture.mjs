@@ -16,6 +16,8 @@ const INKS = {
   T: '799979', U: '85a785', V: '2b7d3c', W: '29973b', X: '2eca35',
   1: 'dc6050', 2: 'b04040', 3: '702c38', 4: 'f4d468', 5: 'cc9434', 6: '8c5428', 7: 'e0ac64', 8: 'b87840',
   9: 'b090c8', 0: '7c60a0', f: 'f0a04c', g: 'c06c30', y: 'fcf0b0',
+  // Crates of `overworld.png`, from light to dark
+  a: 'bc9a78', b: 'a08366', c: '88635a', d: '68464d', e: '492d3b',
   // Flames of `interior.png`, from the edge to the core
   j: 'a97a1e', z: 'f8b838', h: 'f8f880', i: 'ffffff',
 };
@@ -734,5 +736,26 @@ const HEARTH = [
   '..QQQQQQQQQQQQQQQQQQQQQQQQQQ..',
 ];
 stamp(HEARTH, 8 * TILE + 9, 11 * TILE + 8);
+
+/** A crate as small as a tile, otherwise it could not be smashed tile by tile. */
+const BOX = [
+  '.dddddddddddddd.',
+  '.dabbabbbbabbae.',
+  '.dacccccccccbae.',
+  '.dabbbbabbbbbae.',
+  '.dacccccccccbae.',
+  '.dabbabbbbabbae.',
+  '.daaaaaaaaaaaae.',
+  '.eeeeeeeeeeeeee.',
+  '.ebbbbbbbbbbbce.',
+  '.ebaaddddddaace.',
+  '.ebddaaddaaddce.',
+  '.ebddddaaddddce.',
+  '.ebddaaddaaddce.',
+  '.ecccccccccccce.',
+  '.eeeeeeeeeeeeeeD',
+  '..DDDDDDDDDDDDD.',
+];
+stamp(BOX, 11 * TILE, 11 * TILE);
 
 writeFileSync('src/content/tilesets/z4kids/furniture.png', encodePng(sheet));

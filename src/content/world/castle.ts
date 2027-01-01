@@ -101,7 +101,7 @@ export const CASTLE = dungeon({
       props: [
         ...at(PROPS.candle, [5, 1], [10, 1]),
         ...at(PROPS.barrels, [1, 6], [12, 6]),
-        ...at(PROPS.crates, [3, 6], [1, 8]),
+        ...at(PROPS.crate, [3, 7], [1, 8], [2, 8], [1, 9], [12, 8]),
         ...at(PROPS.sack, [13, 9], [12, 9]),
         ...at(PROPS.pot, [14, 9], [3, 9]),
       ],
@@ -129,7 +129,7 @@ export const CASTLE = dungeon({
       props: [
         ...at(PROPS.candle, [5, 7], [10, 7]),
         ...at(PROPS.barrels, [6, 3], [8, 3], [12, 3]),
-        ...at(PROPS.crates, [2, 3], [13, 9]),
+        ...at(PROPS.crate, [2, 3], [3, 3], [2, 4], [13, 9], [13, 10], [12, 10]),
         ...at(PROPS.sack, [4, 3], [9, 12]),
         ...at(PROPS.pot, [6, 12], [13, 12]),
       ],
@@ -156,7 +156,7 @@ export const CASTLE = dungeon({
       props: [
         ...at(PROPS.bannerBlue, [5, 5], [10, 5]),
         ...at(PROPS.candle, [2, 1], [13, 1]),
-        ...at(PROPS.crates, [1, 3]),
+        ...at(PROPS.crate, [1, 3], [1, 4]),
         ...at(PROPS.barrels, [13, 3]),
         ...at(PROPS.pot, [1, 9], [14, 9], [2, 9]),
       ],
@@ -183,7 +183,7 @@ export const CASTLE = dungeon({
       props: [
         ...at(PROPS.bannerRed, [6, 1], [9, 1]),
         ...at(PROPS.candle, [4, 1], [11, 1]),
-        ...at(PROPS.crates, [13, 3]),
+        ...at(PROPS.crate, [13, 3], [14, 3], [14, 4]),
         ...at(PROPS.barrels, [13, 8]),
         ...at(PROPS.pot, [1, 11], [1, 10]),
       ],

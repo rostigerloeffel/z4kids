@@ -210,7 +210,7 @@ export const DUNGEONS = {
         ],
         props: [
           ...at(PROPS.candle, [4, 1], [11, 1], [7, 7]),
-          ...at(PROPS.crate, [1, 3], [2, 3], [3, 3], [4, 3], [1, 10], [2, 10]),
+          ...at(PROPS.crate, [1, 3], [2, 3], [3, 3], [1, 4], [1, 10], [2, 10], [1, 11]),
           ...at(PROPS.barrel, [13, 9], [14, 9]),
           ...at(PROPS.sack, [4, 12], [3, 5]),
           ...at(PROPS.goldOre, [8, 8]),
@@ -272,7 +272,7 @@ export const DUNGEONS = {
           ...at(PROPS.candle, [5, 1], [10, 1]),
           ...at(PROPS.railDown, [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8]),
           ...at(PROPS.cart, [4, 8]),
-          ...at(PROPS.crate, [13, 9], [14, 9]),
+          ...at(PROPS.crate, [13, 9], [14, 9], [14, 10]),
           ...at(PROPS.barrel, [1, 9], [2, 9]),
           ...at(PROPS.lightRay, [7, 10]),
         ],

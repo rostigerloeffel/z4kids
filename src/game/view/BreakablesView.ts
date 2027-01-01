@@ -24,7 +24,7 @@ function isMirrored(x: number, y: number): boolean {
   return scatter(x / 16, y / 16) < 0.5;
 }
 
-/** Bushes, grass and pots of the visible scenes, and the pot in the hands or in the air. */
+/** Bushes, grass, crates and pots of the visible scenes, and the pot in the hands or in the air. */
 export class BreakablesView {
   private readonly scene: Phaser.Scene;
   private readonly place: Place;
@@ -109,7 +109,7 @@ export class BreakablesView {
       showEffect(this.scene, at, 'magic', MAGIC_FRAMES.burst[kind === 'icicle' ? 'ice' : 'fire']);
       return;
     }
-    const row = kind === 'pot' ? 'pot' : this.map.sheet;
+    const row = kind === 'pot' || kind === 'crate' ? kind : this.map.sheet;
     showEffect(this.scene, at, 'breakables', breakableFrames(row).pieces);
   }
 

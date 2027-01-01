@@ -135,7 +135,7 @@ export const DESERT: readonly SceneContent[] = [
       ...at(jetty(7), [26, 20]),
       ...rockGroup([6, 9], [14, 9]),
       ...at(PROPS.trunk, [12, 19]),
-      ...at(PROPS.crates, [24, 17]),
+      ...at(PROPS.crate, [24, 18], [25, 18], [25, 17], [27, 23]),
       ...at(PROPS.pot, [22, 17], [23, 18]),
       ...at(PROPS.cactus, [26, 4], [30, 6]),
       ...at(PROPS.smallCactus, [28, 8]),
@@ -163,7 +163,7 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.sack, [17, 7], [18, 7]),
       ...at(PROPS.barrels, [25, 6]),
       ...at(PROPS.pot, [27, 6], [27, 7], [28, 7]),
-      ...at(PROPS.crates, [8, 6]),
+      ...at(PROPS.crate, [8, 7], [9, 7], [8, 6]),
       ...at(PROPS.cactus, [27, 2], [4, 4]),
       ...at(PROPS.smallCactus, [35, 7], [6, 7]),
       // A hiding place between the rocks, the first one to blow open.

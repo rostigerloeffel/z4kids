@@ -89,7 +89,7 @@ export const SHEETS = {
   cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },
   /** What fills the houses, drawn by `scripts/draw-furniture.mjs`. 16 columns. */
   furniture: { key: 'furniture', url: furnitureUrl, frameWidth: 16, frameHeight: 16 },
-  /** Grass to cut and what remains of bushes, grass and pots. 5 columns, see `BREAKABLE_ROWS`. The last row is for the feet. */
+  /** Grass to cut and what remains of bushes, grass, pots and crates. 5 columns, see `BREAKABLE_ROWS`. The sixth row is for the feet. */
   breakables: { key: 'breakables', url: breakablesUrl, frameWidth: 16, frameHeight: 16 },
   /** One monster kind per row with two pictures. The shadow is part of them. */
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 24, frameHeight: 24 },
@@ -159,8 +159,8 @@ export const CAVE_FRAMES = {
   hole: 17,
 } as const;
 
-/** Row in `breakables` per land. Pots break into the shards of the fifth row. */
-const BREAKABLE_ROWS: Readonly<Partial<Record<string, number>>> = { overworld: 0, snow: 1, desert: 2, autumn: 3, pot: 4 };
+/** Row in `breakables` per land. Pots and crates have their own pieces. */
+const BREAKABLE_ROWS: Readonly<Partial<Record<string, number>>> = { overworld: 0, snow: 1, desert: 2, autumn: 3, pot: 4, crate: 6 };
 
 /** Tuft, stubble, the picture sequence of the flying pieces and the blades in front of the feet. */
 export function breakableFrames(row: string): {

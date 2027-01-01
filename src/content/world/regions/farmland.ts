@@ -60,7 +60,7 @@ export const FARMLAND: readonly SceneContent[] = [
       ...flowerField([4, 3]),
       ...bushGroup([9, 4]),
       ...flowerPatch([12, 23], [13, 9], [20, 18]),
-      ...at(PROPS.crates, [12, 25]),
+      ...at(PROPS.crate, [12, 26], [13, 26], [13, 25]),
     ],
     figures: [
       { person: 'karl', facing: 'down', column: 8, row: 13 },
@@ -89,7 +89,7 @@ export const FARMLAND: readonly SceneContent[] = [
       ...at(PROPS.caveEntrance, [27, 8]),
       ...at(PROPS.coal, [30, 10]),
       ...at(PROPS.coalSmall, [29, 10], [24, 10]),
-      ...at(PROPS.crates, [31, 12]),
+      ...at(PROPS.crate, [31, 12], [31, 13], [30, 13]),
       ...at(PROPS.rocks, [20, 6]),
       ...rockGroup([28, 16], [5, 19]),
       ...at(PROPS.boulder, [22, 17], [10, 20]),

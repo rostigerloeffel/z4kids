@@ -116,10 +116,10 @@ export interface Ware {
   readonly position: Point;
 }
 
-export type BreakableKind = 'bush' | 'grass' | 'pot' | 'withered' | 'icicle';
+export type BreakableKind = 'bush' | 'grass' | 'pot' | 'crate' | 'withered' | 'icicle';
 
 /**
- * Bushes and grass are cut, pots are lifted and thrown. Withered plants and icicles only yield
+ * Bushes and grass are cut, pots are lifted and thrown, crates burst under every weapon. Withered plants and icicles only yield
  * to fire. Everything is back after a door.
  */
 export interface Breakable {

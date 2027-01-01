@@ -232,10 +232,10 @@ export const PROPS = {
   statue: block('overworld', 1248, 2, 3, 1),
   bench: block('overworld', 188, 3, 2, 1),
   stall: block('overworld', 898, 5, 6, 2),
-  crate: block('overworld', 30, 1, 2, 1),
+  /** Bursts under every weapon. Full crates with vegetables do not. */
+  crate: block('furniture', 187, 1, 1, 0),
   barrel: block('overworld', 33, 1, 2, 1),
-  /** The tileset also has frames for stacks (31, 34). They lack their upper half when used alone. */
-  crates: repeat(block('overworld', 30, 1, 2, 1), 2),
+  /** The tileset also has frames for stacks (34). They lack their upper half when used alone. */
   barrels: repeat(block('overworld', 33, 1, 2, 1), 2),
   sack: block('overworld', 32, 1, 1, 0),
   cornCrate: block('overworld', 826, 1, 2, 1),
