@@ -36,6 +36,8 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.forestTree, [10, 26], [10, 28], [13, 27], [12, 29]),
       // Another hiding place, here one of the trees has a notch.
       ...at(PROPS.forestTree, [22, 18], [24, 18], [21, 20], [22, 22]),
+      // Otherwise one could reach the chest below its crown.
+      ...at(PROPS.stone, [26, 20]),
     ],
     obstacles: [{ kind: 'boulder', at: [12, 25] }, { kind: 'notched-tree', at: [24, 20] }],
     chests: [
@@ -61,7 +63,7 @@ export const FOREST: readonly SceneContent[] = [
     ],
     clearings: [
       { column: 9, row: 9, columns: 12, rows: 11 },
-      { column: 22, row: 8, columns: 8, rows: 6 },
+      { column: 22, row: 8, columns: 6, rows: 6 },
       { column: 27, row: 5, columns: 2, rows: 3 },
       { column: 26, row: 2, columns: 4, rows: 3 },
       { column: 18, row: 12, columns: 4, rows: 2 },
@@ -85,6 +87,7 @@ export const FOREST: readonly SceneContent[] = [
       ...at(PROPS.stump, [26, 2]),
       // Trees around a chest, one of them has a notch.
       ...at(PROPS.forestTree, [9, 20], [11, 20], [8, 22], [9, 24]),
+      ...at(PROPS.stone, [13, 22]),
     ],
     figures: [{ person: 'bert', facing: 'down', column: 27, row: 4, stays: true }],
     gates: [{ tiles: [[27, 6], [28, 6]], lock: 'monsters' }],

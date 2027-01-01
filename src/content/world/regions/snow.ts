@@ -203,6 +203,7 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.trunk, [22, 13]),
       ...at(PROPS.boulder, [6, 6]),
       ...at(PROPS.stones, [8, 7]),
+      ...at(PROPS.stone, [10, 7], [11, 6]),
     ],
     obstacles: [{ kind: 'notched-tree', at: [11, 7] }],
     chests: [{ at: [13, 7], content: { kind: 'coins', amount: 20 } }],

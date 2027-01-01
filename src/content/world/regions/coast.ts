@@ -95,7 +95,11 @@ export const COAST: readonly SceneContent[] = [
       ...bushGroup([11, 6]),
       // The coins show between the trees, but the only way to it starts behind the orchard in the north.
       ...at(PROPS.forestTree, [4, 0], [8, 0], [3, 2], [9, 2], [3, 4], [9, 4], [5, 5], [7, 5]),
-      ...at(PROPS.flowersSmall, [5, 2], [5, 4]),
+      // A second row beside it, staggered so that its trunks end the room below the crowns of the first one
+      ...at(PROPS.forestTree, [1, 1], [11, 1], [1, 3], [11, 3]),
+      ...at(PROPS.stone, [3, 1], [8, 4]),
+      ...at(PROPS.stones, [5, 4]),
+      ...at(PROPS.flowersSmall, [5, 2]),
       ...at(PROPS.trunk, [14, 13]),
       ...at(PROPS.waterRocks, [27, 19]),
       ...at(PROPS.waterStone, [30, 21], [8, 21]),

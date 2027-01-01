@@ -46,12 +46,12 @@ export const VALLEY: readonly SceneContent[] = [
     meadows: [{ center: [40, 27], radiusX: 4, radiusY: 4 }, { center: [9, 29], radiusX: 5, radiusY: 2 }],
     woods: [
       { column: 0, row: 0, columns: 6, rows: 5, density: 0.9 },
-      { column: 0, row: 18, columns: 2, rows: 14, density: 1 },
+      { column: 0, row: 24, columns: 4, rows: 8, density: 1 },
       { column: 2, row: 27, columns: 12, rows: 5, density: 0.8 },
       { column: 34, row: 0, columns: 10, rows: 3, density: 0.9 },
-      { column: 42, row: 0, columns: 2, rows: 13, density: 1 },
+      { column: 40, row: 0, columns: 4, rows: 13, density: 1 },
       { column: 38, row: 24, columns: 6, rows: 8, density: 0.8 },
-      { column: 42, row: 17, columns: 2, rows: 8, density: 1 },
+      { column: 40, row: 17, columns: 4, rows: 8, density: 1 },
     ],
     // No forest between the fenced tree and the goods
     clearings: [{ column: 8, row: 25, columns: 3, rows: 3 }],
