@@ -40,6 +40,7 @@ Teile die Region in Szenen mit je einem Thema, das in einen Satz passt ("Marktpl
 - **Übergänge**: mindestens zwei Ausgänge je Außenszene. Was über den Rand läuft (Fluss, Weg, Klippe, Wald), läuft auf der anderen Seite weiter.
 - **Kein Weg am Rand entlang**: Beim Überschreiten der Grenze schwenkt das Bild. Verläuft ein schmaler Streifen an ihr entlang, springt es beim Laufen ständig hin und her. Wege kreuzen die Grenze deshalb quer, und wer hinübergeht, hat dahinter mindestens drei Kacheln Platz. Sonst ist der Rand zu.
 - **Versteckte Durchgänge**: Eine kleine Lücke am Rand darf in eine abgeschlossene Ecke der Nachbarszene führen, in der ein Schatz liegt. Man sieht ihn dort zwischen den Bäumen, kommt aber nur durch die Lücke hin. Sparsam einsetzen, dann bleibt es eine Entdeckung.
+- **Nischen lohnen sich**: Ein Spalt zwischen zwei Klippen, eine Bucht im Fels oder eine Ecke hinter einem Hügel weckt Neugier. Wer hineinläuft, findet dort etwas. Ist nichts versteckt, gibt es die Nische nicht.
 - **Wechsel** von eng und weit, ruhig und belebt zwischen Nachbarn.
 
 ## 3. Szene
