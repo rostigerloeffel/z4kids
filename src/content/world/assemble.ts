@@ -5,6 +5,7 @@ import type { SheetName } from '../tilesets';
 import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
 import { closeGaps, closeLanes, plantRim, type Ground, type Rim } from './borders';
+import { openCrowns } from './crowns';
 import { noise2, scatter, type Terrain, type Tile, type TileArea } from './terrain';
 import { carveHills } from './hills';
 import { roughenShores } from './shores';
@@ -291,6 +292,7 @@ export function assemble(
         solidGround.includes(terrain.at(column, row)) || terrain.isCliff(column, row),
     ),
   );
+  const ground = solid.map((line) => [...line]);
   const occupied = new Set<string>();
   const obstructed = new Set<string>();
   const occupy = (placed: PlacedProp): void => {
@@ -298,10 +300,11 @@ export function assemble(
       line.forEach((_, column) => {
         occupied.add(key(placed.column + column, placed.row + row));
         const mark = placed.prop.footprint?.[row]?.[column];
-        if (mark === '#') obstructed.add(key(placed.column + column, placed.row + row));
+        const isSolid = mark === '#' || mark === '^';
+        if (isSolid) obstructed.add(key(placed.column + column, placed.row + row));
         const solidLine = solid[placed.row + row];
-        if (solidLine && (mark === '#' || mark === 'o')) {
-          solidLine[placed.column + column] = mark === '#';
+        if (solidLine && (isSolid || mark === 'o')) {
+          solidLine[placed.column + column] = isSolid;
         }
       });
     });
@@ -370,20 +373,34 @@ export function assemble(
     placed.forEach(occupy);
     trees.push(...placed);
   };
-  const ground: Ground = { terrain, scenes, solid, isOccupied: (tile) => occupied.has(key(...tile)) };
-  if (rim) grow(plantRim(ground, rim));
+  const surface: Ground = { terrain, scenes, solid, isOccupied: (tile) => occupied.has(key(...tile)) };
+  if (rim) grow(plantRim(surface, rim));
   grow(scenes.flatMap((scene) => plant(scene, terrain, occupied)));
   // Closing a gap can open another one around the corner, and a closed lane leaves gaps.
   const close = (borders: Rim): PlacedProp[] => {
-    const gaps = closeGaps(ground, borders);
-    return gaps.length > 0 ? gaps : closeLanes(ground, borders);
+    const gaps = closeGaps(surface, borders);
+    return gaps.length > 0 ? gaps : closeLanes(surface, borders);
   };
   for (let added = rim ? close(rim) : []; rim && added.length > 0; added = close(rim)) grow(added);
-  if (rim) breakables.push(...growGrass(sheet, scenes, ground));
+  if (rim) breakables.push(...growGrass(sheet, scenes, surface));
   // Whoever walks around or comes and goes blocks the tile only while standing on it, the core takes care of that.
   figures.forEach(({ person, column, row, stays }) => {
     const line = solid[row];
     if (line && (!stays || personOf(person).stays)) line[column] = false;
+  });
+
+  const closed = new Set(
+    [
+      ...breakables.filter(({ kind }) => kind !== 'grass').map(({ tile }) => tile),
+      ...things.gates.flatMap(({ tiles }) => tiles),
+      ...things.blocks,
+      ...figures.map(({ column, row }): Tile => [column, row]),
+    ].map((tile) => key(...tile)),
+  );
+  // Last of all, so that everything above still takes the trees for closed.
+  openCrowns([...props, ...trees], { scenes, solid, ground, isBlocked: (tile) => closed.has(key(...tile)) }).forEach(([column, row]) => {
+    const line = solid[row];
+    if (line) line[column] = false;
   });
 
   return {

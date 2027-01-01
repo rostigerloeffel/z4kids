@@ -247,7 +247,7 @@ describe('Maps', () => {
     map.props.forEach(({ prop, column, row }) => {
       prop.footprint?.forEach((line, dy) => {
         Array.from(line).forEach((mark, dx) => {
-          if (mark === '#') take(name([column + dx, row + dy]));
+          if ('#^'.includes(mark)) take(name([column + dx, row + dy]));
         });
       });
     });
@@ -345,7 +345,7 @@ describe('Maps', () => {
       .flatMap(({ prop, column, row }) =>
         (prop.footprint ?? []).flatMap((line, dy) =>
           Array.from(line).flatMap((mark, dx) =>
-            mark === '#' && roads.isRoad(column + dx, row + dy) ? [name([column + dx, row + dy])] : [],
+            '#^'.includes(mark) && roads.isRoad(column + dx, row + dy) ? [name([column + dx, row + dy])] : [],
           ),
         ),
       );
