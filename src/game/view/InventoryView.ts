@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { albumOf, isBook } from '../../content/collections';
 import { GEAR_PLACES, type Belonging } from '../../content/gear';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { CHECK_FRAME, costumeIcon, GEAR_ICONS, ITEM_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
+import { CHECK_FRAME, costumeIcon, GEAR_ICONS, ITEM_FRAMES, MAP_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
 import { isShieldResting, isWorn } from '../../core/gear';
 import { contains, type Area, type CostumePiece, type Direction, type Point } from '../../core/place';
 import type { GameState, Gear } from '../../core/state';
@@ -54,11 +54,11 @@ export class InventoryView {
   }
 
   /** Starts with what is in the hands or, coming back from there, with `from`. */
-  open({ gear, wardrobe }: Possessions, from?: Belonging): void {
+  open({ gear, wardrobe }: Possessions, from?: Belonging | 'map'): void {
     const tool = isTool(gear.item) ? gear.item : gear.owned.find(isTool);
     this.hasFlip = wardrobe.owned.length > 0 || tool !== undefined;
     // Whoever has nothing but the sword comes for the other side.
-    const isForExtras = isTool(from) || gear.owned.filter((kind) => !isTool(kind)).length === 1;
+    const isForExtras = (from !== 'map' && isTool(from)) || gear.owned.filter((kind) => !isTool(kind)).length === 1;
     this.side = this.hasFlip && isForExtras ? 'extras' : 'gear';
     const extra = tool ?? COSTUME_PIECES.find((other) => isWearing(wardrobe, other)) ?? wardrobe.owned[0];
     const held = gear.item && !isTool(gear.item) ? gear.item : gear.weapon;
@@ -78,14 +78,14 @@ export class InventoryView {
   }
 
   /** The confirming key chooses what the cursor is on. */
-  confirm(): Belonging | CostumePiece | 'home' | undefined {
+  confirm(): Belonging | CostumePiece | 'home' | 'map' | undefined {
     if (this.cursor !== 'flip') return this.cursor;
     this.flip();
     return undefined;
   }
 
-  /** A tap at a point of the screen: chooses something, leaves for the title, closes the inventory or does nothing. */
-  tap(point: Point): Belonging | CostumePiece | 'home' | 'close' | undefined {
+  /** A tap at a point of the screen: chooses something, leaves for the title or the map, closes the inventory or does nothing. */
+  tap(point: Point): Belonging | CostumePiece | 'home' | 'map' | 'close' | undefined {
     const at = { x: point.x / this.frame.menuZoom, y: point.y / this.frame.menuZoom };
     const { panels, stage, done } = this.layout;
     const slot = this.places.find((area) => contains(widen(area), at));
@@ -112,8 +112,8 @@ export class InventoryView {
   }
 
   private get places(): readonly Slot[] {
-    const { slots, flip, home } = this.layout;
-    return flip ? [...slots, flip, home] : [...slots, home];
+    const { slots, flip, home, map } = this.layout;
+    return flip ? [...slots, flip, home, map] : [...slots, home, map];
   }
 
   /** The cursor stays on the button, so the same key leads back. */
@@ -130,7 +130,7 @@ export class InventoryView {
   private draw({ gear, wardrobe }: Possessions, cursor: Choice, isTouch: boolean): void {
     this.clear();
     const { width, height, menuZoom } = this.frame;
-    const { stage, panels, slots, done, flip, home } = this.layout;
+    const { stage, panels, slots, done, flip, home, map } = this.layout;
     this.images.push(
       this.scene.add.rectangle(0, 0, width / menuZoom, height / menuZoom, SHADE, SHADE_ALPHA).setOrigin(0),
     );
@@ -152,9 +152,14 @@ export class InventoryView {
       this.addPlace(corner, pictureOf(this.side === 'gear' && extra ? extra : gear.weapon), true, false);
       if (!isTouch && cursor === 'flip') this.addMenu(corner, MENU_FRAMES.cursor);
     }
-    const exit = cornerOf(home);
-    this.addPlace(exit, { sheet: 'title', frame: TITLE_FRAMES.home }, true, false);
-    if (!isTouch && cursor === 'home') this.addMenu(exit, MENU_FRAMES.cursor);
+    for (const [area, icon] of [
+      [home, { sheet: 'title', frame: TITLE_FRAMES.home }],
+      [map, { sheet: 'map', frame: MAP_FRAMES.map }],
+    ] as const) {
+      const corner = cornerOf(area);
+      this.addPlace(corner, icon, true, false);
+      if (!isTouch && cursor === area.kind) this.addMenu(corner, MENU_FRAMES.cursor);
+    }
     const button = cornerOf(done);
     if (isTouch) {
       this.addMenu(button, MENU_FRAMES.key);
@@ -226,7 +231,7 @@ function gearIn({ kind }: Slot): Belonging | undefined {
 }
 
 function isButton(kind: Choice): kind is MenuButton {
-  return kind === 'flip' || kind === 'home';
+  return kind === 'flip' || kind === 'home' || kind === 'map';
 }
 
 /** Where a button begins that is in the middle of its area. */

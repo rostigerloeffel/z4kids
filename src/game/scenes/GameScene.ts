@@ -19,6 +19,7 @@ import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
+import { ChartView } from '../view/ChartView';
 import { CatchView } from '../view/CatchView';
 import { CollectionView } from '../view/CollectionView';
 import { DialogView } from '../view/DialogView';
@@ -63,6 +64,7 @@ export class GameScene extends Phaser.Scene {
   private hudView!: HudView;
   private inventoryView!: InventoryView;
   private collectionView!: CollectionView;
+  private chartView!: ChartView;
   private fishingView!: FishingView;
   private netView!: NetView;
   private catchView!: CatchView;
@@ -107,6 +109,7 @@ export class GameScene extends Phaser.Scene {
     this.menu = this.scene.get<OverlayScene>(SCENE_KEYS.menu);
     this.inventoryView = new InventoryView(this.menu);
     this.collectionView = new CollectionView(this.menu);
+    this.chartView = new ChartView(this.menu, this.config, this.maps);
     this.sounds = new SoundPlayer(this.sound);
     this.music = new MusicPlayer(
       this,
@@ -122,7 +125,8 @@ export class GameScene extends Phaser.Scene {
     this.controls.showGear(this.current.gear);
     this.playerView.dress(this.current.wardrobe);
     this.fitScreen(isTouch);
-    if (this.collectionView.isOpen) this.useCollection(isTouch);
+    if (this.chartView.isOpen) this.useChart(isTouch, deltaMs / 1000);
+    else if (this.collectionView.isOpen) this.useCollection(isTouch);
     else if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
     else this.play(isTouch, deltaMs);
     this.saveProgress();
@@ -176,7 +180,8 @@ export class GameScene extends Phaser.Scene {
   /** While someone is talking or the picture is moving, the inventory stays closed. */
   private toggleInventory(): void {
     const { talk, transition } = this.current;
-    if (this.collectionView.isOpen) this.closeCollection();
+    if (this.chartView.isOpen) this.closeChart();
+    else if (this.collectionView.isOpen) this.closeCollection();
     else if (this.inventoryView.isOpen) this.closeInventory();
     else if (!talk && !transition) {
       this.controls.forget();
@@ -209,6 +214,10 @@ export class GameScene extends Phaser.Scene {
       this.sounds.play('lift');
       this.closeInventory();
       this.scene.start(SCENE_KEYS.title);
+      return;
+    }
+    if (chosen === 'map') {
+      this.openChart();
       return;
     }
     if (chosen && isBook(chosen)) {
@@ -248,6 +257,26 @@ export class GameScene extends Phaser.Scene {
     else this.collectionView.render(this.current.catches, isTouch);
   }
 
+  /** The map lies in the bag as well. */
+  private openChart(): void {
+    this.controls.forget();
+    this.inventoryView.close();
+    this.chartView.open(this.current);
+  }
+
+  private closeChart(): void {
+    this.controls.forget();
+    this.chartView.close();
+    this.inventoryView.open(this.current, 'map');
+  }
+
+  private useChart(isTouch: boolean, seconds: number): void {
+    const { step: direction, tap } = this.controls.takeChoice();
+    if (direction) this.chartView.move(direction, this.current);
+    if (tap && this.chartView.tap(tap, this.current) === 'close') this.closeChart();
+    else this.chartView.render(this.current, isTouch, seconds);
+  }
+
   private fitScreen(isTouch: boolean): void {
     const frame = this.screenView.render(this.current.place, isTouch);
     if (frame === this.frame) return;
@@ -257,6 +286,7 @@ export class GameScene extends Phaser.Scene {
     this.menu.setFrame(frame, frame.menuZoom);
     this.inventoryView.setFrame(frame);
     this.collectionView.setFrame(frame);
+    this.chartView.setFrame(frame);
     this.hudView.setFrame(frame);
     this.dialogView.setFrame(frame);
   }

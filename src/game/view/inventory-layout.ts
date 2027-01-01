@@ -1,8 +1,8 @@
 import { COSTUME_PLACES, GEAR_PLACES, type Belonging } from '../../content/gear';
 import { DIRECTIONS, type Direction, type Area as Rect, type CostumePiece } from '../../core/place';
 
-/** Buttons beside the gear. `flip` shows the other side, `home` leads back to the title. */
-export type MenuButton = 'flip' | 'home';
+/** Buttons beside the gear. `flip` shows the other side, `map` the map, `home` leads back to the title. */
+export type MenuButton = 'flip' | 'map' | 'home';
 /** What the cursor can be on. */
 export type Choice = Belonging | CostumePiece | MenuButton;
 /** `extras` has what is only for fun: costumes and what collects. */
@@ -23,6 +23,8 @@ export interface InventoryLayout {
   readonly flip?: Slot | undefined;
   /** Leads to the title, always at the same place. */
   readonly home: Slot;
+  /** Opens the map, as fixed as `home`. */
+  readonly map: Slot;
 }
 
 export const SLOT_SIZE = 24;
@@ -35,7 +37,9 @@ const GAP = 3;
 const REACH = 1.5;
 const STAGE_HEIGHT = { min: 36, max: 64 };
 /** More than the picture, so that a thumb hits it. */
-const DONE = { width: 32, height: 30 };
+const DONE = { width: 26, height: 30 };
+/** Four of them are as wide as a panel. */
+const DONE_GAP = 2;
 
 const heightOf = (rows: number): number => rows * SLOT_SIZE + (rows - 1) * ROW_GAP + 2 * PADDING;
 const PANEL_WIDTH = COLUMNS * SLOT_SIZE + (COLUMNS - 1) * COLUMN_GAP + 2 * PADDING;
@@ -66,7 +70,8 @@ function stacked(area: Rect, rows: Rows, hasFlip: boolean): InventoryLayout {
     slots: slotsIn(panel, rows),
     done: { ...DONE, x: x + PANEL_WIDTH - DONE.width, y: panel.y + panelHeight + GAP },
     flip: hasFlip ? { ...DONE, kind: 'flip', x, y: panel.y + panelHeight + GAP } : undefined,
-    home: { ...DONE, kind: 'home', x: x + (PANEL_WIDTH - DONE.width) / 2, y: panel.y + panelHeight + GAP },
+    home: { ...DONE, kind: 'home', x: x + DONE.width + DONE_GAP, y: panel.y + panelHeight + GAP },
+    map: { ...DONE, kind: 'map', x: x + 2 * (DONE.width + DONE_GAP), y: panel.y + panelHeight + GAP },
   };
 }
 
@@ -85,12 +90,13 @@ function sideBySide(area: Rect, groups: readonly [Rows, Rows], hasFlip: boolean)
   const button = { ...DONE, y: y + Math.floor((stageHeight - DONE.height) / 2) };
   const left = (hasFlip ? 2 : 1) * (DONE.width + GAP);
   return {
-    stage: { x: x + left, y, width: width - left - DONE.width - GAP, height: stageHeight },
+    stage: { x: x + left, y, width: width - left - 2 * (DONE.width + GAP), height: stageHeight },
     panels,
     slots: panels.flatMap((panel, index) => slotsIn(panel, groups[index] ?? [])),
     done: { ...button, x: x + width - DONE.width },
     flip: hasFlip ? { ...button, kind: 'flip', x: x + DONE.width + GAP } : undefined,
     home: { ...button, kind: 'home', x },
+    map: { ...button, kind: 'map', x: x + width - 2 * DONE.width - GAP },
   };
 }
 
