@@ -29,8 +29,9 @@ export function flood(starts: readonly Tile[], isFree: (tile: Tile) => boolean):
   open.forEach((tile) => seen.add(key(tile)));
   for (let tile = open.pop(); tile; tile = open.pop()) {
     for (const next of near(tile)) {
-      if (seen.has(key(next)) || !isFree(next)) continue;
-      seen.add(key(next));
+      const id = key(next);
+      if (seen.has(id) || !isFree(next)) continue;
+      seen.add(id);
       open.push(next);
     }
   }
@@ -274,7 +275,7 @@ export function solve(
     // Whoever comes out of a door pushes away what stands there.
     const arrivals = new Set(entries.map(key));
     const gone = new Set(obstacles.filter(({ tiles }) => tiles.some((tile) => arrivals.has(key(tile)))));
-    let reached = walk(new Set());
+    let reached = new Set<string>();
     for (let isNew = true; isNew; ) {
       reached = walk(new Set([...gone].flatMap(({ opens }) => opens)));
       const next = obstacles.filter(
