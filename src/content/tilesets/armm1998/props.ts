@@ -268,6 +268,9 @@ export const PROPS = {
   brokenPillar: block('cave', 65, 1, 1, 0),
   relief: block('cave', 29, 1, 2),
   tile: block('cave', 59, 1, 1),
+  /** Stairwells in the wall. One walks into the lower row. */
+  stairsUp: { ...block('cave', 147, 2, 2), footprint: ['##', 'oo'], flat: true },
+  stairsDown: { ...block('cave', 149, 2, 2), footprint: ['##', 'oo'], flat: true },
 
   rail: block('cavern', 0, 1, 1),
   railDown: block('cavern', 1, 1, 1),
