@@ -8,10 +8,10 @@ import { keepPiece, PLAIN } from './wardrobe';
 export const SAVE_VERSION = 3;
 
 /**
- * Raise it whenever a new barrier closes a way that used to be open. Whoever saved behind it
- * continues at the start instead of being locked in.
+ * Raise it whenever a new barrier closes a way that used to be open, or rooms move. Whoever saved
+ * behind it continues at the entrance instead of being locked in.
  */
-export const WORLD_VERSION = 6;
+export const WORLD_VERSION = 7;
 
 /**
  * What is done in a place, as tiles like `12,7`. The state counts chests and gates by index,
@@ -74,7 +74,7 @@ export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig,
 export function restoreGame(saved: SavedGame, config: SimulationConfig): GameState {
   const { score, gear, bag, helped, deeds, told } = saved;
   const wardrobe = withThanks(saved.wardrobe ?? PLAIN, helped, config);
-  const start = saved.world === WORLD_VERSION && isFree(config, saved) ? saved.spot : config.start;
+  const start = saved.world === WORLD_VERSION && isFree(config, saved) ? saved.spot : entranceOf(saved.spot.place, config);
   const indices = (part: 'pulled' | 'unlocked' | 'taken' | 'cleared'): Record<string, number[]> =>
     perPlace(config, (place, id) => {
       const names = saved.places[id]?.[part] ?? [];
@@ -130,6 +130,19 @@ function withThanks(wardrobe: Wardrobe, helped: readonly string[], { places }: S
         quest?.reward.kind === 'costume' && helped.includes(id) ? keepPiece(kept, quest.reward.piece) : kept,
       wardrobe,
     );
+}
+
+/**
+ * In front of the entrance of a cave or house, outdoors in front of the first one there. The start is
+ * only right for its own place: later in the story nobody gets out of there any more.
+ */
+function entranceOf(id: string, { places, start }: SimulationConfig): Spot {
+  const place = places[id];
+  if (!place || id === start.place) return start;
+  const [first] = place.doors;
+  const exit = place.doors.find(({ direction, stairs }) => direction === 'down' && !stairs)
+    ?? (first && places[first.target.place]?.doors.find(({ target }) => target.place === id));
+  return exit?.target ?? start;
 }
 
 /** Whoever has been defeated forever is not there, whoever has turned up is. */

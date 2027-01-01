@@ -88,6 +88,20 @@ describe('Saved game', () => {
     }
   });
 
+  it('goes on in front of the cave if its rooms have moved', () => {
+    const outside = { place: 'field', position: { x: 15, y: 75 }, facing: 'down' } as const;
+    const cave = createPlace({
+      doors: [
+        { trigger: { x: 40, y: 20, width: 20, height: 10 }, direction: 'up', target: { place: 'cave', position: START, facing: 'down' }, stairs: 'down' },
+        { trigger: { x: 40, y: 90, width: 20, height: 10 }, direction: 'down', target: outside },
+      ],
+    });
+    const config = createConfig({ field: createPlace({}), cave }, START);
+    const saved = toSavedGame({ ...createInitialState(config), place: 'cave', entry: { place: 'cave', position: { x: 105, y: 55 }, facing: 'up' } }, config);
+    expect(restoreGame(saved, config)).toMatchObject({ place: 'cave', player: { x: 105, y: 55 } });
+    expect(restoreGame({ ...saved, world: 0 }, config)).toMatchObject({ place: 'field', player: outside.position });
+  });
+
   it('is only due when something lasting has changed', () => {
     const config = configOf({ coins: [{ x: 75, y: 45 }] });
     const start = createInitialState(config);
