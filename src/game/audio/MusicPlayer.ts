@@ -103,15 +103,22 @@ export class MusicPlayer {
       this.tracks.set(name, known);
       return;
     }
+    const { cache, load, sound } = this.scene;
+    const key = musicKey(name);
+    const add = (): void => {
+      this.loading.delete(name);
+      if (!this.tracks.has(name)) this.tracks.set(name, sound.add(key, { loop: true, volume: 0 }));
+    };
+    // The scene before this one may have ended while the track was still being decoded. It is in the cache then, and
+    // the loader skips it without an event.
+    if (cache.audio.exists(key)) {
+      add();
+      return;
+    }
     // A track that fails to load stays here: it is silent, but the game runs.
     if (this.loading.has(name)) return;
     this.loading.add(name);
-    const { load, sound } = this.scene;
-    const key = musicKey(name);
-    load.once(`filecomplete-audio-${key}`, () => {
-      this.loading.delete(name);
-      this.tracks.set(name, sound.add(key, { loop: true, volume: 0 }));
-    });
+    load.once(`filecomplete-audio-${key}`, add);
     load.audio(key, MUSIC[name].url);
     load.start();
   }
