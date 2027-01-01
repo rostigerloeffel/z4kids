@@ -97,12 +97,18 @@ const ICONS = [
     '..kk...kggGDk...', '.kggk.kggGDk....', 'kgGGGkggGDk.....', 'kGGGGGGGDk......', '.kGGGGGDk.......', '..kGGGDk........',
     '...kDDk.........', '....kk..........', '................', '................',
   ],
+  // Back to the title
+  [
+    '................', '.......kk.......', '......kRRk.kk...', '.....krRRRkdk...', '....krRRRRRdk...', '...krRRRRRRRdk..',
+    '..krRRRRRRRRRdk.', '.kddddddddddddk.', '.kklllllllllskk.', '..klllkkkkllsk..', '..klllkGDkllsk..', '..klllkGDkllsk..',
+    '..klllkGDkllsk..', '..kssskGDksssk..', '..kkkkkkkkkkkk..', '................',
+  ],
 ];
 const ICON_INKS = {
   k: INK, g: '8ce058', G: '40b848', D: '24803c', l: 'ebedef', s: 'a5adb6', d: '63687c', r: 'f08068', R: 'd03c30',
 };
 ICONS.forEach((icon, index) => {
-  const inks = index === 2 ? { ...ICON_INKS, d: '8c2034' } : ICON_INKS;
+  const inks = index === 2 || index === 4 ? { ...ICON_INKS, d: '8c2034' } : ICON_INKS;
   icon.forEach((line, y) => [...line].forEach((ink, x) => ink !== '.' && put(index * ICON + x, LOGO_HEIGHT + y, inks[ink])));
 });
 

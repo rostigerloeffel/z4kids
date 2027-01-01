@@ -90,6 +90,8 @@ export class GameScene extends Phaser.Scene {
     this.screenView = new ScreenView(this, places);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.screenView.destroy();
+      this.overlay.clear();
+      this.menu.clear();
     });
     this.overlay = this.scene.get<OverlayScene>(SCENE_KEYS.overlay);
     this.hudView = new HudView(this.overlay);
@@ -191,6 +193,13 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const chosen = tapped ?? (isConfirmed ? this.inventoryView.confirm() : undefined);
+    if (chosen === 'home') {
+      // Everything lasting is already saved, so there is nothing to ask.
+      this.sounds.play('lift');
+      this.closeInventory();
+      this.scene.start(SCENE_KEYS.title);
+      return;
+    }
     if (chosen === 'book') {
       if (this.current.gear.owned.includes('rod')) this.openCollection();
     } else if (chosen) {

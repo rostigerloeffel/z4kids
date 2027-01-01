@@ -7,6 +7,13 @@ export class OverlayScene extends Phaser.Scene {
     super({ key, active: true });
   }
 
+  /** Nothing of it stays when the scene below ends. */
+  clear(): void {
+    [...this.children.list].forEach((child) => {
+      child.destroy();
+    });
+  }
+
   setFrame({ width, height }: Frame, zoom: number): void {
     this.cameras.main.setSize(width, height).setOrigin(0, 0).setZoom(zoom);
   }

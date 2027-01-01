@@ -49,6 +49,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Tauschen** wechselt zwischen den zwei zuletzt benutzten Items. Der Knopf zeigt, was man bekommt. Reihum blättern gibt es nicht.
 - **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.
 - **Inventar**: 4 Waffen, 3 Schilde, 8 Items auf festen Plätzen. Auf der zweiten Seite liegt, was nur Spaß macht: Kostüme und Sammelwerkzeug. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
+- **Haus**: führt von beiden Seiten zurück zum Titel, ohne Rückfrage, denn alles ist schon gespeichert. Es liegt immer an derselben Stelle.
 - **Zustände**: getragen = eingedrückte Taste mit goldenem Rahmen und Häkchen, vorhanden = weiße Taste, fehlend = flache Mulde. Der ruhende Schild ist abgedunkelt. Ein Tipp darauf gibt ihn und die letzte einhändige Waffe zurück.
 - Am Telefon hat das Inventar den Maßstab der Knöpfe (`menuZoom`), nicht den des HUD.
 

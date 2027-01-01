@@ -21,9 +21,9 @@ const overlaps = (a: Area, b: Area): boolean =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 describe.each(areas)('Inventory on $width x $height, $side, with other side: $hasFlip', ({ area, side, hasFlip }) => {
-  const { stage, panels, slots, done, flip } = layoutInventory(area, side, hasFlip);
-  const buttons = flip ? [done, flip] : [done];
-  const places = flip ? [...slots, flip] : slots;
+  const { stage, panels, slots, done, flip, home } = layoutInventory(area, side, hasFlip);
+  const buttons = flip ? [done, flip, home] : [done, home];
+  const places = flip ? [...slots, flip, home] : [...slots, home];
 
   it('fits on the screen', () => {
     for (const { x, y, width, height } of [stage, ...panels, ...buttons]) {

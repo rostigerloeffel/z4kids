@@ -1,14 +1,14 @@
 import Phaser from 'phaser';
 import { GEAR_PLACES, type Belonging } from '../../content/gear';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { CHECK_FRAME, costumeIcon, GEAR_FRAMES, GEAR_ICONS, ITEM_FRAMES, MENU_FRAMES } from '../../content/tilesets/z4kids';
+import { CHECK_FRAME, costumeIcon, GEAR_FRAMES, GEAR_ICONS, ITEM_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
 import { isShieldResting, isWorn } from '../../core/gear';
 import { contains, type Area, type CostumePiece, type Direction, type Point } from '../../core/place';
 import type { GameState, Gear } from '../../core/state';
 import { COSTUME_PIECES, isCostumePiece, isWearing } from '../../core/wardrobe';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
 import { GearDemo } from './GearDemo';
-import { layoutInventory, nextSlot, SLOT_SIZE, widen, type Choice, type InventoryLayout, type Side, type Slot } from './inventory-layout';
+import { layoutInventory, nextSlot, SLOT_SIZE, widen, type Choice, type InventoryLayout, type MenuButton, type Side, type Slot } from './inventory-layout';
 import { addPanel } from './sprites';
 
 const SHADE = 0x0c0a18;
@@ -77,14 +77,14 @@ export class InventoryView {
   }
 
   /** The confirming key chooses what the cursor is on. */
-  confirm(): Belonging | CostumePiece | undefined {
+  confirm(): Belonging | CostumePiece | 'home' | undefined {
     if (this.cursor !== 'flip') return this.cursor;
     this.flip();
     return undefined;
   }
 
-  /** A tap at a point of the screen: chooses something, closes the inventory or does nothing. */
-  tap(point: Point): Belonging | CostumePiece | 'close' | undefined {
+  /** A tap at a point of the screen: chooses something, leaves for the title, closes the inventory or does nothing. */
+  tap(point: Point): Belonging | CostumePiece | 'home' | 'close' | undefined {
     const at = { x: point.x / this.frame.menuZoom, y: point.y / this.frame.menuZoom };
     const { panels, stage, done } = this.layout;
     const slot = this.places.find((area) => contains(widen(area), at));
@@ -111,8 +111,8 @@ export class InventoryView {
   }
 
   private get places(): readonly Slot[] {
-    const { slots, flip } = this.layout;
-    return flip ? [...slots, flip] : slots;
+    const { slots, flip, home } = this.layout;
+    return flip ? [...slots, flip, home] : [...slots, home];
   }
 
   /** The cursor stays on the button, so the same key leads back. */
@@ -129,14 +129,14 @@ export class InventoryView {
   private draw({ gear, wardrobe }: Possessions, cursor: Choice, isTouch: boolean): void {
     this.clear();
     const { width, height, menuZoom } = this.frame;
-    const { stage, panels, slots, done, flip } = this.layout;
+    const { stage, panels, slots, done, flip, home } = this.layout;
     this.images.push(
       this.scene.add.rectangle(0, 0, width / menuZoom, height / menuZoom, SHADE, SHADE_ALPHA).setOrigin(0),
     );
     [stage, ...panels].forEach((area) => {
       this.addPanel(area);
     });
-    const shown = cursor !== 'flip' && !isCostumePiece(cursor) && isOwned(gear, cursor) ? cursor : undefined;
+    const shown = !isButton(cursor) && !isCostumePiece(cursor) && isOwned(gear, cursor) ? cursor : undefined;
     this.demo = new GearDemo(this.scene, stage, shown ?? (this.side === 'extras' ? 'parade' : undefined));
     slots.forEach((slot) => {
       const { kind } = slot;
@@ -151,6 +151,9 @@ export class InventoryView {
       this.addPlace(corner, pictureOf(this.side === 'gear' && extra ? extra : gear.weapon), true, false);
       if (!isTouch && cursor === 'flip') this.addMenu(corner, MENU_FRAMES.cursor);
     }
+    const exit = cornerOf(home);
+    this.addPlace(exit, { sheet: 'title', frame: TITLE_FRAMES.home }, true, false);
+    if (!isTouch && cursor === 'home') this.addMenu(exit, MENU_FRAMES.cursor);
     const button = cornerOf(done);
     if (isTouch) {
       this.addMenu(button, MENU_FRAMES.key);
@@ -159,7 +162,7 @@ export class InventoryView {
       this.add(button.x + 4, button.y + 4, SHEETS.items.key, ITEM_FRAMES.enterKey);
       // The key that chooses is only shown where it does something.
       const isChoosable =
-        cursor === 'flip' ||
+        isButton(cursor) ||
         (isCostumePiece(cursor) ? wardrobe.owned.includes(cursor) : isOwned(gear, cursor) && !isChosen(gear, cursor));
       if (isChoosable) this.add(button.x + 4, button.y + 22, SHEETS.items.key, ITEM_FRAMES.spaceKey);
     }
@@ -218,7 +221,11 @@ function pictureOf(kind: Belonging | CostumePiece): Picture {
 }
 
 function gearIn({ kind }: Slot): Belonging | undefined {
-  return kind === 'flip' || isCostumePiece(kind) ? undefined : kind;
+  return kind === undefined || isButton(kind) || isCostumePiece(kind) ? undefined : kind;
+}
+
+function isButton(kind: Choice): kind is MenuButton {
+  return kind === 'flip' || kind === 'home';
 }
 
 /** Where a button begins that is in the middle of its area. */

@@ -54,6 +54,8 @@ export class TitleScene extends Phaser.Scene {
     this.controls.showMenu(true);
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, this.config);
+    // Whoever comes back from a game may have left in a costume.
+    this.playerView.dress(this.current.wardrobe);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.frame = undefined;
     this.screenView = new ScreenView(this, places);

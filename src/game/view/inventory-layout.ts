@@ -1,8 +1,10 @@
 import { COSTUME_PLACES, GEAR_PLACES, type Belonging } from '../../content/gear';
 import { DIRECTIONS, type Direction, type Area as Rect, type CostumePiece } from '../../core/place';
 
-/** What the cursor can be on. `flip` shows the other side. */
-export type Choice = Belonging | CostumePiece | 'flip';
+/** Buttons beside the gear. `flip` shows the other side, `home` leads back to the title. */
+export type MenuButton = 'flip' | 'home';
+/** What the cursor can be on. */
+export type Choice = Belonging | CostumePiece | MenuButton;
 /** `extras` has what is only for fun: costumes and what collects. */
 export type Side = 'gear' | 'extras';
 
@@ -19,6 +21,8 @@ export interface InventoryLayout {
   readonly done: Rect;
   /** Leads to the other side. Missing until there is one. */
   readonly flip?: Slot | undefined;
+  /** Leads to the title, always at the same place. */
+  readonly home: Slot;
 }
 
 export const SLOT_SIZE = 24;
@@ -62,6 +66,7 @@ function stacked(area: Rect, rows: Rows, hasFlip: boolean): InventoryLayout {
     slots: slotsIn(panel, rows),
     done: { ...DONE, x: x + PANEL_WIDTH - DONE.width, y: panel.y + panelHeight + GAP },
     flip: hasFlip ? { ...DONE, kind: 'flip', x, y: panel.y + panelHeight + GAP } : undefined,
+    home: { ...DONE, kind: 'home', x: x + (PANEL_WIDTH - DONE.width) / 2, y: panel.y + panelHeight + GAP },
   };
 }
 
@@ -78,13 +83,14 @@ function sideBySide(area: Rect, groups: readonly [Rows, Rows], hasFlip: boolean)
     height: heightOf(length),
   }));
   const button = { ...DONE, y: y + Math.floor((stageHeight - DONE.height) / 2) };
-  const left = hasFlip ? DONE.width + GAP : 0;
+  const left = (hasFlip ? 2 : 1) * (DONE.width + GAP);
   return {
     stage: { x: x + left, y, width: width - left - DONE.width - GAP, height: stageHeight },
     panels,
     slots: panels.flatMap((panel, index) => slotsIn(panel, groups[index] ?? [])),
     done: { ...button, x: x + width - DONE.width },
-    flip: hasFlip ? { ...button, kind: 'flip', x } : undefined,
+    flip: hasFlip ? { ...button, kind: 'flip', x: x + DONE.width + GAP } : undefined,
+    home: { ...button, kind: 'home', x },
   };
 }
 
