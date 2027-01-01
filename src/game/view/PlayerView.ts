@@ -7,6 +7,7 @@ import type { CombatConfig, GameState, PlayerState, SimulationConfig, Wardrobe }
 import { GEAR_FRAMES, HELD_SHIELDS, swingFrames } from '../../content/tilesets/z4kids';
 import { ANGLES } from './ItemsView';
 import { dress, dressedKey } from './outfit';
+import { figureDepth } from './depth';
 import { addItem } from './sprites';
 
 const GAITS = { walk: HERO_WALK_FRAMES, carry: HERO_CARRY_FRAMES } as const;
@@ -71,7 +72,7 @@ export class PlayerView {
       Math.round(Phaser.Math.Linear(previous.x, current.x, alpha)),
       Math.round(Phaser.Math.Linear(previous.y, current.y, alpha)),
     );
-    this.sprite.setDepth(current.y);
+    this.sprite.setDepth(figureDepth(current.y));
     this.sprite.setAlpha(current.invulnerable > 0 ? HURT_ALPHA : 1);
 
     const { action, facing } = current;
@@ -80,7 +81,7 @@ export class PlayerView {
       .setVisible(action?.tool === 'bow')
       .setPosition(this.sprite.x + ahead.x * BOW_DISTANCE, this.sprite.y + ahead.y * BOW_DISTANCE - 2)
       .setAngle(ANGLES[facing])
-      .setDepth(current.y + (facing === 'up' ? -1 : 1));
+      .setDepth(figureDepth(current.y) + (facing === 'up' ? -1 : 1));
     this.shield.setVisible(false);
     this.lantern.setVisible(false);
     this.sprite.setCrop();
@@ -139,7 +140,7 @@ export class PlayerView {
       .setVisible(true)
       .setPosition(this.sprite.x + (isRaised ? 0 : offsetX), this.sprite.y + (isRaised ? -20 : offsetY))
       .setAlpha(this.sprite.alpha)
-      .setDepth(y + (facing === 'up' && !isRaised ? -1 : 1));
+      .setDepth(figureDepth(y) + (facing === 'up' && !isRaised ? -1 : 1));
   }
 
   /** Visible exactly as long as it holds something off. */
@@ -154,6 +155,6 @@ export class PlayerView {
       .setFlipX(facing === 'left')
       .setPosition(this.sprite.x + offsetX, this.sprite.y + offsetY + dip)
       .setAlpha(this.sprite.alpha)
-      .setDepth(y + (facing === 'up' ? -1 : 1));
+      .setDepth(figureDepth(y) + (facing === 'up' ? -1 : 1));
   }
 }

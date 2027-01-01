@@ -36,6 +36,7 @@ const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/in
 const { LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
 const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, STAND_FRAME, costumeIcon, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
+const { figureDepth, monsterDepth } = await server.ssrLoadModule('/src/game/view/depth.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
 
@@ -111,7 +112,7 @@ const items = [
     },
   })),
   ...map.figures.map((figure) => ({
-    depth: (figure.row + 0.5) * TILE,
+    depth: figureDepth((figure.row + 0.5) * TILE),
     draw: () => {
       const [x, y] = [figure.column * TILE, figure.row * TILE];
       const { sheet, frame } = lookFrame(PEOPLE[figure.person].look, figure.facing, 0);
@@ -147,7 +148,7 @@ const items = [
     },
   })),
   ...map.monsters.map(({ kind, tile: [column, row] }) => ({
-    depth: (row + 0.5) * TILE,
+    depth: monsterDepth(kind, (row + 0.5) * TILE),
     draw: () => {
       if (kind === 'log') draw(SHEETS.log, LOG_SLEEP_FRAMES[0], column * TILE - 8, row * TILE - 16);
       else if (hasBossLook(kind)) draw(SHEETS.bosses, bossFrame(kind, 0, 'step'), column * TILE - 16, row * TILE - 26);

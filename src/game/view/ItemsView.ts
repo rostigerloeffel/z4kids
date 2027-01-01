@@ -4,6 +4,7 @@ import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { bossShotFrame, GEAR_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import type { Direction, Point } from '../../core/place';
 import type { GameState } from '../../core/state';
+import { figureDepth } from './depth';
 import { addItem, play, showEffect, syncSprites } from './sprites';
 
 const LOOT_FPS = 6;
@@ -59,7 +60,7 @@ export class ItemsView {
             Math.round(Phaser.Math.Linear(from.x, arrow.x, alpha)),
             Math.round(Phaser.Math.Linear(from.y, arrow.y, alpha)),
           )
-          .setDepth(arrow.y);
+          .setDepth(figureDepth(arrow.y));
       },
     );
     const shotsBefore = new Map(previous.shots.map((shot) => [shot.id, shot]));
@@ -74,7 +75,7 @@ export class ItemsView {
             Math.round(Phaser.Math.Linear(from.x, shot.x, alpha)),
             Math.round(Phaser.Math.Linear(from.y, shot.y, alpha)),
           )
-          .setDepth(shot.y + 1);
+          .setDepth(figureDepth(shot.y) + 1);
         const frame = bossShotFrame(shot.from);
         if (frame === undefined) this.animateShot(image, shot.isHot);
         else image.setTexture(SHEETS.shots.key, frame);
@@ -128,13 +129,13 @@ export class ItemsView {
       link
         .setPosition(Math.round(hand.x + way.x * share), Math.round(hand.y + way.y * share))
         .setAngle(way.x === 0 ? 90 : 0)
-        .setDepth(Math.max(hand.y, hook.y) + 1);
+        .setDepth(figureDepth(Math.max(hand.y, hook.y)) + 1);
     });
     if (!hook) return;
     this.hook
       .setPosition(Math.round(hook.x), Math.round(hook.y))
       .setAngle(ANGLES[hook.direction])
-      .setDepth(Math.max(hand.y, hook.y) + 2);
+      .setDepth(figureDepth(Math.max(hand.y, hook.y)) + 2);
   }
 
   private renderBoomerang(boomerang: GameState['boomerang']): void {

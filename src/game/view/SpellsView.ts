@@ -5,6 +5,7 @@ import { MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
 import type { Point } from '../../core/place';
 import type { GameState, Spell } from '../../core/state';
+import { figureDepth } from './depth';
 import { ANGLES } from './ItemsView';
 import { syncSprites } from './sprites';
 
@@ -46,7 +47,7 @@ export class SpellsView {
           )
           .setFrame(this.frameOf(spell))
           .setAngle(spell.staff === 'ice' ? ANGLES[spell.direction] : 0)
-          .setDepth(spell.y + 1);
+          .setDepth(figureDepth(spell.y) + 1);
       },
     );
     syncSprites(

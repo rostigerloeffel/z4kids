@@ -8,6 +8,7 @@ import { isAsking, isStone, isThere } from '../../core/deeds';
 import type { Place, Quest } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
+import { figureDepth } from './depth';
 import { talkKeyFrame } from './sprites';
 
 /** The key is above the head, or below the feet when the hero stands above and would be covered. */
@@ -71,7 +72,7 @@ export class VillagersView {
       else sprite.setTexture(SHEETS[shown.sheet].key, shown.frame);
       sprite
         .setPosition(x, y)
-        .setDepth(villager.y);
+        .setDepth(figureDepth(villager.y));
 
       const isOpen = !isFrozen && isAsking(known, state);
       const isAhead = index === ahead;

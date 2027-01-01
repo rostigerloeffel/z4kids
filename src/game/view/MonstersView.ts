@@ -9,6 +9,7 @@ import {
 import { bossFrame, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
 import { isUnder, spotsOf } from '../../core/bosses';
 import type { MonsterState } from '../../core/state';
+import { monsterDepth } from './depth';
 import { syncSprites } from './sprites';
 
 const WALK_MS = 150;
@@ -56,30 +57,31 @@ export class MonstersView {
       (monster) => this.create(monster),
       ({ body, alert, bond, images }, monster) => {
         const from = before.get(monster.id) ?? monster;
+        const depth = monsterDepth(monster.kind, monster.y);
         // Whoever jumps somewhere else does not slide there.
         const share = Math.hypot(monster.x - from.x, monster.y - from.y) > MAX_STEP ? 1 : alpha;
         const x = Math.round(Phaser.Math.Linear(from.x, monster.x, share));
         const y = Math.round(Phaser.Math.Linear(from.y, monster.y, share));
         body
           .setPosition(x, y)
-          .setDepth(monster.y)
+          .setDepth(depth)
           .setFrame(this.frameOf(monster))
           // It shivers right before it gets up again.
           .setX(monster.mood === 'heap' && monster.remaining < SHIVER_SECONDS ? x + this.shiver() : x)
           .setAlpha(monster.hurt && !monster.hurt.isUnharmed ? HURT_ALPHA : 1);
         alert
           .setPosition(x, y - (hasBossLook(monster.kind) ? BOSS_ALERT_OFFSET : ALERT_OFFSET))
-          .setDepth(monster.y + 1)
+          .setDepth(depth + 1)
           .setVisible(monster.mood === 'windup' && monster.chasing && !monster.bound);
         const spots = spotsOf(monster, BALANCING).filter((spot) => Math.hypot(spot.x - monster.x, spot.y - monster.y) > 1);
         images.forEach((image, index) => {
           const spot = spots[index];
           image.setVisible(spot !== undefined && !monster.hurt);
-          if (spot) image.setPosition(spot.x, spot.y).setDepth(spot.y).setFrame(body.frame.name);
+          if (spot) image.setPosition(spot.x, spot.y).setDepth(monsterDepth(monster.kind, spot.y)).setFrame(body.frame.name);
         });
         bond.setVisible(monster.bound !== undefined);
         if (monster.bound) {
-          bond.setPosition(x, y).setDepth(monster.y + 1).setFrame(MAGIC_FRAMES.bound[monster.bound.by]);
+          bond.setPosition(x, y).setDepth(depth + 1).setFrame(MAGIC_FRAMES.bound[monster.bound.by]);
         }
       },
     );

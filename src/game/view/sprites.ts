@@ -4,6 +4,8 @@ import { CRYSTAL_FRAMES, ITEM_FRAMES, gateFrame } from '../../content/tilesets/z
 import type { Point } from '../../core/place';
 
 const EFFECT_FPS = 12;
+/** Effects cover whoever they happen to, up to the size of a boss. */
+const EFFECT_RISE = 16;
 
 /** Plays frames on a sprite. `repeat` -1 loops forever. */
 export function play(
@@ -30,7 +32,7 @@ export function showEffect(
   sheet: SheetName,
   frames: readonly number[],
 ): void {
-  const sprite = scene.add.sprite(x, y, SHEETS[sheet].key, frames[0]).setDepth(y + 1);
+  const sprite = scene.add.sprite(x, y, SHEETS[sheet].key, frames[0]).setDepth(y + EFFECT_RISE);
   sprite.once('animationcomplete', () => {
     sprite.destroy();
   });
