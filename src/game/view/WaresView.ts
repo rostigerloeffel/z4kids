@@ -5,7 +5,7 @@ import { STAND_FRAME, wareIcon } from '../../content/tilesets/z4kids';
 import { isSameTile, type Place, type Point, type Ware } from '../../core/place';
 import { isAffordable, isSold, priceOf, wareAhead } from '../../core/shop';
 import type { GameState, SimulationConfig } from '../../core/state';
-import { talkKeyFrame } from './sprites';
+import { snap, talkKeyFrame } from './sprites';
 
 /** The piece lies on the cushion, the price floats above it and the key above the price. */
 const PIECE_OFFSET = -11;
@@ -77,6 +77,7 @@ export class WaresView {
       duration: SHAKE.ms,
       yoyo: true,
       repeat: SHAKE.repeat,
+      onUpdate: snap(price),
       onComplete: () => {
         price.setX(ware.position.x);
       },
@@ -96,10 +97,10 @@ export class WaresView {
     const digits = Array.from(String(amount), Number);
     const left = -Math.round((digits.length * DIGIT_WIDTH + COIN_WIDTH) / 2);
     const images = digits.map((digit, index) =>
-      this.scene.add.image(left + (index + 0.5) * DIGIT_WIDTH, 0, SHEETS.objects.key, DIGIT_FRAMES[digit]),
+      this.scene.add.image(left + index * DIGIT_WIDTH + Math.floor(DIGIT_WIDTH / 2), 0, SHEETS.objects.key, DIGIT_FRAMES[digit]),
     );
     const coin = this.scene.add.image(
-      left + digits.length * DIGIT_WIDTH + COIN_WIDTH / 2,
+      left + digits.length * DIGIT_WIDTH + Math.floor(COIN_WIDTH / 2),
       0,
       SHEETS.objects.key,
       OBJECT_FRAMES.coin[0],

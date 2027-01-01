@@ -55,7 +55,7 @@ export class FishingView {
     this.renderFloat(fishing, player.facing, hero);
     this.renderShadow(state);
     this.mark.setVisible(fishing?.phase === 'bite');
-    if (fishing) this.mark.setPosition(fishing.x, fishing.y - MARK_OFFSET - (this.beat(4) % 2));
+    if (fishing) this.mark.setPosition(Math.round(fishing.x), Math.round(fishing.y) - MARK_OFFSET - (this.beat(4) % 2));
     this.key
       .setVisible(this.mark.visible && caughtIn(ALBUMS.fish, catches).length === 0)
       .setPosition(this.mark.x + KEY_DISTANCE, this.mark.y);

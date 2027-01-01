@@ -4,11 +4,11 @@ import { HERO_CARRY_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm
 import { isShieldResting, isStaff, isWeapon } from '../../core/gear';
 import { DIRECTIONS, type Direction, type ShieldKind } from '../../core/place';
 import type { CombatConfig, GameState, PlayerState, SimulationConfig, Wardrobe } from '../../core/state';
-import { GEAR_FRAMES, HELD_SHIELDS, swingFrames } from '../../content/tilesets/z4kids';
-import { ANGLES } from './ItemsView';
+import { GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, swingFrames } from '../../content/tilesets/z4kids';
 import { dress, dressedKey } from './outfit';
 import { figureDepth } from './depth';
 import { addItem } from './sprites';
+import { pointTo } from './upright';
 
 const GAITS = { walk: HERO_WALK_FRAMES, carry: HERO_CARRY_FRAMES } as const;
 const WALK_FPS = 8;
@@ -86,10 +86,9 @@ export class PlayerView {
 
     const { action, facing } = current;
     const ahead = DIRECTIONS[facing];
-    this.bow
+    pointTo(this.bow, 'items', ITEM_FRAMES.bow, facing)
       .setVisible(action?.tool === 'bow')
       .setPosition(this.sprite.x + ahead.x * BOW_DISTANCE, this.sprite.y + ahead.y * BOW_DISTANCE - 2)
-      .setAngle(ANGLES[facing])
       .setDepth(figureDepth(current.y) + (facing === 'up' ? -1 : 1));
     this.shield.setVisible(false);
     this.lantern.setVisible(false);

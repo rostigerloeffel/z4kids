@@ -6,7 +6,7 @@ import { CRYSTAL_FRAMES, ITEM_FRAMES, MAGIC_FRAMES, VANE_FRAMES, wareIcon } from
 import { chestTiles, type Place, type Point, type Treasure } from '../../core/place';
 import { isGateOpen, isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
-import { addCrystal, addGate, addItem, addVane, play } from './sprites';
+import { addCrystal, addGate, addItem, addVane, play, snap } from './sprites';
 
 const LAMP_SPACING = 12;
 const LAMP_OFFSET = 14;
@@ -128,7 +128,7 @@ export class PuzzleView {
       if (!target) return;
       // In the core the block jumps by one tile, in the picture it slides.
       const slide = (from: number, to: number): number =>
-        Math.abs(to - from) < 1 ? to : from + (to - from) * BLOCK_SLIDE;
+        to - Math.trunc((to - from) * (1 - BLOCK_SLIDE));
       image.setPosition(slide(image.x, target.x), slide(image.y, target.y));
       image.setDepth(image.y + place.tileSize / 2);
     });
@@ -183,13 +183,14 @@ export class PuzzleView {
   }
 
   private raise(image: Phaser.GameObjects.Image, duration: number): void {
-    const { y } = image;
-    image.setDepth(y + 2 * this.place.tileSize);
+    const y = Math.round(image.y);
+    image.setPosition(Math.round(image.x), y).setDepth(y + 2 * this.place.tileSize);
     this.scene.tweens.add({
       targets: image,
       y: y - TREASURE_RISE,
       duration,
       ease: 'Cubic.easeOut',
+      onUpdate: snap(image),
       onComplete: () => {
         image.destroy();
       },
