@@ -12,6 +12,8 @@ export interface Ground {
 
 /** The world ends at rows of these. All of them cover 2 x 2 tiles. */
 export type Rim = readonly [Prop, ...Prop[]];
+/** Where nothing bigger fits. */
+const STONES: Rim = [PROPS.stone, PROPS.stones];
 
 /**
  * Seen from above, the rock at the edge of the world is only a thin line. A row of trees
@@ -57,13 +59,7 @@ export function plantRim({ terrain, isOccupied }: Ground, rim: Rim): PlacedProp[
 export function closeGaps(ground: Ground, rim: Rim): PlacedProp[] {
   const { terrain, scenes, isOccupied } = ground;
   const sceneOf = ([column, row]: Tile): number =>
-    scenes.findIndex(
-      ({ area }) =>
-        column >= area.column &&
-        column < area.column + area.columns &&
-        row >= area.row &&
-        row < area.row + area.rows,
-    );
+    scenes.findIndex(({ area }) => contains(area, [column, row]));
   const gaps = findGaps(ground, sceneOf);
   const closed = new Set<string>();
   const added: PlacedProp[] = [];
@@ -91,9 +87,119 @@ export function closeGaps(ground: Ground, rim: Rim): PlacedProp[] {
         sceneOf(tile) === sceneOf(near),
     );
     if (fits && isGap(next, outward)) place(pick(rim, near), tiles);
-    else if (!isOccupied(near)) place(PROPS.stone, [near]);
+    else if (!isOccupied(near)) place(pick(STONES, near), [near]);
   }
   return added;
+}
+
+/** Whoever crosses a border needs so much room behind it. Less is no scene to walk into. */
+export const CROSSING_DEPTH = 3;
+/** Narrower nooks are harmless, longer ones are lanes along the border. */
+export const LANE_LENGTH = 3;
+/** So many tiles may get lost behind a closed lane, as long as nothing is there. */
+const POCKET = 24;
+
+/**
+ * On a narrow lane along a border the picture would pan back and forth with every step to the side.
+ * Returns what closes the first lane, call it until none are left. Lanes that lead somewhere stay open.
+ */
+export function closeLanes(ground: Ground, rim: Rim): PlacedProp[] {
+  for (const lane of findLanes(ground)) {
+    const added = fillLane(ground, rim, lane);
+    const filled = new Set(added.flatMap(({ prop, column, row }) => coveredBy(prop, [column, row])).map(key));
+    if (filled.size > 0 && !cutsOff(ground, lane, filled)) return added;
+  }
+  return [];
+}
+
+/** Tiles right at a border, all on the side with little room. */
+type Lane = readonly Tile[];
+
+function findLanes({ terrain, scenes, solid }: Ground): Lane[] {
+  const lanes: Lane[] = [];
+  const reached = reachable(terrain, solid);
+  const isFree = (tile: Tile): boolean => reached.has(key(tile));
+  for (const { area } of scenes) {
+    const { column: left, row: top, columns, rows } = area;
+    const isInside = ([column, row]: Tile): boolean =>
+      column >= left && column < left + columns && row >= top && row < top + rows;
+    for (const [dx, dy] of SIDES) {
+      const length = dx === 0 ? columns : rows;
+      const edge = (index: number): Tile =>
+        dx === 0
+          ? [left + index, dy > 0 ? top + rows - 1 : top]
+          : [dx > 0 ? left + columns - 1 : left, top + index];
+      const isShallow = ([column, row]: Tile): boolean => {
+        if (!isFree([column, row]) || !isFree([column + dx, row + dy])) return false;
+        if (terrain.isRoad(column, row) || terrain.isRoad(column + dx, row + dy)) return false;
+        return Array.from({ length: CROSSING_DEPTH }, (_, step): Tile => [column - dx * step, row - dy * step]).some(
+          (tile) => !isInside(tile) || !isFree(tile),
+        );
+      };
+      let lane: Tile[] = [];
+      for (let index = 0; index <= length; index++) {
+        if (index < length && isShallow(edge(index))) {
+          lane.push(edge(index));
+          continue;
+        }
+        if (lane.length >= LANE_LENGTH) lanes.push(lane);
+        lane = [];
+      }
+    }
+  }
+  return lanes;
+}
+
+/** Trees where they fit, stones in between. */
+function fillLane({ terrain, scenes, solid, isOccupied }: Ground, rim: Rim, lane: Lane): PlacedProp[] {
+  const taken = new Set<string>();
+  const canFill = (tile: Tile): boolean =>
+    solid[tile[1]]?.[tile[0]] === false && !isOccupied(tile) && !terrain.isRoad(...tile) && !taken.has(key(tile));
+  const inLane = new Set(lane.map(key));
+  const added: PlacedProp[] = [];
+  for (const tile of lane) {
+    if (!canFill(tile)) continue;
+    const [column, row] = tile;
+    const corner = ([[column, row], [column - 1, row], [column, row - 1]] as const).find((spot) => {
+      const tiles = square(spot);
+      return (
+        tiles.filter((other) => inLane.has(key(other))).length === 2 &&
+        tiles.every((other) => canFill(other) && '.d'.includes(terrain.at(...other))) &&
+        scenes.some(({ area }) => tiles.every((other) => contains(area, other)) && contains(area, tile))
+      );
+    });
+    const prop = corner ? pick(rim, corner) : pick(STONES, tile);
+    const [left, top] = corner ?? tile;
+    coveredBy(prop, [left, top]).forEach((other) => taken.add(key(other)));
+    added.push({ prop, column: left, row: top });
+  }
+  return added;
+}
+
+/** Whether something worth a walk could no longer be reached. */
+function cutsOff({ terrain, solid, isOccupied }: Ground, lane: Lane, filled: ReadonlySet<string>): boolean {
+  const isFree = (tile: Tile): boolean => solid[tile[1]]?.[tile[0]] === false;
+  const before = spread(lane.slice(0, 1), isFree);
+  const parts: Tile[][] = [];
+  const seen = new Set<string>();
+  for (const tile of before.values()) {
+    if (seen.has(key(tile)) || filled.has(key(tile))) continue;
+    const part = spread([tile], (next) => isFree(next) && !filled.has(key(next)));
+    part.forEach((_, id) => seen.add(id));
+    parts.push([...part.values()]);
+  }
+  const [, ...lost] = parts.sort((a, b) => b.length - a.length);
+  return lost.some(
+    (part) => part.length > POCKET || part.some((tile) => isOccupied(tile) || terrain.at(...tile) === 'p'),
+  );
+}
+
+function coveredBy({ frames }: Prop, [column, row]: Tile): Tile[] {
+  return frames.flatMap((line, dy) => line.map((_, dx): Tile => [column + dx, row + dy]));
+}
+
+function contains(area: TileArea, [column, row]: Tile): boolean {
+  return column >= area.column && column < area.column + area.columns && row >= area.row && row < area.row + area.rows;
 }
 
 interface Gap {
@@ -120,17 +226,24 @@ function findGaps({ terrain, solid }: Ground, sceneOf: (tile: Tile) => number): 
 const SIDES: readonly Tile[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /** Everything connected to a path. Pockets inside a forest do not matter. */
-function reachable(terrain: Terrain, solid: Ground['solid']): Set<string> {
-  const seen = new Set<string>();
+function reachable(terrain: Terrain, solid: Ground['solid']): ReadonlyMap<string, Tile> {
+  const paths: Tile[] = [];
+  terrain.each((column, row, symbol) => {
+    if (symbol === 'p') paths.push([column, row]);
+  });
+  return spread(paths, ([column, row]) => solid[row]?.[column] === false);
+}
+
+/** All free tiles connected to the first ones. */
+function spread(from: readonly Tile[], isFree: (tile: Tile) => boolean): ReadonlyMap<string, Tile> {
+  const seen = new Map<string, Tile>();
   const open: Tile[] = [];
   const visit = (tile: Tile): void => {
-    if (solid[tile[1]]?.[tile[0]] !== false || seen.has(key(tile))) return;
-    seen.add(key(tile));
+    if (!isFree(tile) || seen.has(key(tile))) return;
+    seen.set(key(tile), tile);
     open.push(tile);
   };
-  terrain.each((column, row, symbol) => {
-    if (symbol === 'p') visit([column, row]);
-  });
+  from.forEach(visit);
   for (let tile = open.pop(); tile; tile = open.pop()) {
     for (const [dx, dy] of SIDES) visit([tile[0] + dx, tile[1] + dy]);
   }

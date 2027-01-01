@@ -59,15 +59,18 @@ export function growWood(
 }
 
 /**
- * Whether a tree starts here near a border: two tiles per tree, now and then a gap of one, and
- * about every second tree stands back by one tile.
+ * Whether a tree starts here near a border: two tiles per tree, now and then a gap of one. Some trees stand
+ * back by one tile, but never two in a row: together with the other side they would leave a lane along the border.
  */
 function isInLine(distance: number, along: number, line: number, isClosed: boolean): boolean {
   if (isClosed) return distance === 0 && along % 2 === 0;
-  if (distance !== (scatter(along + 0.7, line) < 0.5 ? 1 : 0)) return false;
   let start = 0;
-  for (let index = 0; start < along; index++) start += scatter(index, line) < 0.45 ? 3 : 2;
-  return start === along;
+  let isBack = false;
+  for (let index = 0; start < along; index++) {
+    start += scatter(index, line) < 0.45 ? 3 : 2;
+    isBack = !isBack && scatter(start + 0.7, line) < 0.5;
+  }
+  return start === along && distance === (isBack ? 1 : 0);
 }
 
 function isInside(area: TileArea, [column, row]: Tile, isAtBorder: boolean): boolean {
