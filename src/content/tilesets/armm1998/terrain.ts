@@ -61,6 +61,9 @@ const SHORELINE: TransitionFrames = {
   bend: { nw: 874, ne: 875, sw: 876, se: 877 },
 };
 
+/** Edge of a path without the ground beside it. */
+const PATH_EDGE = transition(1070, 1073);
+
 /** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass. Frames from `overworld`. */
 export const OVERWORLD_TERRAIN: TerrainRules = {
   fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215 },
@@ -68,9 +71,10 @@ export const OVERWORLD_TERRAIN: TerrainRules = {
   variants: { p: { frames: [1390, 1391, 1392, 1390, 1391, 1392, 1393, 1390, 1391, 1392, 1394, 1395], share: 0.8 } },
   transitions: [
     { base: '.', other: '~', frames: transition(242, 362), overlay: SHORELINE },
-    { base: '.', other: 'p', frames: transition(1160, 1280) },
+    { base: '.', other: 'p', frames: transition(1160, 1280), overlay: PATH_EDGE },
     { base: '.', other: 's', frames: transition(120, 240) },
     { base: '.', other: 'd', frames: transition(1174, 1294) },
+    { base: 's', other: 'p', frames: transition(950, 953), overlay: PATH_EDGE },
     { base: 's', other: '~', frames: transition(255, 375) },
   ],
 };
