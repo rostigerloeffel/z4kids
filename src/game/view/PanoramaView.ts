@@ -26,12 +26,12 @@ export class PanoramaView {
     this.scene = scene;
   }
 
-  setFrame({ width, height, menuZoom }: Frame, { ridge, hasView }: TitleLayout): void {
+  setFrame({ width, height, zoom }: Frame, { ridge, hasView }: TitleLayout): void {
     this.parts.splice(0).forEach((part) => {
       part.destroy();
     });
-    this.scene.cameras.main.setSize(width, height).setOrigin(0, 0).setZoom(menuZoom);
-    const size = { width: Math.ceil(width / menuZoom), height: Math.ceil(height / menuZoom) };
+    this.scene.cameras.main.setSize(width, height).setOrigin(0, 0).setZoom(zoom);
+    const size = { width: Math.ceil(width / zoom), height: Math.ceil(height / zoom) };
     const { land, sky, clouds } = { land: SHEETS.titleLand, sky: SHEETS.titleSky, clouds: SHEETS.titleClouds };
 
     this.fill(0, ridge.y, size.width, PANORAMA.skyColor);

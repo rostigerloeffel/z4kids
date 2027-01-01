@@ -75,6 +75,19 @@ export default defineConfig(
     },
   },
   {
+    // One pixel grid for everything: nothing is scaled or rotated. Only cameras zoom, all of them equally.
+    files: ['src/game/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression > MemberExpression > Identifier.property[name=/^(setScale|setDisplaySize|setAngle|setRotation)$/]',
+          message: 'Scaled or rotated pictures leave the pixel grid. Draw them in the right size, see view/upright.ts.',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.{js,mjs,cjs}'],
     languageOptions: {
       globals: { process: 'readonly', console: 'readonly', module: 'writable' },

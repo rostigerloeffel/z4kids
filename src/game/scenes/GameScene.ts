@@ -10,9 +10,11 @@ import {
   step,
   type GameEvent,
   type GameState,
+  type PlayerCommand,
   type SimulationConfig,
 } from '../../core/simulation';
 import { equip } from '../../core/gear';
+import { holdTalk } from '../../core/villagers';
 import { hasProgressed, restoreGame, toSavedGame } from '../../core/save';
 import { changeCostume, isCostumePiece } from '../../core/wardrobe';
 import type { Saves } from '../../platform/saves';
@@ -99,7 +101,7 @@ export class GameScene extends Phaser.Scene {
     this.guideView = new GuideView(this, this.config);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.frame = undefined;
-    this.screenView = new ScreenView(this, places);
+    this.screenView = new ScreenView(this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.screenView.destroy();
       this.overlay.clear();
@@ -126,6 +128,7 @@ export class GameScene extends Phaser.Scene {
     if (this.controls.takeMenu()) this.toggleInventory();
     this.controls.showMuted(this.sound.mute);
     this.controls.showGear(this.current.gear);
+    this.controls.showTalk(this.current.talk !== undefined);
     this.playerView.dress(this.current.wardrobe);
     this.fitScreen(isTouch);
     if (this.chartView.isOpen) this.useChart(isTouch, deltaMs / 1000);
@@ -150,7 +153,7 @@ export class GameScene extends Phaser.Scene {
     const command = this.controls.readCommand();
     const view = this.cameraView.visibleArea();
     const alpha = this.clock.advance(deltaMs / 1000, (stepSeconds) => {
-      const use = this.controls.takeUse(this.current.talk !== undefined);
+      const use = this.readOn(this.controls.takeUse(this.current.talk !== undefined));
       const swap = this.controls.takeSwap();
       const { state, events } = step(
         this.current,
@@ -178,7 +181,14 @@ export class GameScene extends Phaser.Scene {
     this.catchView.render(this.current, this.playerView.sprite);
     this.guideView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.cameraView.render(this.current, this.playerView.sprite, deltaMs / 1000);
-    this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
+    this.dialogView.render(this.current, this.config, isTouch, this.cameraView.isDialogLow);
+  }
+
+  /** On a narrow screen a press first shows the rest of a long text, only then the talk goes on. */
+  private readOn(use: PlayerCommand['use']): PlayerCommand['use'] {
+    if (!use || this.current.talk?.remaining !== 0 || !this.dialogView.turnPage()) return use;
+    this.current = holdTalk(this.current, this.config);
+    return undefined;
   }
 
   /** While someone is talking or the picture is moving, the inventory stays closed. */
@@ -306,12 +316,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private fitScreen(isTouch: boolean): void {
-    const frame = this.screenView.render(this.current.place, isTouch);
+    const frame = this.screenView.render(isTouch);
     if (frame === this.frame) return;
     this.frame = frame;
     this.cameraView.setFrame(frame);
-    this.overlay.setFrame(frame, frame.overlayZoom);
-    this.menu.setFrame(frame, frame.menuZoom);
+    this.overlay.setFrame(frame);
+    this.menu.setFrame(frame);
     this.inventoryView.setFrame(frame);
     this.collectionView.setFrame(frame);
     this.chartView.setFrame(frame);
@@ -322,7 +332,7 @@ export class GameScene extends Phaser.Scene {
 
   /** World pixels behind the bar of the browser. */
   private hiddenHeight(): number {
-    return this.frame ? this.frame.coveredBottom / this.frame.worldZoom : 0;
+    return this.frame ? this.frame.coveredBottom / this.frame.zoom : 0;
   }
 
   /** From 0 at the edge to 1 at the bottom. */

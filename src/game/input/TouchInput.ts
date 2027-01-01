@@ -13,6 +13,8 @@ export interface Tap extends Point {
 const TOUCH_CLASS = 'touch';
 /** Set while the inventory is open and the buttons make room for it. */
 const MENU_CLASS = 'menu';
+/** Set while a dialog is open, its panel may lie where the sound button is. */
+const TALK_CLASS = 'talking';
 /** Share of the pad in the middle that does nothing. */
 const DEAD_ZONE = 0.12;
 
@@ -48,6 +50,7 @@ export class TouchInput {
       });
       this.show(false);
       this.showMenu(false);
+      this.showTalk(false);
     });
 
     this.listenToPad();
@@ -132,6 +135,10 @@ export class TouchInput {
 
   readCommand(): PlayerCommand {
     return this.movement;
+  }
+
+  showTalk(isTalking: boolean): void {
+    document.documentElement.classList.toggle(TALK_CLASS, isTalking);
   }
 
   /** The buttons for items appear as soon as they do something, and shows what that is. */

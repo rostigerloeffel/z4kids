@@ -32,11 +32,18 @@ export function showEffect(
   sheet: SheetName,
   frames: readonly number[],
 ): void {
-  const sprite = scene.add.sprite(x, y, SHEETS[sheet].key, frames[0]).setDepth(y + EFFECT_RISE);
+  const sprite = scene.add.sprite(Math.round(x), Math.round(y), SHEETS[sheet].key, frames[0]).setDepth(y + EFFECT_RISE);
   sprite.once('animationcomplete', () => {
     sprite.destroy();
   });
   play(sprite, sheet, frames, EFFECT_FPS, 0);
+}
+
+/** For tweens: a picture never stops between two pixels of the world. */
+export function snap(image: Phaser.GameObjects.Image | Phaser.GameObjects.Container): () => void {
+  return () => {
+    image.setPosition(Math.round(image.x), Math.round(image.y));
+  };
 }
 
 const PANEL_CORNER = 6;

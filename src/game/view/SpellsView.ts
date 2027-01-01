@@ -6,8 +6,8 @@ import type { PlaceMap } from '../../content/world/assemble';
 import type { Point } from '../../core/place';
 import type { GameState, Spell } from '../../core/state';
 import { figureDepth } from './depth';
-import { ANGLES } from './ItemsView';
 import { syncSprites } from './sprites';
+import { pointTo } from './upright';
 
 const FLICKER_MS = 70;
 /** Shortly before it melts, ice blinks slowly, less than three times a second. */
@@ -40,13 +40,14 @@ export class SpellsView {
       () => this.scene.add.image(0, 0, key),
       (image, spell) => {
         const from = before.get(spell.id) ?? spell;
+        // Fire and earth look the same from all sides.
+        if (spell.staff === 'ice') pointTo(image, 'magic', this.frameOf(spell), spell.direction);
+        else image.setFrame(this.frameOf(spell));
         image
           .setPosition(
             Math.round(Phaser.Math.Linear(from.x, spell.x, alpha)),
             Math.round(Phaser.Math.Linear(from.y, spell.y, alpha)),
           )
-          .setFrame(this.frameOf(spell))
-          .setAngle(spell.staff === 'ice' ? ANGLES[spell.direction] : 0)
           .setDepth(figureDepth(spell.y) + 1);
       },
     );

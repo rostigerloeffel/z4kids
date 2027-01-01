@@ -65,8 +65,10 @@ function cloud(left, bottom, balls) {
   const height = Math.max(...balls.map(([, y, radius]) => y + radius));
   for (let y = Math.floor(bottom - height); y <= bottom; y++) {
     for (let x = left - 20; x <= left + width; x++) {
-      if (!isInside(x, y)) continue;
-      const isShaded = !isInside(x + 4, y - 2) || y > bottom - 4;
+      // The bottom is flat, also where a ball floats above it.
+      const row = Math.min(y, bottom - 4);
+      if (!isInside(x, y) && !isInside(x, row)) continue;
+      const isShaded = !isInside(x + 4, Math.min(y - 2, row)) || y > bottom - 4;
       put(clouds, x, y, y > bottom - 2 ? 'a8d0ee' : isShaded ? 'd8ecf8' : 'ffffff');
     }
   }

@@ -8,11 +8,11 @@ import { isGenerous, isMastered } from '../../core/bestiary';
 import { isBoss } from '../../core/bosses';
 import { contains, type Area, type Direction, type MonsterKind, type Point } from '../../core/place';
 import type { Kills } from '../../core/state';
-import { layoutBestiary, STORY_LINE, type BestiaryLayout } from './bestiary-layout';
+import { layoutBestiary, type BestiaryLayout } from './bestiary-layout';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
 import { nextArea, widen } from './inventory-layout';
 import { addPanel, type PanelFrame } from './sprites';
-import { layoutText } from './text-layout';
+import { layoutText, LETTER_LINE } from './text-layout';
 
 const SHADE = 0x0c0a18;
 const SHADE_ALPHA = 0.62;
@@ -72,7 +72,7 @@ export class BestiaryView {
 
   /** A tap at a point of the screen chooses a card or closes the book. */
   tap(point: Point): 'close' | undefined {
-    const at = { x: point.x / this.frame.menuZoom, y: point.y / this.frame.menuZoom };
+    const at = { x: point.x / this.frame.zoom, y: point.y / this.frame.zoom };
     const { cards, detail, panel, done } = this.layout;
     if (contains(done, at)) return 'close';
     const card = cards.findIndex((area) => contains(widen(area), at));
@@ -91,9 +91,9 @@ export class BestiaryView {
 
   private draw(kills: Kills, isTouch: boolean): void {
     this.clear();
-    const { width, height, menuZoom } = this.frame;
+    const { width, height, zoom } = this.frame;
     const { detail, panel, cards, done } = this.layout;
-    this.images.push(this.scene.add.rectangle(0, 0, width / menuZoom, height / menuZoom, SHADE, SHADE_ALPHA).setOrigin(0));
+    this.images.push(this.scene.add.rectangle(0, 0, Math.ceil(width / zoom), Math.ceil(height / zoom), SHADE, SHADE_ALPHA).setOrigin(0));
     this.addPanel(detail, 'panel');
     this.addPanel(panel, 'panel');
     BESTIARY.forEach(({ id }, index) => {
@@ -172,7 +172,7 @@ export class BestiaryView {
     } else {
       this.write(total, { x, y }, NAME_COLOR);
     }
-    const at = isLevel ? { x: x + width - stampsWidth, y: y + 1 } : { x, y: y + STORY_LINE + 2 };
+    const at = isLevel ? { x: x + width - stampsWidth, y: y + 1 } : { x, y: y + LETTER_LINE + 2 };
     if (isBoss({ kind }, BALANCING)) return;
     if (!hasStar) {
       for (let index = 0; index < combat.masteryAfter; index++) this.addStamp(at, index, index < count);
@@ -201,7 +201,7 @@ export class BestiaryView {
   private write(text: string, { x, y }: Point, color: number, maxWidth?: number): number {
     const letters = layoutText(text, undefined, 0, maxWidth);
     letters.forEach((glyph) => {
-      this.add(x + glyph.x, y + glyph.line * STORY_LINE - 1, glyph.sheet, glyph.frame).setTint(color);
+      this.add(x + glyph.x, y + glyph.line * LETTER_LINE - 1, glyph.sheet, glyph.frame).setTint(color);
     });
     return Math.max(...letters.map((glyph) => glyph.x + glyph.width));
   }

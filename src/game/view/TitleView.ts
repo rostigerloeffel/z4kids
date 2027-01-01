@@ -9,7 +9,7 @@ import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
 import { nextArea, widen } from './inventory-layout';
 import { drawPortrait } from './outfit';
 import { addNineSlice, addPanel, type PanelFrame } from './sprites';
-import { layoutText } from './text-layout';
+import { layoutText, LETTER_LINE } from './text-layout';
 import { layoutTitle, type SlotCard, type TitleLayout } from './title-layout';
 
 /** What is in the slots, `undefined` for a free one. */
@@ -31,7 +31,6 @@ const TEXT_COLOR = 0x46343a;
 const NUMBER_COLOR = 0xa03c28;
 const NEW_GAME = ['Neues', 'Spiel'] as const;
 const CARD_CORNER = 8;
-const LINE_HEIGHT = 14;
 const ICON = 16;
 const DIGITS = 3;
 const DIGIT_SPACING = 11;
@@ -104,7 +103,7 @@ export class TitleView {
 
   /** A tap at a point of the screen. */
   tap(point: Point): TitleChoice | undefined {
-    const at = { x: point.x / this.frame.menuZoom, y: point.y / this.frame.menuZoom };
+    const at = { x: point.x / this.frame.zoom, y: point.y / this.frame.zoom };
     // The buttons lie on the cards, so they come first.
     const { targets } = this;
     const hit =
@@ -216,7 +215,7 @@ export class TitleView {
     NEW_GAME.forEach((word, line) => {
       const last = layoutText(word).at(-1);
       const width = last ? last.x + last.width : 0;
-      this.addText(word, on(card, { x: Math.round((card.width - width) / 2), y: place.y + line * LINE_HEIGHT }), TEXT_COLOR);
+      this.addText(word, on(card, { x: Math.round((card.width - width) / 2), y: place.y + line * LETTER_LINE }), TEXT_COLOR);
     });
   }
 

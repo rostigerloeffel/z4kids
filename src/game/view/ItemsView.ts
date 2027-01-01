@@ -2,10 +2,11 @@ import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { bossShotFrame, GEAR_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
-import type { Direction, Point } from '../../core/place';
+import type { Point } from '../../core/place';
 import type { GameState } from '../../core/state';
 import { figureDepth } from './depth';
 import { addItem, play, showEffect, syncSprites } from './sprites';
+import { pointTo } from './upright';
 
 const LOOT_FPS = 6;
 const GLOW_MS = 110;
@@ -18,9 +19,6 @@ const MAX_LINKS = 24;
 const LINK_SPACING = 6;
 /** Distance of the glints around a flaring lantern. */
 const FLASH_RADIUS = 26;
-
-/** The arrow is drawn pointing right. */
-export const ANGLES: Readonly<Record<Direction, number>> = { right: 0, down: 90, left: 180, up: -90 };
 
 /** Flying arrows and shots, and what lies around: hearts, coins and shields. */
 export class ItemsView {
@@ -52,7 +50,7 @@ export class ItemsView {
     syncSprites(
       this.arrows,
       current.arrows,
-      (arrow) => addItem(this.scene, arrow, 'arrow').setAngle(ANGLES[arrow.direction]),
+      (arrow) => pointTo(addItem(this.scene, arrow, 'arrow'), 'items', ITEM_FRAMES.arrow, arrow.direction),
       (sprite, arrow) => {
         const from = before.get(arrow.id) ?? arrow;
         sprite
@@ -85,7 +83,7 @@ export class ItemsView {
       this.loot,
       current.loot,
       ({ kind, x, y }) => {
-        const sprite = this.scene.add.sprite(x, y, SHEETS.objects.key).setDepth(y);
+        const sprite = this.scene.add.sprite(Math.round(x), Math.round(y), SHEETS.objects.key).setDepth(y);
         if (kind === 'shield') sprite.setTexture(SHEETS.items.key, ITEM_FRAMES.woodShield);
         else play(sprite, 'objects', OBJECT_FRAMES[kind], LOOT_FPS);
         return sprite;
@@ -126,15 +124,13 @@ export class ItemsView {
       link.setVisible(hook !== undefined && distance < length - LINK_SPACING);
       if (!hook || !link.visible) return;
       const share = distance / length;
-      link
+      pointTo(link, 'gear', GEAR_FRAMES.link, way.x === 0 ? 'down' : 'right')
         .setPosition(Math.round(hand.x + way.x * share), Math.round(hand.y + way.y * share))
-        .setAngle(way.x === 0 ? 90 : 0)
         .setDepth(figureDepth(Math.max(hand.y, hook.y)) + 1);
     });
     if (!hook) return;
-    this.hook
+    pointTo(this.hook, 'gear', GEAR_FRAMES.hookHead, hook.direction)
       .setPosition(Math.round(hook.x), Math.round(hook.y))
-      .setAngle(ANGLES[hook.direction])
       .setDepth(figureDepth(Math.max(hand.y, hook.y)) + 2);
   }
 

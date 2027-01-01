@@ -3,6 +3,7 @@ import { SHEETS } from '../../content/tilesets';
 import { GOODS_FRAMES, GOODS_SHADOW_FRAME, ITEM_FRAMES } from '../../content/tilesets/z4kids';
 import type { LooseKind, Place, Point } from '../../core/place';
 import type { GameState } from '../../core/state';
+import { snap } from './sprites';
 
 /** Lower edge of the goods, where they touch the ground. */
 const SHADOW_OFFSET = 7;
@@ -53,6 +54,7 @@ export class GoodsView {
       y: at.y - RISE,
       duration: RISE_MS,
       ease: 'Cubic.easeOut',
+      onUpdate: snap(image),
       onComplete: () => {
         image.destroy();
       },

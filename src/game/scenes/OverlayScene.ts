@@ -14,7 +14,7 @@ export class OverlayScene extends Phaser.Scene {
     });
   }
 
-  setFrame({ width, height }: Frame, zoom: number): void {
+  setFrame({ width, height, zoom }: Frame): void {
     this.cameras.main.setSize(width, height).setOrigin(0, 0).setZoom(zoom);
   }
 }

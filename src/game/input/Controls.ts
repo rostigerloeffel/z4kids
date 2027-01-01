@@ -72,6 +72,10 @@ export class Controls {
     this.touch.showMenu(isOpen);
   }
 
+  showTalk(isTalking: boolean): void {
+    this.touch.showTalk(isTalking);
+  }
+
   showMuted(isMuted: boolean): void {
     this.touch.showMuted(isMuted);
   }

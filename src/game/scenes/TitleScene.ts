@@ -35,7 +35,7 @@ export class TitleScene extends Phaser.Scene {
     this.controls.showMenu(true);
     this.panoramaView = new PanoramaView(this);
     this.frame = undefined;
-    this.screenView = new ScreenView(this, {});
+    this.screenView = new ScreenView(this);
     this.menu = this.scene.get<OverlayScene>(SCENE_KEYS.menu);
     this.titleView = new TitleView(this.menu, this.loadGames());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -89,7 +89,7 @@ export class TitleScene extends Phaser.Scene {
     const frame = this.screenView.renderMenu(isTouch);
     if (frame === this.frame) return;
     this.frame = frame;
-    this.menu.setFrame(frame, frame.menuZoom);
+    this.menu.setFrame(frame);
     this.titleView.setFrame(frame);
     this.panoramaView.setFrame(frame, this.titleView.layout);
   }

@@ -19,9 +19,9 @@ const BREATH_MS = 450;
 const MAX_STEP = 12;
 const SLEEP_MS = 500;
 /** The position in the core is the center of the hit area, i.e. slightly above the feet. */
-const SMALL_ORIGIN_Y = 13.6 / 24;
+const SMALL_ORIGIN_Y = 14 / 24;
 const LOG_ORIGIN_Y = 0.75;
-const BOSS_ORIGIN_Y = 0.7;
+const BOSS_ORIGIN_Y = 34 / 48;
 const ALERT_OFFSET = 22;
 const BOSS_ALERT_OFFSET = 42;
 /** Mirror images of the witch. */
@@ -77,7 +77,7 @@ export class MonstersView {
         images.forEach((image, index) => {
           const spot = spots[index];
           image.setVisible(spot !== undefined && !monster.hurt);
-          if (spot) image.setPosition(spot.x, spot.y).setDepth(monsterDepth(monster.kind, spot.y)).setFrame(body.frame.name);
+          if (spot) image.setPosition(Math.round(spot.x), Math.round(spot.y)).setDepth(monsterDepth(monster.kind, spot.y)).setFrame(body.frame.name);
         });
         bond.setVisible(monster.bound !== undefined);
         if (monster.bound) {

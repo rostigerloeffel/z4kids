@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { contains, type Area, type Place, type Point } from '../../core/place';
 import type { GameState, Transition } from '../../core/state';
+import { layoutDialog, makeRoom, speakerY, type DialogLayout } from './dialog-layout';
 import { DEFAULT_FRAME, type Frame } from './frame';
+import { mix, windowOn, type Window } from './window';
 
 const FADE_MS = 300;
 const FLASH_MS = 900;
@@ -16,7 +18,12 @@ export class CameraView {
   private readonly places: Readonly<Partial<Record<string, Place>>>;
   private readonly scrollSeconds: number;
   private frame: Frame = DEFAULT_FRAME;
+  private dialog: DialogLayout = layoutDialog(DEFAULT_FRAME);
   private lean: Point = { x: 0, y: 0 };
+  /** The picture has moved so far to keep a speaker in sight. */
+  private shift = 0;
+  /** Where the dialog panel belongs, at the bottom or at the top. */
+  isDialogLow = true;
 
   constructor(
     camera: Phaser.Cameras.Scene2D.Camera,
@@ -31,22 +38,21 @@ export class CameraView {
   /** The world is drawn enlarged. The origin makes the scroll position the top left corner of the picture. */
   setFrame(frame: Frame): void {
     this.frame = frame;
-    this.camera.setSize(frame.width, frame.height).setOrigin(0, 0).setZoom(frame.worldZoom);
-  }
-
-  /** Distance from the top of the picture in pixels of the overlay. */
-  toOverlayY(y: number): number {
-    return ((y - this.camera.scrollY) * this.frame.worldZoom) / this.frame.overlayZoom;
+    this.dialog = layoutDialog(frame);
+    this.camera.setOrigin(0, 0).setZoom(frame.zoom);
   }
 
   /** Section of the world in the picture, without the strip that the browser covers. */
   visibleArea(): Area {
-    const { scrollX: x, scrollY: y } = this.camera;
-    return { x, y, ...this.visibleSize() };
+    const { scrollX: x, scrollY: y, width, height } = this.camera;
+    const { zoom, coveredBottom } = this.frame;
+    const free = this.frame.height - coveredBottom - this.camera.y;
+    return { x, y, width: width / zoom, height: Math.min(height, free) / zoom };
   }
 
   /** `hero` is the drawn position of the player so that picture and player do not jitter. */
-  render({ place, scene, transition, fishing }: GameState, hero: Point, seconds: number): void {
+  render(state: GameState, hero: Point, seconds: number): void {
+    const { place, scene, transition, fishing } = state;
     const wanted = fishing ? { x: (fishing.x - hero.x) * LEAN_SHARE, y: (fishing.y - hero.y) * LEAN_SHARE } : { x: 0, y: 0 };
     const share = transition ? 1 : 1 - LEAN_LAG ** seconds;
     this.lean = {
@@ -58,22 +64,18 @@ export class CameraView {
     const target = scenes?.[scene];
     if (!target) return;
 
-    let { x, y } = this.scrollFor(target, focus);
+    let view = windowOn(target, focus, this.frame);
     const from = transition?.kind === 'scroll' ? scenes[transition.fromScene] : undefined;
     if (from && transition) {
       const progress = 1 - transition.remaining / this.scrollSeconds;
-      const start = this.scrollFor(from, focus);
-      x = Phaser.Math.Linear(start.x, x, progress);
-      y = Phaser.Math.Linear(start.y, y, progress);
+      view = mix(windowOn(from, focus, this.frame), view, progress);
     }
     if (transition?.kind === 'reveal') {
-      const gate = this.scrollFor(sceneOf(scenes, transition.at) ?? target, transition.at);
+      const gate = windowOn(sceneOf(scenes, transition.at) ?? target, transition.at, this.frame);
       // Starts and ends gently, so that the eye can follow.
-      const share = Phaser.Math.SmoothStep(closeness(transition), 0, 1);
-      x = Phaser.Math.Linear(x, gate.x, share);
-      y = Phaser.Math.Linear(y, gate.y, share);
+      view = mix(view, gate, Phaser.Math.SmoothStep(closeness(transition), 0, 1));
     }
-    this.camera.setScroll(Math.round(x), Math.round(y));
+    this.show(view, this.shiftFor(state, view, share));
   }
 
   fadeIn(): void {
@@ -85,21 +87,30 @@ export class CameraView {
     this.camera.flash(FLASH_MS, 190, 170, 220);
   }
 
-  private visibleSize(): { readonly width: number; readonly height: number } {
-    const { width, height, coveredBottom, worldZoom } = this.frame;
-    return { width: width / worldZoom, height: (height - coveredBottom) / worldZoom };
+  /** Only the scene itself is visible. Around a room smaller than the screen it stays dark. */
+  private show({ x, y, left, top, width, height }: Window, shift: number): void {
+    const { zoom } = this.frame;
+    const [column, row] = [Math.round(left), Math.round(top)];
+    this.camera
+      .setViewport(
+        column * zoom,
+        row * zoom,
+        Math.min(Math.round(width) * zoom, this.frame.width - column * zoom),
+        Math.min(Math.round(height) * zoom, this.frame.height - row * zoom),
+      )
+      .setScroll(Math.round(x), Math.round(y + shift));
   }
 
-  private scrollFor(area: Area, focus: Point): Point {
-    const { frame } = this;
-    // Below that the browser covers the picture. It may scroll further so that nothing stays hidden.
-    const { width, height } = this.visibleSize();
-    // The player walks in the middle of the part above the buttons.
-    const middle = (height - frame.buttonsBottom / frame.worldZoom) / 2;
-    return {
-      x: within(focus.x - width / 2, area.x, area.x + area.width - width),
-      y: within(focus.y - middle, area.y, area.y + area.height - height),
-    };
+  /** On a small screen the picture makes room for the dialog panel. */
+  private shiftFor(state: GameState, { y, top, least, most }: Window, share: number): number {
+    let wanted = 0;
+    if (state.talk) {
+      const room = makeRoom(this.dialog, speakerY(state) - y + top, least - y, most - y);
+      this.isDialogLow = room.isLow;
+      wanted = room.shift;
+    }
+    this.shift = Phaser.Math.Linear(this.shift, wanted, share);
+    return this.shift;
   }
 }
 
@@ -112,9 +123,4 @@ function closeness({ phase, remaining, panSeconds }: Extract<Transition, { kind:
 
 function sceneOf(scenes: readonly Area[], point: Point): Area | undefined {
   return scenes.find((scene) => contains(scene, point));
-}
-
-/** If the scene is smaller than the picture, it is centered. */
-function within(value: number, min: number, max: number): number {
-  return max < min ? (min + max) / 2 : Phaser.Math.Clamp(value, min, max);
 }

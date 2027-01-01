@@ -37,16 +37,15 @@ describe.each(areas)('Map on $width x $height', (area) => {
     expect(Math.min(...buttons.flatMap(({ width, height }) => [width, height]))).toBeGreaterThanOrEqual(THUMB);
   });
 
-  it.each(Object.keys(MAPS))('shows all of %s in whole pixels of the screen', (id) => {
-    const menuZoom = 4;
+  it.each(Object.keys(MAPS))('shows all of %s in whole pixels', (id) => {
     const floors = storeysOf(id);
     const size = {
-      width: 2 * Math.max(...floors.map(({ area: { columns } }) => columns)),
-      height: 2 * Math.max(...floors.map(({ area: { rows } }) => rows)),
+      columns: Math.max(...floors.map(({ area: { columns } }) => columns)),
+      rows: Math.max(...floors.map(({ area: { rows } }) => rows)),
     };
-    const { x, y, width, height, zoom } = fitChart(paper, size, menuZoom);
-    expect(zoom).toBeGreaterThan(0);
-    for (const length of [x, y, zoom]) expect(length * menuZoom).toBeCloseTo(Math.round(length * menuZoom));
+    const { x, y, width, height, scale } = fitChart(paper, size);
+    expect([x, y, width, height].every(Number.isInteger)).toBe(true);
+    expect([width, height]).toEqual([Math.floor(size.columns * scale), Math.floor(size.rows * scale)]);
     expect(x).toBeGreaterThanOrEqual(paper.x);
     expect(y).toBeGreaterThanOrEqual(paper.y);
     expect(x + width).toBeLessThanOrEqual(paper.x + paper.width);

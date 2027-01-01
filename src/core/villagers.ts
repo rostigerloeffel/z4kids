@@ -70,6 +70,11 @@ function facePlayer(state: GameState, villager: number): GameState {
   };
 }
 
+/** A new text stays for a moment, so that nobody skips it with the same press. */
+export function holdTalk(state: GameState, { talk: { holdSeconds } }: Pick<SimulationConfig, 'talk'>): GameState {
+  return state.talk ? { ...state, talk: { ...state.talk, remaining: holdSeconds } } : state;
+}
+
 /** One key press continues. Whoever carries everything hands it over after the request. */
 export function continueTalk(
   state: GameState,
