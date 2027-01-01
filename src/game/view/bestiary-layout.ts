@@ -1,4 +1,5 @@
 import type { Area, Point } from '../../core/place';
+import { LETTER_LINE } from './text-layout';
 
 export interface BestiaryLayout {
   /** Here the chosen card tells more. */
@@ -26,9 +27,7 @@ const CARD_GAP = 2;
 const DONE = { width: 30, height: 26 };
 const PICTURE = { small: 24, large: 48 };
 
-export const NAME_LINE = 13;
 export const HAUNT_LINE = 17;
-export const STORY_LINE = 13;
 const VICTORIES_WIDTH = 64;
 
 const UPRIGHT = { columns: 5, detail: { min: 103, max: 138 } };
@@ -73,18 +72,18 @@ type Parts = Pick<BestiaryLayout, 'picture' | 'victories' | 'name' | 'haunts' | 
 /** Picture, victories and button in one row, below them the text over the whole width. */
 function stacked({ x, y, width, height }: Area): Parts & Pick<BestiaryLayout, 'done'> {
   const [left, top, inner] = [x + PADDING, y + PADDING, width - 2 * PADDING];
-  const isRoomy = height >= UPRIGHT.detail.max - STORY_LINE;
+  const isRoomy = height >= UPRIGHT.detail.max - LETTER_LINE;
   const size = isRoomy ? PICTURE.large : PICTURE.small;
   const done = { ...DONE, x: left + inner - DONE.width, y: top };
   const textTop = top + Math.max(size, DONE.height) + (isRoomy ? 2 : 0);
-  const storyTop = textTop + NAME_LINE + HAUNT_LINE;
+  const storyTop = textTop + LETTER_LINE + HAUNT_LINE;
   const factsLeft = left + size + SPACE;
   return {
     done,
     picture: { x: left, y: top, width: size, height: size },
     victories: { x: factsLeft, y: top + (isRoomy ? 8 : 0), width: done.x - GAP - factsLeft, height: DONE.height, isLevel: false },
     name: { x: left, y: textTop },
-    haunts: { x: left, y: textTop + NAME_LINE, width: inner, height: HAUNT_LINE },
+    haunts: { x: left, y: textTop + LETTER_LINE, width: inner, height: HAUNT_LINE },
     story: { x: left, y: storyTop, width: inner, height: y + height - PADDING - storyTop },
   };
 }
@@ -95,12 +94,12 @@ function sideBySide({ x, y, width, height }: Area): Parts {
   const size = height >= LEVEL.detail.max ? PICTURE.large : PICTURE.small;
   const left = x + PADDING + size + 2 * SPACE;
   const inner = x + width - PADDING - left;
-  const storyTop = top + NAME_LINE + HAUNT_LINE;
+  const storyTop = top + LETTER_LINE + HAUNT_LINE;
   return {
     picture: { x: x + PADDING + 2, y: y + Math.floor((height - size) / 2), width: size, height: size },
-    victories: { x: left + inner - VICTORIES_WIDTH, y: top, width: VICTORIES_WIDTH, height: NAME_LINE, isLevel: true },
+    victories: { x: left + inner - VICTORIES_WIDTH, y: top, width: VICTORIES_WIDTH, height: LETTER_LINE, isLevel: true },
     name: { x: left, y: top },
-    haunts: { x: left, y: top + NAME_LINE, width: inner, height: HAUNT_LINE },
+    haunts: { x: left, y: top + LETTER_LINE, width: inner, height: HAUNT_LINE },
     story: { x: left, y: storyTop, width: inner, height: y + height - PADDING - storyTop },
   };
 }

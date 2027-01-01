@@ -11,8 +11,9 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 ## Bild
 
-- **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird nur ganzzahlig, gerechnet in Bildschirmpixeln. Mit Touch füllt die Welt den ganzen Bildschirm, dann ist der Ausschnitt schmaler oder flacher und Räume scrollen (`game/view/frame.ts`). Außenwelt und Dungeon sind immer gleich nah.
-- **Sprites** werden nicht skaliert oder frei gedreht und stehen auf ganzen Pixeln. Sonst mischen sich Pixelgrößen.
+- **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird nur ganzzahlig, gerechnet in Bildschirmpixeln.
+- **Ein Pixelraster**: Welt, HUD, Dialoge, Menüs und Knöpfe haben auf einem Gerät denselben Zoom (`zoom` in `game/view/frame.ts`), nichts bekommt einen eigenen. Mit Touch passen 9 Kacheln auf die kurze Seite, dann ist der Ausschnitt schmaler oder flacher und Räume scrollen. Ist ein Raum kleiner als der Bildschirm, bleibt es um ihn herum dunkel.
+- **Sprites** werden nie skaliert oder gedreht und stehen auf ganzen Pixeln, auch in Tweens (`snap`). Spiegeln ist erlaubt. Was nach oben oder unten zeigt, kommt aus `view/upright.ts`. ESLint verbietet `setScale` und `setAngle`.
 - **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu. Neue Teile aus vorhandenen Kacheln zusammensetzen, selbst gefüllte Flächen wirken platt. Was sich nicht zusammensetzen lässt, entsteht als Entwurf und wird mit `npm run paint` gemalt.
 - **Bewegung**: Die Welt steht nie still. Leute gehen umher, Blumen und Gras wiegen sich, Wasser schlägt Wellen. Bewegung aus Bildfolgen oder ganzen Pixeln, versetzt statt im Gleichtakt und ruhiger als alles, was wichtig ist.
 - **Kontrast**: Figuren, Gegner und Gegenstände heben sich vom Boden ab. Dekoration bleibt ruhig und sieht nie wie ein Gegenstand aus.
@@ -22,7 +23,8 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 ## Verständlichkeit
 
 - Ohne Lesen spielbar: Ziele, Tasten und Hinweise als Symbol oder vorgemacht. Text ergänzt nur.
-- Text ist deutsch, höchstens zwei Zeilen mit kurzen, bekannten Wörtern. Er bleibt stehen, bis das Kind weiterdrückt.
+- Text ist deutsch, höchstens zwei Zeilen mit kurzen, bekannten Wörtern. Er bleibt stehen, bis das Kind weiterdrückt. Am hochkant gehaltenen Telefon werden daraus drei schmale Zeilen, den Rest zeigt der nächste Druck.
+- **Eine Schrift in einer Größe** (`letters.png`). Zeilenabstand in Dialogen `LINE_HEIGHT`, in Menüs `LETTER_LINE`. Der Dialograhmen ist für alle gleich groß (`view/dialog-layout.ts`) und wird zusammengesetzt, nicht gedehnt.
 - Worum es in einer Aufgabe geht, steht als Bild im Text (`{goal}`, `{reward}`), nie nur als Wort. Wer etwas sucht, zeigt es schon von Weitem in der Sprechblase. Bewohner, Texte und Aufgaben: `content/people.ts`.
 - Jeder Bewohner hat eine eigene Art zu reden und etwas, das ihn beschäftigt. Keine austauschbaren Begrüßungen. Wer angesprochen werden kann, bleibt stehen und schaut das Kind an.
 - **Was als Nächstes kommt**, sagt Funkel einmal und zeigt es wieder, wenn das Kind stehen bleibt (Handlungsfaden in `inventory/references/welt.md`). Keine Aufgabenliste, kein Pfeil im HUD.

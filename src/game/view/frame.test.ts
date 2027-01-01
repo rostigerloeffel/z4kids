@@ -1,46 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { PANEL } from '../../content/tilesets/armm1998';
-import { fixedFrame, fullFrame } from './frame';
-
-const ROOM = { width: 256, height: 224 };
-const FIELD = { width: 512, height: 448 };
-const insets = { top: 0, right: 0, bottom: 0, left: 0 };
-const covered = { bottom: 0, buttonsBottom: 0, buttonsSide: 0, buttonZoom: 3 };
-const screens = [
-  { width: 750, height: 1266 },
-  { width: 1334, height: 662 },
-  { width: 1170, height: 2300 },
-  { width: 2532, height: 1020 },
-  { width: 1082, height: 2047 },
-  { width: 2048, height: 1400 },
-];
+import { DEFAULT_FRAME, fixedFrame, menuFrame } from './frame';
+import { mix, windowOn } from './window';
 
 describe('fixedFrame', () => {
   it('shows the same section in whole steps', () => {
-    expect(fixedFrame({ width: 1920, height: 1080 })).toMatchObject({ width: 1024, height: 896, worldZoom: 4, overlayZoom: 4 });
-    expect(fixedFrame({ width: 200, height: 100 }).worldZoom).toBe(1);
+    expect(fixedFrame({ width: 1920, height: 1080 })).toMatchObject({ width: 1024, height: 896, zoom: 4 });
+    expect(fixedFrame({ width: 200, height: 100 }).zoom).toBe(1);
+  });
+
+  it.each([[1920, 1080], [1366, 768], [1280, 640], [800, 600]])('has pixels as large as in the main menu on %d x %d', (width, height) => {
+    expect(menuFrame({ width, height }).zoom).toBe(fixedFrame({ width, height }).zoom);
   });
 });
 
-describe('fullFrame', () => {
-  it.each(screens)('fills $width x $height with the scene alone, in whole steps', (screen) => {
-    for (const scene of [ROOM, FIELD]) {
-      const { width, height, worldZoom } = fullFrame(screen, scene, covered, insets);
-      expect({ width, height }).toEqual(screen);
-      expect(Number.isInteger(worldZoom)).toBe(true);
-      expect(width / worldZoom).toBeLessThanOrEqual(scene.width);
-      expect(height / worldZoom).toBeLessThanOrEqual(scene.height);
+/** An upright phone: 146 x 249 image pixels, the lowest 64 behind buttons. */
+const PHONE = { ...DEFAULT_FRAME, width: 1170, height: 1992, zoom: 8, buttonsBottom: 512 };
+const ROOM = { x: 256, y: 224, width: 256, height: 224 };
+const FIELD = { x: 0, y: 0, width: 512, height: 448 };
+
+describe('windowOn', () => {
+  it('fills the screen with a large scene and never leaves it', () => {
+    for (const focus of [{ x: 0, y: 0 }, { x: 260, y: 200 }, { x: 512, y: 448 }]) {
+      const { x, y, left, top, width, height } = windowOn(FIELD, focus, PHONE);
+      expect([left, top]).toEqual([0, 0]);
+      expect(width * PHONE.zoom).toBeGreaterThanOrEqual(PHONE.width);
+      expect(height * PHONE.zoom).toBeGreaterThanOrEqual(PHONE.height);
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(FIELD.width);
+      expect(y + height).toBeLessThanOrEqual(FIELD.height);
     }
   });
 
-  it.each(screens)('leaves room for a dialog on $width x $height', (screen) => {
-    const { overlayZoom } = fullFrame(screen, ROOM, covered, insets);
-    expect(overlayZoom * PANEL.width).toBeLessThanOrEqual(screen.width);
+  it('shows nothing beside a room that is smaller than the screen', () => {
+    const { y, top, height } = windowOn(ROOM, { x: 300, y: 430 }, PHONE);
+    expect([y, height]).toEqual([ROOM.y, ROOM.height]);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(top + height).toBeLessThanOrEqual(PHONE.height / PHONE.zoom);
   });
 
-  it.each(screens)('is as close outdoors as in a room on $width x $height', (screen) => {
-    expect(fullFrame(screen, FIELD, covered, insets).worldZoom).toBe(
-      fullFrame(screen, ROOM, covered, insets).worldZoom,
-    );
+  it('leads from one section to the next', () => {
+    const [from, to] = [windowOn(ROOM, { x: 300, y: 300 }, PHONE), windowOn(FIELD, { x: 300, y: 300 }, PHONE)];
+    expect(mix(from, to, 0)).toEqual(from);
+    expect(mix(from, to, 1)).toEqual(to);
   });
 });

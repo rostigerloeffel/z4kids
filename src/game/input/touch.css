@@ -51,7 +51,8 @@
 }
 
 .touch .touch-button[hidden],
-.touch.menu .touch-button {
+.touch.menu .touch-button,
+.touch.talking .touch-sound {
   display: none;
 }
 
@@ -73,11 +74,11 @@
   grid-area: sound;
   place-self: start end;
   /* Below coins and keys. */
-  margin-top: calc(16 * var(--pixel));
+  margin-top: calc(32 * var(--pixel));
 }
 
 .touch-sound img {
-  width: calc(16 * var(--pixel));
+  width: calc(20 * var(--pixel));
 }
 
 .touch .touch-weapon,

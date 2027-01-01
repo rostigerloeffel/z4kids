@@ -20,7 +20,7 @@ new Phaser.Game({
   parent: 'game',
   width: SCREEN.width,
   height: SCREEN.height,
-  backgroundColor: '#1d2130',
+  backgroundColor: '#201729',
   pixelArt: true,
   scale: {
     // ScreenView sets size and zoom.

@@ -6,9 +6,12 @@ import type { Condition, CostumePiece, GoodsKind, Reward } from '../../core/plac
 import type { Talk } from '../../core/state';
 import { isCostumePiece } from '../../core/wardrobe';
 
-export const LINE_HEIGHT = 18;
-/** Maximum width of a line in the dialog panel. */
-export const TEXT_WIDTH = 214;
+/** Distance of two lines with pictures in the text, as in every dialog. */
+export const LINE_HEIGHT = 17;
+/** Distance of two lines with nothing but letters, as in every menu. */
+export const LETTER_LINE = 13;
+/** Width of a line in the widest dialog panel, where every text fits into `MAX_LINES`. */
+export const TEXT_WIDTH = 218;
 export const MAX_LINES = 2;
 
 const ICON_WIDTH = 16;

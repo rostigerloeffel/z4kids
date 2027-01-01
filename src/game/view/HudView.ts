@@ -11,6 +11,8 @@ import { addItem } from './sprites';
 
 const MARGIN = 10;
 const HEART_SPACING = 14;
+/** Between two rows of hearts. */
+const HEART_ROW = 13;
 const DIGIT_SPACING = 11;
 const DIGITS = 3;
 /** Distance of the gear below the hearts. */
@@ -40,6 +42,7 @@ export class HudView {
   private readonly keys: Phaser.GameObjects.Image[] = [];
   private readonly muted: Phaser.GameObjects.Image;
   private edges = edgesOf(DEFAULT_FRAME);
+  private heartsPerRow = Infinity;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -65,6 +68,9 @@ export class HudView {
     });
     this.coin.setPosition(right - DIGITS * DIGIT_SPACING - 3, top);
     this.muted.setPosition(right, bottom);
+    // On a narrow phone many hearts would reach the coins.
+    const free = this.coin.x - HEART_SPACING - this.edges.left;
+    this.heartsPerRow = Math.max(1, Math.floor(free / HEART_SPACING) + 1);
   }
 
   render(state: GameState, isMuted: boolean, isTouch: boolean): void {
@@ -75,7 +81,7 @@ export class HudView {
     const { hearts: frames } = OBJECT_FRAMES;
     for (let index = 0; index < player.maxHealth / 2; index++) {
       const heart = (this.hearts[index] ??= this.object(frames[0]));
-      heart.setPosition(this.edges.left + index * HEART_SPACING, this.edges.top);
+      heart.setPosition(this.edges.left + (index % this.heartsPerRow) * HEART_SPACING, this.edges.top + Math.floor(index / this.heartsPerRow) * HEART_ROW);
       const halves = player.health - 2 * index;
       heart.setFrame(halves >= 2 ? frames[0] : halves === 1 ? frames[2] : frames[4]);
     }
@@ -120,7 +126,8 @@ export class HudView {
       bag: undefined,
     };
     let x = this.edges.left;
-    const y = this.edges.top + GEAR_OFFSET;
+    const rows = Math.ceil(player.maxHealth / 2 / this.heartsPerRow);
+    const y = this.edges.top + GEAR_OFFSET + (rows - 1) * HEART_ROW;
     for (const action of ACTIONS) {
       const [picture, key] = this.actions[action];
       const kind = icons[action];
@@ -145,11 +152,11 @@ function isForCatching(tool: Tool): boolean {
 }
 
 /** Centers of the outermost symbols, in pixels of the overlay. */
-function edgesOf({ width, height, overlayZoom, insets }: Frame): Insets {
+function edgesOf({ width, height, zoom, insets }: Frame): Insets {
   return {
-    left: insets.left / overlayZoom + MARGIN,
-    right: (width - insets.right) / overlayZoom - MARGIN,
-    top: insets.top / overlayZoom + MARGIN,
-    bottom: (height - insets.bottom) / overlayZoom - MARGIN,
+    left: Math.ceil(insets.left / zoom) + MARGIN,
+    right: Math.floor((width - insets.right) / zoom) - MARGIN,
+    top: Math.ceil(insets.top / zoom) + MARGIN,
+    bottom: Math.floor((height - insets.bottom) / zoom) - MARGIN,
   };
 }

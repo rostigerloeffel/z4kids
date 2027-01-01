@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createConfig, createPlace } from './fixtures';
 import type { Place, Villager } from './place';
 import { createInitialState, step, type GameState, type PlayerCommand } from './simulation';
+import { holdTalk } from './villagers';
 
 const idle = { moveX: 0, moveY: 0 };
 const press = { ...idle, use: 'weapon' } as const;
@@ -30,6 +31,16 @@ function setup(place: Partial<Place>) {
 }
 
 describe('Villagers', () => {
+  it('give time to read the rest of a long text before the talk goes on', () => {
+    const { start, run } = setup({ villagers: [{ id: 'ben', position: { x: 100, y: 63 } }] });
+    const talking = run(start, press, 2).state;
+    expect(talking.talk?.remaining).toBe(0);
+    const held = holdTalk(talking, createConfig({}));
+    expect(run(held, press).state.talk).toBeDefined();
+    expect(run(run(held, idle, 2).state, press).state.talk).toBeUndefined();
+    expect(holdTalk(start, createConfig({}))).toBe(start);
+  });
+
   it('talk instead of being hit by the sword', () => {
     const { start, run } = setup({ villagers: [{ id: 'ben', position: { x: 100, y: 63 } }] });
     const { state, events } = run(start, press);

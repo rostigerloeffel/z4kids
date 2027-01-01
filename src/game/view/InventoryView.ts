@@ -83,7 +83,7 @@ export class InventoryView {
 
   /** A tap at a point of the screen: chooses something, leaves for the title or the map, closes the inventory or does nothing. */
   tap(point: Point): Belonging | CostumePiece | 'home' | 'map' | 'close' | undefined {
-    const at = { x: point.x / this.frame.menuZoom, y: point.y / this.frame.menuZoom };
+    const at = { x: point.x / this.frame.zoom, y: point.y / this.frame.zoom };
     const { panels, stage, done } = this.layout;
     const slot = this.places.find((area) => contains(widen(area), at));
     if (slot) {
@@ -127,10 +127,10 @@ export class InventoryView {
   private draw(possessions: Possessions, cursor: Choice, isTouch: boolean): void {
     const { gear, wardrobe } = possessions;
     this.clear();
-    const { width, height, menuZoom } = this.frame;
+    const { width, height, zoom } = this.frame;
     const { stage, panels, slots, done, flip, home, map } = this.layout;
     this.images.push(
-      this.scene.add.rectangle(0, 0, width / menuZoom, height / menuZoom, SHADE, SHADE_ALPHA).setOrigin(0),
+      this.scene.add.rectangle(0, 0, Math.ceil(width / zoom), Math.ceil(height / zoom), SHADE, SHADE_ALPHA).setOrigin(0),
     );
     [...(stage ? [stage] : []), ...panels].forEach((area) => {
       this.addPanel(area);

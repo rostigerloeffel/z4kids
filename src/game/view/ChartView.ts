@@ -87,7 +87,7 @@ export class ChartView {
 
   /** A tap at a point of the screen chooses a map or a floor or closes the map. */
   tap(point: Point, state: GameState): 'close' | undefined {
-    const at = { x: point.x / this.frame.menuZoom, y: point.y / this.frame.menuZoom };
+    const at = { x: point.x / this.frame.zoom, y: point.y / this.frame.zoom };
     const isHit = (area: Area | undefined): boolean => area !== undefined && contains(widen(area), at);
     const { paper, tabs, storeys, done } = this.layout;
     const page = this.hasTabs ? this.pages.findIndex(({ tab }) => isHit(tabs[tab])) : -1;
@@ -137,9 +137,9 @@ export class ChartView {
 
   private draw(state: GameState, isTouch: boolean): void {
     this.clear();
-    const { width, height, menuZoom } = this.frame;
+    const { width, height, zoom } = this.frame;
     const { paper, done } = this.layout;
-    this.images.push(this.scene.add.rectangle(0, 0, width / menuZoom, height / menuZoom, SHADE, SHADE_ALPHA).setOrigin(0));
+    this.images.push(this.scene.add.rectangle(0, 0, width / zoom, height / zoom, SHADE, SHADE_ALPHA).setOrigin(0));
     this.addPanel(paper, 'panel');
     this.addRectangle({ x: paper.x + BORDER, y: paper.y + BORDER, width: paper.width - 2 * BORDER, height: paper.height - 2 * BORDER }, PAPER);
     this.drawMap(state);
@@ -166,7 +166,7 @@ export class ChartView {
       width: Math.max(...storeysOf(place).map(({ area: { columns } }) => columns)) * TILE_PIXELS,
       height: Math.max(...storeysOf(place).map(({ area: { rows } }) => rows)) * TILE_PIXELS,
     };
-    const at = fitChart(this.layout.paper, whole, this.frame.menuZoom);
+    const at = fitChart(this.layout.paper, whole, this.frame.zoom);
     this.images.push(this.addPicture(this.pixelsOf(state, place, map, area)).setPosition(at.x, at.y).setScale(at.zoom));
 
     const tile = at.zoom * TILE_PIXELS;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BESTIARY, HAUNTS } from '../../content/bestiary';
 import type { Area } from '../../core/place';
-import { HAUNT_LINE, layoutBestiary, NAME_LINE, STORY_LINE } from './bestiary-layout';
+import { HAUNT_LINE, layoutBestiary } from './bestiary-layout';
 import { nextArea } from './inventory-layout';
-import { layoutText } from './text-layout';
+import { layoutText, LETTER_LINE } from './text-layout';
 
 /** Screens of phones in pixels of the menu, and the fixed picture with a keyboard. */
 const areas = [
@@ -53,13 +53,13 @@ describe.each(areas)('Monster book on $width x $height', (area) => {
   });
 
   it.each(BESTIARY)('has room for everything about $id', (card) => {
-    const line = { ...name, width: widthOf(card.name), height: NAME_LINE };
+    const line = { ...name, width: widthOf(card.name), height: LETTER_LINE };
     expect(isInside(line, detail)).toBe(true);
     expect([picture, victories, haunts, story, done].some((part) => overlaps(line, part))).toBe(false);
     const places = card.haunts.reduce((sum, haunt) => sum + 18 + widthOf(HAUNTS[haunt].name) + 5, -5);
     expect(places).toBeLessThanOrEqual(haunts.width);
     expect(haunts.height).toBe(HAUNT_LINE);
     const lines = 1 + Math.max(...layoutText(card.story, undefined, 0, story.width).map((glyph) => glyph.line));
-    expect(lines * STORY_LINE).toBeLessThanOrEqual(story.height);
+    expect(lines * LETTER_LINE).toBeLessThanOrEqual(story.height);
   });
 });
