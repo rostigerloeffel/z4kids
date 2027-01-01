@@ -3,7 +3,7 @@ import type { Belonging } from '../../content/gear';
 import type { SheetName } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_NETS, HELD_RODS, HELD_SHIELDS, insectFrames, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
+import { BESTIARY_FRAMES, breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_NETS, HELD_RODS, HELD_SHIELDS, insectFrames, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
 import type { Area, Direction } from '../../core/place';
 import { dressedKey } from './outfit';
 import { addRay, drawLine, showRay } from './sprites';
@@ -174,6 +174,13 @@ const DEMOS: Readonly<Record<Belonging, Demo>> = {
     burst: pictures('objects', OBJECT_FRAMES.sparkle),
     held: ['catches', catchFrames('brimstone').picture],
     flying: ['catches', catchFrames('brimstone').picture],
+  },
+  'monster-book': {
+    before: ['haunts', BESTIARY_FRAMES.book],
+    after: ['haunts', BESTIARY_FRAMES.book],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    held: SLIME,
+    flying: SLIME,
   },
   fire: {
     before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],

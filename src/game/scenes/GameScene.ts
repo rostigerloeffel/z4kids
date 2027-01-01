@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { FISHING_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { BESTIARY_FRAMES, FISHING_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { albumOf, isBook } from '../../content/collections';
 import type { Book } from '../../content/gear';
 import type { PlaceMap } from '../../content/world/assemble';
@@ -19,6 +19,7 @@ import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
+import { BestiaryView } from '../view/BestiaryView';
 import { CatchView } from '../view/CatchView';
 import { CollectionView } from '../view/CollectionView';
 import { DialogView } from '../view/DialogView';
@@ -63,6 +64,7 @@ export class GameScene extends Phaser.Scene {
   private hudView!: HudView;
   private inventoryView!: InventoryView;
   private collectionView!: CollectionView;
+  private bestiaryView!: BestiaryView;
   private fishingView!: FishingView;
   private netView!: NetView;
   private catchView!: CatchView;
@@ -107,6 +109,7 @@ export class GameScene extends Phaser.Scene {
     this.menu = this.scene.get<OverlayScene>(SCENE_KEYS.menu);
     this.inventoryView = new InventoryView(this.menu);
     this.collectionView = new CollectionView(this.menu);
+    this.bestiaryView = new BestiaryView(this.menu);
     this.sounds = new SoundPlayer(this.sound);
     this.music = new MusicPlayer(
       this,
@@ -123,6 +126,7 @@ export class GameScene extends Phaser.Scene {
     this.playerView.dress(this.current.wardrobe);
     this.fitScreen(isTouch);
     if (this.collectionView.isOpen) this.useCollection(isTouch);
+    else if (this.bestiaryView.isOpen) this.useBestiary(isTouch);
     else if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
     else this.play(isTouch, deltaMs);
     this.saveProgress();
@@ -177,6 +181,7 @@ export class GameScene extends Phaser.Scene {
   private toggleInventory(): void {
     const { talk, transition } = this.current;
     if (this.collectionView.isOpen) this.closeCollection();
+    else if (this.bestiaryView.isOpen) this.closeBestiary();
     else if (this.inventoryView.isOpen) this.closeInventory();
     else if (!talk && !transition) {
       this.controls.forget();
@@ -211,7 +216,9 @@ export class GameScene extends Phaser.Scene {
       this.scene.start(SCENE_KEYS.title);
       return;
     }
-    if (chosen && isBook(chosen)) {
+    if (chosen === 'monster-book') {
+      this.openBestiary();
+    } else if (chosen && isBook(chosen)) {
       if (this.current.gear.owned.includes(albumOf(chosen).tool)) this.openCollection(chosen);
     } else if (chosen) {
       const { state, events } = isCostumePiece(chosen)
@@ -248,6 +255,27 @@ export class GameScene extends Phaser.Scene {
     else this.collectionView.render(this.current.catches, isTouch);
   }
 
+  /** Empty until the first victory, so there is nothing to open. */
+  private openBestiary(): void {
+    if (Object.keys(this.current.kills).length === 0) return;
+    this.controls.forget();
+    this.inventoryView.close();
+    this.bestiaryView.open();
+  }
+
+  private closeBestiary(): void {
+    this.controls.forget();
+    this.bestiaryView.close();
+    this.inventoryView.open(this.current, 'monster-book');
+  }
+
+  private useBestiary(isTouch: boolean): void {
+    const { step: direction, tap } = this.controls.takeChoice();
+    if (direction) this.bestiaryView.move(direction);
+    if (tap && this.bestiaryView.tap(tap) === 'close') this.closeBestiary();
+    else this.bestiaryView.render(this.current.kills, isTouch);
+  }
+
   private fitScreen(isTouch: boolean): void {
     const frame = this.screenView.render(this.current.place, isTouch);
     if (frame === this.frame) return;
@@ -257,6 +285,7 @@ export class GameScene extends Phaser.Scene {
     this.menu.setFrame(frame, frame.menuZoom);
     this.inventoryView.setFrame(frame);
     this.collectionView.setFrame(frame);
+    this.bestiaryView.setFrame(frame);
     this.hudView.setFrame(frame);
     this.dialogView.setFrame(frame);
   }
@@ -290,6 +319,13 @@ export class GameScene extends Phaser.Scene {
         showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
         break;
       case 'monster-defeated':
+        showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
+        // A new page in the monster book.
+        if (event.kills === 1) this.worldView.showSign(event.at, 'haunts', BESTIARY_FRAMES.book);
+        break;
+      case 'monster-mastered':
+        this.worldView.showSign(event.at, 'haunts', BESTIARY_FRAMES.star);
+        break;
       case 'boss-changed':
       case 'boss-opened':
       case 'gate-opened':

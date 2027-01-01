@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { SHEETS } from '../../content/tilesets';
+import { SHEETS, type SheetName } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
 import { CRYSTAL_FRAMES, ITEM_FRAMES, MAGIC_FRAMES, VANE_FRAMES, wareIcon } from '../../content/tilesets/z4kids';
@@ -160,10 +160,13 @@ export class PuzzleView {
   showTreasure({ x, y }: Point, content: Treasure): void {
     const { kind } = content;
     const isGreat = kind === 'gear' || kind === 'costume' || kind === 'container';
+    if (isGreat) {
+      const { sheet, frame } = wareIcon(content);
+      this.showSign({ x, y }, sheet, frame);
+      return;
+    }
     const image =
-      isGreat
-        ? this.scene.add.image(x, y, SHEETS[wareIcon(content).sheet].key, wareIcon(content).frame)
-        : kind === 'key'
+      kind === 'key'
         ? addItem(this.scene, { x, y }, 'key')
         : this.scene.add.image(
             x,
@@ -171,12 +174,21 @@ export class PuzzleView {
             SHEETS.objects.key,
             kind === 'coins' ? OBJECT_FRAMES.coin[0] : OBJECT_FRAMES.heart[0],
           );
+    this.raise(image, TREASURE_MS);
+  }
+
+  /** An item, another heart or a star is a great moment. */
+  showSign({ x, y }: Point, sheet: SheetName, frame: number): void {
+    this.raise(this.scene.add.image(x, y, SHEETS[sheet].key, frame), 2 * TREASURE_MS);
+  }
+
+  private raise(image: Phaser.GameObjects.Image, duration: number): void {
+    const { y } = image;
     image.setDepth(y + 2 * this.place.tileSize);
     this.scene.tweens.add({
       targets: image,
       y: y - TREASURE_RISE,
-      // An item or another heart is a great moment.
-      duration: isGreat ? 2 * TREASURE_MS : TREASURE_MS,
+      duration,
       ease: 'Cubic.easeOut',
       onComplete: () => {
         image.destroy();
