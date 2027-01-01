@@ -14,6 +14,8 @@ export interface Person {
   readonly isLively?: boolean;
   /** Greeting. Villagers with a quest use it once the quest is solved. */
   readonly greeting: string;
+  /** Greeting for as long as this has yet to happen. */
+  readonly earlier?: { readonly until: Condition; readonly text: string };
   readonly quest?: Quest & {
     /** Contains `{goal}`. */
     readonly ask: string;
@@ -29,8 +31,8 @@ export interface Person {
   };
   readonly stone?: Villager['stone'];
   readonly stays?: Villager['stays'];
-  /** Steps of the story with what is said then. */
-  readonly encounters?: readonly (Encounter & { readonly text: string })[];
+  /** Steps of the story with what is said then, one text after the other. */
+  readonly encounters?: readonly (Omit<Encounter, 'pages'> & { readonly texts: readonly [string, ...string[]] })[];
 }
 
 const coins = (amount: number): Quest['reward'] => ({ kind: 'coins', amount });
@@ -43,26 +45,36 @@ const CASTLE_STONE = { since: deed('curse'), until: deed('witch') };
 /** The witch takes revenge on the village for the second ingredient. */
 const VILLAGE_STONE = { since: has('fireflower'), until: deed('witch') };
 
+/** Before the spell nobody knows yet, until the victory everybody talks about it. */
+const atTheFeast = (text: string) => ({ until: deed('curse'), text });
+const inWorry = (text: string) => ({ until: deed('witch'), text });
+
 export const PEOPLE = {
   // The feast in the castle
   lina: {
     name: 'Lina',
     look: 4,
-    greeting: 'Such dir ein Versteck! Im Keller findet dich keiner.',
+    greeting: 'Noch eine Runde Verstecken? Diesmal suchst du mich!',
+    earlier: atTheFeast('Such dir ein Versteck! Im Keller findet dich keiner.'),
     stone: { since: deed('curse'), until: deed('lina') },
     encounters: [
-      { deed: 'hide', needs: [], text: 'Wir spielen Verstecken! Lauf in den Keller, ich zähle.' },
-      { deed: 'lina', needs: [deed('brew'), deed('witch')], text: 'Gefunden! Oh, warum weinst du? Komm, ich drück dich!' },
-      { deed: 'party', needs: [deed('peace')], text: 'Jetzt sind alle da. Das Fest geht weiter!' },
+      {
+        deed: 'hide',
+        needs: [],
+        texts: ['Da bist du ja! Deine große Schwester hat heute Geburtstag.', 'Komm, wir spielen Verstecken! Lauf in den Keller, ich zähle.'],
+      },
+      { deed: 'lina', needs: [deed('brew'), deed('witch')], texts: ['Gefunden! Oh, warum weinst du? Komm, ich drück dich!'] },
+      { deed: 'party', needs: [deed('peace')], texts: ['Jetzt fehlt wirklich keiner mehr. Mein Geburtstag geht weiter!'] },
     ],
   },
   runa: {
     name: 'Ritterin Runa',
     look: 6,
     greeting: 'Ich bewache die Waffenkammer. Und den Kuchen!',
+    earlier: atTheFeast('Hexe Esmeralda stand am Tor. Sie hatte keine Einladung.'),
     stone: { since: deed('curse'), until: deed('knight') },
     encounters: [
-      { deed: 'knight', needs: [deed('brew')], text: 'Ich lebe! Nimm {mirror} Er wirft den Zauber zurück.' },
+      { deed: 'knight', needs: [deed('brew')], texts: ['Ich lebe! Nimm {mirror} Er wirft den Zauber zurück.'] },
     ],
   },
   mina: {
@@ -75,6 +87,7 @@ export const PEOPLE = {
     name: 'Koch Pelle',
     look: 1,
     greeting: 'Finger weg vom Kuchen! Na gut, ein Krümel.',
+    earlier: atTheFeast('Zehn Kerzen für Lina! Finger weg vom Kuchen. Na gut, ein Krümel.'),
     stone: CASTLE_STONE,
   },
   statue: {
@@ -84,7 +97,11 @@ export const PEOPLE = {
     stone: { until: deed('peace') },
     stays: { from: deed('witch'), until: deed('party') },
     encounters: [
-      { deed: 'peace', needs: [deed('lina')], text: 'Mich lud nie jemand ein ... Ich darf mitfeiern? Oh, danke!' },
+      {
+        deed: 'peace',
+        needs: [deed('lina')],
+        texts: ['Alle waren eingeladen, nur ich nicht. Da wurde ich so wütend ...', 'Es tut mir leid. Ich darf mitfeiern? Wirklich? Oh, danke!'],
+      },
     ],
   },
   witch: {
@@ -101,7 +118,7 @@ export const PEOPLE = {
     isLively: true,
     greeting: 'Wuff! Wuff!',
     stone: { until: deed('dog') },
-    encounters: [{ deed: 'dog', needs: [has('heartleaf')], text: 'Wuff! Wuff! Schleck, schleck!' }],
+    encounters: [{ deed: 'dog', needs: [has('heartleaf')], texts: ['Wuff! Wuff! Schleck, schleck!'] }],
   },
 
   // Village by the river
@@ -144,18 +161,21 @@ export const PEOPLE = {
     look: 0,
     stone: VILLAGE_STONE,
     greeting: 'Der Brunnen flüstert. Hör mal: Blubb!',
+    earlier: inWorry('Ein Blitz über dem Schloss! Nun ist die Musik dort ganz still.'),
   },
   otto: {
     name: 'Opa Otto',
     look: 3,
     stone: VILLAGE_STONE,
     greeting: 'Ich warte auf Oma Hilde. Seit gestern!',
+    earlier: inWorry('Die Hexe? Sie sieht immer allen beim Feiern zu. Von Weitem.'),
   },
   jule: {
     name: 'Jule',
     look: 2,
     stone: VILLAGE_STONE,
     greeting: 'Wer zuerst am Brunnen ist! Oh, gewonnen.',
+    earlier: inWorry('Ich wollte noch zu Linas Fest! Jetzt ist das Tor zu.'),
   },
   paul: {
     name: 'Paul',
@@ -209,8 +229,12 @@ export const PEOPLE = {
     greeting: 'Wirf alles in den Kessel: {heartleaf} {fireflower} {springdrop}',
     stone: { since: has('fireflower'), until: deed('wake') },
     encounters: [
-      { deed: 'mila', needs: [], text: 'Alle aus Stein? Da hilft ein Trank: {heartleaf} {fireflower} {springdrop}' },
-      { deed: 'wake', needs: [deed('brew')], text: 'Ich kann mich bewegen! Du hast es allein geschafft!' },
+      {
+        deed: 'mila',
+        needs: [],
+        texts: ['Alle aus Stein? Oje, Esmeralda! Sie ist immer so allein.', 'Ein Trank weckt alle auf, auch Lina. Hol mir {heartleaf} {fireflower} {springdrop}'],
+      },
+      { deed: 'wake', needs: [deed('brew')], texts: ['Ich kann mich bewegen! Du hast es allein geschafft!'] },
     ],
   },
   kettle: {
@@ -222,7 +246,7 @@ export const PEOPLE = {
       {
         deed: 'brew',
         needs: [has('heartleaf'), has('fireflower'), has('springdrop')],
-        text: '{heartleaf} {fireflower} {springdrop} Blubb, zisch! Der Trank ist fertig!',
+        texts: ['{heartleaf} {fireflower} {springdrop} Blubb, zisch! Der Trank ist fertig!'],
       },
     ],
   },
@@ -277,6 +301,7 @@ export const PEOPLE = {
     look: 0,
     stone: CASTLE_STONE,
     greeting: 'Sitzt sie gerade? Ein König muss gut aussehen!',
+    earlier: atTheFeast('Das ganze Land ist eingeladen! Oder habe ich wen vergessen?'),
     quest: {
       kind: 'crown', amount: 1, reward: costume('knight-hat'), since: deed('witch'),
       ask: 'Meine {goal} ist weg! Eine Fledermaus trug sie zum Bergsee.',

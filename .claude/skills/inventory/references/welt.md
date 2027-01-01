@@ -24,10 +24,11 @@ Alle Sperren sind gebaut.
 
 ## Handlungsfaden
 
-Die Steinhexe hat alle im Schloss versteinert, auch Lina, die Schwester des Helden. Ein Trank aus Herzblatt (Wald), Feuerblume (Wüste) und Quelltropfen (Schnee) bricht den Zauber. Funkel, ein kleines Licht aus dem Schloss, begleitet den Helden nach dem Auftakt. Kapitel und Texte stehen in `content/story.ts`, das Vorgehen für Geschichten im Skill `story-design`.
+Lina, die große Schwester des Helden, feiert im Schloss Geburtstag. Alle sind eingeladen, nur Hexe Esmeralda wurde vergessen. Aus Wut versteinert sie das ganze Fest. Ein Trank aus Herzblatt (Wald), Feuerblume (Wüste) und Quelltropfen (Schnee) bricht den Zauber. Funkel, ein kleines Licht aus dem Schloss, begleitet den Helden nach dem Auftakt. Kapitel und Texte stehen in `content/story.ts`, das Vorgehen für Geschichten im Skill `story-design`.
 
 - **Helfen statt führen**: Funkel bleibt beim Helden. Nur bei einem neuen Ziel fliegt er kurz in die Richtung. Wer stehen bleibt, sieht nach 4 Sekunden das Ziel als Bild und nach 7 Sekunden die Richtung. Dauerndes Vorausfliegen wurde probiert und verworfen, es nimmt das Entdecken weg.
 - **Höhlen gehören dem Kind**: Drinnen zeigt er nur das Ziel, nie den Weg. Seine Texte nennen Ort und Gegenstand, nicht die Lösung.
+- **Den Grund früh säen**: Dass Esmeralda allein ist und keine Einladung hatte, klingt schon beim Fest, bei Mila und im Dorf an. So löst das Ende etwas ein. Nötig zum Weiterkommen ist nichts davon.
 - **Kurz sagen**: Ein neues Kapitel hat ein bis zwei Texte, nach dem Laden wird nur die Aufgabe wiederholt. Im Kampf schweigt er.
 - **Bis zur Sperre, nicht darüber hinaus**: Er zeigt zum Tor, das Rätsel löst das Kind.
 - **Aus dem Besitz abgeleitet**: Was fehlt, folgt aus dem, was der Held hat. So stimmt der Faden auch, wenn jemand anders herum spielt oder einen alten Stand lädt.

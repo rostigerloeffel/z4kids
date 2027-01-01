@@ -8,16 +8,23 @@ import { layoutText, MAX_LINES, TEXT_WIDTH, textOf } from './text-layout';
 const ids = Object.keys(PEOPLE) as PersonId[];
 /** More coins than that take many hours of fishing. */
 const FULL_BASKET = 999;
-const texts = ids.flatMap((id) =>
-  [
-    ...(personOf(id).quest ? (['ask', 'thanks', 'after'] as const) : (['greet'] as const)),
-    ...(personOf(id).trade ? (['sale', 'present'] as const) : []),
-  ].map((part) => ({
-    id,
-    part,
-    glyphs: layoutText(textOf(id, part), id, FULL_BASKET),
-  })),
-);
+const always = (): boolean => true;
+const never = (): boolean => false;
+const texts = ids.flatMap((id) => {
+  const { quest, trade, earlier, encounters = [] } = personOf(id);
+  const parts = [
+    ...(quest ? (['ask', 'thanks', 'after'] as const) : (['greet'] as const)),
+    ...(trade ? (['sale', 'present'] as const) : []),
+  ];
+  const said = [
+    ...parts.map((part) => ({ part, text: textOf(id, { part }, always) })),
+    ...(earlier ? [{ part: 'earlier', text: textOf(id, { part: 'greet' }, never) }] : []),
+    ...encounters.flatMap(({ deed, texts: pages }) =>
+      pages.map((_, page) => ({ part: `${deed} ${String(page)}`, text: textOf(id, { part: 'deed', deed, page }, always) })),
+    ),
+  ];
+  return said.map(({ part, text }) => ({ id, part, text, glyphs: layoutText(text, id, FULL_BASKET) }));
+});
 
 describe('Texts of the companion', () => {
   it.each(Object.entries(STORY_LINES))('%s: fits into the panel', (_, text) => {
@@ -35,18 +42,18 @@ describe('Villager texts', () => {
 
   it.each(ids.filter((id) => personOf(id).quest))('%s: shows wish and reward as pictures', (id) => {
     const { quest } = personOf(id);
-    const wishes = layoutText(textOf(id, 'ask'), id).filter(({ wish }) => wish !== undefined);
+    const wishes = layoutText(textOf(id, { part: 'ask' }, always), id).filter(({ wish }) => wish !== undefined);
     expect(wishes).toHaveLength(quest?.amount ?? 0);
     const reward = quest?.reward;
     const sheet = reward?.kind === 'gear' ? GEAR_ICONS[reward.gear].sheet : reward?.kind === 'costume' ? 'costumes' : 'objects';
-    expect(layoutText(textOf(id, 'thanks'), id).some((glyph) => glyph.sheet === sheet)).toBe(true);
+    expect(layoutText(textOf(id, { part: 'thanks' }, always), id).some((glyph) => glyph.sheet === sheet)).toBe(true);
   });
 
   it.each(ids.filter((id) => personOf(id).trade))('%s: shows price and present as pictures', (id) => {
-    const count = (coins: number): number => layoutText(textOf(id, 'sale'), id, coins).filter(({ sheet }) => sheet === 'objects').length;
+    const count = (coins: number): number => layoutText(textOf(id, { part: 'sale' }, always), id, coins).filter(({ sheet }) => sheet === 'objects').length;
     // Every digit and the coin behind them
     expect([count(7), count(42)]).toEqual([2, 3]);
-    expect(layoutText(textOf(id, 'present'), id).some(({ sheet }) => sheet === 'objects')).toBe(true);
+    expect(layoutText(textOf(id, { part: 'present' }, always), id).some(({ sheet }) => sheet === 'objects')).toBe(true);
   });
 
   it.each(SPECIES)('$id: the font has every letter of its name', ({ name }) => {
@@ -57,6 +64,14 @@ describe('Villager texts', () => {
     const glyphs = layoutText(DISCOVERY_TEXT, undefined, FULL_BASKET);
     expect(Math.max(...glyphs.map(({ line }) => line))).toBeLessThan(MAX_LINES);
     expect(glyphs.some(({ sheet }) => sheet === 'gear')).toBe(true);
+  });
+
+  it('change with the story', () => {
+    expect(textOf('theo', { part: 'greet' }, never)).not.toBe(textOf('theo', { part: 'greet' }, always));
+  });
+
+  it('never say the same twice', () => {
+    expect(new Set(texts.map(({ text }) => text)).size).toBe(texts.length);
   });
 
   it('reports characters missing from the font', () => {

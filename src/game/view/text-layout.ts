@@ -2,7 +2,7 @@ import { personOf, type PersonId } from '../../content/people';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { costumeIcon, GEAR_FRAMES, GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
 import { isGear } from '../../core/gear';
-import type { CostumePiece, GoodsKind, Reward } from '../../core/place';
+import type { Condition, CostumePiece, GoodsKind, Reward } from '../../core/place';
 import type { Talk } from '../../core/state';
 import { isCostumePiece } from '../../core/wardrobe';
 
@@ -31,17 +31,21 @@ export interface PlacedGlyph extends Glyph {
 /** Somebody made of stone cannot say a word, the eyes speak. */
 const SILENCE = '... blinzel, blinzel ...';
 
-/** The text for the current part of the talk. */
-export function textOf(id: PersonId, part: Talk['part'], deed?: string): string {
-  const { greeting, quest, trade, encounters = [] } = personOf(id);
+/** The text for the current part of the talk. What somebody says in passing depends on what has happened. */
+export function textOf(
+  id: PersonId,
+  { part, deed, page = 0 }: Pick<Talk, 'part' | 'deed' | 'page'>,
+  hasHappened: (condition: Condition) => boolean,
+): string {
+  const { greeting, earlier, quest, trade, encounters = [] } = personOf(id);
   if (part === 'stone') return SILENCE;
   const encounter = part === 'deed' && encounters.find((other) => other.deed === deed);
-  if (encounter) return encounter.text;
+  if (encounter) return encounter.texts[page] ?? encounter.texts[0];
   if (quest && part === 'ask') return quest.ask;
   if (quest && part === 'thanks') return quest.thanks;
   if (trade && part === 'sale') return trade.sale;
   if (trade && part === 'present') return trade.praise;
-  return greeting;
+  return earlier && !hasHappened(earlier.until) ? earlier.text : greeting;
 }
 
 /** Replaces placeholders with pictures and wraps between words. `coins` is what a sale has brought in. */

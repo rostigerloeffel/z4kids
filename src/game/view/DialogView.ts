@@ -6,6 +6,7 @@ import { SHEETS } from '../../content/tilesets';
 import { PANEL } from '../../content/tilesets/armm1998';
 import { CHECK_FRAME } from '../../content/tilesets/z4kids';
 import { carriedGoods } from '../../core/collecting';
+import { isMet } from '../../core/deeds';
 import type { Place } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { DEFAULT_FRAME, type Frame } from './frame';
@@ -55,7 +56,7 @@ function speechOf(
   if (id === undefined || !position || !isPersonId(id)) return undefined;
   const { name, quest } = personOf(id);
   const carried = quest && talk.part === 'ask' ? carriedGoods(state, quest.kind, config) : 0;
-  return { name, text: textOf(id, talk.part, talk.deed), id, carried, coins: talk.coins, y: state.villagers[talk.villager]?.y ?? position.y };
+  return { name, text: textOf(id, talk, (condition) => isMet(condition, state)), id, carried, coins: talk.coins, y: state.villagers[talk.villager]?.y ?? position.y };
 }
 
 /** Panel with name and text. Stays until the child continues. */

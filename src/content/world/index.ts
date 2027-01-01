@@ -220,7 +220,7 @@ function createPlace(id: string, map: PlaceMap): Place {
         ...(trade && { trade }),
         ...(stone && { stone }),
         ...(stay && { stays: stay }),
-        ...(encounters && { encounters }),
+        ...(encounters && { encounters: encounters.map(({ deed, needs, texts }) => ({ deed, needs, pages: texts.length })) }),
       };
     }),
   };

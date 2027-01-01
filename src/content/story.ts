@@ -11,17 +11,19 @@ export const GUIDE_NAME = 'Funkel';
  */
 export const STORY_LINES = {
   hello: 'Psst! Ich bin Funkel, das Licht aus dem Schloss.',
-  curse: 'Die Steinhexe war da! Alle sind aus Stein, auch Lina.',
+  curse: 'Hexe Esmeralda war da! Alle sind aus Stein, auch deine Schwester Lina.',
+  spared: 'Dich hat ihr Zauber im Keller nicht gefunden. Nur du kannst helfen!',
   helper: 'Kräuterfrau Mila im Dorf weiß Rat. Im Keller ist ein Geheimgang!',
   follow: 'Kommst du nicht weiter? Bleib kurz stehen, dann helfe ich dir.',
   axe: '{heartleaf} wächst im tiefen Wald. Da sitzt auch ein Holzfäller fest!',
   bow: 'Mit {axe} kommen wir in die Wurzelhöhle. Dort liegt {bow}',
   heartleaf: 'Tief in der Höhle wächst {heartleaf} Aber jemand passt darauf auf.',
   dog: '{heartleaf} glüht ganz warm! Ob es Linas Hund am Schloss weckt?',
-  bombs: 'Es wirkt! {fireflower} blüht in der Wüste. Ein Baum am Strand hilft dir.',
+  proof: 'Es wirkt! Flocke ist wach. Dann klappt es auch bei Lina!',
+  bombs: '{fireflower} blüht in der Wüste. Ein Baum am Strand hilft dir.',
   fire: 'Jetzt sprengen wir den Tempel frei! Darin liegt {fire}',
   fireflower: '{fireflower} Ich rieche sie schon! Mach Licht im Tempel.',
-  revenge: 'Oh nein! Die Hexe ist wütend. Das ganze Dorf ist aus Stein!',
+  revenge: 'Oh nein! Esmeralda weiß vom Trank. Nun ist auch das Dorf aus Stein!',
   flames: 'Nur {springdrop} fehlt noch. Im Schnee sind alle Feuer aus.',
   hook: 'Das Tor ist offen! Im Eistempel liegt {hook}',
   springdrop: '{springdrop} liegt hinter dem schwarzen Wasser. Flieg hinüber!',
@@ -29,6 +31,7 @@ export const STORY_LINES = {
   wake: 'Schnell, weck zuerst Mila!',
   knight: 'Zum Schloss! {hook} bringt uns über den Graben. Weck die Ritterin!',
   mirror: 'Die Waffenkammer ist offen! Hol dir {mirror}',
+  tower: 'Oben im Turm wartet Esmeralda. Hab keine Angst, ich bin bei dir!',
   witch: 'Lenk mit {mirror} das Licht nach oben. Dann wirf ihren Zauber zurück!',
   lina: 'Geschafft! Die Hexe ist aus Stein. Nun weck Lina!',
   peace: 'Ein Tropfen ist noch da. Die Hexe sieht traurig aus, findest du nicht?',
@@ -72,7 +75,7 @@ const STEPS: readonly Step[] = [
   { aim: { goods: 'heartleaf' }, lines: ['heartleaf'] },
   { aim: { deed: 'dog', who: 'flocke' }, lines: ['dog'] },
   // Desert
-  { aim: { gear: 'bombs' }, lines: ['bombs'] },
+  { aim: { gear: 'bombs' }, lines: ['proof', 'bombs'] },
   { aim: { gear: 'fire' }, lines: ['fire'] },
   { aim: { goods: 'fireflower' }, lines: ['fireflower'] },
   // Snow
@@ -84,7 +87,7 @@ const STEPS: readonly Step[] = [
   { aim: { deed: 'wake', who: 'mila' }, lines: ['wake'] },
   { aim: { deed: 'knight', who: 'runa' }, lines: ['knight'] },
   { aim: { gear: 'mirror' }, lines: ['mirror'] },
-  { aim: { deed: 'witch', who: 'statue' }, lines: ['witch'] },
+  { aim: { deed: 'witch', who: 'statue' }, lines: ['tower', 'witch'] },
   { aim: { deed: 'lina', who: 'lina' }, lines: ['lina'] },
   { aim: { deed: 'peace', who: 'statue' }, lines: ['peace'] },
   { aim: { deed: 'party', who: 'lina' }, lines: ['party'] },
@@ -116,7 +119,7 @@ export function storyIn(places: Places): Story {
     throw new Error(`Nothing in the world belongs to ${JSON.stringify(aim)}.`);
   });
   return {
-    intro: ['hello', 'curse'],
+    intro: ['hello', 'curse', 'spared'],
     chapters,
     epilogue: ['feast', 'wander'],
     quietSeconds: 1.6,
