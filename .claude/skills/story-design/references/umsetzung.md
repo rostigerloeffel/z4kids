@@ -37,4 +37,4 @@ Schritte 3 bis 5 ergeben erst zusammen ein spielbares Spiel. Vorher nicht veröf
 - **Jemand steht im Weg**: Wer an einer Stelle bleibt, kann Lichtstrahl, Tür oder Engstelle versperren.
 - **Tor schließt auf dem Helden**: Ein Tor mit `until` nie auf die Kachel legen, auf der man ankommt.
 - **Zutat verschenkt**: Was die Geschichte braucht, darf keine Nebenaufgabe verlangen.
-- **Alter Spielstand**: Ändert sich die Welt, `WORLD_VERSION` in `core/save.ts` erhöhen.
+- **Alter Spielstand**: Ändert sich die Welt, `WORLD_VERSION` in `core/save.ts` erhöhen. Wer in einem Dungeon gespeichert hat, steht danach vor dessen Eingang.

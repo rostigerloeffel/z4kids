@@ -1,20 +1,39 @@
 # Bausteine
 
-Dungeons stehen in `src/content/world/dungeons.ts`, einzelne Höhlen als `cave({ sheet, plan, exits, scenes })` in `interiors.ts`. Räume mit Ausgang (`exits`) liegen in der untersten Reihe des Rasters.
+Dungeons stehen in `src/content/world/dungeons.ts`, einzelne Höhlen als `cave({ sheet, plan, exits, scenes })` in `interiors.ts`. Unter einem Raum mit Ausgang (`exits`) liegt auf demselben Stockwerk kein weiterer, denn dort geht es hinaus.
 
 Ein neuer Ort braucht außerdem Musik (Skill `game-audio`) und einen Eingang: `PROPS.caveEntrance` in die obere Wandreihe einer Klippe, `clearings` davor und einen Weg dorthin, die Türkachel in `PASSAGES` eine Reihe tiefer. Vorbild: `autumn-hamlet`.
 
 ```ts
-// The lever stands on an island in the abyss.
-'west-lever': {
-  cell: [0, 1],                              // Platz im Raster des Dungeons
+// An island in the abyss. Its stairs show what lies below: the lever, but beyond a wall.
+'sand-chasm': {
+  cell: [0, 1],                              // Platz im Raster seines Stockwerks
   plan: `...`,                               // 16 x 14 Zeichen
-  below: { room: 'sand-cellar', at: [7, 7] }, // wohin ein Sturz führt
   meadows: [{ center: [7.5, 11], radiusX: 5, radiusY: 1.8 }],
-  props: [...at(PROPS.pillar, [4, 5], [11, 5])],
-  levers: { 'sand-west': [6, 4] },
+  props: [...at(PROPS.pillar, [4, 5], [11, 3])],
+  coins: [[9, 6], [10, 6], [11, 6]],         // Spur zur richtigen Kante
 },
+// Right below the abyss, split by a wall.
+'sand-cellar': {
+  cell: [0, 1],                              // derselbe Platz ...
+  storey: -1,                                // ... ein Stockwerk tiefer
+  levers: { 'sand-west': [10, 4] },
+  // ...
+},
+// links:
+{ from: 'sand-chasm', to: 'sand-cellar', stairs: [5, 2] },
 ```
+
+## Stockwerke
+
+`storey` ist 0 am Eingang, -1 darunter, 1 darüber. Ohne Angabe gilt 0. `dungeon()` bricht mit einer Meldung ab, wenn etwas nicht übereinander passt.
+
+- **Löcher** (`x`, `%`) führen von selbst in den Raum mit demselben `cell` ein Stockwerk tiefer, auf dieselbe Kachel. Dort steht im Plan `.` oder `,`. Hebel, Truhen, Töpfe und Monster bleiben diesen Kacheln fern. Gibt es den Raum nicht, ist das Loch bodenlos.
+- **Treppen**: `stairs` in `links` nennt die linke untere Kachel des Schachts, zwei Kacheln breit. Sie gilt für beide Räume: In beiden Plänen stehen dort zwei Reihen `w` und darunter Boden. Kerzen und Banner dort weglassen. Mit `lock` steht das Gitter im Raum `from`.
+- **Treppen behalten alles bei**: Besiegte Monster und Feuerschalen bleiben wie sie sind, nur Blöcke kehren an ihren Platz zurück.
+- **Skizze**: Beide Pläne untereinanderschreiben, im unteren zuerst die Löcher von oben als Boden eintragen, dann die Barriere dazwischen.
+- **Barriere**: Mit dem Bogen darf man den Hebel nicht von der falschen Seite treffen. Wasser, Abgrund und Gitter genügen dafür nur, wenn in der Schusslinie etwas steht, etwa die Truhe. Haken, Eisstab und Laterne mitdenken: Wasser und Abgrund halten nicht jeden auf.
+- **Test**: `storeys.test.ts` prüft alle Löcher und Treppen. Ein Rätsel mit der richtigen Seite kommt dort in die Liste "only the right side of the hole leads to the lever".
 
 **Felswände**: In natürlichen Höhlen schrägt `rock.ts` Ecken ab und lässt den Fels hineinwachsen, in Tempeln (`TEMPLES` in `rooms.ts`) bleiben die Wände gerade. Um alles Benutzbare bleibt eine Kachel frei. Soll eine Ecke frei bleiben, etwas hineinstellen.
 
@@ -48,6 +67,7 @@ Ein neuer Ort braucht außerdem Musik (Skill `game-audio`) und einen Eingang: `P
 | `ice` | Eishöhle | Schnee | Fels mit Eisrand | `frostling`, `bat` |
 | `icetemple` | Eistempel | Schnee | Mauer mit Eisrand | `frostling`, `bat` |
 | `sandstone` | Sandtempel | Sand | Mauer | `scorpion`, `stoneling`, `bat` |
+| `castle` | Schloss | keiner | Mauer | `stoneling`, `bat` |
 | `crystal` | Kristallhöhle | türkises Moos | Fels mit Splittern | `bat` |
 
 Ein neuer Ort nimmt zuerst einen vorhandenen Bogen. Ein weiterer braucht dieselben Framenummern wie `cave.png` und die Zusatzkacheln in den Spalten 16 bis 31, einen Eintrag in `CAVE_SHEETS` und in `HABITATS` (`population.test.ts`).
@@ -84,7 +104,8 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 | Lichtkristall | `beams: [{ at, direction }]` als Quelle, `crystals: { name: [x, y] }` als Ziel | Nur der Spiegelschild lenkt den Strahl um. Das Ziel steht in gerader Linie über oder unter dem Strahl, dazwischen Boden, Wasser oder Abgrund. Der Strahl selbst trifft es nie. Er endet an etwas Sichtbarem, an Wand, Fels oder Statue, nie vor einer Podestkante |
 | Tor im Raum | `gates: [{ tiles, lock: ['name'] }]` | für Nischen ohne eigenen Raum, etwa `sand-vault`. Beide Pfosten stehen direkt an Wand, Klippe oder Mauer. Ein Gitter zwischen losen Felsen wirkt vergessen |
 | Item | Truhe mit `gear('fire')` | belegt zwei Kacheln: `at` und die rechts daneben |
-| Fallkammer | `below` im Raum darüber | Rückweg als Verbindung mit `from` in der Kammer, offen oder mit Kampftor |
+| Raum unter einem Loch | gleicher `cell`, `storey` eins tiefer | Rückweg über `stairs`, offen oder mit Hebel im selben Teil des Raums |
+| Richtige Seite des Lochs | dazu Barriere im unteren Plan, Hebel und Schatz dahinter, `gates` als Ausgang | Von der Treppe aus sieht man den Schatz. `mine-cellar`, `ice-vault`, `sand-cellar` |
 
 - Ein Tor steht im Raum `from` seiner Verbindung.
 - Jeder Dungeon beginnt mit einem Raum ohne Gefahr und endet mit einer Schatzkammer oder einem neuen Land.
@@ -100,5 +121,7 @@ Aus `PROPS` in `tilesets/armm1998/props.ts`. Position ist die Ecke oben links, R
 npm run render -- <scratchpad>/bild.png mine                        # ganzer Dungeon
 npm run render -- <scratchpad>/bild.png mine-west --grid --scale 2  # ein Raum mit Kachelnummern
 ```
+
+Die Stockwerke liegen im Bild nebeneinander: links das Erdgeschoss, dann nach rechts die Keller, zuletzt die oberen. Gleiche Räume stehen dabei auf gleicher Höhe.
 
 Der erste Raum heißt wie sein Dungeon und erscheint deshalb nur im Gesamtbild. Im Spiel öffnet `http://localhost:5173/?scene=mine-west` den Raum direkt.

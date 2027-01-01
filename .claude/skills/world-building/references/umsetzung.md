@@ -11,7 +11,7 @@ Alles liegt in `src/content/world/`. Beispiele stehen in den vorhandenen Dateien
 | Monster | dort: `monsters` | Gruppen je Art, Regeln in [monster.md](monster.md) |
 | Andere Länder | `regions/snow.ts`, `desert.ts`, `autumn.ts` | Eigene Karten mit Gelände und Szenen, eingetragen in `LANDS` in `index.ts` |
 | Häuser | `interiors.ts` | Räume als Rechtecke, Wände entstehen von selbst |
-| Dungeons | `dungeons.ts` | Räume im Raster mit Verbindungen, Regeln im Skill `dungeon-design` |
+| Dungeons | `dungeons.ts` | Räume im Raster mit Verbindungen und Stockwerken, Regeln im Skill `dungeon-design` |
 | Türen | `index.ts`, `PASSAGES` | Türkachel außen und Ausgang innen |
 
 Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen. In variabler Größe gibt es `fence`, `fencedBed` (Beet mit Zaun und Tor im Süden, Büsche und Blumen kommen als eigene Props hinein) und `paving` (Kopfsteinpflaster).

@@ -45,7 +45,7 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | Hammer | keins | Nischen in `sand-treasure` und `lookout` |
 | Axt | Kerbbäume in `north-forest` und vor der `root-cave`, am Bach in `cliff-beach`, am Ufer in `river-mouth` | `golden-wood`, `pine-forest` |
 | Feuerstab | Dürrgestrüpp in `deep-forest`, Eiszapfen in `waterfall` | Eiszapfen in `ice-peaks` |
-| Laterne | keins, die Kammern unter den Löchern in `mine-west` und `root-den` liegen in 3a | Truhen in `mine-cellar` und `root-cellar`, `crevasse` |
+| Laterne | keins, die Räume unter `mine-west` und `root-den` liegen in 3a | Inseltruhen in `mine-cellar` und `root-cellar`, `crevasse` |
 | Enterhaken | Burggraben in `castle-moat`, Insel in `waterfall` | Insel mit der Statue in `sand-hall` |
 | Eisstab | keins | Inseltruhen in `oasis` und `frozen-lake` |
 | Erdstab | Tor am Turm mit Platte im Beet, `castle-moat` | Beet in `lookout` |

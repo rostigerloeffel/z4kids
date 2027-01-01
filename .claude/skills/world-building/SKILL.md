@@ -60,6 +60,10 @@ Ein **Platz** lebt von Menschen, nicht von brauner Fläche: Pflaster um den Brun
 - **Bewohnt**: Auf jedem Tisch liegt etwas (`laid`), im Kamin brennt Feuer, an der Wand hängen Bilder. Was dort steht, erzählt, wer hier lebt und was die Leute gerade tun.
 - Frei bleiben der Weg von der Tür zu Truhe und Bewohner und die Kacheln vor der Tür.
 
+### Darunter und darüber
+
+Auch in der Höhe muss die Welt zusammenpassen. Ein Keller liegt unter seinem Haus, ein Dachboden darüber, eine Höhle unter dem Berg, in den ihr Eingang führt. Wer hinuntergeht, kommt genau darunter heraus, und ein zweiter Ausgang liegt in der Richtung, in die man unter der Erde gelaufen ist. Mehrere Stockwerke baut man als `dungeon` mit `storey` und Treppen, Regeln im Skill `dungeon-design`.
+
 ## 4. Dekoration
 
 - **Gruppen** aus 3 bis 5 Teilen mit einer Hauptsache und kleinen Begleitern, dazwischen ruhige Fläche. Gleichmäßig Verstreutes wirkt wie Rauschen.
