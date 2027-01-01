@@ -135,14 +135,14 @@ export class TouchInput {
   }
 
   /** Every button appears as soon as it does something, and shows what that is. */
-  showGear(gear: Gear): void {
+  showGear(gear: Gear, hasBag: boolean): void {
+    this.bag.hidden = !hasBag;
     if (gear === this.shownGear) return;
     this.shownGear = gear;
-    const { weapon, item, previousItem, owned } = gear;
+    const { weapon, item, previousItem } = gear;
     setImage(this.weapon, TOUCH_IMAGES.weapons[weapon]);
     this.item.hidden = item === undefined;
     this.swap.hidden = previousItem === undefined;
-    this.bag.hidden = owned.length < 2;
     if (item) setImage(this.item, TOUCH_IMAGES.items[item]);
     if (previousItem) setImage(this.swap, TOUCH_IMAGES.swaps[previousItem]);
   }

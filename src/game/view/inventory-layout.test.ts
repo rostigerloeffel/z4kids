@@ -11,16 +11,22 @@ const areas = [
   { width: 227, height: 128 },
   { width: 284, height: 135 },
   { width: 256, height: 224 },
-].map((size) => ({ x: 0, y: 0, ...size }));
+].flatMap((size) =>
+  (['gear', 'costumes'] as const).flatMap((side) =>
+    [false, true].map((hasFlip) => ({ area: { x: 0, y: 0, ...size }, side, hasFlip, ...size })),
+  ),
+);
 
 const overlaps = (a: Area, b: Area): boolean =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-describe.each(areas)('Inventory on $width x $height', (area) => {
-  const { stage, panels, slots, done } = layoutInventory(area);
+describe.each(areas)('Inventory on $width x $height, $side, with other side: $hasFlip', ({ area, side, hasFlip }) => {
+  const { stage, panels, slots, done, flip } = layoutInventory(area, side, hasFlip);
+  const buttons = flip ? [done, flip] : [done];
+  const places = flip ? [...slots, flip] : slots;
 
   it('fits on the screen', () => {
-    for (const { x, y, width, height } of [stage, ...panels, done]) {
+    for (const { x, y, width, height } of [stage, ...panels, ...buttons]) {
       expect(x).toBeGreaterThanOrEqual(0);
       expect(y).toBeGreaterThanOrEqual(0);
       expect(x + width).toBeLessThanOrEqual(area.width);
@@ -29,7 +35,7 @@ describe.each(areas)('Inventory on $width x $height', (area) => {
   });
 
   it('has no parts that cover each other', () => {
-    for (const parts of [[stage, ...panels, done], [stage, ...slots, done]]) {
+    for (const parts of [[stage, ...panels, ...buttons], [stage, ...slots, ...buttons]]) {
       parts.forEach((part, index) => {
         expect(parts.slice(index + 1).some((other) => overlaps(part, other))).toBe(false);
       });
@@ -37,11 +43,15 @@ describe.each(areas)('Inventory on $width x $height', (area) => {
   });
 
   it('leads to everything with the arrow keys', () => {
-    const filled = slots.filter(({ kind }) => kind !== undefined);
+    const filled = places.filter(({ kind }) => kind !== undefined);
     const reached = new Set(filled.slice(0, 1));
     for (const slot of reached) {
-      for (const direction of ['up', 'down', 'left', 'right'] as const) reached.add(nextSlot(slots, slot, direction));
+      for (const direction of ['up', 'down', 'left', 'right'] as const) reached.add(nextSlot(places, slot, direction));
     }
     expect(reached.size).toBe(filled.length);
+  });
+
+  it('has the button to the other side only when there is one', () => {
+    expect(flip !== undefined).toBe(hasFlip);
   });
 });
