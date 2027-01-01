@@ -2,6 +2,9 @@ import type {
   Area,
   BreakableKind,
   Condition,
+  CostumeKind,
+  CostumePiece,
+  CostumeSlot,
   Direction,
   GearKind,
   Gate,
@@ -37,6 +40,12 @@ export interface Gear {
   readonly previousItem?: ItemKind;
   /** The last weapon that leaves a hand for the shield. Choosing a shield brings it back. */
   readonly lastOneHanded?: WeaponKind;
+}
+
+/** Pieces of costumes and which of them the hero wears. Without one the own clothes show. */
+export interface Wardrobe {
+  readonly owned: readonly CostumePiece[];
+  readonly worn: Readonly<Partial<Record<CostumeSlot, CostumeKind | undefined>>>;
 }
 
 /** A swing of a weapon. */
@@ -512,6 +521,7 @@ export interface GameState {
   readonly arrows: readonly Arrow[];
   readonly shots: readonly Shot[];
   readonly gear: Gear;
+  readonly wardrobe: Wardrobe;
   /** The how manieth monster from now on leaves a shield for certain, while the player has none. */
   readonly shieldDue: number;
   readonly spells: readonly Spell[];
@@ -579,6 +589,8 @@ export type GameEvent =
   /** Picked up from the ground. */
   | { readonly type: 'gear-found'; readonly at: Point; readonly kind: GearKind }
   | { readonly type: 'gear-equipped'; readonly kind: GearKind }
+  /** Put on or taken off. */
+  | { readonly type: 'costume-changed'; readonly piece: CostumePiece; readonly isWorn: boolean }
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
   | { readonly type: 'monster-bound'; readonly at: Point; readonly by: BondKind }

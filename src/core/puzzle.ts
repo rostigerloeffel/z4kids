@@ -17,6 +17,7 @@ import {
   type Point,
   type Treasure,
 } from './place';
+import { addPiece } from './wardrobe';
 import type { GameEvent, GameState, PlayerCommand, SimulationConfig, StepResult } from './state';
 
 type Grid = Place['solid'];
@@ -290,6 +291,8 @@ export function receive(state: GameState, content: Treasure): GameState {
       };
     case 'heart':
       return { ...state, player: { ...state.player, health: state.player.maxHealth } };
+    case 'costume':
+      return { ...state, wardrobe: addPiece(state.wardrobe, content.piece) };
     case 'gear':
       return { ...state, gear: own(state.gear, content.gear) };
   }

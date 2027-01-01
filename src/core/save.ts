@@ -1,7 +1,8 @@
 import { goneMonsters } from './deeds';
 import { isSameTile, sceneAt, type Place, type Point, type Spot } from './place';
 import { createInitialState } from './simulation';
-import type { GameState, Gear, SimulationConfig } from './state';
+import type { GameState, Gear, SimulationConfig, Wardrobe } from './state';
+import { keepPiece, PLAIN } from './wardrobe';
 
 /** Games that began before the feast in the castle have another number, they begin anew. */
 export const SAVE_VERSION = 3;
@@ -32,6 +33,8 @@ export interface SavedGame {
   readonly spot: Spot;
   readonly score: number;
   readonly gear: Gear;
+  /** Missing in games from before there were costumes. */
+  readonly wardrobe?: Wardrobe | undefined;
   readonly bag: GameState['bag'];
   readonly helped: readonly string[];
   readonly deeds: readonly string[];
@@ -42,12 +45,12 @@ export interface SavedGame {
 
 /** Has anything changed that belongs in a saved game? */
 export function hasProgressed(before: GameState, after: GameState): boolean {
-  const kept = ['entry', 'score', 'gear', 'bag', 'helped', 'deeds', 'told', 'coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'] as const;
+  const kept = ['entry', 'score', 'gear', 'wardrobe', 'bag', 'helped', 'deeds', 'told', 'coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'] as const;
   return kept.some((part) => before[part] !== after[part]);
 }
 
 export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig, 'places'>): SavedGame {
-  const { entry, score, gear, bag, helped, deeds, told } = state;
+  const { entry, score, gear, wardrobe, bag, helped, deeds, told } = state;
   const progress = Object.entries(places).flatMap(([id, place]): [string, PlaceProgress][] => {
     if (!place) return [];
     const marks = marksOf(place);
@@ -64,12 +67,13 @@ export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig,
     };
     return Object.values(done).some((names) => names.length > 0) ? [[id, done]] : [];
   });
-  return { version: SAVE_VERSION, world: WORLD_VERSION, spot: entry, score, gear, bag, helped, deeds, ...(told !== undefined && { told }), places: Object.fromEntries(progress) };
+  return { version: SAVE_VERSION, world: WORLD_VERSION, spot: entry, score, gear, wardrobe, bag, helped, deeds, ...(told !== undefined && { told }), places: Object.fromEntries(progress) };
 }
 
 /** Continues a saved game, even if the world has changed since. */
 export function restoreGame(saved: SavedGame, config: SimulationConfig): GameState {
   const { score, gear, bag, helped, deeds, told } = saved;
+  const wardrobe = withThanks(saved.wardrobe ?? PLAIN, helped, config);
   const start = saved.world === WORLD_VERSION && isFree(config, saved) ? saved.spot : config.start;
   const indices = (part: 'pulled' | 'unlocked' | 'taken' | 'cleared'): Record<string, number[]> =>
     perPlace(config, (place, id) => {
@@ -80,7 +84,10 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
     const names = saved.places[id]?.opened ?? [];
     return place.chests.flatMap(({ position, content }, index) => {
       // A chest that holds something else since the last visit is closed again.
-      const isEmpty = content.kind !== 'gear' || gear.owned.includes(content.gear);
+      const isEmpty =
+        content.kind === 'gear'
+          ? gear.owned.includes(content.gear)
+          : content.kind !== 'costume' || wardrobe.owned.includes(content.piece);
       return isEmpty && names.includes(tileName(place, position)) ? [index] : [];
     });
   });
@@ -90,6 +97,7 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
     ...startAt(config, start, deeds),
     score,
     gear,
+    wardrobe,
     bag,
     helped,
     deeds,
@@ -111,6 +119,17 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
       return Math.max(0, found + picked - used);
     }),
   };
+}
+
+/** Nobody asks twice. Whoever helped before there were costumes finds the piece in the wardrobe. */
+function withThanks(wardrobe: Wardrobe, helped: readonly string[], { places }: SimulationConfig): Wardrobe {
+  return Object.values(places)
+    .flatMap((place) => place?.villagers ?? [])
+    .reduce(
+      (kept, { id, quest }) =>
+        quest?.reward.kind === 'costume' && helped.includes(id) ? keepPiece(kept, quest.reward.piece) : kept,
+      wardrobe,
+    );
 }
 
 /** Whoever has been defeated forever is not there, whoever has turned up is. */

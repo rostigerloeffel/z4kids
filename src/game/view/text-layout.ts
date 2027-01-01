@@ -1,9 +1,10 @@
 import { personOf, type PersonId } from '../../content/people';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
+import { costumeIcon, GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
 import { isGear } from '../../core/gear';
-import type { GoodsKind } from '../../core/place';
+import type { CostumePiece, GoodsKind } from '../../core/place';
 import type { Talk } from '../../core/state';
+import { isCostumePiece } from '../../core/wardrobe';
 
 export const LINE_HEIGHT = 18;
 /** Maximum width of a line in the dialog panel. */
@@ -15,7 +16,7 @@ const DIGIT_WIDTH = 11;
 const SPACE_WIDTH = 4;
 
 export interface Glyph {
-  readonly sheet: 'letters' | 'goods' | 'objects' | 'items' | 'magic' | 'gear';
+  readonly sheet: 'letters' | 'goods' | 'objects' | 'items' | 'magic' | 'gear' | 'costumes';
   readonly frame: number;
   readonly width: number;
   /** Position among the wanted items, so that carried ones get a check mark. */
@@ -62,8 +63,8 @@ export function layoutText(text: string, id?: PersonId): PlacedGlyph[] {
 }
 
 function glyphsOf(word: string, id: PersonId | undefined): Glyph[] {
-  return word.split(/(\{\w+\})/).flatMap((part) => {
-    const name = /^\{(\w+)\}$/.exec(part)?.[1];
+  return word.split(/(\{[\w-]+\})/).flatMap((part) => {
+    const name = /^\{([\w-]+)\}$/.exec(part)?.[1];
     return name === undefined ? Array.from(part, letter) : pictures(name, id);
   });
 }
@@ -81,6 +82,7 @@ function pictures(name: string, id: PersonId | undefined): Glyph[] {
   }
   if (quest && name === 'reward') {
     const { reward } = quest;
+    if (reward.kind === 'costume') return [costume(reward.piece)];
     if (reward.kind === 'heart') return [object(OBJECT_FRAMES.heart[0], ICON_WIDTH)];
     return [
       ...Array.from(String(reward.amount), (digit) =>
@@ -91,6 +93,7 @@ function pictures(name: string, id: PersonId | undefined): Glyph[] {
   }
   if (isGoods(name)) return [goods(name)];
   if (isGear(name)) return [{ ...GEAR_ICONS[name], width: ICON_WIDTH }];
+  if (isCostumePiece(name)) return [costume(name)];
   throw new Error(`Unknown placeholder "${name}".`);
 }
 
@@ -100,6 +103,10 @@ function isGoods(name: string): name is GoodsKind {
 
 function goods(kind: GoodsKind): Glyph {
   return { sheet: 'goods', frame: GOODS_FRAMES[kind], width: ICON_WIDTH };
+}
+
+function costume(piece: CostumePiece): Glyph {
+  return { sheet: 'costumes', frame: costumeIcon(piece), width: ICON_WIDTH };
 }
 
 function object(frame: number, width: number): Glyph {

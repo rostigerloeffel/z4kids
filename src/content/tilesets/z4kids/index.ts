@@ -1,4 +1,4 @@
-import type { Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, ShieldKind, WeaponKind } from '../../../core/place';
+import type { CostumeKind, CostumePiece, CostumeSlot, Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, ShieldKind, WeaponKind } from '../../../core/place';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
@@ -7,6 +7,13 @@ import bridgesUrl from './bridges.png';
 import bubbleUrl from './bubble.png';
 import castleUrl from './castle.png';
 import cavernUrl from './cavern.png';
+import costumeHatsSwingUrl from './costume-hats-swing.png';
+import costumeHatsUrl from './costume-hats.png';
+import costumeTopsSwingUrl from './costume-tops-swing.png';
+import costumeTopsUrl from './costume-tops.png';
+import costumeTrousersSwingUrl from './costume-trousers-swing.png';
+import costumeTrousersUrl from './costume-trousers.png';
+import costumesUrl from './costumes.png';
 import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
 import figuresUrl from './figures.png';
@@ -103,6 +110,16 @@ export const SHEETS = {
   magic: { key: 'magic', url: magicUrl, frameWidth: 16, frameHeight: 16 },
   /** Fir and cacti. 6 columns. */
   nature: { key: 'nature', url: natureUrl, frameWidth: 16, frameHeight: 16 },
+  /** Pieces of costumes: one row per place, one column per costume. Below stand and sign of the shop. */
+  costumes: { key: 'costumes', url: costumesUrl, frameWidth: 16, frameHeight: 16 },
+  /** Costumes over the hero in `character.png` of `armm1998`, one frame per costume with all of his pictures. */
+  costumeHats: { key: 'costume-hats', url: costumeHatsUrl, frameWidth: 272, frameHeight: 256 },
+  costumeTops: { key: 'costume-tops', url: costumeTopsUrl, frameWidth: 272, frameHeight: 256 },
+  costumeTrousers: { key: 'costume-trousers', url: costumeTrousersUrl, frameWidth: 272, frameHeight: 256 },
+  /** The same over the middle 32 x 32 pixels of every picture in `weapons`. */
+  costumeHatsSwing: { key: 'costume-hats-swing', url: costumeHatsSwingUrl, frameWidth: 512, frameHeight: 192 },
+  costumeTopsSwing: { key: 'costume-tops-swing', url: costumeTopsSwingUrl, frameWidth: 512, frameHeight: 192 },
+  costumeTrousersSwing: { key: 'costume-trousers-swing', url: costumeTrousersSwingUrl, frameWidth: 512, frameHeight: 192 },
   /** Goods, in the order of `GOODS_FRAMES`. */
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
   /** Empty speech bubble with room for one of the goods. */
@@ -389,6 +406,29 @@ export const HELD_SHIELDS: Readonly<Record<ShieldKind, HeldShield>> = {
 
 /** Frames from `menu`. */
 export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
+
+/** Order of the costumes in all of their sheets. */
+const COSTUME_COLUMNS: Readonly<Record<CostumeKind, number>> = { pirate: 0, knight: 1, ranger: 2, wizard: 3 };
+const COSTUME_ROWS: Readonly<Record<CostumeSlot, number>> = { hat: 0, top: 1, trousers: 2 };
+
+/** Sheets with what is drawn over the hero, with and without a large weapon. */
+export const COSTUME_LAYERS = {
+  hat: { body: 'costumeHats', swing: 'costumeHatsSwing' },
+  top: { body: 'costumeTops', swing: 'costumeTopsSwing' },
+  trousers: { body: 'costumeTrousers', swing: 'costumeTrousersSwing' },
+} as const satisfies Record<CostumeSlot, { readonly body: keyof typeof SHEETS; readonly swing: keyof typeof SHEETS }>;
+/** Frame of the hats that covers the hair no hat leaves visible. */
+export const UNDER_HAT = 4;
+
+export function costumeColumn(kind: CostumeKind): number {
+  return COSTUME_COLUMNS[kind];
+}
+
+/** Frame from `costumes`. */
+export function costumeIcon(piece: CostumePiece): number {
+  const [kind, slot] = piece.split('-') as [CostumeKind, CostumeSlot];
+  return 4 * COSTUME_ROWS[slot] + COSTUME_COLUMNS[kind];
+}
 
 /** What stands for a thing in the inventory and beside the hearts. */
 export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | 'magic' | 'gear'; readonly frame: number }>> = {

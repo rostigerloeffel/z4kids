@@ -1,5 +1,6 @@
 import { isGear } from '../core/gear';
 import { SAVE_VERSION, type SavedGame } from '../core/save';
+import { COSTUME_SLOTS, isCostumePiece } from '../core/wardrobe';
 
 /** Keeps one game beyond closing the page. */
 export interface Saves {
@@ -66,6 +67,7 @@ function isSavedGame(value: unknown): value is SavedGame {
     isSpot(value.spot) &&
     isCount(value.score) &&
     isGearSet(value.gear) &&
+    (value.wardrobe === undefined || isWardrobe(value.wardrobe)) &&
     isObject(value.bag) &&
     Object.values(value.bag).every(isCount) &&
     isListOf(value.helped, isText) &&
@@ -95,6 +97,18 @@ function isGearSet(value: unknown): boolean {
     isListOf(owned, isGear) &&
     isOwned(weapon) &&
     [shield, item, previousItem].every((kind) => kind === undefined || isOwned(kind))
+  );
+}
+
+function isWardrobe(value: unknown): boolean {
+  if (!isObject(value) || !isObject(value.worn)) return false;
+  const { owned, worn } = value;
+  return (
+    isListOf(owned, isCostumePiece) &&
+    Object.entries(worn).every(
+      ([slot, kind]) =>
+        COSTUME_SLOTS.some((known) => known === slot) && Array.isArray(owned) && owned.includes(`${String(kind)}-${slot}`),
+    )
   );
 }
 
