@@ -27,17 +27,17 @@ export class SceneView {
   private readonly plants: { readonly sprite: Phaser.GameObjects.Sprite; readonly key: string; readonly frame: number }[] = [];
 
   /** `water` is only given where something can be caught. */
-  constructor(scene: Phaser.Scene, map: PlaceMap, area: TileArea, tileSize: number, water?: Place['water']) {
+  constructor(scene: Phaser.Scene, map: PlaceMap, { area, sheet }: PlaceMap['scenes'][number], tileSize: number, water?: Place['water']) {
     this.scene = scene;
     this.tileSize = tileSize;
-    this.sheet = map.sheet;
+    this.sheet = sheet;
     const isInside = ({ column, row }: { column: number; row: number }): boolean =>
       column >= area.column &&
       column < area.column + area.columns &&
       row >= area.row &&
       row < area.row + area.rows;
 
-    if (!isCave(map.sheet) && map.sheet !== 'interior') this.addWaves(map, area);
+    if (!isCave(sheet) && sheet !== 'interior') this.addWaves(map, area);
     if (water) this.addFish(water, area);
     map.props.filter(isInside).forEach((prop) => {
       this.addProp(prop);

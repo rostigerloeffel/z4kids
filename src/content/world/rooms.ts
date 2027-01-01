@@ -182,7 +182,9 @@ function finish(
 /** A room fills one screen. */
 const ROOM = { columns: 16, rows: 14 } as const;
 
-interface DungeonRoom extends Omit<RoomContent, 'drop' | 'landings'> {
+interface DungeonRoom extends Omit<RoomContent, 'drop' | 'landings' | 'sheet'> {
+  /** Only for rooms in other colors than the rest of the dungeon. */
+  readonly sheet?: CaveSheet;
   /** Position in the grid of its storey. The same cell one storey lower lies right below. */
   readonly cell: Tile;
   /** 0 at the entrance, -1 right below, 1 right above. */

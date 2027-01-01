@@ -384,6 +384,17 @@ export function soilBed(columns: number, rows: number): Prop {
   };
 }
 
+/** Red carpet of any size from three tiles on, made of the parts of `rugRed`. */
+export function carpet(columns: number, rows: number): Prop {
+  const part = (index: number, count: number): number => (index === 0 ? 0 : index === count - 1 ? 2 : 1);
+  return {
+    sheet: 'furniture',
+    frames: Array.from({ length: rows }, (_, row) =>
+      Array.from({ length: columns }, (__, column) => PROPS.rugRed.frames[part(row, rows)]?.[part(column, columns)] ?? -1),
+    ),
+  };
+}
+
 /** Castle wall with battlements and walkway. */
 export function castleWall(columns: number): Prop {
   const rows = [23, 63, 103, 143, 183, 223];

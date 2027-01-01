@@ -1,4 +1,4 @@
-import { PROPS } from '../tilesets/armm1998/props';
+import { carpet, PROPS } from '../tilesets/armm1998/props';
 import { at } from './assemble';
 import { laid } from './interiors';
 import { dungeon } from './rooms';
@@ -14,25 +14,27 @@ const coins = (amount: number) => ({ kind: 'coins', amount }) as const;
 export const CASTLE = dungeon({
   sheet: 'castle',
   rooms: {
-    // The great hall with its blue carpet, laid for the feast.
+    // The great hall with its red carpet, laid for the feast.
     'castle-hall': {
+      sheet: 'hall',
       cell: [1, 1],
       plan: `
         ################
         ##wwwwwwwwwwww##
         ##wwwwwwwwwwww##
         ##............##
-        ##....,,,,....##
-        #w....,,,,....w#
-        #w....,,,,....w#
-        #.....,,,,.....#
-        #.....,,,,.....#
-        #.....,,,,.....#
-        #.....,,,,.....#
-        ##....,,,,....##
-        ####..,,,,..####
+        ##............##
+        #w............w#
+        #w............w#
+        #..............#
+        #..............#
+        #..............#
+        #..............#
+        ##............##
+        ####........####
         ################`,
       props: [
+        ...at(carpet(4, 9), [6, 4]),
         ...at(PROPS.bannerBlue, [5, 1], [10, 1]),
         ...at(PROPS.candle, [3, 1], [12, 1]),
         ...laid(PROPS.laidTable, [2, 4], [[PROPS.meal, 0, 1], [PROPS.jugs, 1, 0], [PROPS.plate, 2, 1]]),
@@ -52,6 +54,7 @@ export const CASTLE = dungeon({
     },
     // Long stove wall, in front of it everything for the feast. Stairs lead down to the store.
     'castle-kitchen': {
+      sheet: 'hall',
       cell: [0, 1],
       plan: `
         ################
@@ -71,6 +74,7 @@ export const CASTLE = dungeon({
       props: [
         ...at(PROPS.warmFireplace, [2, 1], [6, 1]),
         ...at(PROPS.hangingPans, [4, 1]),
+        ...at(PROPS.window, [10, 4]),
         ...at(PROPS.shelfFood, [12, 4]),
         ...laid(PROPS.table, [3, 6], [[PROPS.cake, 0, 0], [PROPS.bread, 1, 0], [PROPS.plate, 2, 0], [PROPS.cheese, 0, 1], [PROPS.jugs, 1, 1], [PROPS.fruitBowl, 2, 1]]),
         ...at(PROPS.barrels, [1, 10]),

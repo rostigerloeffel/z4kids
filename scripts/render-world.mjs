@@ -30,7 +30,7 @@ const server = await createServer({
   appType: 'custom',
   logLevel: 'error',
 });
-const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble.ts');
+const { chestTilesOf, sheetAt } = await server.ssrLoadModule('/src/content/world/assemble.ts');
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
@@ -89,7 +89,7 @@ function draw(sheet, frame, x, y) {
 for (const layer of map.layers) {
   layer.forEach((line, row) => {
     line.forEach((frame, column) => {
-      if (frame >= 0) draw(SHEETS[map.sheet], frame, column * TILE, row * TILE);
+      if (frame >= 0) draw(SHEETS[sheetAt(map, [column, row])], frame, column * TILE, row * TILE);
     });
   });
 }
@@ -100,7 +100,7 @@ const items = [
       depth: baseOf(item, row) * TILE,
       draw: () => {
         line.forEach((frame, column) => {
-          draw(SHEETS[sheetOf(item.prop.sheet, map.sheet)], frame, (item.column + column) * TILE, (item.row + row) * TILE);
+          draw(SHEETS[sheetOf(item.prop.sheet, sheetAt(map, [item.column, item.row]))], frame, (item.column + column) * TILE, (item.row + row) * TILE);
         });
       },
     })),

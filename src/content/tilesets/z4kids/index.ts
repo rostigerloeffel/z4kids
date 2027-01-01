@@ -26,6 +26,7 @@ import gatesUrl from './gates.png';
 import gearUrl from './gear.png';
 import goodsUrl from './goods.png';
 import grottoUrl from './grotto.png';
+import hallUrl from './hall.png';
 import iceUrl from './ice.png';
 import iceTempleUrl from './icetemple.png';
 import insectsUrl from './insects.png';
@@ -91,6 +92,8 @@ export const SHEETS = {
   ice: { key: 'ice', url: iceUrl, frameWidth: 16, frameHeight: 16 },
   icetemple: { key: 'icetemple', url: iceTempleUrl, frameWidth: 16, frameHeight: 16 },
   castle: { key: 'castle', url: castleUrl, frameWidth: 16, frameHeight: 16 },
+  /** The rooms of the castle where people live, drawn by `scripts/draw-hall.mjs`. */
+  hall: { key: 'hall', url: hallUrl, frameWidth: 16, frameHeight: 16 },
   sandstone: { key: 'sandstone', url: sandstoneUrl, frameWidth: 16, frameHeight: 16 },
   crystal: { key: 'crystal', url: crystalUrl, frameWidth: 16, frameHeight: 16 },
   /** Wooden bridges with railings and beams on the banks. 16 columns. */
@@ -174,7 +177,7 @@ export const SHEETS = {
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;
 
-export const CAVE_SHEETS = ['mine', 'grotto', 'roots', 'ice', 'icetemple', 'sandstone', 'crystal', 'castle'] as const;
+export const CAVE_SHEETS = ['mine', 'grotto', 'roots', 'ice', 'icetemple', 'sandstone', 'crystal', 'castle', 'hall'] as const;
 export type CaveSheet = (typeof CAVE_SHEETS)[number];
 
 /** Frames in every sheet of `CAVE_SHEETS`. */

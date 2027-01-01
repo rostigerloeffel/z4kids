@@ -76,6 +76,8 @@ export interface SceneContent {
   readonly id: string;
   /** Position on the map. */
   readonly area: TileArea;
+  /** Other pictures than the rest of the map, with the same frame numbers. */
+  readonly sheet?: SheetName;
   /** Squares, yards and short paths that only concern this scene. Their edges are worn. */
   readonly paths?: readonly TileArea[];
   /** Fields and beds with straight edges. */
@@ -138,7 +140,7 @@ export interface PlaceMap {
   readonly rows: number;
   /** Frames per layer, row and column, -1 is empty. */
   readonly layers: readonly (readonly (readonly number[])[])[];
-  readonly scenes: readonly { readonly id: string; readonly area: TileArea }[];
+  readonly scenes: readonly { readonly id: string; readonly area: TileArea; readonly sheet: SheetName }[];
   readonly props: readonly PlacedProp[];
   readonly figures: readonly Figure[];
   readonly solid: readonly (readonly boolean[])[];
@@ -189,6 +191,14 @@ export interface PlacedBreakable {
     /** What is left once another part is gone. */
     readonly rest: number;
   };
+}
+
+/** What the ground of a tile is drawn with. */
+export function sheetAt({ sheet, scenes }: Pick<PlaceMap, 'sheet' | 'scenes'>, [column, row]: Tile): SheetName {
+  const scene = scenes.find(
+    ({ area }) => column >= area.column && column < area.column + area.columns && row >= area.row && row < area.row + area.rows,
+  );
+  return scene?.sheet ?? sheet;
 }
 
 export function at(prop: Prop, ...positions: readonly Tile[]): PlacedProp[] {
@@ -358,7 +368,7 @@ export function assemble(
     columns: terrain.columns,
     rows: terrain.rows,
     layers: terrain.layers(rules),
-    scenes: scenes.map(({ id, area }) => ({ id, area })),
+    scenes: scenes.map(({ id, area, sheet: own = sheet }) => ({ id, area, sheet: own })),
     props: [...props, ...trees],
     figures,
     solid,

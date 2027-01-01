@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
-import type { PlaceMap } from '../../content/world/assemble';
-import { SHEETS } from '../../content/tilesets';
+import { sheetAt, type PlaceMap } from '../../content/world/assemble';
+import { SHEETS, type SheetName } from '../../content/tilesets';
 import { sceneAt, type Area, type BreakableKind, type Place, type LooseKind, type Point, type Treasure } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { BreakablesView } from './BreakablesView';
@@ -65,7 +65,9 @@ export class WorldView {
     if (this.place !== state.place) {
       this.clear();
       this.place = state.place;
-      this.tilemaps = map.layers.map((layer) => this.drawLayer(layer, map, place));
+      this.tilemaps = [...new Set(map.scenes.map(({ sheet }) => sheet).concat(map.sheet))].flatMap((sheet) =>
+        map.layers.map((layer) => this.drawLayer(layer, sheet, map, place)),
+      );
       this.breakables = new BreakablesView(this.scene, place, map);
       this.coins = new CoinsView(this.scene, state.coins[state.place] ?? []);
       this.cracks = new CracksView(this.scene, place, map.sheet);
@@ -114,10 +116,10 @@ export class WorldView {
       }
     }
     for (const index of visible) {
-      const area = map.scenes[index]?.area;
-      if (area && !this.sceneViews.has(index)) {
+      const scene = map.scenes[index];
+      if (scene && !this.sceneViews.has(index)) {
         const water = place.catches[index]?.length ? place.water : undefined;
-        this.sceneViews.set(index, new SceneView(this.scene, map, area, place.tileSize, water));
+        this.sceneViews.set(index, new SceneView(this.scene, map, scene, place.tileSize, water));
       }
     }
     this.sceneViews.forEach((view) => {
@@ -184,13 +186,15 @@ export class WorldView {
     this.items.destroy();
   }
 
+  /** Only the tiles that are drawn with this sheet. */
   private drawLayer(
     layer: PlaceMap['layers'][number],
-    { sheet }: PlaceMap,
+    sheet: SheetName,
+    map: PlaceMap,
     { tileSize }: Place,
   ): Phaser.Tilemaps.Tilemap {
     const tilemap = this.scene.make.tilemap({
-      data: layer.map((line) => [...line]),
+      data: layer.map((line, row) => line.map((frame, column) => (sheetAt(map, [column, row]) === sheet ? frame : -1))),
       tileWidth: tileSize,
       tileHeight: tileSize,
     });
