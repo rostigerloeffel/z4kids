@@ -43,9 +43,9 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | Bogen | Hebel im See, Gittertor am Fels in `mountain-lake` | Lagune in `beach-cave`, Truhen in `crystal-cave` |
 | Bumerang | Münzinseln neben dem Steg in `fishing-bay` und `river-meadows` | Münzen in `pearl-room` |
 | Bomben | vernagelter Schuppen in `village`, Felsbrocken vor dem Stollen in `hills`, Truhe zwischen Bäumen in `north-forest`, Nischen in `mountain-lake` und `crystal-cave` | Nische in `caravan-camp` |
-| Hammer | keins | Nischen in `sand-treasure` und `lookout` |
+| Hammer | Pflock vor der Truhe auf der Insel in `village` | Nischen in `sand-treasure` und `lookout` |
 | Axt | Kerbbäume in `north-forest` und vor der `root-cave`, am Bach in `cliff-beach`, am Ufer in `river-mouth` | `golden-wood`, `pine-forest` |
-| Feuerstab | Dürrgestrüpp in `deep-forest`, Eiszapfen in `waterfall` | Eiszapfen in `ice-peaks` |
+| Feuerstab | Dürrgestrüpp in `deep-forest` und vor der Truhe auf der Insel in `village`, Eiszapfen in `waterfall` | Eiszapfen in `ice-peaks` |
 | Laterne | keins, die Räume unter `mine-west` und `root-den` liegen in 3a | Inseltruhen in `mine-cellar` und `root-cellar`, `crevasse` |
 | Enterhaken | Burggraben in `castle-moat`, Insel in `waterfall` | Insel mit der Statue in `sand-hall` |
 | Eisstab | keins | Inseltruhen in `oasis` und `frozen-lake` |

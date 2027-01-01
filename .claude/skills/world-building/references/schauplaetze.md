@@ -9,7 +9,7 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 | Schauplatz | Anregung | In z4kids | Stand |
 | --- | --- | --- | --- |
 | Beerenfeld | Büsche schneiden, Beute finden | Reihen zum Abernten, Bäuerin bittet darum | steht: `farm` |
-| Geheimer Garten | Versteck hinter dem Burggebüsch | Insel im Fluss, von überall im Dorf zu sehen, Gittertore auf beiden Brücken, darauf Blumen und ein Herz aus Münzen | steht: `village`, der Wetterhahn öffnet sie |
+| Insel im Dorf | Versteck hinter dem Burggebüsch | Insel im Fluss, von überall im Dorf zu sehen, Gittertore auf beiden Brücken, darauf ein altes Heiligtum mit Statue, ein Herz aus Münzen und zwei Truhen hinter Pflock und Dürrgestrüpp | steht: `village`, der Wetterhahn öffnet sie |
 | Schneeburg | dasselbe als Kinderspiel | Ring aus Schneebüschen mit Schatz | steht: `snow-village` |
 | Markt am Brückenkopf | Dorf am Flussübergang | Brunnen, der heilt, Pflaster, Schneiderei und Laden. Die Straßen streifen ihn nur, das Dorf schaut aufs Wasser | steht: `village` |
 | Hühnerhof | Hühner in Kakariko | Hühner flattern weg. Wer sie sechsmal ärgert, den schubst der ganze Schwarm | steht: `village`, einzelne auf der `farm` und im Schuppen |

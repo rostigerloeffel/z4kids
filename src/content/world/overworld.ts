@@ -111,7 +111,7 @@ function layRiver(terrain: Terrain): void {
   // In the village the river widens into a basin around an island.
   terrain.ellipse([60, 50.5], 8.6, 6.4, '~');
   terrain.fill({ column: 52, row: 46, columns: 4, rows: 9 }, '~');
-  terrain.ellipse([60, 51], 5.4, 4.6, '.');
+  terrain.ellipse([59.5, 50.5], 6, 5.2, '.');
   terrain.fill({ column: 63, row: 45, columns: 3, rows: 1 }, '.');
   // Brook from the cliff in front of the beach cave
   terrain.band('~', 3, [100, 97], [100, 109]);

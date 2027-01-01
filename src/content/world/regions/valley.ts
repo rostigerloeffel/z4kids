@@ -35,8 +35,8 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 18, row: 22, columns: 2, rows: 1 },
       { column: 37, row: 22, columns: 2, rows: 1 },
     ],
-    // Market, the only ground without grass
-    squares: [{ column: 8, row: 8, columns: 8, rows: 4 }],
+    // Market and the forecourt of the shrine
+    squares: [{ column: 8, row: 8, columns: 8, rows: 4 }, { column: 25, row: 22, columns: 6, rows: 3 }],
     // Vegetables of the elder
     fields: [{ column: 36, row: 6, columns: 5, rows: 3 }],
     meadows: [{ center: [40, 27], radiusX: 4, radiusY: 4 }, { center: [9, 29], radiusX: 5, radiusY: 2 }],
@@ -107,16 +107,20 @@ export const VALLEY: readonly SceneContent[] = [
       // Island
       ...at(plankBridge(4, 2), [19, 21]),
       ...at(plankBridge(4, 2), [32, 21]),
-      ...at(PROPS.redFlowers, [25, 20]),
-      ...at(PROPS.yellowFlowers, [31, 20]),
-      ...at(PROPS.blueFlowers, [25, 25]),
-      ...at(PROPS.pinkFlowers, [31, 25]),
+      // An old shrine that somebody gave up long ago. Both chests can be seen from the quay.
+      ...at(lowWall(2), [25, 19], [29, 19]),
+      ...at(PROPS.statue, [27, 19]),
+      ...at(PROPS.gatePillar, [25, 19], [30, 19], [25, 25], [30, 25]),
+      ...at(PROPS.thicket, [29, 21]),
+      ...at(PROPS.tree, [23, 19], [31, 19]),
+      ...at(PROPS.blueFlowers, [24, 21], [31, 21]),
+      ...at(PROPS.pinkFlowers, [24, 24], [31, 24]),
       // Avenue along the river
       ...at(PROPS.tree, [20, 4], [20, 7], [20, 10]),
       // Pillars welcome whoever comes in from the forest, the castle, the farm or the sea.
       ...at(PROPS.gatePillar, [5, 16], [16, 2], [20, 2], [39, 16], [16, 27], [20, 28]),
-      ...at(PROPS.lily, [21, 26], [25, 28]),
-      ...at(PROPS.waterStone, [26, 18]),
+      ...at(PROPS.lily, [24, 28], [28, 28], [33, 26]),
+      ...at(PROPS.waterStone, [33, 19]),
     ],
     figures: [
       { person: 'jonas', facing: 'left', column: 18, row: 12 },
@@ -136,14 +140,17 @@ export const VALLEY: readonly SceneContent[] = [
       { tiles: [[23, 22], [23, 23]], lock: ['weathercock'] },
       { tiles: [[33, 22], [33, 23]], lock: ['weathercock'] },
     ],
-    obstacles: [{ kind: 'boards', at: [10, 20] }],
-    // A heart
+    obstacles: [{ kind: 'boards', at: [10, 20] }, { kind: 'peg', at: [26, 21] }],
+    // Whoever turns the cock gets the heart at once and comes back for the chests, with the hammer and with fire.
     coins: [
-      [27, 21], [29, 21],
-      [26, 22], [27, 22], [28, 22], [29, 22], [30, 22],
-      [26, 23], [27, 23], [28, 23], [29, 23], [30, 23],
-      [27, 24], [28, 24], [29, 24],
-      [28, 25],
+      [26, 22], [29, 22],
+      [25, 23], [26, 23], [27, 23], [28, 23], [29, 23], [30, 23],
+      [26, 24], [27, 24], [28, 24], [29, 24],
+      [27, 25], [28, 25],
+    ],
+    chests: [
+      { at: [26, 20], content: { kind: 'coins', amount: 40 } },
+      { at: [29, 20], content: { kind: 'coins', amount: 40 } },
     ],
   },
   {
