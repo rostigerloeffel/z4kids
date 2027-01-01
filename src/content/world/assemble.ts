@@ -55,7 +55,7 @@ export interface Figure {
 export interface Pack {
   readonly kind: MonsterKind;
   readonly tiles: readonly Tile[];
-  /** Guardians do not come back, the story remembers their defeat. */
+  /** Bosses do not come back, the story remembers their defeat. */
   readonly deed?: string;
 }
 

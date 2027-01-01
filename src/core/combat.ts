@@ -1,3 +1,4 @@
+import { isBoss, isClosed, isUnder, open, opensTo, wound } from './bosses';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
   contains,
@@ -32,6 +33,9 @@ const CLEARS: Readonly<Partial<Record<WeaponKind, readonly ObstacleKind[]>>> = {
   hammer: ['peg'],
   axe: ['notched-tree'],
 };
+
+/** Within this time a swing has just begun. */
+const FIRST_SECONDS = 0.01;
 
 interface Blow {
   readonly damage: number;
@@ -84,10 +88,13 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
   );
   const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
   const levers = pullLevers(hit.state, area, config, place);
+  // A swing that bounces off only says so once.
+  const isFirst = (player.action?.remaining ?? 0) > weapons[weapon].seconds - FIRST_SECONDS;
+  const felt = hit.events.filter(({ type }) => isFirst || type !== 'blow-blocked');
   const cut = weapon === 'hammer' ? smashPots : cutPlants;
   const plants = cut(levers.state, area, config, place);
   const ways = clearObstacles(CLEARS[weapon] ?? [], plants.state, area, place);
-  return { state: ways.state, events: [...hit.events, ...levers.events, ...plants.events, ...ways.events] };
+  return { state: ways.state, events: [...felt, ...levers.events, ...plants.events, ...ways.events] };
 }
 
 export function flyArrows(
@@ -112,7 +119,7 @@ export function flyArrows(
       range: arrow.range - distance,
     };
     const target = next.monsters.find(
-      (monster) => monster.mood !== 'heap' && touches(monster, traits[monster.kind].size, moved, arrowSize),
+      (monster) => monster.mood !== 'heap' && !isUnder(monster, config) && touches(monster, traits[monster.kind].size, moved, arrowSize),
     );
     if (target) {
       const hit = hitMonsters(next, [target], direction, config, { damage: 1, by: 'arrow' });
@@ -137,12 +144,13 @@ export function flyArrows(
 }
 
 export function hitMonsters(
-  state: GameState,
-  struck: readonly MonsterState[],
+  before: GameState,
+  targets: readonly MonsterState[],
   direction: Point,
   config: SimulationConfig,
   { damage, by, knock = 1 }: Blow = { damage: 1 },
 ): StepResult {
+  const { state, struck, events: tricks } = tryTricks(before, targets, by, config);
   const { monsters: traits } = config.combat;
   const isFeared = ({ kind }: MonsterState): boolean => by !== undefined && traits[kind].weakness?.to === by;
   const isProof = ({ kind }: MonsterState): boolean => (traits[kind].onlyBy ?? by) !== by;
@@ -151,7 +159,7 @@ export function hitMonsters(
     (monster) => !isProof(monster) && (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
   );
   if (hit.length === 0) {
-    return { state, events: struck.filter(isProof).map(({ x, y }) => ({ type: 'arrow-stopped', at: { x, y } })) };
+    return { state, events: [...tricks, ...struck.filter(isProof).map(({ x, y }): GameEvent => ({ type: 'blow-blocked', at: { x, y } }))] };
   }
   const { monsterHurtSeconds, heartChance, coinChance, heartSeconds } = config.combat;
   let { seed, nextId, shieldDue } = state;
@@ -160,7 +168,7 @@ export function hitMonsters(
     seed = random.seed;
     return random.value;
   };
-  const events: GameEvent[] = [];
+  const events: GameEvent[] = [...tricks];
   const loot = [...state.loot];
   const defeated = [...state.defeated];
 
@@ -170,6 +178,12 @@ export function hitMonsters(
     // Frozen monsters are brittle.
     const { weakness, crumbleSeconds } = traits[monster.kind];
     const loss = (weakness && isFeared(monster) ? weakness.damage : damage) * (monster.bound?.by === 'ice' ? config.magic.brittle : 1);
+    if (isBoss(monster, config) && (monster.health > loss || monster.phase !== 1)) {
+      const wounded = wound(monster, loss, config);
+      const hasChanged = wounded.phase !== monster.phase;
+      events.push(hasChanged ? { type: 'boss-changed', at, kind: monster.kind } : { type: 'monster-hit', at });
+      return [{ ...wounded, hurt: { direction: { x: 0, y: 0 }, remaining: monsterHurtSeconds } }];
+    }
     if (monster.health > loss) {
       events.push({ type: crumbleSeconds ? 'monster-crumbled' : 'monster-hit', at });
       return [
@@ -202,6 +216,27 @@ export function hitMonsters(
   return { state: { ...state, monsters, loot, defeated, seed, nextId, shieldDue }, events };
 }
 
+/** A boss in its armor: the right thing opens it, everything else bounces off. Whoever is below the ground notices nothing. */
+function tryTricks(
+  state: GameState,
+  targets: readonly MonsterState[],
+  by: Blade | undefined,
+  config: SimulationConfig,
+): { readonly state: GameState; readonly struck: readonly MonsterState[]; readonly events: readonly GameEvent[] } {
+  const above = targets.filter((monster) => !isUnder(monster, config));
+  const closed = above.filter((monster) => isClosed(monster, config) && !monster.hurt);
+  if (closed.length === 0) return { state, struck: above.filter((monster) => !isClosed(monster, config)), events: [] };
+  const opened = closed.filter((monster) => opensTo(monster, by, config));
+  return {
+    state: {
+      ...state,
+      monsters: state.monsters.map((monster) => (opened.includes(monster) ? open(monster, config) : monster)),
+    },
+    struck: above.filter((monster) => !isClosed(monster, config)),
+    events: closed.map((monster) => ({ type: opened.includes(monster) ? 'boss-opened' : 'blow-blocked', at: { x: monster.x, y: monster.y } })),
+  };
+}
+
 /** If an awake monster touches the player, it costs half a heart, unless it runs into the shield. */
 export function hurtPlayer(state: GameState, config: SimulationConfig): StepResult {
   const { player } = state;
@@ -211,6 +246,8 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
     (monster) =>
       monster.mood !== 'sleep' &&
       monster.mood !== 'heap' &&
+      monster.mood !== 'open' &&
+      !isUnder(monster, config) &&
       !monster.hurt &&
       !monster.bound &&
       touches(monster, monsters[monster.kind].size, player, playerHitSize),

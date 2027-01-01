@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { GEAR_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { bossShotFrame, GEAR_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import type { Direction, Point } from '../../core/place';
 import type { GameState } from '../../core/state';
 import { addItem, play, showEffect, syncSprites } from './sprites';
@@ -75,7 +75,9 @@ export class ItemsView {
             Math.round(Phaser.Math.Linear(from.y, shot.y, alpha)),
           )
           .setDepth(shot.y + 1);
-        this.animateShot(image, shot.isHot);
+        const frame = bossShotFrame(shot.from);
+        if (frame === undefined) this.animateShot(image, shot.isHot);
+        else image.setTexture(SHEETS.shots.key, frame);
       },
     );
     syncSprites(

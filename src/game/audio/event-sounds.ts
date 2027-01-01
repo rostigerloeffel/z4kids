@@ -22,6 +22,12 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return [event.kind];
     case 'monster-hit':
       return ['monsterHit'];
+    case 'boss-opened':
+      return ['crumble', 'solved'];
+    case 'boss-changed':
+      return [event.kind, 'blast'];
+    case 'blow-blocked':
+      return ['clang'];
     case 'monster-crumbled':
       return ['crumble'];
     case 'monster-defeated':

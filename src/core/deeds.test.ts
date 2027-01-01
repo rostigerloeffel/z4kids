@@ -84,7 +84,7 @@ describe('Gate of the story', () => {
   });
 });
 
-describe('Guardian', () => {
+describe('Monster with a deed', () => {
   const monsters = [{ kind: 'treant', position: { x: 105, y: 68 }, deed: 'treant' }] as const;
 
   it('stays away forever after its defeat, also in a saved game', () => {
@@ -112,9 +112,9 @@ describe('Witch', () => {
     const { start, config } = setup({ monsters });
     const { state, events } = run(start, { ...idle, use: 'weapon' }, config, 0.1);
     expect(state.monsters[0]?.health).toBe(2);
-    expect(events).toContainEqual(expect.objectContaining({ type: 'arrow-stopped' }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'blow-blocked' }));
     const mirrored = { ...start, gear: { owned: ['sword', 'mirror'], weapon: 'sword', shield: 'mirror' } as const };
-    const shot = { id: 1, x: 105, y: 55, heading: { x: 0, y: 1 }, isHot: false, range: 50, isReturned: true };
+    const shot = { id: 1, from: 'witch' as const, x: 105, y: 55, heading: { x: 0, y: 1 }, isHot: false, range: 50, isReturned: true };
     expect(run({ ...mirrored, shots: [shot] }, idle, config, 0.1).state.monsters[0]?.health).toBe(1);
   });
 });

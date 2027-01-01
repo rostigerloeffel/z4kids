@@ -24,7 +24,7 @@ import type {
 export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang' | 'lantern' | 'hook';
 
 /** What can hurt a monster. A `shot` is its own, thrown back by the mirror. */
-export type Blade = WeaponKind | 'arrow' | 'fire' | 'shot';
+export type Blade = WeaponKind | 'arrow' | 'fire' | 'shot' | 'hook' | 'bomb' | 'pot';
 
 /** What the player has found and what is at hand. */
 export interface Gear {
@@ -51,6 +51,24 @@ export interface WeaponTraits {
 }
 
 /** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
+/** A boss fights in two phases. Whatever is missing stays as in its traits. */
+export interface BossPhase
+  extends Partial<Pick<MonsterTraits, 'speed' | 'chaseSpeed' | 'restSeconds' | 'windupSeconds' | 'walkSeconds' | 'throws' | 'movement'>> {
+  /** Makes it helpless. Everything else bounces off. `crash` is a wall it runs into. */
+  readonly opensBy?: Blade | 'crash';
+  /** The trick only works in this mood. */
+  readonly opensWhile?: MonsterState['mood'];
+  readonly openSeconds?: number;
+  /** So many shots at once, spread out. */
+  readonly shots?: number;
+  /** Chases the player below the ground. */
+  readonly dives?: boolean;
+  /** Helpless by itself after every run. */
+  readonly getsDizzy?: boolean;
+  /** Spots around its home. Before every attack it jumps to another one, the others show mirror images. */
+  readonly blinks?: readonly Point[];
+}
+
 export interface MonsterTraits {
   readonly size: number;
   readonly health: number;
@@ -62,8 +80,10 @@ export interface MonsterTraits {
   /** Visible announcement before every attack. */
   readonly windupSeconds: number;
   readonly walkSeconds: number;
-  /** `straight` only walks straight, `sideways` almost only sideways. */
-  readonly movement: 'any' | 'straight' | 'sideways';
+  /** `straight` only walks straight, `sideways` almost only sideways, `roll` bounces off the walls. */
+  readonly movement: 'any' | 'straight' | 'sideways' | 'roll';
+  /** Makes it a boss. It stands alone and never comes back. */
+  readonly phases?: readonly [BossPhase, BossPhase];
   /** Sleeps until the player comes into sight and is harmless meanwhile. */
   readonly sleeps: boolean;
   /** Throws something after winding up instead of running at the player. */
@@ -74,8 +94,6 @@ export interface MonsterTraits {
   readonly weakness?: { readonly to: Blade; readonly damage: number };
   /** Nothing else hurts it at all. */
   readonly onlyBy?: Blade;
-  /** Big enemy at the end of a land. It stands alone and never comes back. */
-  readonly isGuardian?: boolean;
   /** Falls into a heap after a hit and puts itself together again after this time. */
   readonly crumbleSeconds?: number;
   /** Flies away when the lantern flares up. */
@@ -276,8 +294,10 @@ export interface MonsterState extends Point {
   readonly home: Point;
   readonly facing: Direction;
   readonly health: number;
-  /** A heap is harmless, and only the weapon it fears does anything to it. */
-  readonly mood: 'sleep' | 'rest' | 'windup' | 'walk' | 'flee' | 'heap';
+  /** An `open` boss is helpless. A heap is harmless, and only the weapon it fears does anything to it. */
+  readonly mood: 'sleep' | 'rest' | 'windup' | 'walk' | 'flee' | 'heap' | 'open';
+  /** Only bosses get into the second phase. */
+  readonly phase?: 1;
   /** Time left in the current mood. */
   readonly remaining: number;
   readonly heading: Point;
@@ -302,6 +322,8 @@ export interface Arrow extends Point {
 /** Thrown by a monster. */
 export interface Shot extends Point {
   readonly id: number;
+  /** Who has thrown it. */
+  readonly from: MonsterKind;
   readonly heading: Point;
   readonly isHot: boolean;
   /** Distance it still flies. */
@@ -523,6 +545,12 @@ export type GameEvent =
   | { readonly type: 'monster-hit'; readonly at: Point }
   | { readonly type: 'monster-defeated'; readonly at: Point }
   | { readonly type: 'monster-crumbled'; readonly at: Point }
+  /** The trick has worked. */
+  | { readonly type: 'boss-opened'; readonly at: Point }
+  /** The second phase begins. */
+  | { readonly type: 'boss-changed'; readonly at: Point; readonly kind: MonsterKind }
+  /** It does nothing to a boss, a different idea is needed. */
+  | { readonly type: 'blow-blocked'; readonly at: Point }
   | { readonly type: 'object-broken'; readonly at: Point; readonly kind: BreakableKind }
   | { readonly type: 'obstacle-cleared'; readonly at: Point; readonly kind: ObstacleKind }
   | { readonly type: 'boomerang-thrown' }

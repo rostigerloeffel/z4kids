@@ -47,7 +47,7 @@ export function isStoryLine(name: string): name is StoryLine {
 type Aim =
   | { readonly gear: GearKind }
   | { readonly goods: GoodsKind }
-  /** A step with somebody, or the victory over a guardian. */
+  /** A step with somebody, or the victory over a boss. */
   | { readonly deed: string; readonly who?: PersonId }
   | { readonly torchesOf: string };
 

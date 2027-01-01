@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { spotsOf, traitsOf } from '../../core/bosses';
+import { DIRECTIONS, type Direction, type GearKind, type Place, type Point } from '../../core/place';
+import { currentSolid } from '../../core/puzzle';
+import { createInitialState, step, type GameState, type PlayerCommand, type SimulationConfig } from '../../core/simulation';
+import type { MonsterState } from '../../core/state';
+import { BALANCING } from '../balancing';
+import { trickOf } from './solver';
+import { PLACES } from './index';
+
+const STEP = 1 / 60;
+const SECONDS = 240;
+const idle: PlayerCommand = { moveX: 0, moveY: 0 };
+
+const fights = Object.entries(PLACES).flatMap(([id, place]) =>
+  (place?.monsters ?? []).flatMap((monster, index) =>
+    place && BALANCING.combat.monsters[monster.kind].phases ? [{ id, place, index, kind: monster.kind, deed: monster.deed }] : [],
+  ),
+);
+
+/** Free spot beside the boss from where one looks right at it. */
+function beside(place: Place, state: GameState, boss: Point, distance: number): { readonly at: Point; readonly facing: Direction } | undefined {
+  const sides = [['up', 0, 1], ['down', 0, -1], ['left', 1, 0], ['right', -1, 0]] as const;
+  for (const [facing, x, y] of sides) {
+    const at = { x: boss.x + x * distance, y: boss.y + y * distance };
+    const isFree = currentSolid(place, state)[Math.floor(at.y / place.tileSize)]?.[Math.floor(at.x / place.tileSize)] === false;
+    if (isFree) return { at, facing };
+  }
+  return undefined;
+}
+
+/** Somebody who never misses and never gets hurt, but has to use the trick like everybody else. */
+function act(state: GameState, boss: MonsterState, place: Place, config: SimulationConfig): { state: GameState; command: PlayerCommand } {
+  const { opensBy, opensWhile } = traitsOf(boss, config);
+  const isOpen = boss.mood === 'open';
+  const item = trickOf(boss.kind).find((gear) => gear !== 'mirror');
+  const isReady = opensBy !== undefined && opensBy !== 'crash' && (opensWhile === undefined || opensWhile === boss.mood);
+  const spot = beside(place, state, boss, isOpen ? 20 : 34);
+  const safe = { ...state, player: { ...state.player, invulnerable: 9 } };
+  if (!spot || state.player.action || state.thrown || !(isOpen || isReady || opensBy === undefined)) return { state: safe, command: idle };
+  const player = { ...safe.player, ...spot.at, facing: spot.facing };
+  if (isOpen) return { state: { ...safe, player }, command: { ...idle, use: 'weapon' } };
+  if (opensBy === undefined) return { state: { ...safe, player: { ...player, invulnerable: 0, health: player.maxHealth } }, command: idle };
+  if (opensBy === 'pot') {
+    return { state: { ...safe, player, thrown: { pot: 0, ...spot.at, direction: spot.facing, range: 60 } }, command: idle };
+  }
+  return { state: { ...safe, player, gear: { ...safe.gear, ...(item && { item }) } as GameState['gear'] }, command: { ...idle, use: 'item' } };
+}
+
+describe('Bosses', () => {
+  it('wait at the end of six dungeons', () => {
+    expect(fights.map(({ kind }) => kind).sort()).toEqual(['engine', 'golem', 'hermit', 'treant', 'witch', 'yeti']);
+  });
+
+  it.each(fights)('$kind can be beaten in its room, in two phases', ({ id, place, index, deed }) => {
+    const { position } = place.monsters[index] ?? {};
+    if (!position) throw new Error('There is no boss.');
+    const config = { ...BALANCING, places: PLACES, start: { place: id, position: { x: position.x, y: position.y - 34 }, facing: 'down' as const } };
+    const owned: GearKind[] = ['sword', 'bow', 'bombs', 'fire', 'hook', 'mirror'];
+    let state: GameState = { ...createInitialState(config), gear: { owned, weapon: 'sword', shield: 'mirror' } };
+    const seen = new Set<string>();
+    for (let i = 0; i < SECONDS / STEP; i++) {
+      const boss = state.monsters.find((monster) => monster.id === index);
+      if (!boss) break;
+      const acted = act(state, boss, place, config);
+      const result = step(acted.state, acted.command, config, STEP);
+      state = result.state;
+      result.events.forEach(({ type }) => seen.add(type));
+    }
+    expect(seen).toContain('boss-changed');
+    expect(state.deeds).toContain(deed);
+  });
+
+  it.each(fights)('$kind is bigger than any other monster', ({ kind }) => {
+    const others = Object.values(BALANCING.combat.monsters).filter(({ phases }) => !phases);
+    expect(BALANCING.combat.monsters[kind].size).toBeGreaterThan(Math.max(...others.map(({ size }) => size)));
+  });
+
+  it('only jump to free ground', () => {
+    const blocked = fights.flatMap(({ place, index, kind }) => {
+      const home = place.monsters[index]?.position ?? { x: 0, y: 0 };
+      const boss: MonsterState = { ...home, home, id: index, kind, scene: 0, facing: 'down', health: 1, mood: 'rest', remaining: 0, heading: DIRECTIONS.down, chasing: false, phase: 1 };
+      return spotsOf(boss, { combat: BALANCING.combat }).filter(
+        ({ x, y }) => place.solid[Math.floor(y / place.tileSize)]?.[Math.floor(x / place.tileSize)] !== false,
+      );
+    });
+    expect(blocked).toEqual([]);
+  });
+});

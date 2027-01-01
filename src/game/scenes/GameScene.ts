@@ -215,10 +215,13 @@ export class GameScene extends Phaser.Scene {
       case 'lever-pulled':
       case 'monster-hit':
       case 'arrow-stopped':
+      case 'blow-blocked':
       case 'shield-blocked':
         showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
         break;
       case 'monster-defeated':
+      case 'boss-changed':
+      case 'boss-opened':
       case 'gate-opened':
       case 'shot-stopped':
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);

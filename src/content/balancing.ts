@@ -3,6 +3,12 @@ import type { SimulationConfig } from '../core/simulation';
 /** Visible section in pixels: 16 x 14 tiles. */
 export const SCREEN = { width: 256, height: 224 } as const;
 
+/** What all bosses have in common: they see everything in their room and announce every attack. */
+const BOSS = {
+  speed: 18, chaseSpeed: 40, sight: 260, restSeconds: 1.3, windupSeconds: 1, walkSeconds: 1,
+  movement: 'any', sleeps: false,
+} as const;
+
 export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
   playerSize: 12,
   playerSpeed: 88,
@@ -86,28 +92,52 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         restSeconds: 1, windupSeconds: 0.7, walkSeconds: 0.5, movement: 'any', sleeps: false,
         throws: true, crumbleSeconds: 2, weakness: { to: 'hammer', damage: 3 },
       },
-      // Guardians are slow and wind up for long. What lies in their own land hurts them most.
+      // Bosses. Each has a trick, the better part of it is the item found right before. Half of the health is a phase.
+      // Rooted to the spot: an arrow belongs into its open mouth. Then it tears its roots out and runs into walls.
       treant: {
-        size: 24, health: 8, speed: 20, chaseSpeed: 58, sight: 130,
-        restSeconds: 1.3, windupSeconds: 0.9, walkSeconds: 0.9, movement: 'straight', sleeps: false,
-        weakness: { to: 'arrow', damage: 2 }, isGuardian: true,
+        ...BOSS, size: 24, health: 8,
+        phases: [
+          { speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.5, opensBy: 'arrow', opensWhile: 'windup', openSeconds: 3 },
+          { movement: 'straight', chaseSpeed: 100, windupSeconds: 1, walkSeconds: 4, opensBy: 'crash', openSeconds: 2.6 },
+        ],
       },
+      // A castle of sand. Blows run through it, until fire turns it into glass. Later it dives.
       golem: {
-        size: 24, health: 12, speed: 18, chaseSpeed: 64, sight: 130,
-        restSeconds: 1.3, windupSeconds: 0.9, walkSeconds: 1, movement: 'straight', sleeps: false,
-        weakness: { to: 'fire', damage: 4 }, isGuardian: true,
+        ...BOSS, size: 24, health: 10,
+        phases: [
+          { chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3 },
+          { chaseSpeed: 70, walkSeconds: 1.8, restSeconds: 0.9, throws: true, shots: 3, dives: true, opensBy: 'fire', openSeconds: 2.6 },
+        ],
       },
-      // Throws snowballs. The hook dazes it.
+      // Three balls of snow. The hook tears the middle one out. What is left rolls around until it gets dizzy.
       yeti: {
-        size: 24, health: 12, speed: 24, chaseSpeed: 40, sight: 140,
-        restSeconds: 1.1, windupSeconds: 0.9, walkSeconds: 0.6, movement: 'any', sleeps: false,
-        throws: true, weakness: { to: 'fire', damage: 3 }, isGuardian: true,
+        ...BOSS, size: 24, health: 10,
+        phases: [
+          { speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.1, opensBy: 'hook', openSeconds: 3.2 },
+          { movement: 'roll', chaseSpeed: 96, walkSeconds: 3.4, opensBy: 'hook', openSeconds: 2.6, getsDizzy: true },
+        ],
       },
-      // Keeps her place. Only her own spell, thrown back by the mirror, does anything to her.
+      // Lives in a treasure chest. It sees nothing with a pot over its eyes.
+      hermit: {
+        ...BOSS, size: 22, health: 6,
+        phases: [
+          { movement: 'sideways', chaseSpeed: 46, walkSeconds: 1, opensBy: 'pot', openSeconds: 3.4 },
+          { chaseSpeed: 56, walkSeconds: 0.8, restSeconds: 0.9, throws: true, shots: 2, opensBy: 'pot', openSeconds: 3.4 },
+        ],
+      },
+      // Steams straight ahead and has to cool down afterwards, just long enough for a bomb.
+      engine: {
+        ...BOSS, size: 24, health: 10, isHot: true,
+        phases: [
+          { movement: 'straight', chaseSpeed: 120, walkSeconds: 3, restSeconds: 2.2, opensBy: 'bomb', openSeconds: 3 },
+          { chaseSpeed: 60, walkSeconds: 1, restSeconds: 1.5, throws: true, shots: 3, opensBy: 'bomb', openSeconds: 3 },
+        ],
+      },
+      // Keeps her place. Only her own spell, thrown back by the mirror, does anything to her. Later one has to find
+      // her among her mirror images first and turn towards her.
       witch: {
-        size: 16, health: 3, speed: 0, chaseSpeed: 0, sight: 150,
-        restSeconds: 1.2, windupSeconds: 1, walkSeconds: 0.2, movement: 'any', sleeps: false,
-        throws: true, onlyBy: 'shot', isGuardian: true,
+        ...BOSS, size: 18, health: 4, speed: 0, chaseSpeed: 0, restSeconds: 1.2, throws: true, onlyBy: 'shot',
+        phases: [{}, { blinks: [{ x: 0, y: 0 }, { x: -48, y: 64 }, { x: 64, y: 64 }] }],
       },
     },
   },

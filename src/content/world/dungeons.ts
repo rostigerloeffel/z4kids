@@ -13,7 +13,7 @@ const gear = (kind: GearKind) => ({ kind: 'gear', gear: kind }) as const;
  * Every dungeon introduces one idea and combines it with the earlier ones:
  * root cave key and combat, beach cave block and plate, mine levers and keys,
  * ice temple and sand temple everything together. Root cave, sand temple and ice temple each hold
- * the gear for the next land, a place to try it out and a guardian with an ingredient.
+ * the gear for the next land, a place to try it out and a boss with an ingredient.
  * Rooms are one screen large in the game.
  */
 export const DUNGEONS = {
@@ -176,11 +176,11 @@ export const DUNGEONS = {
         props: [
           ...at(PROPS.timber, [6, 1]),
           ...at(PROPS.candle, [2, 5], [13, 5]),
-          ...at(PROPS.pillar, [5, 5], [10, 5], [5, 9], [10, 9]),
+          ...at(PROPS.pillar, [5, 5], [10, 5]),
           ...at(PROPS.railDown, [7, 3], [7, 4], [7, 5], [7, 6], [7, 7], [7, 8], [7, 9], [7, 10], [7, 11], [7, 12]),
           ...at(PROPS.coal, [1, 9]),
         ],
-        monsters: [{ kind: 'stoneling', tiles: [[4, 8], [9, 7], [11, 9]] }],
+        monsters: [{ kind: 'engine', tiles: [[8, 7]], deed: 'engine' }],
         chests: [{ at: [4, 3], content: HEART }],
       },
       // Store around a pillar of rock.
@@ -345,7 +345,7 @@ export const DUNGEONS = {
       { from: 'mine', to: 'mine-east' },
       { from: 'mine-cellar', to: 'mine-west', lock: ['mine-cellar'] },
       { from: 'mine', to: 'mine-hall', lock: ['mine-west', 'mine-east'] },
-      { from: 'mine-hall', to: 'mine-store', lock: 'monsters' },
+      { from: 'mine-hall', to: 'mine-store', lock: { deed: 'engine' } },
       { from: 'mine-store', to: 'mine-shaft', lock: 'key' },
       { from: 'mine-shaft', to: 'mine-gate' },
     ],
@@ -422,7 +422,7 @@ export const DUNGEONS = {
         plates: { tide: [11, 5] },
         blocks: [[9, 9]],
       },
-      // Crabs between heaps of sand around a basin.
+      // Pots and heaps of sand around a basin. A crab has moved into the treasure chest and won't let anybody pass.
       'crab-nest': {
         cell: [1, 0],
         plan: `
@@ -445,15 +445,14 @@ export const DUNGEONS = {
           { center: [11, 10], radiusX: 3.5, radiusY: 2 },
         ],
         props: [
-          ...at(PROPS.sandRock, [2, 8], [12, 8]),
+          ...at(PROPS.pot, [3, 4], [12, 4], [1, 7], [12, 6], [1, 10], [14, 10], [4, 11], [11, 11]),
           ...at(PROPS.candle, [4, 1], [11, 1]),
           ...at(PROPS.caveWaterStone, [7, 5]),
           ...at(PROPS.seaweed, [9, 4], [5, 6]),
           ...at(PROPS.coral, [3, 3], [12, 3]),
           ...at(PROPS.starfish, [6, 8]),
         ],
-        monsters: [{ kind: 'crab', tiles: [[4, 7], [9, 8], [6, 10], [10, 10]] }],
-        chests: [{ at: [1, 9], content: HEART }],
+        monsters: [{ kind: 'hermit', tiles: [[8, 9]], deed: 'hermit' }],
       },
       // The treasure of the sea lies on a stage.
       'pearl-room': {
@@ -522,7 +521,7 @@ export const DUNGEONS = {
     links: [
       { from: 'beach-cave', to: 'tide-room', lock: ['lagoon'] },
       { from: 'tide-room', to: 'crab-nest', lock: ['tide'] },
-      { from: 'crab-nest', to: 'pearl-room', lock: 'monsters' },
+      { from: 'crab-nest', to: 'pearl-room', lock: { deed: 'hermit' } },
       { from: 'pearl-room', to: 'sand-gate', lock: 'key' },
     ],
     exits: ['beach-cave', 'sand-gate'],
@@ -668,7 +667,7 @@ export const DUNGEONS = {
     exits: ['frost-tunnel', 'frost-exit'],
   }),
 
-  // Below the hill in the deep forest: fetch the key, clear the nest, find the bow, meet the guardian.
+  // Below the hill in the deep forest: fetch the key, clear the nest, find the bow, meet the boss.
   'root-cave': dungeon({
     sheet: 'roots',
     rooms: {
@@ -879,7 +878,7 @@ export const DUNGEONS = {
   }),
 
   // Ice temple. One key on the left (block), one on the right (arrow), two blocks for two plates on top.
-  // They open the way to the hook, and the hook leads over the black water to the guardian.
+  // They open the way to the hook, and the hook leads over the black water to the boss.
   'ice-temple': dungeon({
     sheet: 'icetemple',
     rooms: {
@@ -1125,7 +1124,7 @@ export const DUNGEONS = {
         ],
         coins: [[5, 8], [6, 9], [7, 10], [8, 10], [9, 9], [10, 8]],
       },
-      // Black water from wall to wall. Posts on both sides: the hook leads over to the guardian and back.
+      // Black water from wall to wall. Posts on both sides: the hook leads over to the boss and back.
       'ice-floes': {
         cell: [2, 0],
         plan: `
@@ -1170,7 +1169,7 @@ export const DUNGEONS = {
   }),
 
   // Sand temple. Combat on the left, bow on the right, both levers open the middle.
-  // The fire staff on top lights the way to the guardian.
+  // The fire staff on top lights the way to the boss.
   'sand-temple': dungeon({
     sheet: 'sandstone',
     rooms: {
@@ -1489,7 +1488,7 @@ export const DUNGEONS = {
         chests: [{ at: [12, 4], content: coins(15) }],
         torches: { 'trial-west': [3, 12], 'trial-east': [12, 12] },
       },
-      // The golden hall of the guardian. Behind the bars blooms what the old builders valued most.
+      // The golden hall of the boss. Behind the bars blooms what the old builders valued most.
       'sand-vault': {
         cell: [3, 1],
         plan: `

@@ -1,3 +1,4 @@
+import { isBoss, open, spotsOf, traitsOf } from './bosses';
 import { sceneAt, type Place, type Point } from './place';
 import { monsterSolid, moveInScene, towards } from './puzzle';
 import { nextRandom } from './random';
@@ -6,10 +7,15 @@ import type {
   GameEvent,
   GameState,
   MonsterState,
-  MonsterTraits,
+  Shot,
   SimulationConfig,
   StepResult,
 } from './state';
+
+type Traits = ReturnType<typeof traitsOf>;
+
+/** Wide enough to slip through between two shots. */
+const FAN_ANGLE = Math.PI / 5;
 
 /** Monsters of a scene at their places, without the ones that are gone. */
 export function spawnMonsters(
@@ -53,7 +59,7 @@ export function moveMonsters(
   const events: GameEvent[] = [];
 
   const monsters = state.monsters.map((monster) => {
-    const traits = config.combat.monsters[monster.kind];
+    const traits = traitsOf(monster, config);
     const walk = (direction: Point, speed: number): Point =>
       moveInScene(
         monster,
@@ -81,7 +87,7 @@ export function moveMonsters(
       return {
         ...rest,
         // Whoever keeps its place is not pushed either.
-        ...walk(direction, traits.chaseSpeed > 0 ? config.combat.monsterKnockSpeed : 0),
+        ...walk(direction, traits.chaseSpeed > 0 && !isBoss(monster, config) ? config.combat.monsterKnockSpeed : 0),
         ...(remaining > 0 && { hurt: { ...hurt, remaining } }),
       };
     }
@@ -93,27 +99,54 @@ export function moveMonsters(
     };
     const remaining = monster.remaining - stepSeconds;
     if (traits.throws && monster.mood === 'windup' && remaining <= 0) {
-      shots.push(aimShot(monster, state.player, nextId++, traits.isHot ?? false, config));
+      const shot = aimShot(monster, state.player, 0, traits.isHot ?? false, config);
+      shots.push(...fan(shot, traits.shots ?? 1).map((one) => ({ ...one, id: nextId++ })));
       events.push({ type: 'shot-thrown', at: { x: monster.x, y: monster.y } });
       return { ...monster, mood: 'rest' as const, remaining: traits.restSeconds };
     }
     if (monster.mood === 'sleep' || remaining <= 0) {
-      const next = changeMood(monster, traits, state.player, config.combat.leash, random);
-      if (next.mood === 'windup') {
-        events.push({ type: 'monster-alerted', at: { x: next.x, y: next.y }, kind: next.kind });
-      }
-      return next;
+      // A boss never gets tired of the player, its room is small enough.
+      const leash = isBoss(monster, config) ? Infinity : config.combat.leash;
+      const next = changeMood(monster, traits, state.player, leash, random);
+      if (next.mood === 'open') events.push({ type: 'boss-opened', at: { x: next.x, y: next.y } });
+      if (next.mood !== 'windup') return next;
+      const spots = spotsOf(next, config).filter((spot) => Math.hypot(spot.x - next.x, spot.y - next.y) > 1);
+      const moved = { ...next, ...spots[Math.floor(random() * spots.length)] };
+      events.push({ type: 'monster-alerted', at: { x: moved.x, y: moved.y }, kind: moved.kind });
+      return moved;
     }
     if (monster.mood !== 'walk' && monster.mood !== 'flee') return { ...monster, remaining };
     const speed = monster.chasing || monster.mood === 'flee' ? traits.chaseSpeed : traits.speed;
-    return { ...monster, ...walk(monster.heading, speed), remaining };
+    const moved = { ...monster, ...walk(monster.heading, speed), remaining };
+    if (!isBoss(monster, config)) return moved;
+    const { heading } = monster;
+    const isStuck = (way: number, done: number): boolean => Math.abs(way) * speed * stepSeconds > 2 * Math.abs(done) + 0.01;
+    const [stuckX, stuckY] = [isStuck(heading.x, moved.x - monster.x), isStuck(heading.y, moved.y - monster.y)];
+    if (!stuckX && !stuckY) return moved;
+    if (traits.movement === 'roll') {
+      return { ...moved, heading: { x: stuckX ? -heading.x : heading.x, y: stuckY ? -heading.y : heading.y } };
+    }
+    if (traits.movement !== 'straight' || !monster.chasing) return moved;
+    // The run ends at the wall.
+    if (traits.opensBy !== 'crash') return { ...moved, remaining: 0 };
+    events.push({ type: 'boss-opened', at: { x: moved.x, y: moved.y } });
+    return open(moved, config);
   });
   return { state: { ...state, monsters, shots, seed, nextId }, events };
 }
 
+/** Spreads a shot out evenly to both sides. */
+function fan(shot: Shot, count: number): Shot[] {
+  return Array.from({ length: count }, (_, index) => {
+    const angle = (index - (count - 1) / 2) * FAN_ANGLE;
+    const { x, y } = shot.heading;
+    return { ...shot, heading: { x: x * Math.cos(angle) - y * Math.sin(angle), y: x * Math.sin(angle) + y * Math.cos(angle) } };
+  });
+}
+
 function changeMood(
   monster: MonsterState,
-  traits: MonsterTraits,
+  traits: Traits,
   player: Point,
   leash: number,
   random: () => number,
@@ -129,6 +162,7 @@ function changeMood(
         ? { ...monster, mood: 'windup', chasing: true, remaining: traits.windupSeconds }
         : monster;
     case 'walk':
+      if (traits.getsDizzy && monster.chasing) return { ...monster, mood: 'open', remaining: traits.openSeconds ?? 0 };
       // Whoever can sleep and sees nobody any more falls asleep again.
       return traits.sleeps && !seesPlayer && !isTooFar
         ? { ...monster, mood: 'sleep', chasing: false, remaining: 0 }
@@ -148,6 +182,7 @@ function changeMood(
     // It lost sight of the player in its fright.
     case 'flee':
     case 'heap':
+    case 'open':
       return { ...monster, mood: 'rest', chasing: false, remaining: traits.restSeconds };
     case 'windup':
       break;
@@ -170,12 +205,15 @@ function changeMood(
   };
 }
 
-function steer(goal: Point, movement: MonsterTraits['movement']): Point {
+function steer(goal: Point, movement: Traits['movement']): Point {
   const length = Math.hypot(goal.x, goal.y) || 1;
   const { x, y } = { x: goal.x / length, y: goal.y / length };
   switch (movement) {
     case 'any':
       return { x, y };
+    // Never along an axis, otherwise it would roll to and fro on one line.
+    case 'roll':
+      return { x: Math.sign(x || 1) * Math.max(Math.abs(x), 0.5), y: Math.sign(y || 1) * Math.max(Math.abs(y), 0.5) };
     case 'straight':
       return Math.abs(x) > Math.abs(y) ? { x: Math.sign(x), y: 0 } : { x: 0, y: Math.sign(y) };
     case 'sideways':

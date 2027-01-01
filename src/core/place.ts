@@ -25,8 +25,8 @@ export interface Spot {
 }
 
 export type MonsterKind = 'slime' | 'log' | 'crab' | 'stoneling' | 'bat' | 'frostling' | 'scorpion' | 'ember' | 'rattler'
-  /** Each guards something the story needs. */
-  | 'treant' | 'golem' | 'yeti' | 'witch';
+  /** Bosses, each with a trick of its own. */
+  | 'treant' | 'golem' | 'yeti' | 'witch' | 'hermit' | 'engine';
 
 export interface MonsterSpawn {
   readonly kind: MonsterKind;

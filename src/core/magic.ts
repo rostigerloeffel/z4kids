@@ -1,4 +1,5 @@
 import { burnPlants } from './breakables';
+import { isBoss, isUnder } from './bosses';
 import { hitMonsters } from './combat';
 import { contains, DIRECTIONS, isSameTile, sceneAt, touches, type Area, type Place, type Point, type StaffKind } from './place';
 import { currentSolid, isBlockedInAir, lightTorches } from './puzzle';
@@ -83,7 +84,7 @@ function burn(state: GameState, spell: Spell, config: SimulationConfig, place: P
 /** The ice beam passes through monsters and turns water below it into floes. */
 function freeze(state: GameState, spell: Spell, config: SimulationConfig, place: Place): StepResult {
   const { iceWidth, iceSeconds, floeSeconds } = config.magic;
-  const bound = bind(state, touched(state, spell, config), 'ice', iceSeconds);
+  const bound = bind(state, touched(state, spell, config).filter((monster) => !isBoss(monster, config)), 'ice', iceSeconds);
   const below = waterBelow(state, spell, iceWidth, place);
   // A second spell makes melting ice firm again.
   const others = state.frozen.filter((floe) => !below.some((tile) => isSameTile(floe, tile, place.tileSize)));
@@ -104,7 +105,9 @@ function freeze(state: GameState, spell: Spell, config: SimulationConfig, place:
 function grow(state: GameState, spell: Spell, config: SimulationConfig, place: Place): StepResult {
   const { vineRadius, vineSeconds, maxBushes } = config.magic;
   if (touched(state, spell, config).length > 0) {
-    const near = state.monsters.filter(({ x, y }) => Math.hypot(x - spell.x, y - spell.y) <= vineRadius);
+    const near = state.monsters.filter(
+      (monster) => !isBoss(monster, config) && Math.hypot(monster.x - spell.x, monster.y - spell.y) <= vineRadius,
+    );
     const bound = bind(state, near, 'earth', vineSeconds);
     return { state: bound.state, events: [...bound.events, { type: 'spell-ended', staff: 'earth', at: pointOf(spell) }] };
   }
@@ -165,7 +168,7 @@ function isNearEdge(at: Point, scene: number, place: Place): boolean {
 function touched(state: GameState, spell: Spell, config: SimulationConfig): MonsterState[] {
   const { monsters } = config.combat;
   return state.monsters.filter((monster) =>
-    touches(monster, monsters[monster.kind].size, spell, config.magic.spellSize),
+    !isUnder(monster, config) && touches(monster, monsters[monster.kind].size, spell, config.magic.spellSize),
   );
 }
 

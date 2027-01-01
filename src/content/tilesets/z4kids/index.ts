@@ -2,6 +2,7 @@ import type { Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKin
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
+import bossesUrl from './bosses.png';
 import bridgesUrl from './bridges.png';
 import bubbleUrl from './bubble.png';
 import castleUrl from './castle.png';
@@ -13,7 +14,6 @@ import gatesUrl from './gates.png';
 import gearUrl from './gear.png';
 import goodsUrl from './goods.png';
 import grottoUrl from './grotto.png';
-import guardiansUrl from './guardians.png';
 import iceUrl from './ice.png';
 import iceTempleUrl from './icetemple.png';
 import itemsUrl from './items.png';
@@ -26,6 +26,7 @@ import natureUrl from './nature.png';
 import obstaclesUrl from './obstacles.png';
 import rootsUrl from './roots.png';
 import sandstoneUrl from './sandstone.png';
+import shotsUrl from './shots.png';
 import snowUrl from './snow.png';
 import weaponsUrl from './weapons.png';
 import stoneUrl from './stone.png';
@@ -76,8 +77,10 @@ export const SHEETS = {
   breakables: { key: 'breakables', url: breakablesUrl, frameWidth: 16, frameHeight: 16 },
   /** One monster kind per row with two pictures. */
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
-  /** One guardian per row with two pictures, four tiles each. */
-  guardians: { key: 'guardians', url: guardiansUrl, frameWidth: 32, frameHeight: 32 },
+  /** One boss per row. Four pictures per phase: two steps, winding up, helpless. */
+  bosses: { key: 'bosses', url: bossesUrl, frameWidth: 48, frameHeight: 48 },
+  /** What the bosses throw. */
+  shots: { key: 'shots', url: shotsUrl, frameWidth: 16, frameHeight: 16 },
   /** More people, in the layout of `villagers`: Lina, witch, knight, dog, kettle. */
   figures: { key: 'figures', url: figuresUrl, frameWidth: 16, frameHeight: 32 },
   /** Everybody from `villagers` and `figures` in stone. Per direction with open and closed eyes. 8 columns. */
@@ -164,12 +167,23 @@ export const LETTERS =
 export const LETTER_WIDTHS =
   '8777667666668866666888866866566566256385666644567554868665574656666662226422';
 
-/** Frames from `guardians`. */
-export const GUARDIAN_FRAMES = { treant: [0, 1], golem: [2, 3], yeti: [4, 5], witch: [6, 7] } as const;
-export type GuardianKind = keyof typeof GUARDIAN_FRAMES;
+/** Rows of `bosses`. In `shots` their missiles are in the same order, only coal comes last. */
+const BOSS_ROWS = { treant: 0, golem: 1, yeti: 2, witch: 3, hermit: 4, engine: 5 } as const;
+export type BossKind = keyof typeof BOSS_ROWS;
+const BOSS_POSES = { step: 0, windup: 2, open: 3 } as const;
 
-export function isGuardian(kind: MonsterKind): kind is GuardianKind {
-  return Object.hasOwn(GUARDIAN_FRAMES, kind);
+export function hasBossLook(kind: MonsterKind): kind is BossKind {
+  return Object.hasOwn(BOSS_ROWS, kind);
+}
+
+/** `step` is 0 or 1 and only matters while walking. */
+export function bossFrame(kind: BossKind, phase: number, pose: keyof typeof BOSS_POSES, step = 0): number {
+  return 8 * BOSS_ROWS[kind] + 4 * phase + BOSS_POSES[pose] + (pose === 'step' ? step : 0);
+}
+
+/** Frame from `shots`, `undefined` for everybody who is not a boss. */
+export function bossShotFrame(kind: MonsterKind): number | undefined {
+  return hasBossLook(kind) ? BOSS_ROWS[kind] : undefined;
 }
 
 const DIRECTION_ORDER: readonly Direction[] = ['down', 'right', 'up', 'left'];
@@ -186,7 +200,7 @@ export function stoneFrame(look: number, facing: Direction, isBlinking: boolean)
 }
 
 /** Frames from `monsters`. The log comes from `armm1998`. */
-export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log' | GuardianKind>, readonly [number, number]>> = {
+export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log' | BossKind>, readonly [number, number]>> = {
   slime: [0, 1],
   crab: [2, 3],
   stoneling: [4, 5],

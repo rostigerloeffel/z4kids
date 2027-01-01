@@ -1,5 +1,5 @@
-import { chestTiles, contains, DIRECTIONS, isSameTile, sceneAt, type Area, type Condition, type GearKind, type GoodsKind, type ObstacleKind, type Place, type Point } from '../../core/place';
-import type { Visit } from '../../core/state';
+import { chestTiles, contains, DIRECTIONS, isSameTile, sceneAt, type Area, type Condition, type GearKind, type GoodsKind, type MonsterKind, type ObstacleKind, type Place, type Point } from '../../core/place';
+import type { Blade, Visit } from '../../core/state';
 import { BALANCING } from '../balancing';
 import { magicGround } from './magic-ground';
 
@@ -367,6 +367,14 @@ export interface Journey {
   readonly goods: ReadonlySet<GoodsKind>;
 }
 
+/** What the trick of a boss takes. Pots lie around in its room and walls are everywhere. */
+const TRICKS: Readonly<Partial<Record<Blade | 'crash', GearKind>>> = { arrow: 'bow', fire: 'fire', hook: 'hook', bomb: 'bombs', shot: 'mirror' };
+
+export function trickOf(kind: MonsterKind): GearKind[] {
+  const { onlyBy, phases = [] } = BALANCING.combat.monsters[kind];
+  return [onlyBy, ...phases.map(({ opensBy }) => opensBy)].flatMap((by) => (by && TRICKS[by]) ?? []);
+}
+
 export interface Limits {
   /** Stays in its chest. */
   readonly ignored?: readonly GearKind[];
@@ -413,8 +421,7 @@ export function travel(
       if (kind !== 'key' && isCollected(place, position, tiles, gear)) goods.add(kind);
     }
     for (const { kind, deed, position } of place.monsters) {
-      const needsMirror = BALANCING.combat.monsters[kind].onlyBy === 'shot';
-      if (deed !== undefined && isBeside(position) && (!needsMirror || gear.has('mirror'))) deeds.add(deed);
+      if (deed !== undefined && isBeside(position) && trickOf(kind).every((item) => gear.has(item))) deeds.add(deed);
     }
     for (const { position, encounters = [] } of place.villagers) {
       for (const { deed, needs } of encounters) {

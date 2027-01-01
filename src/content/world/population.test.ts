@@ -205,11 +205,13 @@ describe('Monsters', () => {
     scorpion: ['desert', 'sandstone'],
     ember: ['mine'],
     rattler: ['sandstone'],
-    // Guardians
+    // Bosses
     treant: ['roots'],
     golem: ['sandstone'],
     yeti: ['icetemple'],
     witch: ['castle'],
+    hermit: ['grotto'],
+    engine: ['mine'],
   };
   const SAFE = ['village', 'castle-hall', 'castle-kitchen', 'snow-village', 'caravan-camp', 'autumn-hamlet'];
   const populated = scenes.map(({ map, id, area }) => ({
@@ -232,10 +234,10 @@ describe('Monsters', () => {
     expect(lost).toEqual([]);
   });
 
-  it('live in groups, only guardians are alone', () => {
+  it('live in groups, only bosses are alone', () => {
     const alone = populated.flatMap(({ id, monsters }) =>
       [...new Set(monsters.map(({ kind }) => kind))]
-        .filter((kind) => !BALANCING.combat.monsters[kind].isGuardian)
+        .filter((kind) => !BALANCING.combat.monsters[kind].phases)
         .filter((kind) => monsters.filter((monster) => monster.kind === kind).length < 2)
         .map((kind) => `${id}: ${kind}`),
     );

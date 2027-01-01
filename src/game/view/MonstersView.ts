@@ -1,20 +1,30 @@
 import Phaser from 'phaser';
+import { BALANCING } from '../../content/balancing';
 import { SHEETS } from '../../content/tilesets';
 import {
   LOG_SLEEP_FRAMES,
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { GUARDIAN_FRAMES, HEAP_FRAME, isGuardian, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { bossFrame, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { isUnder, spotsOf } from '../../core/bosses';
 import type { MonsterState } from '../../core/state';
 import { syncSprites } from './sprites';
 
 const WALK_MS = 150;
+/** Standing bosses still move a little. */
+const BREATH_MS = 450;
+/** Nobody gets further within one step. */
+const MAX_STEP = 12;
 const SLEEP_MS = 500;
 /** The position in the core is the center of the hit area, i.e. slightly above the feet. */
 const SMALL_ORIGIN_Y = 0.6;
 const LOG_ORIGIN_Y = 0.75;
+const BOSS_ORIGIN_Y = 0.7;
 const ALERT_OFFSET = 18;
+const BOSS_ALERT_OFFSET = 42;
+/** Mirror images of the witch. */
+const IMAGE_ALPHA = 0.55;
 const HURT_ALPHA = 0.5;
 const SHIVER_SECONDS = 0.6;
 const SHIVER_MS = 80;
@@ -25,6 +35,8 @@ interface MonsterSprite {
   readonly alert: Phaser.GameObjects.Image;
   /** Ice or vines around it. */
   readonly bond: Phaser.GameObjects.Image;
+  /** Mirror images at the other spots. */
+  readonly images: readonly Phaser.GameObjects.Image[];
   destroy(): void;
 }
 
@@ -42,10 +54,12 @@ export class MonstersView {
       this.sprites,
       current,
       (monster) => this.create(monster),
-      ({ body, alert, bond }, monster) => {
+      ({ body, alert, bond, images }, monster) => {
         const from = before.get(monster.id) ?? monster;
-        const x = Math.round(Phaser.Math.Linear(from.x, monster.x, alpha));
-        const y = Math.round(Phaser.Math.Linear(from.y, monster.y, alpha));
+        // Whoever jumps somewhere else does not slide there.
+        const share = Math.hypot(monster.x - from.x, monster.y - from.y) > MAX_STEP ? 1 : alpha;
+        const x = Math.round(Phaser.Math.Linear(from.x, monster.x, share));
+        const y = Math.round(Phaser.Math.Linear(from.y, monster.y, share));
         body
           .setPosition(x, y)
           .setDepth(monster.y)
@@ -54,9 +68,15 @@ export class MonstersView {
           .setX(monster.mood === 'heap' && monster.remaining < SHIVER_SECONDS ? x + this.shiver() : x)
           .setAlpha(monster.hurt && !monster.hurt.isUnharmed ? HURT_ALPHA : 1);
         alert
-          .setPosition(x, y - ALERT_OFFSET)
+          .setPosition(x, y - (hasBossLook(monster.kind) ? BOSS_ALERT_OFFSET : ALERT_OFFSET))
           .setDepth(monster.y + 1)
           .setVisible(monster.mood === 'windup' && monster.chasing && !monster.bound);
+        const spots = spotsOf(monster, BALANCING).filter((spot) => Math.hypot(spot.x - monster.x, spot.y - monster.y) > 1);
+        images.forEach((image, index) => {
+          const spot = spots[index];
+          image.setVisible(spot !== undefined && !monster.hurt);
+          if (spot) image.setPosition(spot.x, spot.y).setDepth(spot.y).setFrame(body.frame.name);
+        });
         bond.setVisible(monster.bound !== undefined);
         if (monster.bound) {
           bond.setPosition(x, y).setDepth(monster.y + 1).setFrame(MAGIC_FRAMES.bound[monster.bound.by]);
@@ -70,21 +90,30 @@ export class MonstersView {
   }
 
   private create({ kind }: MonsterState): MonsterSprite {
-    const isBig = kind === 'log' || isGuardian(kind);
-    const sheet = kind === 'log' ? SHEETS.log : isGuardian(kind) ? SHEETS.guardians : SHEETS.monsters;
+    const isBoss = hasBossLook(kind);
+    const sheet = kind === 'log' ? SHEETS.log : isBoss ? SHEETS.bosses : SHEETS.monsters;
+    const originY = kind === 'log' ? LOG_ORIGIN_Y : isBoss ? BOSS_ORIGIN_Y : SMALL_ORIGIN_Y;
     const body = this.scene.add
       .sprite(0, 0, sheet.key)
-      .setOrigin(0.5, isBig ? LOG_ORIGIN_Y : SMALL_ORIGIN_Y);
+      .setOrigin(0.5, originY);
     const alert = this.scene.add.image(0, 0, SHEETS.objects.key, OBJECT_FRAMES.exclamation);
     const bond = this.scene.add.image(0, 0, SHEETS.magic.key);
+    const spots = Math.max(...(BALANCING.combat.monsters[kind].phases ?? []).map(({ blinks = [] }) => blinks.length), 1) - 1;
+    const images = Array.from({ length: spots }, () =>
+      this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, originY).setAlpha(IMAGE_ALPHA).setVisible(false),
+    );
     return {
       body,
       alert,
       bond,
+      images,
       destroy: () => {
         body.destroy();
         alert.destroy();
         bond.destroy();
+        images.forEach((image) => {
+          image.destroy();
+        });
       },
     };
   }
@@ -93,7 +122,8 @@ export class MonstersView {
     return Math.floor(this.scene.time.now / SHIVER_MS) % 2;
   }
 
-  private frameOf({ kind, mood, facing, id, bound }: MonsterState): number {
+  private frameOf(monster: MonsterState): number {
+    const { kind, mood, facing, id, bound, phase = 0 } = monster;
     const beat = (duration: number, count: number): number =>
       bound ? 0 : (Math.floor(this.scene.time.now / duration) + id) % count;
     if (kind === 'log') {
@@ -102,12 +132,18 @@ export class MonstersView {
       return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
     }
     if (mood === 'heap') return HEAP_FRAME;
-    if (isGuardian(kind)) {
-      const steps = GUARDIAN_FRAMES[kind];
-      return steps[mood === 'walk' ? beat(WALK_MS, 2) : 0] ?? steps[0];
+    if (hasBossLook(kind)) {
+      if (mood === 'open' || (monster.hurt && !monster.hurt.isUnharmed)) return bossFrame(kind, phase, 'open');
+      // Up again after a dive it looks the same as when it winds up.
+      if (mood === 'windup' || (!isUnder(monster, BALANCING) && isDiver(kind, phase))) return bossFrame(kind, phase, 'windup');
+      return bossFrame(kind, phase, 'step', mood === 'walk' ? beat(WALK_MS, 2) : beat(BREATH_MS, 2));
     }
     const frames = MONSTER_FRAMES[kind];
     // Bats always flutter and flames always flicker, the others only move while walking.
     return frames[mood === 'walk' || kind === 'bat' || kind === 'ember' ? beat(WALK_MS, 2) : 0] ?? frames[0];
   }
+}
+
+function isDiver(kind: MonsterState['kind'], phase: 0 | 1): boolean {
+  return BALANCING.combat.monsters[kind].phases?.[phase].dives === true;
 }

@@ -1,3 +1,5 @@
+import { isBoss, isUnder } from './bosses';
+import { hitMonsters } from './combat';
 import { contains, DIRECTIONS, isSameTile, touches, type Place, type Point } from './place';
 import { isBlockedInAir, monsterSolid } from './puzzle';
 import type { GameEvent, GameState, Hook, SimulationConfig, StepResult } from './state';
@@ -73,9 +75,17 @@ function flyOut(
     return back([{ type: 'hook-bounced', at: { x: hook.x, y: hook.y } }]);
   }
   const caught = state.monsters.find(
-    ({ kind, mood, ...position }) =>
-      mood !== 'heap' && touches(position, config.combat.monsters[kind].size, moved, hookSize),
+    (monster) =>
+      monster.mood !== 'heap' &&
+      !isUnder(monster, config) &&
+      touches(monster, config.combat.monsters[monster.kind].size, moved, hookSize),
   );
+  if (caught && isBoss(caught, config)) {
+    // Helpless already, there is nothing left to tear at.
+    if (caught.mood === 'open') return back([{ type: 'hook-bounced', at }]);
+    const { state: after, events } = hitMonsters(state, [caught], DIRECTIONS[hook.direction], config, { damage: 0, by: 'hook' });
+    return { state: { ...after, hook: { ...moved, phase: 'back' } }, events };
+  }
   if (caught) {
     const isSmall = config.combat.monsters[caught.kind].size <= smallSize;
     return {

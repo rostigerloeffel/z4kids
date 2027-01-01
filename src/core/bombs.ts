@@ -43,7 +43,7 @@ export function burnFuse(state: GameState, config: SimulationConfig, place: Plac
   };
   for (const monster of state.monsters) {
     if (distance(monster, at) > bombRadius) continue;
-    apply(hitMonsters(next, [monster], awayFrom(at, monster), config, { damage: bombDamage }));
+    apply(hitMonsters(next, [monster], awayFrom(at, monster), config, { damage: bombDamage, by: 'bomb' }));
   }
   apply(clearObstacles(['boulder'], next, area, place));
   apply(blastPlants(next, area, config, place));
