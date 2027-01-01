@@ -15,6 +15,7 @@
   - `gear.ts`: Waffen und Items besitzen, ausrüsten, tauschen
   - `wardrobe.ts`, `shop.ts`: Kostüm-Teile besitzen, tragen und kaufen
   - `fishing.ts`: Auswerfen, Biss, Einholen
+  - `insects.ts`: Insekten in der Szene, ihre Scheu und der Schwung des Köchers
   - `collecting.ts`: was gefangen wird, Sammlung, Korb und Verkauf, unabhängig vom Werkzeug
   - `save.ts`: Spielstand aus dem Zustand und zurück. Truhen, Tore und Münzen stehen darin als Kachel, nicht als Index, damit alte Stände neue Welten überstehen
   - `story.ts`, `guide.ts`: aktuelles Kapitel des Handlungsfadens und der Weg dorthin durch alle Orte
@@ -27,6 +28,8 @@
   - `people.ts`: Bewohner mit Namen, Texten und Aufgaben
   - `story.ts`: Handlungsfaden mit Zielen und Texten
   - `species.ts`: fangbare Arten, ihre Gewässer und welche Szene welches Gewässer hat
+  - `insects.ts`: Insektenarten, ihre Landschaften und welche Szene welche Landschaft hat
+  - `collections.ts`: je Sammlung Buch, Werkzeug, Arten und Symbole der Lebensräume
   - `gear.ts`: feste Plätze im Inventar
   - `world/`: Außenwelt, Regionen, Innenräume und ihre Prüfung (`solver.ts` spielt sie durch), Aufbau in den Skills `world-building` und `dungeon-design`
   - `audio/`: Tondateien, `QUELLE.md` mit Lizenz, `index.ts` mit Zuordnung und Lautstärke

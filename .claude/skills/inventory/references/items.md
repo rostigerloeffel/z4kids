@@ -37,6 +37,7 @@
 | Werkzeug | Wirkung | Stand |
 | --- | --- | --- |
 | Angel | wirft bis zu drei Kacheln weit, fängt an jedem Ufer Fische für das Buch, tut Monstern nichts | Finn in `river-meadows` gibt sie für seinen Schwimmer, Ole in `fishing-bay` kauft die Fische |
+| Insektenköcher | fängt mit einem Schwung ein Insekt vor dem Helden, auch im Flug, tut Monstern nichts | Lotte auf der `farm` gibt ihn für ihren Stift, malt die gefangenen Tiere und lässt sie frei |
 
 ## Abgrenzung
 

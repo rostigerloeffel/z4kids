@@ -7,7 +7,7 @@ description: Verbindliche Regeln für Items, Waffen, Schilde, Ausrüstung, Inven
 
 Ein Item ist ein Versprechen: Wer es findet, denkt sofort an die Stelle, an der es bisher nicht weiterging. Das Inventar darf diesen Gedanken nicht unterbrechen. Ein Kind, das nicht liest, soll in fünf Sekunden sehen, was es hat, was es trägt und wie es wechselt.
 
-Stand: Inventar, Schnellwahl, alle vier Waffen, alle drei Schilde, Bogen, Bomben, Bumerang, Enterhaken, Laterne, drei Zauberstäbe und die Angel sind im Spiel, gespeichert wird automatisch.
+Stand: Inventar, Schnellwahl, alle vier Waffen, alle drei Schilde, Bogen, Bomben, Bumerang, Enterhaken, Laterne, drei Zauberstäbe, Angel und Insektenköcher sind im Spiel, gespeichert wird automatisch.
 
 Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `content/gear.ts`, Bildschirm in `InventoryView.ts`, Vorführung in `GearDemo.ts`. Ein neues Item braucht dort je einen Eintrag, dazu Symbol (`GEAR_ICONS`) und Knöpfe (`TOUCH_IMAGES`). Fehlt etwas davon, scheitert die Typprüfung, außer beim Platz.
 
@@ -30,7 +30,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Der Knopf zeigt, was er tut**: Auf ihm ist das gewählte Item abgebildet, am Telefon wie im Hinweis für die Tastatur.
 - **Knöpfe wachsen mit**: Was noch nichts bewirkt, ist nicht zu sehen. So lernt das Kind einen Knopf nach dem anderen.
 - **Das Spiel steht still**, solange das Inventar offen ist. Auswählen darf nie unter Druck geschehen.
-- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Ausnahmen sind nur die zweite Seite mit Kostümen und Sammelwerkzeug und das Buch dahinter, siehe unten.
+- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Ausnahmen sind nur die zweite Seite mit Kostümen und Sammelwerkzeug und die Bücher dahinter, siehe unten.
 - **Große Flächen**: am Telefon mindestens 48 CSS-Pixel mit Abstand, gemessen bei 320 x 568 und 568 x 320.
 - **Zurück geht immer** und ändert nichts. Kein Bestätigen, kein Wegwerfen, kein Sortieren, kein Vergleichen von Zahlen.
 - **Fester Platz**: Jedes Item liegt immer an derselben Stelle. Kinder merken sich Orte, keine Listen.
@@ -77,19 +77,21 @@ Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer, frei kombini
 
 ## Sammelwerkzeug
 
-Eine eigene Gruppe für Dinge, mit denen das Kind Tiere für ein Kompendium sammelt. Bisher ist das die Angel.
+Eine eigene Gruppe für Dinge, mit denen das Kind Tiere für ein Kompendium sammelt. Das sind die Angel und der Insektenköcher.
 
-- **Wirkt nicht auf Monster** und öffnet nichts. Zum Weiterkommen ist es nie nötig, `content/fishing.test.ts` prüft das.
+- **Wirkt nicht auf Monster** und öffnet nichts. Zum Weiterkommen ist es nie nötig, `content/fishing.test.ts` und `content/world/world.test.ts` prüfen das.
 - **Bedienung wie jedes Item**: gewählt, dann mit dem Knopf der Items benutzt.
 - **Kommt von einer Person**, früh und ohne anderes Item, als Dank für eine kleine Bitte.
-- **Vorgeschmack** ist der Ort selbst: Jemand angelt schon, im Wasser regt sich etwas.
-- **Arten, Lebensräume und Szenen** stehen in `content/species.ts`. Jeder Lebensraum hat 3 bis 5 Arten, eine davon nur dort, keiner hat alle. Jede Art ist immer fangbar.
-- **Fangen**: auswerfen, auf das Ausrufezeichen warten, ein Druck. Zu früh oder verpasst kostet nichts, Loslaufen bricht ab. Regeln in `core/fishing.ts` und `core/collecting.ts`, Bild in `FishingView.ts`.
-- **Neue Art**: Der Held hält sie hoch, die Welt wartet, dazu Name und Münzen. Bekannte Arten zeigt er nur kurz.
-- **Buch** (`CollectionView.ts`): eine Seite mit festem Platz je Art. Fehlendes ist ein dunkler Umriss, auch dort zeigen Symbole, in welchem Gewässer es lebt. Zurück führt ins Inventar. Das Buch liegt auf der zweiten Seite, sobald das Werkzeug da ist.
-- **Verkauft** wird der ganze Korb auf einmal durch Ansprechen (`trade` in `content/people.ts`). Die Karte im Kompendium bleibt. Solange der Korb nicht leer ist, zeigt der Käufer einen Fisch in der Sprechblase.
+- **Vorgeschmack** ist der Ort selbst: Jemand angelt schon, im Wasser regt sich etwas, Schmetterlinge flattern von Anfang an über die Wiese.
+- **Zwei Sammlungen**, Fische und Insekten, sauber getrennt: eigenes Buch, eigener Käufer, eigenes Dankeschön. Was zusammengehört, steht in `content/collections.ts` (`ALBUMS`). Gefangenes liegt gemeinsam in `catches` und `basket`.
+- **Arten, Lebensräume und Szenen** stehen in `content/species.ts` (Gewässer) und `content/insects.ts` (Landschaften). Jeder Lebensraum hat 3 bis 5 Arten, eine davon nur dort, keiner hat alle. Jede Art ist immer fangbar.
+- **Angeln**: auswerfen, auf das Ausrufezeichen warten, ein Druck. Zu früh oder verpasst kostet nichts, Loslaufen bricht ab. Regeln in `core/fishing.ts` und `core/collecting.ts`, Bild in `FishingView.ts`.
+- **Insekten fangen**: Die Tiere sind sichtbar unterwegs und rasten auf Blumen, Büschen, an Stämmen und Steinen. Kommt der Held in Bewegung zu nah, zuckt das Tier mit den Flügeln und fliegt weiter. Bleibt er stehen, bleibt es auch. Häufige Arten sind zutraulich, seltene scheu. Ein Schwung fängt, was beim Tastendruck vor dem Köcher war, auch im Flug, daneben kostet nichts. Funkel macht dem Tier Platz und drängt nicht, solange eines in der Nähe ist (`companion.ts`). Regeln in `core/insects.ts`, Bild in `InsectsView.ts` und `NetView.ts`.
+- **Neue Art** (`CatchView.ts`): Der Held hält sie hoch, die Welt wartet, dazu Name und Münzen. Bekannte Arten zeigt er nur kurz.
+- **Buch** (`CollectionView.ts`): eine Seite mit festem Platz je Art. Fehlendes ist ein dunkler Umriss, auch dort zeigen Symbole, wo es lebt. Zurück führt ins Inventar. Jedes Buch liegt auf der zweiten Seite neben seinem Werkzeug, sobald dieses da ist. Die Reihe ist mit Angel, Fischbuch, Köcher und Insektenbuch voll.
+- **Verkauft** wird alles Passende im Korb auf einmal durch Ansprechen (`trade` in `content/people.ts`). Die Karte im Kompendium bleibt. Solange Passendes im Korb liegt oder das Dankeschön wartet, zeigt der Käufer einen Fisch oder ein Insekt in der Sprechblase.
 - **Gefangenes zählt auch als Ware**: Wer um einen Fisch bittet, nimmt einen aus dem Korb (`goods` an der Art).
-- **Taste lernen**: Bis zum ersten Fang steht sie beim Biss neben dem Ausrufezeichen.
+- **Taste lernen**: Bis zum ersten Fang der Sammlung steht sie beim Biss neben dem Ausrufezeichen, beim Köcher über dem Tier, das der Schwung gerade träfe.
 
 ## Vorgeschmack und Rückkehr
 

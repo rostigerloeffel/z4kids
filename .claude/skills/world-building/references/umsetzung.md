@@ -28,6 +28,8 @@ Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localho
 
 Hat eine Szene ein Ufer, braucht sie eine Gewässerart in `content/species.ts` (`SCENE_WATERS`), sonst beißt dort nichts. Der Test meldet fehlende. Ein Teich neben einem Fluss steht mit seinem Ausschnitt in `SCENE_PONDS`. An einem Steg muss neben dem Geländer offenes Wasser liegen, sonst erreicht die Angel es von dort nicht.
 
+Jede Außenszene außerhalb des Schnees braucht eine Landschaft in `content/insects.ts` (`SCENE_LANDSCAPES`), sonst leben dort keine Insekten. Ihre Rastplätze leitet `perches.ts` aus Blumen, Stämmen, Steinen und Bäumen ab.
+
 ## Was von selbst passiert
 
 - Übergänge zwischen Gras, Weg, Wasser, Sand und dunklem Gras. Stellen ohne passende Kachel werden aufgefüllt.
