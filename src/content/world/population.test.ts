@@ -197,6 +197,10 @@ describe('Monsters', () => {
     scorpion: ['desert', 'sandstone'],
     ember: ['mine'],
     rattler: ['sandstone'],
+    treant: ['roots'],
+    golem: ['sandstone'],
+    yeti: ['icetemple'],
+    witch: ['castle'],
   };
   const SAFE = ['village', 'castle-court', 'snow-village', 'caravan-camp', 'autumn-hamlet'];
   const populated = scenes.map(({ map, id, area }) => ({

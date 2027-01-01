@@ -27,9 +27,15 @@ export interface PlacedGlyph extends Glyph {
   readonly line: number;
 }
 
+/** Somebody made of stone cannot say a word, the eyes speak. */
+const SILENCE = '... blinzel, blinzel ...';
+
 /** The text for the current part of the talk. */
-export function textOf(id: PersonId, part: Talk['part']): string {
-  const { greeting, quest } = personOf(id);
+export function textOf(id: PersonId, part: Talk['part'], deed?: string): string {
+  const { greeting, quest, encounters = [] } = personOf(id);
+  if (part === 'stone') return SILENCE;
+  const encounter = part === 'deed' && encounters.find((other) => other.deed === deed);
+  if (encounter) return encounter.text;
   if (quest && part === 'ask') return quest.ask;
   if (quest && part === 'thanks') return quest.thanks;
   return greeting;

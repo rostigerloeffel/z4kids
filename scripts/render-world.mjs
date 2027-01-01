@@ -33,8 +33,8 @@ const server = await createServer({
 const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble.ts');
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
-const { VILLAGER_COLUMNS, LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
+const { MONSTER_FRAMES, GUARDIAN_FRAMES, isGuardian, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
@@ -114,7 +114,8 @@ const items = [
     depth: (figure.row + 0.5) * TILE,
     draw: () => {
       const [x, y] = [figure.column * TILE, figure.row * TILE];
-      draw(SHEETS.villagers, PEOPLE[figure.person].look * 16 + VILLAGER_COLUMNS[figure.facing], x, y - 12);
+      const { sheet, frame } = lookFrame(PEOPLE[figure.person].look, figure.facing, 0);
+      draw(SHEETS[sheet], frame, x, y - 12);
     },
   })),
   ...map.obstacles.map(({ kind, tiles }) => ({
@@ -142,6 +143,7 @@ const items = [
     depth: (row + 0.5) * TILE,
     draw: () => {
       if (kind === 'log') draw(SHEETS.log, LOG_SLEEP_FRAMES[0], column * TILE - 8, row * TILE - 16);
+      else if (isGuardian(kind)) draw(SHEETS.guardians, GUARDIAN_FRAMES[kind][0], column * TILE - 8, row * TILE - 16);
       else draw(SHEETS.monsters, MONSTER_FRAMES[kind][0], column * TILE, row * TILE);
     },
   })),

@@ -151,14 +151,16 @@ function createPlace(id: string, map: PlaceMap): Place {
     })),
     coins: map.coins.map(center),
     doors: doorsOf(id),
-    monsters: map.monsters.map(({ kind, tile }) => ({ kind, position: center(tile) })),
+    monsters: map.monsters.map(({ tile, ...monster }) => ({ ...monster, position: center(tile) })),
     switches: map.switches.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     gates: map.gates.map(({ tiles, lock }) => ({
       tiles: tiles.map(center),
       opens:
         typeof lock === 'string'
           ? { by: lock }
-          : { by: 'switches', switches: lock.map(switchIndex) },
+          : 'deed' in lock
+            ? { by: 'deed', ...lock }
+            : { by: 'switches', switches: lock.map(switchIndex) },
     })),
     blocks: map.blocks.map(center),
     chests: map.chests.map(({ tile, content }) => ({ position: center(tile), content })),
@@ -178,13 +180,16 @@ function createPlace(id: string, map: PlaceMap): Place {
       trunk: trunk.map(center),
     })),
     villagers: map.figures.map(({ person, column, row, facing, stays }) => {
-      const { quest } = personOf(person);
+      const { quest, stone, stays: stay, encounters } = personOf(person);
       return {
         id: person,
         position: center([column, row]),
         facing,
         roams: !stays,
         ...(quest && { quest }),
+        ...(stone && { stone }),
+        ...(stay && { stays: stay }),
+        ...(encounters && { encounters }),
       };
     }),
   };

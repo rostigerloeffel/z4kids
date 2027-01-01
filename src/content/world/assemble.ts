@@ -1,5 +1,5 @@
 import type { BreakableKind, Direction, LooseKind, MonsterKind, ObstacleKind, Point, Switch, Treasure } from '../../core/place';
-import type { PersonId } from '../people';
+import { personOf, type PersonId } from '../people';
 import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
 import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
@@ -55,10 +55,12 @@ export interface Figure {
 export interface Pack {
   readonly kind: MonsterKind;
   readonly tiles: readonly Tile[];
+  /** Guardians do not come back, the story remembers their defeat. */
+  readonly deed?: string;
 }
 
-/** `key` needs a key, `monsters` a cleared scene, a list names switches. */
-export type Lock = 'key' | 'monsters' | readonly string[];
+/** `key` needs a key, `monsters` a cleared scene, a list names switches and a deed is a step of the story. */
+export type Lock = 'key' | 'monsters' | readonly string[] | { readonly deed: string; readonly until?: string };
 
 /** Area filled with trees. `density` 1 is impenetrable, 0.3 a light grove. */
 export interface Wood extends TileArea {
@@ -150,7 +152,7 @@ export interface PlaceMap {
   readonly posts: readonly Tile[];
   readonly beams: readonly { readonly tile: Tile; readonly direction: Direction }[];
   readonly coins: readonly Tile[];
-  readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile }[];
+  readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile; readonly deed?: string }[];
   readonly goods: readonly { readonly kind: LooseKind; readonly tile: Tile }[];
   readonly switches: readonly {
     readonly id: string;
@@ -337,10 +339,10 @@ export function assemble(
     grow(added);
   }
   if (rim) breakables.push(...growGrass(sheet, scenes, ground));
-  // Whoever walks around blocks the tile only while standing on it, the core takes care of that.
-  figures.forEach(({ column, row, stays }) => {
+  // Whoever walks around or comes and goes blocks the tile only while standing on it, the core takes care of that.
+  figures.forEach(({ person, column, row, stays }) => {
     const line = solid[row];
-    if (line && !stays) line[column] = false;
+    if (line && (!stays || personOf(person).stays)) line[column] = false;
   });
 
   return {
@@ -470,7 +472,7 @@ function placeThings(
   return {
     coins: collect(({ coins = [] }, move) => coins.map(move)),
     monsters: collect(({ monsters = [] }, move) =>
-      monsters.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),
+      monsters.flatMap(({ tiles, ...pack }) => tiles.map((tile) => ({ ...pack, tile: move(tile) }))),
     ),
     goods: collect(({ goods = [] }, move) =>
       goods.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),

@@ -4,6 +4,7 @@ import type { GameState } from '../../core/state';
 import { DEFAULT_FRAME, type Frame } from './frame';
 
 const FADE_MS = 300;
+const FLASH_MS = 900;
 
 /** Follows the player within the scene and pans to the next one on a transition. */
 export class CameraView {
@@ -53,6 +54,11 @@ export class CameraView {
 
   fadeIn(): void {
     this.camera.fadeIn(FADE_MS);
+  }
+
+  /** Lightning far away: a soft glow instead of a glaring flash. */
+  flash(): void {
+    this.camera.flash(FLASH_MS, 190, 170, 220);
   }
 
   private scrollFor(area: Area, focus: Point): Point {

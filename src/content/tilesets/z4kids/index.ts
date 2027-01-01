@@ -7,10 +7,12 @@ import bubbleUrl from './bubble.png';
 import cavernUrl from './cavern.png';
 import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
+import figuresUrl from './figures.png';
 import gatesUrl from './gates.png';
 import gearUrl from './gear.png';
 import goodsUrl from './goods.png';
 import grottoUrl from './grotto.png';
+import guardiansUrl from './guardians.png';
 import iceUrl from './ice.png';
 import iceTempleUrl from './icetemple.png';
 import itemsUrl from './items.png';
@@ -25,6 +27,7 @@ import rootsUrl from './roots.png';
 import sandstoneUrl from './sandstone.png';
 import snowUrl from './snow.png';
 import weaponsUrl from './weapons.png';
+import stoneUrl from './stone.png';
 import touchBagUrl from './touch-bag.png';
 import touchBombsUrl from './touch-bombs.png';
 import touchBoomerangUrl from './touch-boomerang.png';
@@ -71,6 +74,12 @@ export const SHEETS = {
   breakables: { key: 'breakables', url: breakablesUrl, frameWidth: 16, frameHeight: 16 },
   /** One monster kind per row with two pictures. */
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 16, frameHeight: 16 },
+  /** One guardian per row with two pictures, four tiles each. */
+  guardians: { key: 'guardians', url: guardiansUrl, frameWidth: 32, frameHeight: 32 },
+  /** More people, in the layout of `villagers`: Lina, witch, knight, dog, kettle. */
+  figures: { key: 'figures', url: figuresUrl, frameWidth: 16, frameHeight: 32 },
+  /** Everybody from `villagers` and `figures` in stone. Per direction with open and closed eyes. 8 columns. */
+  stone: { key: 'stone', url: stoneUrl, frameWidth: 16, frameHeight: 32 },
   /** Weapons, gates, block, lamps, HUD. 16 columns. */
   items: { key: 'items', url: itemsUrl, frameWidth: 16, frameHeight: 16 },
   /** Barred gates, two tiles high, see `gateFrame`. */
@@ -139,6 +148,9 @@ export const GOODS_FRAMES: Readonly<Record<GoodsKind, number>> = {
   herb: 7,
   ball: 8,
   crown: 9,
+  heartleaf: 11,
+  fireflower: 12,
+  springdrop: 13,
 };
 
 /** Check mark for what is already in the bag, from `goods`. */
@@ -150,8 +162,29 @@ export const LETTERS =
 export const LETTER_WIDTHS =
   '8777667666668866666888866866566566256385666644567554868665574656666662226422';
 
+/** Frames from `guardians`. */
+export const GUARDIAN_FRAMES = { treant: [0, 1], golem: [2, 3], yeti: [4, 5], witch: [6, 7] } as const;
+export type GuardianKind = keyof typeof GUARDIAN_FRAMES;
+
+export function isGuardian(kind: MonsterKind): kind is GuardianKind {
+  return Object.hasOwn(GUARDIAN_FRAMES, kind);
+}
+
+const DIRECTION_ORDER: readonly Direction[] = ['down', 'right', 'up', 'left'];
+
+/** Row of a person: the first four in `villagers`, the others in `figures`. */
+export function lookFrame(look: number, facing: Direction, step: number): { readonly sheet: 'villagers' | 'figures'; readonly frame: number } {
+  const [sheet, row] = look < 4 ? (['villagers', look] as const) : (['figures', look - 4] as const);
+  return { sheet, frame: 16 * row + 4 * DIRECTION_ORDER.indexOf(facing) + step };
+}
+
+/** The same person in stone. */
+export function stoneFrame(look: number, facing: Direction, isBlinking: boolean): number {
+  return 8 * look + 2 * DIRECTION_ORDER.indexOf(facing) + (isBlinking ? 1 : 0);
+}
+
 /** Frames from `monsters`. The log comes from `armm1998`. */
-export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log'>, readonly [number, number]>> = {
+export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log' | GuardianKind>, readonly [number, number]>> = {
   slime: [0, 1],
   crab: [2, 3],
   stoneling: [4, 5],

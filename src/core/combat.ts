@@ -18,6 +18,7 @@ import { dropsShield, holdOff, isGuarded } from './shield';
 import { isWithin } from './reach';
 import type {
   Arrow,
+  Blade,
   GameEvent,
   GameState,
   Loot,
@@ -34,7 +35,7 @@ const CLEARS: Readonly<Partial<Record<WeaponKind, readonly ObstacleKind[]>>> = {
 
 interface Blow {
   readonly damage: number;
-  readonly weapon?: WeaponKind;
+  readonly by?: Blade;
   /** How many times further than usual it pushes. */
   readonly knock?: number;
 }
@@ -81,7 +82,7 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
   const struck = state.monsters.filter((monster) =>
     overlapsSquare(area, monster, monsters[monster.kind].size),
   );
-  const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, weapon });
+  const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
   const levers = pullLevers(hit.state, area, config, place);
   const cut = weapon === 'hammer' ? smashPots : cutPlants;
   const plants = cut(levers.state, area, config, place);
@@ -114,7 +115,7 @@ export function flyArrows(
       (monster) => monster.mood !== 'heap' && touches(monster, traits[monster.kind].size, moved, arrowSize),
     );
     if (target) {
-      const hit = hitMonsters(next, [target], direction, config);
+      const hit = hitMonsters(next, [target], direction, config, { damage: 1, by: 'arrow' });
       next = hit.state;
       events.push(...hit.events);
       continue;
@@ -140,15 +141,18 @@ export function hitMonsters(
   struck: readonly MonsterState[],
   direction: Point,
   config: SimulationConfig,
-  { damage, weapon, knock = 1 }: Blow = { damage: 1 },
+  { damage, by, knock = 1 }: Blow = { damage: 1 },
 ): StepResult {
   const { monsters: traits } = config.combat;
-  const isFeared = ({ kind }: MonsterState): boolean => weapon !== undefined && traits[kind].weakness?.to === weapon;
+  const isFeared = ({ kind }: MonsterState): boolean => by !== undefined && traits[kind].weakness?.to === by;
+  const isProof = ({ kind }: MonsterState): boolean => (traits[kind].onlyBy ?? by) !== by;
   // Whoever was just hit is invulnerable for a moment. So a swing only counts once.
   const hit = struck.filter(
-    (monster) => (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
+    (monster) => !isProof(monster) && (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
   );
-  if (hit.length === 0) return { state, events: [] };
+  if (hit.length === 0) {
+    return { state, events: struck.filter(isProof).map(({ x, y }) => ({ type: 'arrow-stopped', at: { x, y } })) };
+  }
   const { monsterHurtSeconds, heartChance, coinChance, heartSeconds } = config.combat;
   let { seed, nextId, shieldDue } = state;
   const luck = (): number => {

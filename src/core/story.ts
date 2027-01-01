@@ -1,13 +1,15 @@
 import { isInCombat } from './combat';
+import { isMet } from './deeds';
 import type { Chapter, GameState, PlayerCommand, SimulationConfig, StepResult, Story, Tale } from './state';
 
 const EPILOGUE = 'epilogue';
 
-/** What comes next. It follows from what the player owns, so it also fits games from before the story. */
-export function currentChapter(state: Pick<GameState, 'gear' | 'pulled'>, story: Story): Chapter | undefined {
-  return story.chapters.find(({ goal, place }) =>
-    goal.by === 'gear' ? !state.gear.owned.includes(goal.gear) : !state.pulled[place]?.includes(goal.index),
-  );
+/** What comes next. It follows from what the player has found and done. */
+export function currentChapter(
+  state: Pick<GameState, 'gear' | 'bag' | 'pulled' | 'deeds'>,
+  story: Story,
+): Chapter | undefined {
+  return story.chapters.find(({ goal }) => !isMet(goal, state));
 }
 
 /** Tells every new chapter once, and after loading a game what is to be done. Never in the middle of a fight. */

@@ -24,12 +24,26 @@ export interface Spot {
   readonly facing: Direction;
 }
 
-export type MonsterKind = 'slime' | 'log' | 'crab' | 'stoneling' | 'bat' | 'frostling' | 'scorpion' | 'ember' | 'rattler';
+export type MonsterKind = 'slime' | 'log' | 'crab' | 'stoneling' | 'bat' | 'frostling' | 'scorpion' | 'ember' | 'rattler'
+  /** Each guards something the story needs. */
+  | 'treant' | 'golem' | 'yeti' | 'witch';
 
 export interface MonsterSpawn {
   readonly kind: MonsterKind;
   readonly position: Point;
+  /** Its defeat is remembered under this name and it never comes back. */
+  readonly deed?: string;
 }
+
+/** Something the story waits for. */
+export type Condition =
+  | { readonly by: 'gear'; readonly gear: GearKind }
+  /** It is in the bag. Only for goods that nobody asks for. */
+  | { readonly by: 'goods'; readonly kind: GoodsKind }
+  /** Index in `Place.switches`. */
+  | { readonly by: 'switch'; readonly place: string; readonly index: number }
+  /** Something the player has done, by its name. */
+  | { readonly by: 'deed'; readonly deed: string };
 
 /** Each staff casts its own spell. */
 export type StaffKind = 'fire' | 'ice' | 'earth';
@@ -61,7 +75,9 @@ export interface Gate {
     /** A small key from the same place. It is used up. */
     | { readonly by: 'key' }
     /** All monsters of the scene with the gate are defeated. */
-    | { readonly by: 'monsters' };
+    | { readonly by: 'monsters' }
+    /** Something has happened in the story. With `until` it closes again later. */
+    | { readonly by: 'deed'; readonly deed: string; readonly until?: string };
 }
 
 export interface Chest {
@@ -110,7 +126,9 @@ export interface Obstacle {
 /** What villagers ask for. */
 export type GoodsKind =
   | 'fish' | 'apple' | 'flower' | 'mushroom' | 'shell'
-  | 'egg' | 'date' | 'herb' | 'ball' | 'crown';
+  | 'egg' | 'date' | 'herb' | 'ball' | 'crown'
+  /** For the potion. They stay in the bag. */
+  | 'heartleaf' | 'fireflower' | 'springdrop';
 
 /** A key lies around where only the boomerang gets to it. */
 export type LooseKind = GoodsKind | 'key';
@@ -137,6 +155,17 @@ export interface Villager {
   readonly facing?: Direction;
   readonly roams?: boolean;
   readonly quest?: Quest;
+  /** Turned to stone for a while, without `since` from the start. */
+  readonly stone?: { readonly since?: Condition; readonly until: Condition };
+  /** Is only here for a while. */
+  readonly stays?: { readonly from?: Condition; readonly until?: Condition };
+  /** Steps of the story, each happens once when the player talks to them. */
+  readonly encounters?: readonly Encounter[];
+}
+
+export interface Encounter {
+  readonly deed: string;
+  readonly needs: readonly Condition[];
 }
 
 /** Whoever falls down a hole in this scene lands here instead of back at the entrance. */

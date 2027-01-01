@@ -62,13 +62,14 @@ function isSavedGame(value: unknown): value is SavedGame {
   return (
     isObject(value) &&
     value.version === SAVE_VERSION &&
-    (value.world === undefined || isCount(value.world)) &&
+    isCount(value.world) &&
     isSpot(value.spot) &&
     isCount(value.score) &&
     isGearSet(value.gear) &&
     isObject(value.bag) &&
     Object.values(value.bag).every(isCount) &&
     isListOf(value.helped, isText) &&
+    isListOf(value.deeds, isText) &&
     (value.told === undefined || isText(value.told)) &&
     isObject(value.places) &&
     Object.values(value.places).every(isProgress)
@@ -100,7 +101,6 @@ function isGearSet(value: unknown): boolean {
 function isProgress(value: unknown): boolean {
   return (
     isObject(value) &&
-    ['coins', 'opened', 'pulled', 'unlocked', 'taken'].every((part) => isListOf(value[part], isText)) &&
-    (value.cleared === undefined || isListOf(value.cleared, isText))
+    ['coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'].every((part) => isListOf(value[part], isText))
   );
 }

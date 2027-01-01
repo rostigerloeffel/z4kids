@@ -1,4 +1,5 @@
-import { chestTiles, DIRECTIONS, isSameTile, sceneAt, type Area, type GearKind, type ObstacleKind, type Place, type Point } from '../../core/place';
+import { chestTiles, contains, DIRECTIONS, isSameTile, sceneAt, type Area, type Condition, type GearKind, type GoodsKind, type ObstacleKind, type Place, type Point } from '../../core/place';
+import type { Visit } from '../../core/state';
 import { BALANCING } from '../balancing';
 import { magicGround } from './magic-ground';
 
@@ -185,6 +186,14 @@ export interface Ending {
   readonly reached: ReadonlySet<string>;
 }
 
+/** What has happened in the story and what is in the bag for it. */
+export interface Progress {
+  readonly deeds: ReadonlySet<string>;
+  readonly goods: ReadonlySet<GoodsKind>;
+}
+
+const NOTHING: Progress = { deeds: new Set(), goods: new Set() };
+
 /**
  * Plays a place from its entries in every order of the key doors.
  * Returns for every ending what stayed unreached. Whatever is `ignored` stays in its chest.
@@ -194,6 +203,7 @@ export function solve(
   entries: readonly Tile[],
   brought: Iterable<GearKind>,
   ignored: readonly GearKind[] = [],
+  { deeds }: Progress = NOTHING,
 ): Ending[] {
   const { burnable, freezable } = magicGround(place);
   const gateTiles = place.gates.map(({ tiles }) => tiles.map((tile) => tileOf(place, tile)));
@@ -279,6 +289,10 @@ export function solve(
         if (opens.by === 'key') keys--;
         return;
       }
+      if (opens.by === 'deed') {
+        if (deeds.has(opens.deed) && !(opens.until !== undefined && deeds.has(opens.until))) free.push(index);
+        return;
+      }
       if (!gateTiles[index]?.some(touches)) return;
       if (opens.by === 'key') locked.push(index);
       else if (opens.by === 'monsters') {
@@ -312,7 +326,7 @@ export function solve(
       return locked.flatMap((index) => play(new Set([...opened, index]), gear));
     }
     const lost = [
-      ...place.gates.flatMap((_, index) => (opened.has(index) ? [] : [`Gate ${String(index)}`])),
+      ...place.gates.flatMap(({ opens }, index) => (opened.has(index) || opens.by === 'deed' ? [] : [`Gate ${String(index)}`])),
       ...chests.filter(({ tiles }) => !tiles.some(touches)).map(({ tiles }) => `Chest ${tiles.map(key).join(' ')}`),
       ...place.coins.filter((coin) => !isPickedUp(coin)).map((coin) => `Coin ${key(tileOf(place, coin))}`),
       ...place.goods
@@ -348,6 +362,9 @@ export interface Journey {
   readonly gear: ReadonlySet<GearKind>;
   /** Tiles per place. */
   readonly reached: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Everything that has happened in the story, in this order. */
+  readonly deeds: ReadonlySet<string>;
+  readonly goods: ReadonlySet<GoodsKind>;
 }
 
 interface Limits {
@@ -355,15 +372,20 @@ interface Limits {
   readonly ignored?: readonly GearKind[];
   /** In the bag from the start. */
   readonly brought?: Iterable<GearKind>;
+  /** What has happened before the start. */
+  readonly deeds?: Iterable<string>;
+  readonly visits?: readonly Visit[];
 }
 
 /** Plays the whole world from the start through all doors until nothing new turns up. */
 export function travel(
   places: Readonly<Partial<Record<string, Place>>>,
   start: { readonly place: string; readonly position: Point },
-  { ignored = [], brought = [] }: Limits = {},
+  { ignored = [], brought = [], deeds: before = [], visits = [] }: Limits = {},
 ): Journey {
   const gear = new Set<GearKind>(['sword', ...brought]);
+  const deeds = new Set<string>(before);
+  const goods = new Set<GoodsKind>();
   const entries = new Map<string, Map<string, Tile>>();
   const reached = new Map<string, ReadonlySet<string>>();
   const solved = new Map<string, string>();
@@ -378,18 +400,52 @@ export function travel(
   };
   enter(start.place, start.position);
 
+  const isMet = (condition: Condition): boolean => {
+    if (condition.by === 'gear') return gear.has(condition.gear);
+    if (condition.by === 'goods') return goods.has(condition.kind);
+    return condition.by === 'deed' && deeds.has(condition.deed);
+  };
+  /** Collects what the story asks for and takes every step of it that is possible by now. */
+  const notice = (id: string, place: Place, tiles: ReadonlySet<string>): boolean => {
+    const before = deeds.size + goods.size;
+    const isBeside = (at: Point): boolean => near(tileOf(place, at)).some((tile) => tiles.has(key(tile)));
+    for (const { kind, position } of place.goods) {
+      if (kind !== 'key' && isCollected(place, position, tiles, gear)) goods.add(kind);
+    }
+    for (const { kind, deed, position } of place.monsters) {
+      const needsMirror = BALANCING.combat.monsters[kind].onlyBy === 'shot';
+      if (deed !== undefined && isBeside(position) && (!needsMirror || gear.has('mirror'))) deeds.add(deed);
+    }
+    for (const { position, encounters = [] } of place.villagers) {
+      for (const { deed, needs } of encounters) {
+        if (isBeside(position) && needs.every(isMet)) deeds.add(deed);
+      }
+    }
+    for (const { deed, place: where, area, needs } of visits) {
+      if (where !== id || !needs.every(isMet)) continue;
+      const isInside = [...tiles].some((tile) => {
+        const [column = 0, row = 0] = tile.split(',').map(Number);
+        return contains(area, center(place, [column, row]));
+      });
+      if (isInside) deeds.add(deed);
+    }
+    return deeds.size + goods.size > before;
+  };
+
   for (let isNew = true; isNew; ) {
     isNew = false;
     for (const [id, tiles] of [...entries]) {
       const place = places[id];
       // A place only changes with a new entry or new gear.
-      const known = `${String(tiles.size)} ${String(gear.size)}`;
+      const known = `${String(tiles.size)} ${String(gear.size)} ${String(deeds.size)} ${String(goods.size)}`;
       if (!place || solved.get(id) === known) continue;
       solved.set(id, known);
-      const [first, ...others] = solve(place, [...tiles.values()], gear, ignored);
+      const [first, ...others] = solve(place, [...tiles.values()], gear, ignored, { deeds, goods });
       if (!first) continue;
       // Only what works in every order of the key doors is certain.
       const certain = new Set([...first.reached].filter((tile) => others.every((ending) => ending.reached.has(tile))));
+      // A gate of the story may close later, whoever was behind it has seen it.
+      reached.get(id)?.forEach((tile) => certain.add(tile));
       reached.set(id, certain);
       for (const kind of first.gear) {
         if (gear.has(kind) || !others.every((ending) => ending.gear.has(kind))) continue;
@@ -403,7 +459,8 @@ export function travel(
         });
         if (isOpen && enter(target.place, target.position)) isNew = true;
       }
+      if (notice(id, place, certain)) isNew = true;
     }
   }
-  return { gear, reached };
+  return { gear, reached, deeds, goods };
 }

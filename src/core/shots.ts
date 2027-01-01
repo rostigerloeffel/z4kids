@@ -39,7 +39,7 @@ export function flyShots(state: GameState, config: SimulationConfig, place: Plac
         (monster) => monster.mood !== 'heap' && touches(monster, monsters[monster.kind].size, moved, shotSize),
       );
       if (target) {
-        const hit = hitMonsters(next, [target], shot.heading, config);
+        const hit = hitMonsters(next, [target], shot.heading, config, { damage: 1, by: 'shot' });
         next = hit.state;
         events.push(...hit.events);
         continue;

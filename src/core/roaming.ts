@@ -1,3 +1,4 @@
+import { isStone, isThere } from './deeds';
 import { DIRECTIONS, isSameTile, sceneAt, type Direction, type Place, type Point } from './place';
 import { monsterSolid } from './puzzle';
 import { nextRandom } from './random';
@@ -33,9 +34,10 @@ export function moveVillagers(
     return next.value;
   };
   let villagers = state.villagers;
-  place.villagers.forEach(({ position: home, roams }, index) => {
+  place.villagers.forEach((person, index) => {
+    const { position: home, roams } = person;
     const villager = villagers[index];
-    if (!villager || !roams || sceneAt(place, home) !== state.scene) return;
+    if (!villager || !roams || isStone(person, state) || !isThere(person, state) || sceneAt(place, home) !== state.scene) return;
     const replace = (next: VillagerState): void => {
       villagers = villagers.map((other, i) => (i === index ? next : other));
     };

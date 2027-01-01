@@ -42,7 +42,7 @@ function speechOf(state: GameState, talk: NonNullable<GameState['talk']>, place:
   if (id === undefined || !position || !isPersonId(id)) return undefined;
   const { name, quest } = personOf(id);
   const carried = quest && talk.part === 'ask' ? (state.bag[quest.kind] ?? 0) : 0;
-  return { name, text: textOf(id, talk.part), id, carried, y: state.villagers[talk.villager]?.y ?? position.y };
+  return { name, text: textOf(id, talk.part, talk.deed), id, carried, y: state.villagers[talk.villager]?.y ?? position.y };
 }
 
 /** Panel with name and text. Stays until the child continues. */

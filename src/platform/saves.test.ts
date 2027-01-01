@@ -3,13 +3,15 @@ import type { SavedGame } from '../core/save';
 import { BrowserSaves } from './saves';
 
 const game: SavedGame = {
-  version: 1,
+  version: 2,
+  world: 1,
   spot: { place: 'field', position: { x: 1, y: 2 }, facing: 'up' },
   score: 3,
   gear: { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' },
   bag: { apple: 1 },
   helped: ['emil'],
-  places: { field: { coins: ['1,2'], opened: [], pulled: [], unlocked: [], taken: [] } },
+  deeds: ['dog'],
+  places: { field: { coins: ['1,2'], opened: [], pulled: [], unlocked: [], taken: [], cleared: [] } },
 };
 
 function createStorage(): Storage {
@@ -41,7 +43,7 @@ describe('Saves in the browser', () => {
   });
 
   it.each([
-    ['broken text', '{"version":1,'],
+    ['broken text', '{"version":2,'],
     ['another version', JSON.stringify({ ...game, version: 99 })],
     ['unknown gear', JSON.stringify({ ...game, gear: { owned: ['spoon'], weapon: 'spoon' } })],
     ['gear nobody owns', JSON.stringify({ ...game, gear: { owned: ['sword'], weapon: 'sword', item: 'bow' } })],

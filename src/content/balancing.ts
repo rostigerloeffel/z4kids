@@ -86,6 +86,29 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         restSeconds: 1, windupSeconds: 0.7, walkSeconds: 0.5, movement: 'any', sleeps: false,
         throws: true, crumbleSeconds: 2, weakness: { to: 'hammer', damage: 3 },
       },
+      // Guardians are slow and wind up for long. What lies in their own land hurts them most.
+      treant: {
+        size: 24, health: 8, speed: 20, chaseSpeed: 58, sight: 130,
+        restSeconds: 1.3, windupSeconds: 0.9, walkSeconds: 0.9, movement: 'straight', sleeps: false,
+        weakness: { to: 'arrow', damage: 2 }, isGuardian: true,
+      },
+      golem: {
+        size: 24, health: 12, speed: 18, chaseSpeed: 64, sight: 130,
+        restSeconds: 1.3, windupSeconds: 0.9, walkSeconds: 1, movement: 'straight', sleeps: false,
+        weakness: { to: 'fire', damage: 4 }, isGuardian: true,
+      },
+      // Throws snowballs. The hook dazes it.
+      yeti: {
+        size: 24, health: 12, speed: 24, chaseSpeed: 40, sight: 140,
+        restSeconds: 1.1, windupSeconds: 0.9, walkSeconds: 0.6, movement: 'any', sleeps: false,
+        throws: true, weakness: { to: 'fire', damage: 3 }, isGuardian: true,
+      },
+      // Keeps her place. Only her own spell, thrown back by the mirror, does anything to her.
+      witch: {
+        size: 16, health: 3, speed: 0, chaseSpeed: 0, sight: 150,
+        restSeconds: 1.2, windupSeconds: 1, walkSeconds: 0.2, movement: 'any', sleeps: false,
+        throws: true, onlyBy: 'shot', isGuardian: true,
+      },
     },
   },
   magic: {

@@ -2,6 +2,7 @@ import { burnFuse, placeBomb } from './bombs';
 import { flyBoomerang, throwBoomerang } from './boomerang';
 import { liftPot, potAhead } from './breakables';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingWeapon } from './combat';
+import { goneMonsters, noteDeeds } from './deeds';
 import { breakFloor, isOverHole, landing } from './falling';
 import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
@@ -45,7 +46,7 @@ const FIRST_SEED = 1;
 export function createInitialState(config: SimulationConfig): GameState {
   const { maxHealth } = config.combat;
   const state = {
-    ...appearAt(config.start, { health: maxHealth, maxHealth }, [], config),
+    ...appearAt(config.start, { health: maxHealth, maxHealth }, [], [], config),
     coins: Object.fromEntries(
       Object.entries(config.places).map(([id, place]) => [id, place?.coins ?? []]),
     ),
@@ -58,6 +59,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     bag: {},
     taken: {},
     helped: [],
+    deeds: [],
     isReminded: false,
     quiet: 0,
     lit: [],
@@ -110,7 +112,7 @@ function act(
   if (door) {
     const arrived: GameState = {
       ...rested,
-      ...appearAt(door.target, state.player, [], config),
+      ...appearAt(door.target, state.player, [], state.deeds, config),
       lit: [],
       transition: { kind: 'door', remaining: config.doorSeconds },
     };
@@ -167,13 +169,14 @@ function act(
   next = apply(openChests(next, config, place));
   next = apply(shineOnCrystals(next, config, place));
   next = apply(unlockGates(next, config, place));
+  next = apply(noteDeeds(next, config, place));
 
   if (next.player.health <= 0) {
     const { maxHealth } = next.player;
     return {
       state: {
         ...next,
-        ...appearAt(next.entry, { health: maxHealth, maxHealth }, next.defeated, config),
+        ...appearAt(next.entry, { health: maxHealth, maxHealth }, next.defeated, next.deeds, config),
         transition: { kind: 'door', remaining: config.doorSeconds },
       },
       events: [...events, { type: 'player-fainted' }],
@@ -296,7 +299,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     scene,
     blocks: resetBlocks(state, place, scene),
     // Both scenes are visible while panning, so are the monsters of both.
-    monsters: [...state.monsters, ...spawnMonsters(place, scene, state.defeated, config)],
+    monsters: [...state.monsters, ...spawnMonsters(place, scene, [...state.defeated, ...goneMonsters(place, state.deeds)], config)],
     arrows: [],
     shots: [],
     spells: [],
@@ -360,7 +363,7 @@ function land(state: GameState, config: SimulationConfig): StepResult {
   const place = findPlace(config, state.place);
   const { spot, health, isDrop } = landing(state, place);
   const { maxHealth } = state.player;
-  const fresh = appearAt(spot, { health, maxHealth }, state.defeated, config);
+  const fresh = appearAt(spot, { health, maxHealth }, state.defeated, state.deeds, config);
   return {
     state: {
       ...state,
@@ -378,6 +381,7 @@ function appearAt(
   spot: Spot,
   { health, maxHealth }: Pick<PlayerState, 'health' | 'maxHealth'>,
   defeated: readonly number[],
+  deeds: readonly string[],
   config: SimulationConfig,
 ): Pick<
   GameState,
@@ -400,7 +404,7 @@ function appearAt(
     },
     blocks: place.blocks,
     villagers: spawnVillagers(place, config),
-    monsters: spawnMonsters(place, scene, defeated, config),
+    monsters: spawnMonsters(place, scene, [...defeated, ...goneMonsters(place, deeds)], config),
     defeated,
     arrows: [],
     shots: [],

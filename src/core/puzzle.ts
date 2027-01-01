@@ -36,6 +36,9 @@ export function isSwitchOn(place: Place, state: GameState, index: number): boole
 export function isGateOpen(place: Place, state: GameState, index: number): boolean {
   if (state.unlocked[state.place]?.includes(index)) return true;
   const opens = place.gates[index]?.opens;
+  if (opens?.by === 'deed') {
+    return state.deeds.includes(opens.deed) && !(opens.until !== undefined && state.deeds.includes(opens.until));
+  }
   return opens?.by === 'switches' && opens.switches.every((id) => isSwitchOn(place, state, id));
 }
 
@@ -230,7 +233,8 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
     readonly by: Gate['opens']['by'];
   }
   const opened = place.gates.flatMap(({ tiles, opens }, index): Opened[] => {
-    if (state.unlocked[state.place]?.includes(index)) return [];
+    // The story opens and closes its gates itself.
+    if (opens.by === 'deed' || state.unlocked[state.place]?.includes(index)) return [];
     const at = middle(tiles);
     if (opens.by === 'switches') {
       return isSolved(place, state, opens.switches) ? [{ index, at, by: opens.by }] : [];

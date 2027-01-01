@@ -188,6 +188,11 @@ export const SOUNDS = {
   frostling: { url: frostlingUrl, volume: 0.5 },
   scorpion: { url: scorpionUrl, volume: 1.1 },
   ember: { url: emberUrl, volume: 0.35 },
+  // The guardians sound like their small relatives.
+  treant: { url: logUrl, volume: 0.5 },
+  golem: { url: stonelingUrl, volume: 0.55 },
+  yeti: { url: frostlingUrl, volume: 0.6 },
+  witch: { url: earthUrl, volume: 0.4 },
 } as const satisfies Record<string, AudioClip> & Record<MonsterKind, AudioClip>;
 
 export type SoundName = keyof typeof SOUNDS;

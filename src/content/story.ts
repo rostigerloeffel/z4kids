@@ -62,7 +62,7 @@ export function storyIn(places: Readonly<Partial<Record<string, Place>>>): Story
     intro: ['hello', 'dark', 'follow'],
     chapters: [
       ...finds,
-      { id: 'light', goal: { by: 'switch', index }, place: CASTLE, position: crystal.position, lines: ['light'] },
+      { id: 'light', goal: { by: 'switch', place: CASTLE, index }, place: CASTLE, position: crystal.position, lines: ['light'] },
     ],
     epilogue: ['shine', 'wander'],
     quietSeconds: 1.6,

@@ -1,3 +1,4 @@
+import { addDeed, isMet, isStone, isThere } from './deeds';
 import { DIRECTIONS, touches, type Place, type Quest } from './place';
 import { receive } from './puzzle';
 import { collectors } from './reach';
@@ -5,12 +6,12 @@ import { headingTo } from './roaming';
 import type { GameState, PlayerCommand, SimulationConfig, StepResult, Talk } from './state';
 
 /** Index of the villager in front of the player, otherwise -1. */
-export function villagerAhead(
-  { player, villagers }: Pick<GameState, 'player' | 'villagers'>,
-  { talk }: Pick<SimulationConfig, 'talk'>,
-): number {
+export function villagerAhead(state: GameState, { talk, places }: Pick<SimulationConfig, 'talk' | 'places'>): number {
+  const { player, villagers } = state;
   const { x: dx, y: dy } = DIRECTIONS[player.facing];
-  return villagers.findIndex((position) => {
+  return villagers.findIndex((position, index) => {
+    const villager = places[state.place]?.villagers[index];
+    if (!villager || !isThere(villager, state)) return false;
     const [x, y] = [position.x - player.x, position.y - player.y];
     const ahead = x * dx + y * dy;
     const aside = Math.abs(x * dy) + Math.abs(y * dx);
@@ -24,20 +25,47 @@ export function startTalk(
   config: SimulationConfig,
   place: Place,
 ): StepResult {
-  const { id, quest } = place.villagers[villager] ?? {};
+  const person = place.villagers[villager];
+  const { id, quest, encounters = [] } = person ?? {};
+  const isFrozen = person !== undefined && isStone(person, state);
+  const encounter = encounters.find(
+    ({ deed, needs }) => !state.deeds.includes(deed) && needs.every((need) => isMet(need, state)),
+  );
+  if (encounter || isFrozen) {
+    const { x, y } = state.villagers[villager] ?? state.player;
+    const talk = { villager, remaining: config.talk.holdSeconds };
+    const looking = facePlayer(state, villager);
+    if (!encounter) {
+      return { state: { ...state, player: looking.player, talk: { ...talk, part: 'stone' } }, events: [{ type: 'talk-started', part: 'stone' }] };
+    }
+    const { deed } = encounter;
+    return {
+      state: addDeed({ ...looking, talk: { ...talk, part: 'deed', deed } }, deed),
+      events: [
+        { type: 'deed-done', deed, at: { x, y }, how: isFrozen ? 'wake' : 'talk' },
+        { type: 'talk-started', part: 'deed' },
+      ],
+    };
+  }
   const isHelped = id !== undefined && state.helped.includes(id);
   const part = isHelped ? 'after' : quest ? 'ask' : 'greet';
   return {
     state: {
-      ...state,
-      player: { ...state.player, moving: false, pushing: 0 },
-      // It is polite to look at each other.
-      villagers: state.villagers.map((other, index) =>
-        index === villager ? { ...other, facing: headingTo(other, state.player) } : other,
-      ),
+      ...facePlayer(state, villager),
       talk: { villager, part, remaining: config.talk.holdSeconds },
     },
     events: [{ type: 'talk-started', part }],
+  };
+}
+
+/** It is polite to look at each other. */
+function facePlayer(state: GameState, villager: number): GameState {
+  return {
+    ...state,
+    player: { ...state.player, moving: false, pushing: 0 },
+    villagers: state.villagers.map((other, index) =>
+      index === villager ? { ...other, facing: headingTo(other, state.player) } : other,
+    ),
   };
 }
 

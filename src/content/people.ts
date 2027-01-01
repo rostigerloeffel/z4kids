@@ -1,4 +1,4 @@
-import type { Quest } from '../core/place';
+import type { Encounter, Quest, Villager } from '../core/place';
 
 /**
  * Villagers with a name, a quirk and short texts. A text fills two lines at most.
@@ -7,8 +7,10 @@ import type { Quest } from '../core/place';
  */
 export interface Person {
   readonly name: string;
-  /** Row in `villagers`: 0 blond, 1 black, 2 red, 3 grey. */
-  readonly look: 0 | 1 | 2 | 3;
+  /** 0 blond, 1 black, 2 red, 3 grey, 4 Lina, 5 witch, 6 knight, 7 dog, 8 kettle. */
+  readonly look: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  /** Moves even while standing, like a wagging tail or a fire. */
+  readonly isLively?: boolean;
   /** Greeting. Villagers with a quest use it once the quest is solved. */
   readonly greeting: string;
   readonly quest?: Quest & {
@@ -17,6 +19,10 @@ export interface Person {
     /** Contains `{reward}`. */
     readonly thanks: string;
   };
+  readonly stone?: Villager['stone'];
+  readonly stays?: Villager['stays'];
+  /** Steps of the story with what is said then. */
+  readonly encounters?: readonly (Encounter & { readonly text: string })[];
 }
 
 const coins = (amount: number): Quest['reward'] => ({ kind: 'coins', amount });

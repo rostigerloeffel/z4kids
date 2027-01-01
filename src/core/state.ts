@@ -1,5 +1,7 @@
 import type {
+  Area,
   BreakableKind,
+  Condition,
   Direction,
   GearKind,
   Gate,
@@ -20,6 +22,9 @@ import type {
 
 /** What the hero is doing with the hands. */
 export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang' | 'lantern' | 'hook';
+
+/** What can hurt a monster. A `shot` is its own, thrown back by the mirror. */
+export type Blade = WeaponKind | 'arrow' | 'fire' | 'shot';
 
 /** What the player has found and what is at hand. */
 export interface Gear {
@@ -65,8 +70,12 @@ export interface MonsterTraits {
   readonly throws?: boolean;
   /** Burns: its touch and its shots set wood on fire, fire does not harm it. */
   readonly isHot?: boolean;
-  /** This weapon hurts it more than any other. */
-  readonly weakness?: { readonly to: WeaponKind; readonly damage: number };
+  /** This hurts it more than anything else. */
+  readonly weakness?: { readonly to: Blade; readonly damage: number };
+  /** Nothing else hurts it at all. */
+  readonly onlyBy?: Blade;
+  /** Big enemy at the end of a land. It stands alone and never comes back. */
+  readonly isGuardian?: boolean;
   /** Falls into a heap after a hit and puts itself together again after this time. */
   readonly crumbleSeconds?: number;
   /** Flies away when the lantern flares up. */
@@ -378,18 +387,28 @@ export interface Destination {
 /** One stretch of the main thread. It is over as soon as its goal is met, however the player got there. */
 export interface Chapter extends Destination {
   readonly id: string;
-  readonly goal:
-    | { readonly by: 'gear'; readonly gear: GearKind }
-    /** Index in `Place.switches`. */
-    | { readonly by: 'switch'; readonly index: number };
+  readonly goal: Condition;
+  /** Picture for a goal that is a deed. */
+  readonly icon?: GoodsKind;
   /** Names of the texts. The last one tells what to do. */
   readonly lines: readonly string[];
+}
+
+/** Something happens as soon as the player gets to this area. */
+export interface Visit {
+  readonly deed: string;
+  readonly place: string;
+  readonly area: Area;
+  readonly needs: readonly Condition[];
+  /** Lightning strikes. */
+  readonly isCurse?: boolean;
 }
 
 export interface Story {
   /** Told once, before the first chapter the player hears about. */
   readonly intro: readonly string[];
   readonly chapters: readonly Chapter[];
+  readonly visits?: readonly Visit[];
   readonly epilogue: readonly string[];
   /** So long nothing may happen before the next text. */
   readonly quietSeconds: number;
@@ -405,12 +424,15 @@ export interface Tale {
 
 /**
  * Current talk with a villager, the world stands still meanwhile. `greet` is a greeting, `ask` the request,
- * `thanks` the handover and `after` a greeting once the quest is solved.
+ * `thanks` the handover and `after` a greeting once the quest is solved. `deed` is a step of the story and
+ * `stone` the silence of somebody turned to stone.
  */
 export interface Talk {
   /** Index in `Place.villagers`. */
   readonly villager: number;
-  readonly part: 'greet' | 'ask' | 'thanks' | 'after';
+  readonly part: 'greet' | 'ask' | 'thanks' | 'after' | 'deed' | 'stone';
+  /** Name of the step for `deed`. */
+  readonly deed?: string;
   /** Time left until the text can be dismissed. */
   readonly remaining: number;
 }
@@ -454,6 +476,8 @@ export interface GameState {
   readonly taken: PerPlace<number>;
   /** Villagers whose quest is solved. */
   readonly helped: readonly string[];
+  /** Names of the steps of the story that have happened. */
+  readonly deeds: readonly string[];
   /** Blocks in the current place. After a door they are back at the start, so there is no dead end. */
   readonly blocks: readonly Point[];
   /** In the order of `Place.villagers`. After a door they are back home. */
@@ -537,6 +561,13 @@ export type GameEvent =
   | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: LooseKind }
   | { readonly type: 'talk-started'; readonly part: Talk['part'] | Tale['part'] }
   | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Quest['reward'] }
+  | {
+      readonly type: 'deed-done';
+      readonly deed: string;
+      readonly at: Point;
+      /** `wake` means somebody is no longer made of stone. */
+      readonly how: 'talk' | 'wake' | 'victory' | 'visit' | 'curse';
+    }
   | { readonly type: 'floor-cracked'; readonly at: Point }
   | { readonly type: 'player-fell' }
   /** `drop` means a room further down, otherwise the entrance of the scene. */

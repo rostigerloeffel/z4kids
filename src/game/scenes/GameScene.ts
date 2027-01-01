@@ -272,6 +272,10 @@ export class GameScene extends Phaser.Scene {
       case 'hook-caught':
         showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
         break;
+      case 'deed-done':
+        if (event.how === 'curse') this.cameraView.flash();
+        else if (event.how === 'wake') showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.earth);
+        break;
       case 'monster-crumbled':
       case 'boomerang-thrown':
       case 'scene-lit':

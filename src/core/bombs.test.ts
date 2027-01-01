@@ -130,9 +130,8 @@ describe('Boulders', () => {
 describe('A saved game from an older world', () => {
   it('continues at the start instead of behind a new barrier', () => {
     const { start, config } = setup({});
-    const { world, ...saved } = toSavedGame({ ...start, entry: { place: 'field', position: { x: 155, y: 45 }, facing: 'up' } }, config);
-    expect(world).toBeDefined();
-    expect(restoreGame(saved, config).player).toMatchObject(config.start.position);
+    const saved = toSavedGame({ ...start, entry: { place: 'field', position: { x: 155, y: 45 }, facing: 'up' } }, config);
+    expect(restoreGame({ ...saved, world: saved.world - 1 }, config).player).toMatchObject(config.start.position);
   });
 
   it('closes a chest again that holds something new', () => {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { SHEETS } from '../../content/tilesets';
-import { GEAR_ICONS, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { SHEETS, type SheetName } from '../../content/tilesets';
+import { GEAR_ICONS, GOODS_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { OVERWORLD } from '../../content/world';
 import { findWay, pointAhead, type Way } from '../../core/guide';
 import type { Point } from '../../core/place';
@@ -78,7 +78,7 @@ export class GuideView {
 
   /** The way only changes with the goal and with what has been opened. */
   private measure(state: GameState, chapter: Chapter | undefined): void {
-    const known = [chapter, state.unlocked, state.pulled, state.cleared];
+    const known = [chapter, state.unlocked, state.pulled, state.cleared, state.deeds];
     if (known.every((part, index) => part === this.measured[index]) && this.measured.length > 0) return;
     this.measured = known;
     this.way = chapter && findWay(chapter, state, this.config);
@@ -117,11 +117,16 @@ export class GuideView {
     this.bubble.setVisible(isShown && chapter !== undefined);
     this.goal.setVisible(isShown && chapter !== undefined);
     if (!chapter) return;
-    const { goal } = chapter;
-    const { sheet, frame } =
-      goal.by === 'gear' ? GEAR_ICONS[goal.gear] : ({ sheet: 'magic', frame: MAGIC_FRAMES.crystal } as const);
+    const { sheet, frame } = iconOf(chapter);
     const [x, y] = [Math.round(this.at.x), Math.round(this.at.y) - BUBBLE_OFFSET];
     this.bubble.setPosition(x, y);
     this.goal.setTexture(SHEETS[sheet].key, frame).setPosition(x, y - 1);
   }
+}
+
+/** What is wanted, as a picture. */
+function iconOf({ goal, icon }: Chapter): { readonly sheet: SheetName; readonly frame: number } {
+  if (goal.by === 'gear') return GEAR_ICONS[goal.gear];
+  if (goal.by === 'goods') return { sheet: 'goods', frame: GOODS_FRAMES[goal.kind] };
+  return icon === undefined ? { sheet: 'magic', frame: MAGIC_FRAMES.crystal } : { sheet: 'goods', frame: GOODS_FRAMES[icon] };
 }

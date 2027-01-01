@@ -11,7 +11,7 @@ const STORY: Story = {
   intro: ['hello'],
   chapters: [
     { id: 'bow', goal: { by: 'gear', gear: 'bow' }, place: 'field', position: { x: 185, y: 55 }, lines: ['why', 'bow'] },
-    { id: 'light', goal: { by: 'switch', index: 0 }, place: 'cave', position: { x: 55, y: 25 }, lines: ['light'] },
+    { id: 'light', goal: { by: 'switch', place: 'cave', index: 0 }, place: 'cave', position: { x: 55, y: 25 }, lines: ['light'] },
   ],
   epilogue: ['thanks'],
   quietSeconds: 0.5,

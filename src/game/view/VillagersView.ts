@@ -1,9 +1,10 @@
 import type Phaser from 'phaser';
 import { personOf, type PersonId } from '../../content/people';
 import { SHEETS } from '../../content/tilesets';
-import { VILLAGER_COLUMNS, VILLAGER_STEPS } from '../../content/tilesets/armm1998';
-import { GOODS_FRAMES } from '../../content/tilesets/z4kids';
+import { VILLAGER_STEPS } from '../../content/tilesets/armm1998';
+import { GOODS_FRAMES, lookFrame, stoneFrame } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
+import { isStone, isThere } from '../../core/deeds';
 import type { Place, Quest } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
@@ -17,6 +18,8 @@ const WISH_OFFSET = BUBBLE_OFFSET + 1;
 /** The position in the core is at the feet, not in the center of the picture. */
 const FEET_ORIGIN_Y = 0.625;
 const STEPS_PER_SECOND = 6;
+/** Whoever is made of stone blinks now and then, so nobody has to worry. */
+const BLINK = { every: 3.2, seconds: 0.25 };
 
 interface Look {
   readonly person: PersonId;
@@ -49,19 +52,29 @@ export class VillagersView {
     const step = Math.floor((this.scene.time.now / 1000) * STEPS_PER_SECOND) % VILLAGER_STEPS;
     this.looks.forEach(({ person, sprite, talkKey, wish }, index) => {
       const villager = state.villagers[index];
-      if (!villager) return;
+      const known = this.place.villagers[index];
+      const isHere = known !== undefined && isThere(known, state);
+      sprite.setVisible(isHere);
+      if (!villager || !isHere) {
+        [talkKey, wish?.bubble, wish?.item].forEach((image) => image?.setVisible(false));
+        return;
+      }
+      const isFrozen = isStone(known, state);
       const from = before[index] ?? villager;
       const x = Math.round(from.x + (villager.x - from.x) * alpha);
       const y = Math.round(from.y + (villager.y - from.y) * alpha);
       const isWalking = villager.target !== undefined && !state.talk;
-      const row = personOf(person).look * 4 * VILLAGER_STEPS;
+      const { look, isLively } = personOf(person);
+      const shown = lookFrame(look, villager.facing, isWalking || isLively ? step : 0);
+      const isBlinking = (this.scene.time.now / 1000 + index * 1.3) % BLINK.every < BLINK.seconds;
+      if (isFrozen) sprite.setTexture(SHEETS.stone.key, stoneFrame(look, villager.facing, isBlinking));
+      else sprite.setTexture(SHEETS[shown.sheet].key, shown.frame);
       sprite
-        .setFrame(row + VILLAGER_COLUMNS[villager.facing] + (isWalking ? step : 0))
         .setPosition(x, y)
         .setDepth(villager.y);
 
-      const { id, quest } = this.place.villagers[index] ?? {};
-      const isOpen = quest !== undefined && id !== undefined && !state.helped.includes(id);
+      const { id, quest } = known;
+      const isOpen = quest !== undefined && !isFrozen && !state.helped.includes(id);
       const isAhead = index === ahead;
       const depth = villager.y + 2 * this.place.tileSize;
       talkKey

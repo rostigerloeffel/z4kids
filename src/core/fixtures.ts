@@ -101,6 +101,10 @@ export function createConfig(
         scorpion: TRAITS,
         ember: { ...TRAITS, movement: 'straight', throws: true, isHot: true },
         rattler: { ...TRAITS, health: 3, crumbleSeconds: 1, weakness: { to: 'hammer', damage: 3 } },
+        treant: { ...TRAITS, health: 4, weakness: { to: 'arrow', damage: 2 }, isGuardian: true },
+        golem: { ...TRAITS, isGuardian: true },
+        yeti: { ...TRAITS, isGuardian: true },
+        witch: { ...TRAITS, health: 2, throws: true, onlyBy: 'shot', isGuardian: true },
       },
     },
     magic: {

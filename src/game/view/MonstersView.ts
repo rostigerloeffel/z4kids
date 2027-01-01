@@ -5,7 +5,7 @@ import {
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { GUARDIAN_FRAMES, HEAP_FRAME, isGuardian, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
 import type { MonsterState } from '../../core/state';
 import { syncSprites } from './sprites';
 
@@ -70,10 +70,11 @@ export class MonstersView {
   }
 
   private create({ kind }: MonsterState): MonsterSprite {
-    const isLog = kind === 'log';
+    const isBig = kind === 'log' || isGuardian(kind);
+    const sheet = kind === 'log' ? SHEETS.log : isGuardian(kind) ? SHEETS.guardians : SHEETS.monsters;
     const body = this.scene.add
-      .sprite(0, 0, (isLog ? SHEETS.log : SHEETS.monsters).key)
-      .setOrigin(0.5, isLog ? LOG_ORIGIN_Y : SMALL_ORIGIN_Y);
+      .sprite(0, 0, sheet.key)
+      .setOrigin(0.5, isBig ? LOG_ORIGIN_Y : SMALL_ORIGIN_Y);
     const alert = this.scene.add.image(0, 0, SHEETS.objects.key, OBJECT_FRAMES.exclamation);
     const bond = this.scene.add.image(0, 0, SHEETS.magic.key);
     return {
@@ -101,6 +102,10 @@ export class MonstersView {
       return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
     }
     if (mood === 'heap') return HEAP_FRAME;
+    if (isGuardian(kind)) {
+      const steps = GUARDIAN_FRAMES[kind];
+      return steps[mood === 'walk' ? beat(WALK_MS, 2) : 0] ?? steps[0];
+    }
     const frames = MONSTER_FRAMES[kind];
     // Bats always flutter and flames always flicker, the others only move while walking.
     return frames[mood === 'walk' || kind === 'bat' || kind === 'ember' ? beat(WALK_MS, 2) : 0] ?? frames[0];

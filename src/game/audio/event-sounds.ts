@@ -1,6 +1,14 @@
 import type { SoundName } from '../../content/audio';
 import type { GameEvent } from '../../core/state';
 
+const DEED_SOUNDS = {
+  talk: [],
+  visit: [],
+  wake: ['solved'],
+  victory: ['solved', 'reward'],
+  curse: ['blast'],
+} as const satisfies Record<Extract<GameEvent, { type: 'deed-done' }>['how'], readonly SoundName[]>;
+
 /** Which sounds belong to an event. */
 export function soundsFor(event: GameEvent): readonly SoundName[] {
   switch (event.type) {
@@ -103,6 +111,8 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return [event.kind === 'key' ? 'key' : 'goods'];
     case 'talk-started':
       return ['talk'];
+    case 'deed-done':
+      return DEED_SOUNDS[event.how];
     case 'quest-solved':
       return ['reward'];
   }

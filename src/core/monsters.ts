@@ -11,7 +11,7 @@ import type {
   StepResult,
 } from './state';
 
-/** Monsters of a scene at their places, without the ones already defeated. */
+/** Monsters of a scene at their places, without the ones that are gone. */
 export function spawnMonsters(
   place: Place,
   scene: number,
