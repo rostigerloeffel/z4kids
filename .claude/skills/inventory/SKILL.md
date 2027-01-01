@@ -44,7 +44,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 | Waffe, reden, heben, kaufen | Leertaste | großer Knopf unten | von Anfang an |
 | Item benutzen | X | großer Knopf darüber | mit dem ersten Item |
 | Tauschen | V | kleiner Knopf | mit dem zweiten Item |
-| Inventar | Eingabe | Rucksack | mit dem ersten Fund |
+| Inventar | Eingabe | Rucksack | von Anfang an, denn dort geht es auch zurück zum Titel |
 
 - **Tauschen** wechselt zwischen den zwei zuletzt benutzten Items. Der Knopf zeigt, was man bekommt. Reihum blättern gibt es nicht.
 - **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.

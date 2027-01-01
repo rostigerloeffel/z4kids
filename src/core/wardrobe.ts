@@ -30,11 +30,6 @@ export function isWearing({ worn }: Wardrobe, piece: CostumePiece): boolean {
   return worn[slot] === kind;
 }
 
-/** Is there anything to choose from besides the first sword? */
-export function hasChoice({ gear, wardrobe }: Pick<GameState, 'gear' | 'wardrobe'>): boolean {
-  return gear.owned.length > 1 || wardrobe.owned.length > 0;
-}
-
 /** Puts a new piece into the wardrobe without wearing it. */
 export function keepPiece(wardrobe: Wardrobe, piece: CostumePiece): Wardrobe {
   return wardrobe.owned.includes(piece) ? wardrobe : { ...wardrobe, owned: [...wardrobe.owned, piece] };

@@ -12,7 +12,7 @@ import {
 } from '../../core/simulation';
 import { equip } from '../../core/gear';
 import { hasProgressed, restoreGame, toSavedGame } from '../../core/save';
-import { changeCostume, hasChoice, isCostumePiece } from '../../core/wardrobe';
+import { changeCostume, isCostumePiece } from '../../core/wardrobe';
 import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
@@ -111,7 +111,7 @@ export class GameScene extends Phaser.Scene {
     if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
     if (this.controls.takeMenu()) this.toggleInventory();
     this.controls.showMuted(this.sound.mute);
-    this.controls.showGear(this.current.gear, hasChoice(this.current));
+    this.controls.showGear(this.current.gear);
     this.playerView.dress(this.current.wardrobe);
     this.fitScreen(isTouch);
     if (this.collectionView.isOpen) this.useCollection(isTouch);
@@ -168,7 +168,7 @@ export class GameScene extends Phaser.Scene {
     const { talk, transition } = this.current;
     if (this.collectionView.isOpen) this.closeCollection();
     else if (this.inventoryView.isOpen) this.closeInventory();
-    else if (!talk && !transition && hasChoice(this.current)) {
+    else if (!talk && !transition) {
       this.controls.forget();
       this.controls.showMenu(true);
       this.anims.pauseAll();
