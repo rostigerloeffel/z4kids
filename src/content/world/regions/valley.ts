@@ -5,7 +5,8 @@ import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../gr
 /** River valley in the middle: the village at the crossroads, open meadows below. */
 export const VALLEY: readonly SceneContent[] = [
   {
-    // Village for about 20 people: five houses around a square, shop by the main road, vegetable garden.
+    // Village for about 20 people: five houses around a square, shop by the main road, tailor next
+    // to the hero, vegetable garden.
     // The herbalist lives by the river.
     // Landmark: fountain on the crossroads.
     id: 'village',
@@ -43,13 +44,13 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.stoneBridge, [31, 13]),
       ...at(PROPS.stoneRampWest, [30, 14]),
       ...at(PROPS.stoneRampEast, [35, 14]),
-      ...at(PROPS.house, [3, 3], [22, 3], [4, 19], [25, 19]),
-      ...at(PROPS.closedHouse, [10, 2]),
+      ...at(PROPS.house, [3, 3], [10, 2], [22, 3], [4, 19], [25, 19]),
       // House of the hero
       ...flowerRow([7, 8]),
       ...at(PROPS.barrels, [8, 6]),
       ...at(PROPS.bush, [2, 7]),
-      // House of the neighbour
+      // Tailor, the sign tells what there is to buy
+      ...at(PROPS.tailorSign, [13, 5]),
       ...at(PROPS.flowerPot, [10, 7], [14, 7]),
       // Shop with goods in front of the door
       ...at(PROPS.cornCrate, [27, 6]),

@@ -34,7 +34,7 @@ const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, STAND_FRAME, costumeIcon, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
@@ -137,6 +137,13 @@ const items = [
     draw: () => {
       if (kind === 'key') draw(SHEETS.items, ITEM_FRAMES.key, column * TILE, row * TILE);
       else draw(SHEETS.goods, GOODS_FRAMES[kind], column * TILE, row * TILE);
+    },
+  })),
+  ...map.wares.map(({ piece, tile: [column, row] }) => ({
+    depth: (row + 1) * TILE,
+    draw: () => {
+      draw(SHEETS.costumes, STAND_FRAME, column * TILE, row * TILE);
+      draw(SHEETS.costumes, costumeIcon(piece), column * TILE, row * TILE - 11);
     },
   })),
   ...map.monsters.map(({ kind, tile: [column, row] }) => ({

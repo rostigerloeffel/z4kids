@@ -37,7 +37,7 @@ describe('Music', () => {
     expect(new Set(quiet.map(({ id }) => id))).toEqual(
       new Set([
         'village', 'snow-village', 'caravan-camp', 'autumn-hamlet',
-        'home', 'shop', 'elder', 'farmhouse', 'hut', 'snow-lodge', 'caravan-house', 'herb-house', 'wood-hut',
+        'home', 'shop', 'tailor', 'elder', 'farmhouse', 'hut', 'snow-lodge', 'caravan-house', 'herb-house', 'wood-hut',
       ]),
     );
   });

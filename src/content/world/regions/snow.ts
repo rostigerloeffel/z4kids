@@ -116,7 +116,7 @@ export const SNOW: readonly SceneContent[] = [
       ...at(PROPS.stones, [23, 14], [14, 23]),
       ...at(PROPS.stone, [11, 11]),
     ],
-    chests: [{ at: [5, 19], content: { kind: 'coins', amount: 10 } }],
+    chests: [{ at: [5, 19], content: { kind: 'costume', piece: 'wizard-trousers' } }],
     monsters: [
       { kind: 'stoneling', tiles: [[26, 13], [29, 15], [22, 21]] },
       { kind: 'stoneling', tiles: [[15, 22], [12, 24]] },

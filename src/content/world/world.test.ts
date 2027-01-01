@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCING } from '../balancing';
+import { COSTUME_PIECES } from '../../core/wardrobe';
 import { PEOPLE } from '../people';
 import { storyIn } from '../story';
 import { isShield } from '../../core/gear';
@@ -393,6 +394,32 @@ describe('Doors', () => {
     });
     expect(back.place).toBe(from);
     expect(Math.hypot(back.player.x - trigger.x, back.player.y - trigger.y)).toBeLessThan(48);
+  });
+});
+
+describe('Costumes', () => {
+  const wares = places.flatMap(({ id, place }) => place.wares.map((ware) => ({ id, place, ...ware })));
+  const chests = places.flatMap(({ place }) => place.chests.map(({ content }) => content));
+  const rewards = places.flatMap(({ place }) => place.villagers.flatMap(({ quest }) => quest?.reward ?? []));
+  const pieces = [...chests, ...rewards].flatMap((content) => (content.kind === 'costume' ? [content.piece] : []));
+
+  it('have every piece in exactly one place of the world', () => {
+    expect([...pieces, ...wares.map(({ piece }) => piece)].sort()).toEqual([...COSTUME_PIECES].sort());
+  });
+
+  it('are found in shops, chests and as rewards', () => {
+    expect(wares.length).toBeGreaterThan(0);
+    expect(chests.some(({ kind }) => kind === 'costume')).toBe(true);
+    expect(rewards.some(({ kind }) => kind === 'costume')).toBe(true);
+  });
+
+  it.each(wares)('$piece can be reached in the shop', ({ id, place, position }) => {
+    expect(isReached(id, tileAt(place, { x: position.x, y: position.y + place.tileSize }))).toBe(true);
+  });
+
+  it('can be paid with what lies in the chests', () => {
+    const coins = chests.reduce((sum, content) => sum + (content.kind === 'coins' ? content.amount : 0), 0);
+    expect(wares.reduce((sum, { price }) => sum + price, 0)).toBeLessThan(coins / 2);
   });
 });
 

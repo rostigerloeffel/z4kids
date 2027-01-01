@@ -40,7 +40,7 @@ export const FOREST: readonly SceneContent[] = [
     obstacles: [{ kind: 'boulder', at: [12, 25] }, { kind: 'notched-tree', at: [24, 20] }],
     chests: [
       { at: [12, 28], content: { kind: 'coins', amount: 20 } },
-      { at: [23, 20], content: { kind: 'coins', amount: 15 } },
+      { at: [23, 20], content: { kind: 'costume', piece: 'ranger-top' } },
     ],
     monsters: [{ kind: 'log', tiles: [[16, 13], [15, 19]] }, { kind: 'log', tiles: [[26, 9], [24, 7]] }, { kind: 'slime', tiles: [[20, 25], [27, 21], [23, 27]] }],
   },
