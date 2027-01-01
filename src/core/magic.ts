@@ -4,7 +4,9 @@ import { hitMonsters } from './combat';
 import { contains, DIRECTIONS, isSameTile, sceneAt, touches, type Area, type Place, type Point, type StaffKind } from './place';
 import { currentSolid, isBlockedInAir, lightTorches } from './puzzle';
 import type { BondKind, GameEvent, GameState, MonsterState, SimulationConfig, Spell, StepResult } from './state';
+import { isFreeWay } from './reach';
 import { villagerTiles } from './villager-tiles';
+import { isDressedAs } from './wardrobe';
 
 export const STAFFS: readonly StaffKind[] = ['fire', 'ice', 'earth'];
 
@@ -68,23 +70,27 @@ function burn(state: GameState, spell: Spell, config: SimulationConfig, place: P
   const isHit = touched(grass.state, spell, config).length > 0 || torches.events.length > 0;
   if (!isHit && isFlying(state, spell, place)) return fly(grass.state, spell, events);
 
+  const beside = besideSpell(grass.state, spell, config, place);
   const struck = grass.state.monsters.filter(
     (monster) =>
-      Math.hypot(monster.x - spell.x, monster.y - spell.y) <= blastRadius &&
+      (Math.hypot(monster.x - spell.x, monster.y - spell.y) <= blastRadius || beside.includes(monster)) &&
       !config.combat.monsters[monster.kind].isHot,
   );
   const hit = hitMonsters(grass.state, struck, DIRECTIONS[spell.direction], config, { damage: fireDamage, by: 'fire' });
   const plants = burnPlants(hit.state, square(spell, 2 * blastRadius), 'all', config, place);
   return {
     state: plants.state,
-    events: [...events, { type: 'spell-ended', staff: 'fire', at: pointOf(spell) }, ...hit.events, ...plants.events],
+    events: [...events, { type: 'spell-ended', staff: 'fire', at: pointOf(spell) }, ...spread(state, spell), ...hit.events, ...plants.events],
   };
 }
 
 /** The ice beam passes through monsters and turns water below it into floes. */
 function freeze(state: GameState, spell: Spell, config: SimulationConfig, place: Place): StepResult {
   const { iceWidth, iceSeconds, floeSeconds } = config.magic;
-  const bound = bind(state, touched(state, spell, config).filter((monster) => !isBoss(monster, config)), 'ice', iceSeconds);
+  const hit = touched(state, spell, config);
+  const beside = hit.length > 0 ? besideSpell(state, spell, config, place) : [];
+  const caught = state.monsters.filter((monster) => (hit.includes(monster) || beside.includes(monster)) && !isBoss(monster, config));
+  const bound = bind(state, caught, 'ice', iceSeconds);
   const below = waterBelow(state, spell, iceWidth, place);
   // A second spell makes melting ice firm again.
   const others = state.frozen.filter((floe) => !below.some((tile) => isSameTile(floe, tile, place.tileSize)));
@@ -95,6 +101,7 @@ function freeze(state: GameState, spell: Spell, config: SimulationConfig, place:
   };
   const events: GameEvent[] = [
     ...bound.events,
+    ...(bound.events.length > 0 ? spread(state, spell) : []),
     ...(isNew ? below.slice(0, 1) : []).map((at) => ({ type: 'water-frozen', at }) as const),
   ];
   if (isFlying(state, spell, place)) return fly(next, spell, events);
@@ -105,11 +112,14 @@ function freeze(state: GameState, spell: Spell, config: SimulationConfig, place:
 function grow(state: GameState, spell: Spell, config: SimulationConfig, place: Place): StepResult {
   const { vineRadius, vineSeconds, maxBushes } = config.magic;
   if (touched(state, spell, config).length > 0) {
+    const beside = besideSpell(state, spell, config, place);
     const near = state.monsters.filter(
-      (monster) => !isBoss(monster, config) && Math.hypot(monster.x - spell.x, monster.y - spell.y) <= vineRadius,
+      (monster) =>
+        !isBoss(monster, config) &&
+        (Math.hypot(monster.x - spell.x, monster.y - spell.y) <= vineRadius || beside.includes(monster)),
     );
     const bound = bind(state, near, 'earth', vineSeconds);
-    return { state: bound.state, events: [...bound.events, { type: 'spell-ended', staff: 'earth', at: pointOf(spell) }] };
+    return { state: bound.state, events: [...bound.events, { type: 'spell-ended', staff: 'earth', at: pointOf(spell) }, ...spread(state, spell)] };
   }
   const { tileSize } = place;
   const at = middleOf(spell, tileSize);
@@ -163,6 +173,34 @@ function isNearEdge(at: Point, scene: number, place: Place): boolean {
     at.x > area.x + area.width - margin ||
     at.y > area.y + area.height - margin
   );
+}
+
+/**
+ * Whoever else the spell of a complete wizard gets. It only reaches monsters, everything in the world still
+ * needs to be hit itself. Walls hold it off.
+ */
+function besideSpell(state: GameState, spell: Spell, config: SimulationConfig, place: Place): MonsterState[] {
+  if (!isDressedAs(state, 'wizard')) return [];
+  const { tileSize, low } = place;
+  const solid = currentSolid(place, state);
+  const isBlocked = ({ x, y }: Point): boolean => {
+    const [column, row] = [Math.floor(x / tileSize), Math.floor(y / tileSize)];
+    return (solid[row]?.[column] ?? true) && !(low[row]?.[column] ?? false);
+  };
+  // At a wall it bursts inside of it, so the way begins just in front.
+  const { x, y } = DIRECTIONS[spell.direction];
+  const from = { x: spell.x - (x * tileSize) / 2, y: spell.y - (y * tileSize) / 2 };
+  return state.monsters.filter(
+    (monster) =>
+      monster.scene === state.scene &&
+      !isUnder(monster, config) &&
+      Math.hypot(monster.x - spell.x, monster.y - spell.y) <= config.costumes.spellRadius &&
+      isFreeWay(from, monster, isBlocked),
+  );
+}
+
+function spread(state: GameState, spell: Spell): readonly GameEvent[] {
+  return isDressedAs(state, 'wizard') ? [{ type: 'spell-spread', staff: spell.staff, at: pointOf(spell) }] : [];
 }
 
 function touched(state: GameState, spell: Spell, config: SimulationConfig): MonsterState[] {

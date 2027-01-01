@@ -1,3 +1,4 @@
+import { isArmored } from './armor';
 import { isBoss, isClosed, isUnder, open, opensTo, wound } from './bosses';
 import { countKill, isGenerous, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
@@ -270,30 +271,43 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
 
   const away = { x: player.x - attacker.x, y: player.y - attacker.y };
   if (isGuarded(state, { x: -away.x, y: -away.y })) return bounceOff(state, attacker, config);
-  return harmPlayer(state, away, config);
+  const harmed = harmPlayer(state, away, config);
+  if (!isArmored(state)) return harmed;
+  return { ...harmed, state: pushBack(harmed.state, attacker, { x: -away.x, y: -away.y }, config.combat.dazeSeconds.metal, config) };
 }
 
 /** The monster is pushed back and needs a moment, a good chance to strike. */
 function bounceOff(state: GameState, attacker: MonsterState, config: SimulationConfig): StepResult {
   const { player, gear } = state;
-  const { monsterHurtSeconds, dazeSeconds, monsters: traits } = config.combat;
-  const bounced: MonsterState = {
+  const { dazeSeconds, monsters: traits } = config.combat;
+  const at = { x: (player.x + attacker.x) / 2, y: (player.y + attacker.y) / 2 };
+  const pushed = pushBack(state, attacker, DIRECTIONS[player.facing], gear.shield ? dazeSeconds[gear.shield] : 0, config);
+  return holdOff(pushed, at, traits[attacker.kind].isHot ?? false, config);
+}
+
+/** Unharmed, but dazed for a while. */
+function pushBack(state: GameState, attacker: MonsterState, way: Point, seconds: number, config: SimulationConfig): GameState {
+  const length = Math.hypot(way.x, way.y) || 1;
+  const direction = { x: way.x / length, y: way.y / length };
+  const pushed: MonsterState = {
     ...attacker,
     mood: 'rest',
     chasing: false,
-    remaining: gear.shield ? dazeSeconds[gear.shield] : 0,
-    hurt: { direction: DIRECTIONS[player.facing], remaining: monsterHurtSeconds, isUnharmed: true },
+    remaining: seconds,
+    hurt: { direction, remaining: config.combat.monsterHurtSeconds, isUnharmed: true },
   };
-  const at = { x: (player.x + attacker.x) / 2, y: (player.y + attacker.y) / 2 };
-  const monsters = state.monsters.map((monster) => (monster === attacker ? bounced : monster));
-  return holdOff({ ...state, monsters }, at, traits[attacker.kind].isHot ?? false, config);
+  return { ...state, monsters: state.monsters.map((monster) => (monster === attacker ? pushed : monster)) };
 }
 
-/** Costs half a heart and pushes the player along `away`. */
+/** Costs half a heart and pushes the player along `away`, unless the armor holds it off. */
 export function harmPlayer(state: GameState, away: Point, config: SimulationConfig): StepResult {
   const { player } = state;
   const { invulnerableSeconds, knockSeconds } = config.combat;
   if (player.invulnerable > 0) return { state, events: [] };
+  if (isArmored(state)) {
+    const held = { ...state, armorRest: config.costumes.armorSeconds, player: { ...player, invulnerable: invulnerableSeconds } };
+    return { state: held, events: [{ type: 'armor-held', at: { x: player.x, y: player.y } }] };
+  }
   const length = Math.hypot(away.x, away.y);
   const back = DIRECTIONS[player.facing];
   const direction =
@@ -334,9 +348,12 @@ export function collectLoot(
     !(item.kind === 'shield' && gear.owned.some(isShield));
   const taken = state.loot.filter(isTaken);
   const count = (wanted: Loot['kind']): number => taken.filter(({ kind }) => kind === wanted).length;
+  const homes = taken.flatMap(({ home }) => home ?? []);
+  const coins = (state.coins[state.place] ?? []).filter((coin) => !homes.includes(coin));
   return {
     state: {
       ...state,
+      ...(homes.length > 0 && { coins: { ...state.coins, [state.place]: coins } }),
       score: state.score + count('coin'),
       gear: count('shield') > 0 ? own(gear, 'wood') : gear,
       player: { ...player, health: Math.min(player.maxHealth, player.health + 2 * count('heart')) },

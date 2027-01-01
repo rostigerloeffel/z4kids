@@ -21,6 +21,7 @@ import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
+import { ArmorView } from '../view/ArmorView';
 import { BestiaryView } from '../view/BestiaryView';
 import { ChartView } from '../view/ChartView';
 import { CatchView } from '../view/CatchView';
@@ -39,6 +40,9 @@ import { ScreenView } from '../view/ScreenView';
 import type { Frame } from '../view/frame';
 import type { OverlayScene } from './OverlayScene';
 import { SCENE_KEYS } from './scene-keys';
+
+/** Half of a glint, so that the ring ends where the spell does. */
+const SPARKLE_MARGIN = 6;
 
 /** What the title hands over. */
 export interface GameStart {
@@ -59,6 +63,7 @@ export class GameScene extends Phaser.Scene {
   private controls!: Controls;
   private worldView!: WorldView;
   private playerView!: PlayerView;
+  private armorView!: ArmorView;
   private cameraView!: CameraView;
   private screenView!: ScreenView;
   private overlay!: OverlayScene;
@@ -95,6 +100,7 @@ export class GameScene extends Phaser.Scene {
     this.controls = new Controls(this);
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, this.config);
+    this.armorView = new ArmorView(this);
     this.fishingView = new FishingView(this, this.config);
     this.netView = new NetView(this, this.config);
     this.catchView = new CatchView(this);
@@ -174,6 +180,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
     this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress(), this.dropProgress());
+    this.armorView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.worldView.renderPot(this.current, this.playerView.sprite);
     this.worldView.renderLight(this.current, this.playerView.sprite);
     this.fishingView.render(this.current, this.playerView.sprite, isTouch);
@@ -245,6 +252,8 @@ export class GameScene extends Phaser.Scene {
         : equip(this.current, chosen);
       this.current = state;
       events.forEach((event) => {
+        // Effects wait until the world goes on.
+        this.present(event);
         this.sounds.present(event);
       });
     }
@@ -356,6 +365,7 @@ export class GameScene extends Phaser.Scene {
       case 'arrow-stopped':
       case 'blow-blocked':
       case 'shield-blocked':
+      case 'armor-held':
         showEffect(this, event.at, 'objects', OBJECT_FRAMES.sparkle);
         break;
       case 'monster-defeated':
@@ -394,6 +404,9 @@ export class GameScene extends Phaser.Scene {
       case 'spell-ended':
         showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst[event.staff]);
         break;
+      case 'spell-spread':
+        this.worldView.showFlash(event.at, this.config.costumes.spellRadius - SPARKLE_MARGIN);
+        break;
       case 'torch-lit':
         showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.fire);
         break;
@@ -427,6 +440,8 @@ export class GameScene extends Phaser.Scene {
         this.cameraView.fadeIn();
         break;
       case 'lantern-flashed':
+      case 'costume-completed':
+      case 'armor-ready':
         this.worldView.showFlash(event.at);
         break;
       case 'crystal-lit':

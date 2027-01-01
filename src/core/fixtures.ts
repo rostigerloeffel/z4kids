@@ -134,6 +134,7 @@ export function createConfig(
       maxBushes: 3,
     },
     items: { handSeconds: 0.2, bombSeconds: 1, bombRadius: 18, bombDamage: 2, boomerangSpeed: 100, boomerangRange: 50, boomerangSize: 6, stunSeconds: 1, lanternRadius: 40, fleeSeconds: 1, hookSpeed: 200, hookRange: 70, hookSize: 6, pullSpeed: 150, smallSize: 10 },
+    costumes: { lootReach: 40, lootSpeed: 100, armorSeconds: 2, alertness: 0.5, spellRadius: 40 },
     collecting: { weights: { common: 4, uncommon: 2, rare: 1 }, missingFactor: 2, prices: { common: 1, uncommon: 2, rare: 5 }, firstCatchCoins: 3 },
     fishing: { castTiles: 3, castSeconds: 0.2, waitSeconds: [1, 2], nibbleSeconds: 0.5, biteSeconds: 1, escapeSeconds: 0.5, showSeconds: 0.5, handSeconds: 0.2 },
     insects: {

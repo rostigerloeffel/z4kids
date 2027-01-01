@@ -21,3 +21,14 @@ export function isAhead(
   const aside = Math.abs((target.x - x) * dy) + Math.abs((target.y - y) * dx);
   return ahead > 0 && ahead <= reach && aside <= width / 2;
 }
+
+/** Distance between two looks at a way. */
+const LOOK = 2;
+
+/** Is there nothing in the way on the straight line between two points? */
+export function isFreeWay(from: Point, to: Point, isBlocked: (at: Point) => boolean): boolean {
+  const looks = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / LOOK));
+  return Array.from({ length: looks + 1 }, (_, index) => index / looks).every(
+    (share) => !isBlocked({ x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }),
+  );
+}

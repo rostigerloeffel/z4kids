@@ -16,6 +16,7 @@ import { shineOnCrystals } from './light';
 import { flashLantern, lightScene } from './lantern';
 import { castSpell, flySpells } from './magic';
 import { moveMonsters, spawnMonsters } from './monsters';
+import { restArmor } from './armor';
 import { breakOut } from './obstacles';
 import {
   contains,
@@ -30,13 +31,14 @@ import {
 import { continueReveal, currentSolid, moveInScene, openChests, pushBlock, resetBlocks, showGate, unlockGates, walkSolid } from './puzzle';
 import { moveVillagers, spawnVillagers } from './roaming';
 import { isWithin } from './reach';
+import { isRolling, rollLoot } from './rolling';
 import { flyShots } from './shots';
 import { buyWare, wareAhead } from './shop';
 import { restAtSpring } from './springs';
 import { continueTale, tellStory } from './story';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
-import { PLAIN } from './wardrobe';
+import { noticeCostume, PLAIN } from './wardrobe';
 import type {
   GameEvent,
   GameState,
@@ -78,6 +80,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     lit: [],
     gear: { owned: ['sword'], weapon: 'sword' } as const,
     wardrobe: PLAIN,
+    armorRest: 0,
     containers: 0,
     shieldDue: config.combat.shieldAfter,
     nextId: 0,
@@ -96,7 +99,7 @@ export function step(
 ): StepResult {
   const { state: next, events } = proceed(state, command, config, stepSeconds);
   const place = findPlace(config, next.place);
-  return { state: drawChart(inhabit(next, config, place), place, config), events };
+  return { state: drawChart(inhabit(next, config, place), place, config), events: [...events, ...noticeCostume(state, next)] };
 }
 
 function proceed(
@@ -166,7 +169,7 @@ function act(
     return next;
   };
 
-  let next = apply(lightScene(rested, place));
+  let next = apply(lightScene(apply(restArmor(rested, stepSeconds)), place));
   next = apply(movePlayer(next, command, config, place, stepSeconds));
   next = apply(flyHook(next, config, place, stepSeconds));
   const isFlying = isPulled(next);
@@ -191,6 +194,7 @@ function act(
   next = apply(flyShots(next, config, place, stepSeconds));
   if (!isFlying) next = apply(hurtPlayer(next, config));
   next = apply(restAtSpring(next, config, place, stepSeconds));
+  next = rollLoot(next, config, place, stepSeconds);
   next = apply(collectCoins(next, config));
   next = apply(collectGoods(next, config, place));
   next = apply(collectLoot(next, config, stepSeconds));
@@ -328,7 +332,8 @@ function movePlayer(
 }
 
 function collectCoins(state: GameState, config: SimulationConfig): StepResult {
-  const isReached = (coin: Point): boolean => isWithin(config.coinReach, state, coin);
+  const isReached = (coin: Point): boolean =>
+    isWithin(config.coinReach, state, coin) && !isRolling(state, coin);
   const coins = state.coins[state.place] ?? [];
   const collected = coins.filter(isReached);
   if (collected.length === 0) return { state, events: [] };

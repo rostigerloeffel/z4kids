@@ -204,6 +204,20 @@ export interface ItemsConfig {
   readonly smallSize: number;
 }
 
+/** What a complete costume does for whoever wears it. Times in seconds, distances in pixels. */
+export interface CostumesConfig {
+  /** Pirate: coins and hearts this close roll to the player, if nothing is in between. */
+  readonly lootReach: number;
+  /** Faster than the player, so that they arrive. */
+  readonly lootSpeed: number;
+  /** Knight: after holding off a hit, the armor needs this long until it holds off the next one. */
+  readonly armorSeconds: number;
+  /** Ranger: share of the usual distance at which monsters and insects notice the player. */
+  readonly alertness: number;
+  /** Wizard: a spell that hits a monster gets everybody this close as well. */
+  readonly spellRadius: number;
+}
+
 /** Everything that is caught for the collection, no matter with what. */
 export interface CollectingConfig {
   /** How often a species comes compared to the others. */
@@ -327,6 +341,7 @@ export interface SimulationConfig {
   readonly combat: CombatConfig;
   readonly magic: MagicConfig;
   readonly items: ItemsConfig;
+  readonly costumes: CostumesConfig;
   readonly collecting: CollectingConfig;
   readonly fishing: FishingConfig;
   readonly insects: InsectsConfig;
@@ -535,6 +550,8 @@ export interface Loot extends Point {
   readonly kind: 'heart' | 'coin' | 'shield';
   /** Without it, it stays as long as the player does. */
   readonly remaining?: number;
+  /** The coin of the place that rolls here. Until somebody picks it up, it still belongs there. */
+  readonly home?: Point;
 }
 
 /** What holds a monster in place for a while: ice, vines or a blow on the head. */
@@ -773,6 +790,8 @@ export interface GameState {
   readonly shots: readonly Shot[];
   readonly gear: Gear;
   readonly wardrobe: Wardrobe;
+  /** Time until the armor of a complete knight holds off a hit again. */
+  readonly armorRest: number;
   /** How many heart containers the player has got so far. */
   readonly containers: number;
   /** The how manieth monster from now on leaves a shield for certain, while the player has none. */
@@ -856,11 +875,18 @@ export type GameEvent =
   | { readonly type: 'gear-equipped'; readonly kind: GearKind }
   /** Put on or taken off. */
   | { readonly type: 'costume-changed'; readonly piece: CostumePiece; readonly isWorn: boolean }
+  /** Hat, top and trousers belong together, from now on they help. */
+  | { readonly type: 'costume-completed'; readonly at: Point; readonly kind: CostumeKind }
+  | { readonly type: 'armor-held'; readonly at: Point }
+  /** It holds off the next hit again. */
+  | { readonly type: 'armor-ready'; readonly at: Point }
   | { readonly type: 'ware-bought'; readonly at: Point; readonly content: Ware['content'] }
   /** Not enough coins. */
   | { readonly type: 'ware-refused'; readonly at: Point }
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
+  /** The spell of a complete wizard reaches further than usual. */
+  | { readonly type: 'spell-spread'; readonly staff: StaffKind; readonly at: Point }
   | { readonly type: 'monster-bound'; readonly at: Point; readonly by: BondKind }
   | { readonly type: 'player-splashed'; readonly at: Point }
   | { readonly type: 'water-frozen'; readonly at: Point }

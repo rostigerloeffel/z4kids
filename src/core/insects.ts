@@ -4,6 +4,7 @@ import { contains, DIRECTIONS, type Area, type Place, type Point } from './place
 import { currentSolid } from './puzzle';
 import { nextRandom } from './random';
 import type { GameState, Insect, SimulationConfig, StepResult, Swarm } from './state';
+import { isDressedAs } from './wardrobe';
 
 /** So many ideas where to go before it takes whatever way there is. */
 const ATTEMPTS = 10;
@@ -123,7 +124,7 @@ function live(
     return { insect: { ...insect, ...onCurve(from, to, bend, 1 - remaining / seconds), remaining }, seed };
   }
   const { distance: shy, hesitateSeconds } = shyness[insect.species.rarity];
-  const isDisturbed = state.player.moving && distance(insect, state.player) < shy;
+  const isDisturbed = state.player.moving && distance(insect, state.player) < shy * (isDressedAs(state, 'ranger') ? config.costumes.alertness : 1);
   if (insect.phase === 'startled') {
     if (!isDisturbed) return rest();
     return remaining > 0 ? { insect: { ...insect, remaining }, seed } : (takeOff(insect, true, state, config, place) ?? rest());

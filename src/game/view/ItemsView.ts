@@ -88,7 +88,10 @@ export class ItemsView {
         else play(sprite, 'objects', OBJECT_FRAMES[kind], LOOT_FPS);
         return sprite;
       },
-      () => undefined,
+      // Only what rolls to a pirate moves.
+      (sprite, { x, y }) => {
+        sprite.setPosition(Math.round(x), Math.round(y)).setDepth(y);
+      },
     );
     this.renderBomb(current.bomb);
     this.renderBoomerang(current.boomerang);
@@ -106,10 +109,10 @@ export class ItemsView {
   }
 
   /** Glints all around instead of a flash that fills the picture. */
-  showFlash({ x, y }: Point): void {
+  showFlash({ x, y }: Point, radius = FLASH_RADIUS): void {
     for (let index = 0; index < PUFFS; index++) {
       const angle = (index / PUFFS) * 2 * Math.PI;
-      const at = { x: x + Math.round(Math.cos(angle) * FLASH_RADIUS), y: y - 4 + Math.round(Math.sin(angle) * FLASH_RADIUS) };
+      const at = { x: x + Math.round(Math.cos(angle) * radius), y: y - 4 + Math.round(Math.sin(angle) * radius) };
       showEffect(this.scene, at, 'objects', OBJECT_FRAMES.sparkle);
     }
   }

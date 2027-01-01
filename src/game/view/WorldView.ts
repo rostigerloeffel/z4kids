@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { sheetAt, type PlaceMap } from '../../content/world/assemble';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { sceneAt, type Area, type BreakableKind, type Place, type LooseKind, type Point, type Treasure } from '../../core/place';
+import { isRolling } from '../../core/rolling';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
@@ -86,7 +87,7 @@ export class WorldView {
       this.wares = new WaresView(this.scene, place);
       this.spells = new SpellsView(this.scene, map);
     }
-    this.coins?.render(state.coins[state.place] ?? []);
+    this.coins?.render(state.coins[state.place] ?? [], (coin) => isRolling(state, coin));
     this.cracks?.render(state);
     this.crossings?.render(state);
     this.light?.render(state);
@@ -147,8 +148,8 @@ export class WorldView {
     if (place) this.darkness.render(state, place, hero);
   }
 
-  showFlash(at: Point): void {
-    this.items.showFlash(at);
+  showFlash(at: Point, radius?: number): void {
+    this.items.showFlash(at, radius);
   }
 
   showPieces(at: Point, kind: BreakableKind): void {

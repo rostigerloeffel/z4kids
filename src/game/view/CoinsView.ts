@@ -18,12 +18,13 @@ export class CoinsView {
     });
   }
 
-  render(coins: readonly Point[]): void {
+  /** What rolls to the player is drawn with the loot meanwhile. */
+  render(coins: readonly Point[], isRolling: (coin: Point) => boolean = () => false): void {
     for (const [coin, sprite] of this.sprites) {
       if (!coins.includes(coin)) {
         sprite.destroy();
         this.sprites.delete(coin);
-      }
+      } else sprite.setVisible(!isRolling(coin));
     }
   }
 

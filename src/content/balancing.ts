@@ -176,6 +176,14 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     pullSpeed: 190,
     smallSize: 12,
   },
+  costumes: {
+    lootReach: 56,
+    lootSpeed: 130,
+    armorSeconds: 20,
+    alertness: 0.5,
+    // Two tiles and a half, so that a group falls into it.
+    spellRadius: 44,
+  },
   collecting: {
     weights: { common: 6, uncommon: 3, rare: 1.5 },
     missingFactor: 2,

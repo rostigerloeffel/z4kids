@@ -100,6 +100,15 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'costume-changed':
     case 'gear-equipped':
       return ['lift'];
+    case 'costume-completed':
+      // After the sound of the piece itself.
+      return ['puzzle'];
+    case 'armor-held':
+      return ['clang'];
+    case 'armor-ready':
+      return ['lift'];
+    case 'spell-spread':
+      return [];
     case 'ware-bought':
       return ['coins', 'reward'];
     case 'ware-refused':

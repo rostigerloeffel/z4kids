@@ -1,5 +1,5 @@
 import type { CostumeKind, CostumePiece, CostumeSlot } from './place';
-import type { GameState, StepResult, Wardrobe } from './state';
+import type { GameEvent, GameState, StepResult, Wardrobe } from './state';
 
 export const COSTUMES: readonly CostumeKind[] = ['pirate', 'knight', 'ranger', 'wizard'];
 export const COSTUME_SLOTS: readonly CostumeSlot[] = ['hat', 'top', 'trousers'];
@@ -30,6 +30,23 @@ export function isWearing({ worn }: Wardrobe, piece: CostumePiece): boolean {
   return worn[slot] === kind;
 }
 
+/** The costume of which the hero wears every piece. Only then it does more than look good. */
+export function completeCostume({ worn }: Wardrobe): CostumeKind | undefined {
+  return COSTUMES.find((kind) => COSTUME_SLOTS.every((slot) => worn[slot] === kind));
+}
+
+export function isDressedAs({ wardrobe }: Pick<GameState, 'wardrobe'>, kind: CostumeKind): boolean {
+  return completeCostume(wardrobe) === kind;
+}
+
+/** Tells it once when the last missing piece is put on, no matter where it comes from. */
+export function noticeCostume(before: GameState, after: GameState): readonly GameEvent[] {
+  if (before.wardrobe === after.wardrobe) return [];
+  const kind = completeCostume(after.wardrobe);
+  const { x, y } = after.player;
+  return kind && kind !== completeCostume(before.wardrobe) ? [{ type: 'costume-completed', at: { x, y }, kind }] : [];
+}
+
 /** Puts a new piece into the wardrobe without wearing it. */
 export function keepPiece(wardrobe: Wardrobe, piece: CostumePiece): Wardrobe {
   return wardrobe.owned.includes(piece) ? wardrobe : { ...wardrobe, owned: [...wardrobe.owned, piece] };
@@ -49,8 +66,6 @@ export function changeCostume(state: GameState, piece: CostumePiece): StepResult
   const isWorn = !isWearing(wardrobe, piece);
   const { kind, slot } = partsOf(piece);
   const worn = { ...wardrobe.worn, [slot]: isWorn ? kind : undefined };
-  return {
-    state: { ...state, wardrobe: { ...wardrobe, worn } },
-    events: [{ type: 'costume-changed', piece, isWorn }],
-  };
+  const changed = { ...state, wardrobe: { ...wardrobe, worn } };
+  return { state: changed, events: [{ type: 'costume-changed', piece, isWorn }, ...noticeCostume(state, changed)] };
 }

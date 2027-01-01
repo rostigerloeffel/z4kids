@@ -4,6 +4,7 @@ import { monsterSolid, moveInScene, towards } from './puzzle';
 import { nextRandom } from './random';
 import { isInFront } from './shield';
 import { aimShot } from './shots';
+import { isDressedAs } from './wardrobe';
 import type {
   GameEvent,
   GameState,
@@ -58,6 +59,8 @@ export function moveMonsters(
   let { seed, nextId } = state;
   const shots = [...state.shots];
   const events: GameEvent[] = [];
+  // Nobody hears a ranger coming, only bosses do.
+  const alertness = isDressedAs(state, 'ranger') ? config.costumes.alertness : 1;
 
   const monsters = state.monsters.map((monster) => {
     const traits = traitsOf(monster, config);
@@ -108,7 +111,8 @@ export function moveMonsters(
     if (monster.mood === 'sleep' || remaining <= 0) {
       // A boss never gets tired of the player, its room is small enough.
       const leash = isBoss(monster, config) ? Infinity : config.combat.leash;
-      const next = changeMood(monster, traits, state.player, leash, random);
+      const sight = isBoss(monster, config) ? traits.sight : traits.sight * alertness;
+      const next = changeMood(monster, { ...traits, sight }, state.player, leash, random);
       if (next.mood === 'open') events.push({ type: 'boss-opened', at: { x: next.x, y: next.y } });
       if (next.mood !== 'windup') return next;
       const others = spotsOf(next, config).filter((spot) => Math.hypot(spot.x - next.x, spot.y - next.y) > 1);
