@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { HERO_FRIGHT_CORNER, HERO_FRIGHT_FRAME } from '../../content/tilesets/armm1998';
-import { costumeColumn, COSTUME_LAYERS, UNDER_HAT } from '../../content/tilesets/z4kids';
+import { costumeColumn, COSTUME_LAYERS, LONG_TOPS, UNDER_HAT } from '../../content/tilesets/z4kids';
 import type { CostumeSlot } from '../../core/place';
 import type { Wardrobe } from '../../core/state';
 
-/** What is over the other: trousers reach over the hem of the shirt. */
-const ORDER: readonly CostumeSlot[] = ['top', 'trousers', 'hat'];
+/** What is over the other: trousers reach over the hem of a shirt, a coat hangs over the trousers. */
+const SHIRT_ORDER: readonly CostumeSlot[] = ['top', 'trousers', 'hat'];
+const COAT_ORDER: readonly CostumeSlot[] = ['trousers', 'top', 'hat'];
 /** Pictures of the hero, and which of the layers fits them. */
 const BODIES = { hero: 'body', weapons: 'swing' } as const;
 type Body = keyof typeof BODIES;
@@ -63,7 +64,7 @@ export function drawPortrait(scene: Phaser.Scene, name: string, worn: Wardrobe['
 
 function drawOutfit(scene: Phaser.Scene, context: CanvasRenderingContext2D, name: Body, worn: Wardrobe['worn']): void {
   context.drawImage(imageOf(scene, name), 0, 0);
-  for (const slot of ORDER) {
+  for (const slot of worn.top && LONG_TOPS.includes(worn.top) ? COAT_ORDER : SHIRT_ORDER) {
     const kind = worn[slot];
     if (!kind) continue;
     const draw = (costume: number): void => {
