@@ -39,6 +39,12 @@ function setup(place: Partial<Place>) {
 }
 
 describe('Bombs', () => {
+  it('burst the boards of a shed, which a sword does not', () => {
+    const { start, run } = setup({ ...blocked, obstacles: [{ ...boulder, kind: 'boards' }] });
+    expect(run(start, { ...right, use: 'weapon' }, 0.5).state.cleared).toEqual({});
+    expect(run(start, use, 1.2).types).toContain('obstacle-cleared');
+  });
+
   it('lie in front of the player and burst after a while', () => {
     const { start, run } = setup({});
     const laid = run(start, use, 0.5);

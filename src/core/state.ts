@@ -329,6 +329,8 @@ export interface SimulationConfig {
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
   readonly roaming: RoamingConfig;
+  readonly hens: HensConfig;
+  readonly spring: SpringConfig;
   readonly fall: FallConfig;
   readonly breaking: BreakingConfig;
   /** Without it nobody leads the way. */
@@ -351,6 +353,75 @@ export interface VillagerState extends Point {
   readonly target?: Point;
   /** Time left until the next walk. */
   readonly remaining: number;
+}
+
+/** Times in seconds, distances in pixels. */
+export interface HensConfig {
+  readonly size: number;
+  /** Shortest and longest break, in which they peck. */
+  readonly restSeconds: readonly [number, number];
+  readonly walkSeconds: readonly [number, number];
+  /** Units per second, strolling, stepping aside and frightened. */
+  readonly speed: number;
+  readonly hurrySpeed: number;
+  readonly fleeSpeed: number;
+  /** Furthest distance from home before they turn back. */
+  readonly radius: number;
+  /** They step aside for a player who moves this close. */
+  readonly shyness: number;
+  readonly fleeSeconds: number;
+  /** So long after a hit the next one does not count. */
+  readonly graceSeconds: number;
+  /** After so many hits they call the others. */
+  readonly patience: number;
+  readonly flock: {
+    readonly seconds: number;
+    /** Until the first one comes, and from one to the next. */
+    readonly delaySeconds: number;
+    readonly everySeconds: number;
+    readonly speed: number;
+    /** From here they fly towards the player and as far beyond. */
+    readonly distance: number;
+    /** How much they miss. */
+    readonly spread: number;
+    /** After a push until the next one. */
+    readonly restSeconds: number;
+  };
+}
+
+export interface HenState extends Point {
+  readonly facing: 'left' | 'right';
+  readonly mood: 'rest' | 'walk' | 'hurry' | 'flee';
+  /** Time left in the current mood. */
+  readonly remaining: number;
+  readonly heading: Point;
+}
+
+/** A hen of the flock in the air. */
+export interface Bird extends Point {
+  readonly id: number;
+  readonly heading: Point;
+  /** Distance it still flies. */
+  readonly range: number;
+}
+
+/** What happens when somebody teases the hens too often. */
+export interface Flock {
+  /** So long new ones turn up. */
+  readonly remaining: number;
+  /** Time until the next one. */
+  readonly next: number;
+  /** Time until one of them may push the player again. */
+  readonly rest: number;
+  readonly birds: readonly Bird[];
+}
+
+/** Fountains that make the player well again. */
+export interface SpringConfig {
+  /** Distance from the middle of the fountain. */
+  readonly reach: number;
+  /** For every half of a heart. */
+  readonly seconds: number;
 }
 
 /** Intention of the player for one step. Each axis lies between -1 and 1. */
@@ -676,6 +747,13 @@ export interface GameState {
   readonly blocks: readonly Point[];
   /** In the order of `Place.villagers`. After a door they are back home. */
   readonly villagers: readonly VillagerState[];
+  /** In the order of `Place.hens`. After a door they are back home. */
+  readonly hens: readonly HenState[];
+  /** How often the hens have been hit since the last time the flock came. */
+  readonly teased: number;
+  readonly flock?: Flock | undefined;
+  /** Time beside a fountain since the last half of a heart. */
+  readonly rested: number;
   readonly monsters: readonly MonsterState[];
   /** Indices of the defeated monsters. After a door they are back. */
   readonly defeated: readonly number[];
@@ -745,6 +823,12 @@ export type GameEvent =
   | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }
   | { readonly type: 'lever-pulled'; readonly at: Point }
+  /** It spins every time, but only the first time counts. */
+  | { readonly type: 'vane-turned'; readonly at: Point }
+  | { readonly type: 'hen-teased'; readonly at: Point }
+  /** One hit too many. */
+  | { readonly type: 'flock-called' }
+  | { readonly type: 'hen-bumped'; readonly at: Point }
   | { readonly type: 'torch-lit'; readonly at: Point }
   | { readonly type: 'crystal-lit'; readonly at: Point }
   | { readonly type: 'shot-returned'; readonly at: Point }

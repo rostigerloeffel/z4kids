@@ -13,7 +13,8 @@ import {
 } from './place';
 import { isShield, isWeapon, own } from './gear';
 import { clearObstacles } from './obstacles';
-import { currentSolid, pullLevers } from './puzzle';
+import { teaseHens } from './hens';
+import { currentSolid, pullLevers, spinVanes } from './puzzle';
 import { nextRandom } from './random';
 import { dropsShield, holdOff, isGuarded } from './shield';
 import { isWithin } from './reach';
@@ -89,14 +90,16 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
     overlapsSquare(area, monster, monsters[monster.kind].size),
   );
   const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
-  const levers = pullLevers(hit.state, area, place);
   // A swing that bounces off only says so once.
   const isFirst = striking < stepSeconds - TOLERANCE;
+  const spun = isFirst ? spinVanes(hit.state, area, place) : [];
+  const hens = teaseHens(hit.state, area, config);
+  const levers = pullLevers(hens.state, area, place);
   const felt = hit.events.filter(({ type }) => isFirst || type !== 'blow-blocked');
   const cut = weapon === 'hammer' ? smashPots : cutPlants;
   const plants = cut(levers.state, area, config, place);
   const ways = clearObstacles(CLEARS[weapon] ?? [], plants.state, area, place);
-  return { state: ways.state, events: [...felt, ...levers.events, ...plants.events, ...ways.events] };
+  return { state: ways.state, events: [...felt, ...spun, ...hens.events, ...levers.events, ...plants.events, ...ways.events] };
 }
 
 export function flyArrows(

@@ -52,12 +52,12 @@ export type StaffKind = 'fire' | 'ice' | 'earth';
 
 /**
  * A lever stays pulled once a sword or arrow hits it, a torch or hearth stays lit once fire touches it,
- * a crystal keeps shining once light falls on it.
+ * a crystal keeps shining once light falls on it, a weathercock stays turned once anything hits it.
  * A plate only works while the player, a block or a grown bush stands on it.
  */
 export interface Switch {
   /** A hearth only warms its house, gates never wait for it. */
-  readonly kind: 'lever' | 'plate' | 'torch' | 'hearth' | 'crystal';
+  readonly kind: 'lever' | 'vane' | 'plate' | 'torch' | 'hearth' | 'crystal';
   readonly position: Point;
 }
 
@@ -131,7 +131,7 @@ export interface Breakable {
   readonly position: Point;
 }
 
-export type ObstacleKind = 'boulder' | 'peg' | 'notched-tree';
+export type ObstacleKind = 'boulder' | 'peg' | 'notched-tree' | 'boards';
 
 /** Blocks a way until the matching gear removes it forever. */
 export interface Obstacle {
@@ -283,6 +283,10 @@ export interface Place {
   /** Shining crystals and where their light goes. They are solid. */
   readonly beams: readonly Beam[];
   readonly villagers: readonly Villager[];
+  /** Where the hens are at home. Nobody can hurt them. */
+  readonly hens: readonly Point[];
+  /** Middles of the fountains. Whoever rests beside them gets well again. */
+  readonly springs: readonly Point[];
   /** Their stands are solid. */
   readonly wares: readonly Ware[];
   /** What can be caught, in the order of `scenes`. Nobody bites where the list is empty. */

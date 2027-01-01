@@ -5,6 +5,7 @@ import { shownTiles } from './lantern';
 import { clearedTiles } from './obstacles';
 import {
   chestTiles,
+  contains,
   DIRECTIONS,
   isSameTile,
   moveInPlace,
@@ -181,7 +182,18 @@ export function pushBlock(
 
 /** Pulls all levers whose tile touches the area. */
 export function pullLevers(state: GameState, hit: Area, place: Place): StepResult {
-  return turnOn('lever', state, hit, place);
+  const levers = turnOn('lever', state, hit, place);
+  const vanes = turnOn('vane', levers.state, hit, place);
+  return { state: vanes.state, events: [...levers.events, ...vanes.events] };
+}
+
+/** A weathercock that has done its work still spins for fun. */
+export function spinVanes(state: GameState, hit: Area, place: Place): GameEvent[] {
+  const half = place.tileSize / 2;
+  const reach = { x: hit.x - half, y: hit.y - half, width: hit.width + place.tileSize, height: hit.height + place.tileSize };
+  return place.switches.flatMap(({ kind, position }, index) =>
+    kind === 'vane' && isSwitchOn(place, state, index) && contains(reach, position) ? [{ type: 'vane-turned', at: position }] : [],
+  );
 }
 
 /** Like `pullLevers`, but only fire can do it. */
@@ -192,7 +204,7 @@ export function lightTorches(state: GameState, hit: Area, place: Place): StepRes
 }
 
 /** What makes a switch show that it is on. */
-const TURNED = { lever: 'lever-pulled', torch: 'torch-lit', hearth: 'torch-lit', crystal: 'crystal-lit' } as const;
+const TURNED = { lever: 'lever-pulled', vane: 'vane-turned', torch: 'torch-lit', hearth: 'torch-lit', crystal: 'crystal-lit' } as const;
 
 export function turnOn(
   wanted: keyof typeof TURNED,

@@ -50,6 +50,21 @@ describe('Puzzles', () => {
     expect(isGateOpen(field, second, 0)).toBe(true);
   });
 
+  it('a weathercock opens its gate once and spins on every hit', () => {
+    const { field, start, run } = setup({
+      switches: [{ kind: 'vane', position: { x: 105, y: 75 } }],
+      gates: [{ tiles: GATE, opens: { by: 'switches', switches: [0] } }],
+    });
+    const strike = { ...idle, use: 'weapon' } as const;
+    const first = run(start, strike, 1);
+    expect(isGateOpen(field, first.state, 0)).toBe(true);
+    expect(first.events.filter((type) => type === 'vane-turned')).toHaveLength(1);
+    // The picture first moves to the gate and back.
+    const second = run(run(first.state, idle, 3).state, strike, 1);
+    expect(second.events).toEqual(['weapon-swung', 'vane-turned']);
+    expect(isGateOpen(field, second.state, 0)).toBe(true);
+  });
+
   it('pulls levers behind water with an arrow', () => {
     const water = EMPTY_GRID.map((line, row) => line.map(() => row === 7));
     const { start, run } = setup({
