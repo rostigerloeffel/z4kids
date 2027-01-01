@@ -76,14 +76,15 @@ Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer, frei kombini
   - Ritter: Die Rüstung hält einen Treffer von jeder Seite ab und ruht dann 20 Sekunden (`armor.ts`). Solange sie bereit ist, blitzt sie ab und zu auf.
   - Waldläufer: Monster und Insekten bemerken ihn erst auf halbe Entfernung, Bosse wie immer.
   - Zauberer: Zauber erfassen auch Monster daneben, aber nicht durch Wände. Auf die Welt wirken sie wie sonst.
-- **Vollständig erkennt man** am Funkeln mit kurzer Melodie, an der goldenen Spalte und daran, dass die Bühne den Bonus vorführt (`CostumeStage.ts`).
-- **Bühne der Kostüme**: Hier ist alles doppelt so groß, damit man die Kleider gut sieht. Das ist die einzige Ausnahme vom Pixelraster, auf ausdrücklichen Wunsch. Nur auf sehr niedrigen Bühnen bleibt es bei einfacher Größe.
+- **Vollständig erkennt man** am Funkeln mit kurzer Melodie und an der goldenen Spalte.
+- **Bühne der Kostüme** (`CostumeStage.ts`): Sie zeigt nur die Figur, keine Monster und keine Vorführung des Bonus. Das wurde probiert und verworfen. Hier ist alles doppelt so groß, damit man die Kleider gut sieht. Das ist die einzige Ausnahme vom Pixelraster, auf ausdrücklichen Wunsch. Nur auf sehr niedrigen Bühnen bleibt es bei einfacher Größe.
+- **Pirat**: Zum Hut gehört die Augenklappe, zur Hose das Holzbein, das Oberteil ist ein langer Mantel. Klappe und Holzbein sitzen immer rechts, von links sieht man sie nicht oder nur beim Gehen. Ein Mantel hängt über der Hose (`LONG_TOPS`), jedes andere Oberteil steckt darin.
 - **Sofort an**: Ein neues Teil wird gleich getragen. Ein Tipp auf ein getragenes Teil zieht es aus, darunter sind die eigenen Kleider.
 - **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil. Alle Knöpfe liegen auf beiden Seiten an derselben Stelle.
 - **Jedes Teil gibt es genau einmal**: im Laden, in einer Truhe oder als Dank. Nichts geht verloren.
 - **Läden**: Kostüme in der Schneiderei, Kampfhilfen bei Frieda. Preis in Ziffern und Münze über dem Ständer. Die Taste erscheint nur, wenn die Münzen reichen, sonst wackelt der Preis. Was der Held hat, fehlt auf dem Ständer. Der Holzschild ist wieder da, sobald der Held keinen Schild mehr hat.
 - **Herzcontainer**: ein Herz mehr, heilt ganz. Der erste kostet 40 Münzen, jeder weitere 20 mehr (`restock` an der Ware). Ein weiterer liegt im Schuppen in `village`. Nach fünf Stück ist im Laden Schluss, mehr als zehn Herzen passen nicht neben die Münzen.
-- Ein neues Kostüm braucht eine Spalte in `scripts/draw-costumes.mjs`, einen eigenen Bonus samt Vorführung, einen Eintrag in `CostumeKind` und für jedes Teil einen Ort. Der Test "have every piece in exactly one place" prüft Letzteres.
+- Ein neues Kostüm braucht eine Spalte in `scripts/draw-costumes.mjs`, einen eigenen Bonus, einen Eintrag in `CostumeKind` und für jedes Teil einen Ort. Der Test "have every piece in exactly one place" prüft Letzteres.
 
 ## Neues Item
 
