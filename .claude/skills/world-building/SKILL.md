@@ -71,6 +71,7 @@ Auch in der Höhe muss die Welt zusammenpassen. Ein Keller liegt unter seinem Ha
 
 ## 4. Dekoration
 
+- **Kulissen aus kleinen Teilen**: Ein interessanter Ort entsteht, indem man vorhandene Einzelteile (Baum, Zaun, Mauer, Hecke, Pfeiler, Stein, Boden) neu zusammenstellt, nicht durch ein neues Bild. Ein alter Baum wird durch einen Zaun zum Dorfbaum, zwei Mauerstücke, Statue und Pfeiler werden zum Heiligtum. So bleibt der Stil einheitlich, und aus wenigen Teilen wird viel. Kommt eine Gruppe öfter vor, wird sie eine Funktion in `props.ts` oder `groups.ts`. Ein neues Einzelteil lohnt sich nur, wenn keine Kombination es ersetzt und es an vielen Orten passt.
 - **Gruppen** aus 3 bis 5 Teilen mit einer Hauptsache und kleinen Begleitern, dazwischen ruhige Fläche. Gleichmäßig Verstreutes wirkt wie Rauschen.
 - **Anlass**: Blumen an Hauswand, Ufer und Waldrand, Fässer am Laden, Steine am Fuß der Klippe.
 - **Ungerade und versetzt**, höchstens drei Arten je Gruppe.

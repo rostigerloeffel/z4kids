@@ -53,7 +53,7 @@ Erst wenn eine Regel gilt, fällt die Abweichung auf. Stehen alle Türen offen, 
 
 Zuletzt. Jedes Ding beantwortet: **Wem gehört es, und was tut er damit?** Fässer stehen dort, wo entladen wird, Krüge dort, wo man Wasser holt. In Gruppen oder Reihen am Rand eines Raums, nie einzeln in der Fläche und nie, um eine Lücke zu füllen. Eine Fläche ist ruhig, wenn sie zu einem Raum gehört, und leer, wenn sie zu keinem gehört. Gegen Leere hilft ein Raum, kein Krug.
 
-**Ordnung macht Deko wohnlich.** In einem Dorf hat jemand sie hingestellt: gleiche Dinge in einer Reihe (Kisten, Vasen, Bäume einer Allee), Blumen in einem Beet mit Rand (`hedgedBed`, entlang einer Mauer) in Reihen nach Farbe, Paare links und rechts einer Achse. Ein Baum in der Mitte bekommt eine Einfassung (`linden`). Verstreute einzelne Blumen und Büsche gehören in die Wildnis.
+**Ordnung macht Deko wohnlich.** In einem Dorf hat jemand sie hingestellt: gleiche Dinge in einer Reihe (Kisten, Vasen, Bäume einer Allee), Blumen in einem Beet mit Rand (`hedgedBed`) in Reihen nach Farbe, Paare links und rechts einer Achse. Ein Baum in der Mitte bekommt einen Zaun als Einfassung (`fencedBed` mit `entry` 0 und ein normaler `tree`). Ein Blickfang wie der Brunnen steht frei: Rundum bleibt mindestens eine halbe Kachel Pflaster, nichts verdeckt oder berührt ihn. Verstreute einzelne Blumen und Büsche gehören in die Wildnis.
 
 Fehlt der Besitzer im Spiel, etwa ein Kamel, das nur im Dialog vorkommt, sag es und schlag vor, was sich ohne neue Grafik belegen lässt.
 
@@ -82,8 +82,9 @@ Danach baut der Skill `world-building` das Gelände, die Wege und die Szene.
 
 ## Bausteine und Stolpersteine
 
-Häuser, Kanten und Einfassungen stehen in `content/tilesets/armm1998/props.ts`, Beispiel für alles ist die Szene `village` in `regions/valley.ts`. Neue Häuser zeichnet `scripts/draw-village.mjs`, Böden und Kaimauer `scripts/draw-street.mjs`.
+Häuser, Kanten und Einfassungen stehen in `content/tilesets/armm1998/props.ts`, Beispiel für alles ist die Szene `village` in `regions/valley.ts`. Vorhandene Teile neu zusammenzustellen geht vor Zeichnen (Skill `world-building`, Dekoration). Häuser zeichnet `scripts/draw-village.mjs`, Böden und Kaimauer `scripts/draw-street.mjs`.
 
+- **Nichts stößt hart aneinander**: Steine von Straßen und Plätzen ragen eine halbe Kachel über ihre Fläche hinaus. Dort stehen weder Blumen, Beete noch Pfeiler, sonst wirken sie angeschnitten. Ein Trampelpfad wird schmaler, bevor die Straße darauf beginnt. Mauern, Hecken und Zäune enden an einem Pfeiler oder mit ihrem Endstück. Ob das stimmt, zeigt nur das Bild in vierfacher Größe (`npm run render -- bild.png village --scale 4`), Viertel für Viertel.
 - Straßen mit weniger als zwei Kacheln Abstand wachsen zu einer Fläche zusammen.
 - Auf den Streifen der Hauptwege steht nichts Festes, auch kein Zaun.
 - Wer umhergeht, braucht 3 x 3 freie Kacheln um sich.
