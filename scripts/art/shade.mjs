@@ -52,15 +52,22 @@ const TEXTURES = {
   smooth: () => 0,
   /** Small irregular patches: skin, snow, leather. */
   soft: (x, y) => (noise(x >> 1, y, 3) - 0.5) * 0.14,
-  /** Streaks from top to bottom. */
-  bark: (x, y) => {
-    const shift = Math.floor(noise(x, 0, 5) * 6);
-    return (noise(x, Math.floor((y + shift) / 5), 7) - 0.5) * 0.42;
+  /** Boards like the logs of the tileset: a lit left edge, a crack on the right, nothing in between. */
+  planks: (x, y) => {
+    const widthOf = (index) => 3 + Math.floor(noise(index, 0, 21) * 2.2);
+    let [left, index] = [0, 0];
+    while (x >= left + widthOf(index)) left += widthOf(index++);
+    const width = widthOf(index);
+    const row = y + Math.floor(noise(index, 1, 22) * 7);
+    const [piece, inPiece] = [Math.floor(row / 7), row % 7];
+    if (x - left === width - 1) return inPiece > 0 && noise(index, piece, 23) > 0.3 ? -0.3 : 0;
+    if (x - left === 0) return inPiece < 5 && noise(index, piece, 24) > 0.25 ? 0.2 : 0;
+    return 0;
   },
   /** Grain from left to right. */
   wood: (x, y) => (noise(Math.floor((x + Math.floor(noise(y, 0, 2) * 5)) / 5), y, 9) - 0.5) * 0.34,
   /** Single dark and light grains. */
-  sand: (x, y) => (noise(x, y, 11) > 0.93 ? -0.22 : noise(x, y, 12) > 0.94 ? 0.2 : (noise(x >> 1, y, 13) - 0.5) * 0.08),
+  sand: (x, y) => (noise(x, y, 11) > 0.955 ? -0.22 : noise(x, y, 12) > 0.965 ? 0.2 : 0),
   /** Chips with a lit and a dark side. */
   stone: (x, y) => {
     const spot = noise(Math.floor((x + (y >> 1)) / 3), y >> 1, 15);
@@ -69,11 +76,11 @@ const TEXTURES = {
 };
 
 /**
- * `isNested`: a part within another one of the same material, like a chin in a face, is lit as a piece of it.
+ * `isColumn`: a trunk instead of a ball. `isNested`: a part within another one of the same material, like a chin in a face, is lit as a piece of it.
  * @param {string[]} tones from dark to light
  */
-export function material(name, tones, from, { texture = 'soft', contrast = 1, lift = 0, isFlat = false, isNested = false } = {}) {
-  return { name, tones: tones.map(hex), from: new Set(from.map((color) => keyOf(hex(color)))), texture: TEXTURES[texture], contrast, lift, isFlat, isNested };
+export function material(name, tones, from, { texture = 'soft', contrast = 1, lift = 0, isFlat = false, isNested = false, isColumn = false } = {}) {
+  return { name, tones: tones.map(hex), from: new Set(from.map((color) => keyOf(hex(color)))), texture: TEXTURES[texture], contrast, lift, isFlat, isNested, isColumn };
 }
 
 /** Connected pixels of one material with their extent. */
@@ -111,9 +118,10 @@ function partsOf(materials, width, height) {
 }
 
 /** Brightness from 0 to 1 of a place on a part that bulges towards the viewer. */
-function brightness({ left, right, top, bottom, material: { contrast, lift } }, x, y) {
+function brightness({ left, right, top, bottom, material: { contrast, lift, isColumn } }, x, y) {
   const nx = ((x + 0.5 - left) / (right - left + 1)) * 2 - 1;
-  const ny = ((y + 0.5 - top) / (bottom - top + 1)) * 2 - 1;
+  // A column is round from left to right only.
+  const ny = (((y + 0.5 - top) / (bottom - top + 1)) * 2 - 1) * (isColumn ? 0.3 : 1);
   const length = Math.max(1, Math.hypot(nx, ny) / 0.97);
   const [a, b] = [nx / length, ny / length];
   const c = Math.sqrt(Math.max(0, 1 - a * a - b * b));
@@ -123,13 +131,16 @@ function brightness({ left, right, top, bottom, material: { contrast, lift } }, 
 
 /**
  * Paints one picture of a draft. In the draft every material has its own colors, `ink` are the colors of
- * outlines. Everything in other colors stays as it is: eyes, teeth, glints.
+ * outlines, `seams` those of lines within a material, which get a darker tone of it instead of the outline.
+ * Everything in other colors stays as it is: eyes, teeth, glints.
  */
-export function shade(draft, { materials, ink }) {
+export function shade(draft, { materials, ink, seams = [] }) {
   const { width, height } = draft;
   const inks = new Set(ink.map((color) => keyOf(hex(color))));
   const colors = Array.from({ length: width * height }, (_, at) => getPixel(draft, at % width, Math.floor(at / width)));
-  const isInk = colors.map((color) => color[3] === 255 && inks.has(keyOf(color)));
+  const seamed = new Set(seams.map((color) => keyOf(hex(color))));
+  const isSeam = colors.map((color) => color[3] === 255 && seamed.has(keyOf(color)));
+  const isInk = colors.map((color, at) => isSeam[at] || (color[3] === 255 && inks.has(keyOf(color))));
   const made = colors.map((color, at) =>
     color[3] === 255 && !isInk[at] ? materials.find(({ from }) => from.has(keyOf(color))) : undefined,
   );
@@ -143,13 +154,11 @@ export function shade(draft, { materials, ink }) {
       const at = y * width + x;
       const part = parts[at];
       if (part) {
-        const { tones, texture, isFlat } = part.material;
-        let value = isFlat ? 0.5 + part.material.lift : brightness(part, x, y);
-        value += texture(x, y);
+        const { tones } = part.material;
+        let value = lightOf(part, x, y);
         // The edge towards the light catches it, the one below lies in the shade of the bulge.
         if (part.count > 12 && partAt(x, y + 1) !== part && made[at + width] !== part.material) value -= 0.16;
-        const tone = Math.max(0, Math.min(tones.length - 1, Math.floor(value * tones.length)));
-        setPixel(painted, x, y, tones[tone]);
+        setPixel(painted, x, y, tones[toneOf(tones, value)]);
       } else if (isInk[at]) {
         setPixel(painted, x, y, outlineOf(x, y));
       } else if (colors[at][3] === 255) setPixel(painted, x, y, colors[at]);
@@ -158,14 +167,28 @@ export function shade(draft, { materials, ink }) {
   }
   return painted;
 
+  function lightOf(part, x, y) {
+    const { texture, isFlat, lift } = part.material;
+    // From the corner of the part, so that the texture moves with it.
+    return (isFlat ? 0.5 + lift : brightness(part, x, y)) + texture(x - part.left, y - part.top);
+  }
+
   /** Towards the light the outline is the darkest tone of what it surrounds. */
   function outlineOf(x, y) {
     const isOuter = !isSolid(x - 1, y) || !isSolid(x + 1, y) || !isSolid(x, y - 1) || !isSolid(x, y + 1);
+    if (!isOuter && isSeam[y * width + x]) {
+      const part = partAt(x - 1, y) ?? partAt(x, y - 1) ?? partAt(x + 1, y) ?? partAt(x, y + 1);
+      if (part) return part.material.tones[Math.max(0, toneOf(part.material.tones, lightOf(part, x, y)) - 2)];
+    }
     const isShaded = !isSolid(x + 1, y) || !isSolid(x, y + 1);
     if (!isOuter || isShaded) return INK;
     const inner = partAt(x + 1, y) ?? partAt(x, y + 1) ?? partAt(x + 1, y + 1);
     return inner ? inner.material.tones[0] : INK;
   }
+}
+
+function toneOf(tones, value) {
+  return Math.max(0, Math.min(tones.length - 1, Math.floor(value * tones.length)));
 }
 
 function isShadow([red, green, blue]) {

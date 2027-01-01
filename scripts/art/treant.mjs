@@ -64,7 +64,9 @@ export function plantCrown(painted, flat, overworld, phase) {
         for (let dy = -1; dy <= 1; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
             const near = getPixel(painted, x + dx, y + dy);
-            if (near[3] === 255 && (near[0] < 60 || (dx === 0 && dy === 0))) setPixel(face, x + dx, y + dy, near);
+            // Only eyes have a frame, stars in the crown do not.
+            const isFrame = near[0] < 60 && y > 18;
+            if (near[3] === 255 && (isFrame || (dx === 0 && dy === 0))) setPixel(face, x + dx, y + dy, near);
           }
         }
       }

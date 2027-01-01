@@ -14,12 +14,14 @@ export const MONSTERS = [
   { materials: [material('wing', ['#3c2c66', '#5a4490', '#7e60b0', '#a484cc', '#ccb0e8'], ['#7e60b0', '#b498dc'])] },
   { materials: [material('snow', ['#5b7aa6', '#8aaccb', '#bcd4ea', '#dceaf6', '#ffffff'], ['#d0e2f6', '#ffffff', '#82a0ce'], { lift: 0.1 })] },
   { materials: [material('chitin', ['#38204a', '#54306a', '#764688', '#9a64a8', '#c090c8'], ['#6a3a78', '#a068b0', '#422252'])] },
-  { materials: [] },
+  { materials: [material('coal', ['#2c212c', '#42363e', '#5c4a4e', '#786470', '#9c8890'], ['#5c4a4e', '#42363e', '#2c212c'], { texture: 'stone' })] },
   { materials: [material('helmet', ['#4a4e64', '#686e84', '#8a92a6', '#b0b8c8', '#e0e6ee'], ['#788096', '#c4ccdc', '#4a4e64', '#f0f4fa']), material('bone', ['#a08868', '#c4ac84', '#dccca8', '#f0e6cc', '#fffaec'], ['#f0e6cc', '#ccba98'], { texture: 'smooth', lift: 0.14 })] },
 ].map((recipe) => ({ ink: INK, ...recipe }));
 MONSTERS.push(MONSTERS[7]);
 
 const BARK = ['#302639', '#563a3f', '#79584f', '#94785c', '#b4946c'];
+/** The three browns of the logs in the tileset. */
+const TRUNK = ['#302639', '#563a3f', '#79584f', '#94785c'];
 const LEAF = ['#2d5b43', '#2b7d4a', '#299750', '#2eca5c', '#50eb6c'];
 const wood = material('wood', ['#302838', '#603038', '#885040', '#a87048', '#c89060'], ['#71423d', '#9c6444', '#4e2e33', '#c28c55'], { texture: 'wood' });
 const METAL = ['#3a3c46', '#525460', '#767a86', '#aaaeb8', '#6c7080', '#8e92a0', '#4e5262', '#464850', '#2b2f35', '#5a5c64'];
@@ -28,8 +30,10 @@ const pot = material('pot', ['#3a3c4c', '#565a6a', '#787c8c', '#9a9eac', '#c0c4c
 /** One recipe per row of `bosses`, the same materials for what the boss throws. */
 export const BOSSES = [
   {
+    seams: ['#301c2a'],
     materials: [
-      material('bark', BARK, ['#71423d', '#9c6444', '#4e2e33', '#c28c55'], { texture: 'bark', isNested: true }),
+      material('root', TRUNK, ['#8a5440'], { texture: 'smooth' }),
+      material('bark', TRUNK, ['#71423d', '#9c6444', '#4e2e33', '#c28c55'], { texture: 'planks', isNested: true, isColumn: true }),
       material('leaf', LEAF, ['#328e53', '#2eca5c', '#2b7d4a', '#50eb6c', '#2d5b43']),
     ],
   },

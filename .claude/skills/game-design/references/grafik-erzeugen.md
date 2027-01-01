@@ -11,10 +11,11 @@ scripts/art/drafts/*.png -> recipes.mjs (Material) -> shade.mjs (Licht) -> src/c
 ## So sieht das Paket aus
 
 - **Licht** von links oben. Die helle Seite ist eine große ruhige Fläche, der Glanz sitzt links oben, nie in der Mitte.
-- **Fünf Töne je Material**, vom dunklen zum hellen auch im Farbton verschoben: Schatten Richtung Violett oder Blau, Licht Richtung Gelb. Derselbe Ton nur heller oder dunkler wirkt wie Plastik.
+- **Drei bis fünf Töne je Material**, vom dunklen zum hellen auch im Farbton verschoben: Schatten Richtung Violett oder Blau, Licht Richtung Gelb. Derselbe Ton nur heller oder dunkler wirkt wie Plastik.
 - **Übergänge** aus unregelmäßigen Flecken von 2 bis 4 Pixeln. Keine waagerechten Streifen, kein Schachbrett, kein Rauschen über die ganze Fläche.
 - **Umriss** nur im Schatten fast schwarz (`#201729`, unten und rechts). Zum Licht hin ist er der dunkelste Ton des Materials. Reines Schwarz kommt nicht vor.
 - **Schatten am Boden**: `#201729` mit Deckkraft 102, flache Ellipse, einen Pixel nach rechts versetzt. Was steht oder liegt, hat einen. Was fliegt, hat einen kleinen weiter unten.
+- **Im Zweifel weniger Töne**: Holz im Paket (Baumstumpf, Baumstamm-Gegner in `log.png`) hat drei Brauntöne und den Umriss. Linien innerhalb eines Materials sind ein dunklerer Ton davon, nie die Umrissfarbe.
 - **Körnung folgt dem Material**: Rinde senkrecht, Bretter waagerecht, Sand einzelne Körner, Stein Kanten und Kerben, Schnee und Haut weich, Metall und Glas glatt mit starkem Kontrast. Ein Ziegelmuster auf allem war der Fehler der ersten Bosse.
 
 ## Zuerst wiederverwenden
@@ -25,9 +26,16 @@ Gibt es den Stoff im Paket, nimmt man dessen Pixel statt eines Rezepts. Die Kron
 
 1. Die nächstverwandte Kachel in `armm1998` achtfach vergrößert ansehen und ihre Farben auslesen.
 2. Entwurf in `drafts/` zeichnen: Flächen in einer Farbe je Material, Teile durch Umrisslinien getrennt (jedes getrennte Teil wird eigens gewölbt), Augen, Zähne und Glanzpunkte in Farben, die kein Material nennt. Sie bleiben, wie sie sind.
-3. Rezept in `recipes.mjs`: fünf Töne, die Farben des Entwurfs, Körnung. `contrast` für Glänzendes, `lift` für Helles, `isNested` für Teile, die in einem größeren liegen, etwa ein Kinn im Gesicht.
+3. Rezept in `recipes.mjs`: Töne, die Farben des Entwurfs, Körnung. `contrast` für Glänzendes, `lift` für Helles, `isNested` für Teile, die in einem größeren liegen, etwa ein Kinn im Gesicht, `isColumn` für Stämme und Säulen, die nur von links nach rechts rund sind und unten nicht dunkel werden. `seams` nennt Farben für Linien im Material (Kiefer, Fugen): Sie trennen Teile, werden aber zwei Töne dunkler als ihre Umgebung gemalt statt schwarz.
 4. In `paint.mjs` eintragen, Platz für den Schatten lassen (Monster: 16 x 16 in 24 x 24), `npm run paint`.
 5. Prüfen, erst vergrößert, dann im Spiel in Originalgröße neben Baum, Fels und Held: Erkennt man Umriss und Gesicht sofort? Sitzt das Licht links? Fällt es neben den Nachbarn auf?
+
+## Gelernt am Brummbaum
+
+- Erst im Paket nach dem Verwandten suchen und dessen Töne zählen. Der Stamm wurde erst ruhig, als er die drei Töne und die Bretter (`planks`: helle linke Kante, Riss rechts, dazwischen nichts) des Baumstamm-Gegners bekam.
+- Was aus mehreren Wülsten besteht, im Entwurf durch Umrisslinien in einzelne Teile trennen. Die Wurzeln sind fünf kleine Teile wie am Baumstumpf, jedes mit eigenem Licht. Eine durchgehende Fläche wird ein flacher Keil.
+- Körnung hängt an der Ecke des Teils, nicht am Bild. So wandert sie beim Gehen mit und flimmert nicht.
+- Eine Änderung am Maler trifft alle Bilder. Vorher alle Blätter sichern und nebeneinander vergleichen. Weniger Töne für die kleinen Monster brachte nichts und blieb draußen.
 
 ## Was es nicht kann
 
