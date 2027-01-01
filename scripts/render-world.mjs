@@ -34,7 +34,7 @@ const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, GUARDIAN_FRAMES, isGuardian, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
 await server.close();
@@ -143,7 +143,7 @@ const items = [
     depth: (row + 0.5) * TILE,
     draw: () => {
       if (kind === 'log') draw(SHEETS.log, LOG_SLEEP_FRAMES[0], column * TILE - 8, row * TILE - 16);
-      else if (isGuardian(kind)) draw(SHEETS.guardians, GUARDIAN_FRAMES[kind][0], column * TILE - 8, row * TILE - 16);
+      else if (hasBossLook(kind)) draw(SHEETS.bosses, bossFrame(kind, 0, 'step'), column * TILE - 16, row * TILE - 26);
       else draw(SHEETS.monsters, MONSTER_FRAMES[kind][0], column * TILE, row * TILE);
     },
   })),
