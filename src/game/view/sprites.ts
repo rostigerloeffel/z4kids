@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { CRYSTAL_FRAMES, ITEM_FRAMES, MENU_FRAMES, gateFrame, VANE_FRAMES } from '../../content/tilesets/z4kids';
+import { scatter } from '../../content/world/terrain';
 import type { Area, Point } from '../../core/place';
 
 const EFFECT_FPS = 12;
@@ -23,6 +24,12 @@ export function play(
     repeat,
   });
   sprite.anims.play('play');
+}
+
+/** The same loop, started somewhere else depending on the place. Neighbors never move in step. */
+export function outOfStep(frames: readonly number[], column: number, row: number): readonly number[] {
+  const start = Math.floor(scatter(column + 0.3, row + 0.1) * frames.length);
+  return [...frames.slice(start), ...frames.slice(0, start)];
 }
 
 /** Short effect that removes itself afterwards. */

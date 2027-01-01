@@ -6,7 +6,7 @@ import { baseOf, SWAYING_PROPS } from '../../content/tilesets/armm1998/props';
 import { OVERWORLD_TERRAIN, WAVE_FRAMES } from '../../content/tilesets/armm1998/terrain';
 import { scatter, type TileArea } from '../../content/world/terrain';
 import type { Place } from '../../core/place';
-import { play } from './sprites';
+import { outOfStep, play } from './sprites';
 import { sway } from './wind';
 
 const PROP_FPS = 6;
@@ -77,7 +77,7 @@ export class SceneView {
         this.sprites.push(sprite);
         if (SWAYING_PROPS.includes(prop)) this.plants.push({ sprite, key, frame });
         if (prop.animation) {
-          const frames = prop.animation.map((offset) => frame + offset);
+          const frames = outOfStep(prop.animation, column, row).map((offset) => frame + offset);
           play(sprite, sheet, frames, PROP_FPS);
         }
       });

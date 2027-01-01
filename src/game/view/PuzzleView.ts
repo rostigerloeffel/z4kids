@@ -6,7 +6,7 @@ import { CRYSTAL_FRAMES, ITEM_FRAMES, MAGIC_FRAMES, VANE_FRAMES, wareIcon } from
 import { chestTiles, type Place, type Point, type Treasure } from '../../core/place';
 import { isGateOpen, isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
-import { addCrystal, addGate, addItem, addVane, play, snap } from './sprites';
+import { addCrystal, addGate, addItem, addVane, outOfStep, play, snap } from './sprites';
 
 const LAMP_SPACING = 12;
 const LAMP_OFFSET = 14;
@@ -63,7 +63,7 @@ export class PuzzleView {
       const { sheet, frames, animation } = kind === 'torch' ? PROPS.brazier : PROPS.warmFireplace;
       const burn = (first: number, left: number, top: number): Phaser.GameObjects.Sprite => {
         const sprite = scene.add.sprite(left, top, SHEETS[sheet].key).setDepth(y + half + 0.1);
-        play(sprite, sheet, animation.map((offset) => first + offset), kind === 'torch' ? FLAME_FPS : HEARTH_FPS);
+        play(sprite, sheet, outOfStep(animation, x, y).map((offset) => first + offset), kind === 'torch' ? FLAME_FPS : HEARTH_FPS);
         return sprite;
       };
       // Of a fireplace only the opening changes.

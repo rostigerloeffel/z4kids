@@ -31,7 +31,7 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4, fishing: 16, furniture: 16, village: 16 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4, fishing: 16, flames: 4, furniture: 16, village: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Lower edge of what a row of the object belongs to, in rows of the map. Flat things lie at 0. */
@@ -315,7 +315,8 @@ export const PROPS = {
   cavePebbles: block('cave', 125, 1, 1),
   caveIdol: block('cave', 8, 1, 3, 1),
   caveWaterStone: block('cave', 368, 1, 1),
-  candle: block('cave', 200, 1, 2),
+  /** Torch on a wall. */
+  candle: { ...block('flames', 0, 1, 2), animation: [0, 1, 2, 3] },
 
   /** The following cave objects only exist in the sheets of the dungeon themes. */
   pillar: block('cave', 24, 1, 2, 1),
@@ -429,7 +430,7 @@ export const PROPS = {
   cups: block('interior', 329, 1, 1),
   openBook: block('interior', 373, 1, 1),
   glasses: block('interior', 410, 1, 1),
-  candlestick: block('interior', 449, 1, 1),
+  candlestick: { ...block('flames', 8, 1, 1), animation: [0, 1, 2, 3] },
   blueFlower: block('interior', 489, 1, 1),
 } as const satisfies Record<string, Prop>;
 

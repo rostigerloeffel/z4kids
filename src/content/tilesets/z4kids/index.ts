@@ -22,6 +22,7 @@ import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
 import figuresUrl from './figures.png';
 import fishingUrl from './fishing.png';
+import flamesUrl from './flames.png';
 import furnitureUrl from './furniture.png';
 import gatesUrl from './gates.png';
 import gearUrl from './gear.png';
@@ -106,6 +107,8 @@ export const SHEETS = {
   cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },
   /** What fills the houses, drawn by `scripts/draw-furniture.mjs`. 16 columns. */
   furniture: { key: 'furniture', url: furnitureUrl, frameWidth: 16, frameHeight: 16 },
+  /** Torches and candlesticks that burn, drawn by `scripts/draw-flames.mjs`. 4 columns. */
+  flames: { key: 'flames', url: flamesUrl, frameWidth: 16, frameHeight: 16 },
   /** Houses with colored roofs, shed, hens, flowers, drawn by `scripts/draw-village.mjs`. 16 columns. */
   village: { key: 'village', url: villageUrl, frameWidth: 16, frameHeight: 16 },
   /** The same file for the weathercock, which is two tiles high, see `VANE_FRAMES`. */

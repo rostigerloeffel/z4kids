@@ -38,6 +38,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern (24 x 24 mit Schatten), `bosses.png` und `shots.png`: Bosse (48 x 48) und was sie werfen
 - `village.png`: farbige Häuser, Schuppen, Wetterhahn, Hühner, bunte Blumen und Nest. Nicht von Hand ändern, sondern `scripts/draw-village.mjs` anpassen und ausführen
 - `furniture.png`: gefüllte Regale und Theken, bunte Teppiche, Wandschmuck, Brennholz, Katze, brennender Kamin, Steinplatte, Holzkiste und was auf Tischen liegt. Nicht von Hand ändern, sondern `scripts/draw-furniture.mjs` anpassen und ausführen
+- `flames.png`: brennende Wandfackel (`candle`) und Kerzenleuchter, je vier Bilder. Nicht von Hand ändern, sondern `scripts/draw-flames.mjs` anpassen und ausführen
 - `costumes.png`: Symbole der Kostüm-Teile, Ständer und Schilder an den Häusern. `costume-hats.png`, `costume-tops.png`, `costume-trousers.png` und die Fassungen mit `-swing` liegen über dem Helden aus `character.png` und `weapons.png`. Nicht von Hand ändern, sondern `scripts/swings.mjs` oder `scripts/draw-costumes.mjs` anpassen und `node scripts/draw-costumes.mjs` ausführen, es schreibt beides
 - `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
