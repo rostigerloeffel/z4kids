@@ -278,7 +278,7 @@ const STAND = [
   '..oWWWWWwwwwwo..',
   '..oooooooooooo..',
 ];
-/** Hangs beside the door of the shop. */
+/** Hangs beside the door of whoever offers something, the picture on it tells what. */
 const SIGN = [
   'o...............',
   'oooooooooooooooo',
@@ -297,8 +297,10 @@ const SIGN = [
   '.oppppppppppppo.',
   '..oooooooooooo..',
 ];
+/** What hangs at the door of the herbalist. */
+const SMALL_HERB = ['....ooooo', '..ooGGGGo', '.oGGGGgGo', '.oGGGgGGo', '.oGGgGGo.', '.oGgGGo..', '.ogooo...', 'oo.......'];
 const SMALL_SHIRT = ['.oo..oo.', 'oRRooRRo', 'oRRRRRRo', '.oRRRro.', '.oRRRro.', '.oooooo.'];
-const WOOD = { o: '43281c', W: 'b47c48', w: '845430', R: 'c43c3c', r: '882e2e', P: 'e8d4b2', p: 'bfa787' };
+const WOOD = { o: '43281c', W: 'b47c48', w: '845430', R: 'c43c3c', r: '882e2e', P: 'e8d4b2', p: 'bfa787', G: '6cac48', g: '3f7a38' };
 
 const load = (name) => decodePng(readFileSync(`${TILESETS}/${name}.png`));
 const hero = load('armm1998/character');
@@ -466,6 +468,8 @@ COSTUMES.forEach((costume, index) => {
 stamp(STAND, 0, 48, (ink) => WOOD[ink]);
 stamp(SIGN, 16, 48, (ink) => WOOD[ink]);
 stamp(SMALL_SHIRT, 20, 55, (ink) => WOOD[ink]);
+stamp(SIGN, 32, 48, (ink) => WOOD[ink]);
+stamp(SMALL_HERB, 35, 54, (ink) => WOOD[ink]);
 
 const save = (name, image) => {
   writeFileSync(`${TILESETS}/z4kids/${name}.png`, encodePng(image));

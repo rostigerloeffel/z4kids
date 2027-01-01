@@ -174,6 +174,7 @@ export const PROPS = {
   closedHouse: closedHouse(),
   /** Hangs on the front of a house. */
   tailorSign: { ...block('costumes', 13, 1, 1), lift: 1 },
+  herbSign: { ...block('costumes', 14, 1, 1), lift: 1 },
   tower: block('overworld', 840, 3, 7, 1),
   /** Stands in front of a `castleWall`, which already makes it solid. */
   castleGate: block('overworld', 1244, 4, 3, 3),

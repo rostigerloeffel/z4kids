@@ -69,6 +69,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.bush, [21, 19], [22, 19], [23, 19], [21, 20]),
       ...at(PROPS.flowersPair, [22, 20]),
       // House of the herbalist
+      ...at(PROPS.herbSign, [28, 22]),
       ...at(PROPS.leafPot, [25, 24]),
       // South side with garden
       ...at(PROPS.cabbages, [11, 21], [12, 21]),
