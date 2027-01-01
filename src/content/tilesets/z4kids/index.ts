@@ -87,7 +87,7 @@ export const SHEETS = {
   cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },
   /** Grass to cut and what remains of bushes, grass and pots. 5 columns, see `BREAKABLE_ROWS`. The last row is for the feet. */
   breakables: { key: 'breakables', url: breakablesUrl, frameWidth: 16, frameHeight: 16 },
-  /** One monster kind per row with two pictures. The body takes up 16 x 16 pixels, the rest is for the shadow. */
+  /** One monster kind per row with two pictures. The shadow is part of them. */
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 24, frameHeight: 24 },
   /** One boss per row. Four pictures per phase: two steps, winding up, helpless. */
   bosses: { key: 'bosses', url: bossesUrl, frameWidth: 48, frameHeight: 48 },

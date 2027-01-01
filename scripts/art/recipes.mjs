@@ -6,17 +6,51 @@ const INK = [
   '#3e2421', '#421b3c', '#551618', '#101013', '#1e1e24', '#181425', '#30222c',
 ];
 
+const LINES = ['#301c2a'];
+const MOSS = ['#1f5238', '#26743c', '#3a9a46', '#5cc050', '#a0e468'];
+
 /** One recipe per row of `monsters`. */
 export const MONSTERS = [
-  { materials: [material('jelly', ['#6a2a72', '#96378c', '#c04ba6', '#e070c0', '#f8a8dc'], ['#c44aac', '#f69ee2', '#802c7c'])] },
-  { materials: [material('shell', ['#7a1f2e', '#ab3030', '#d84a34', '#f2744c', '#fca878'], ['#e2523a', '#fc966c', '#9c282c'])] },
-  { materials: [material('rock', ['#3c3c52', '#585a70', '#7c8094', '#a0a4b4', '#c8ccd4'], ['#808498', '#b6bccc', '#52546a'], { texture: 'stone' })] },
-  { materials: [material('wing', ['#3c2c66', '#5a4490', '#7e60b0', '#a484cc', '#ccb0e8'], ['#7e60b0', '#b498dc'])] },
-  { materials: [material('snow', ['#5b7aa6', '#8aaccb', '#bcd4ea', '#dceaf6', '#ffffff'], ['#d0e2f6', '#ffffff', '#82a0ce'], { lift: 0.1 })] },
-  { materials: [material('chitin', ['#38204a', '#54306a', '#764688', '#9a64a8', '#c090c8'], ['#6a3a78', '#a068b0', '#422252'])] },
-  { materials: [material('coal', ['#2c212c', '#42363e', '#5c4a4e', '#786470', '#9c8890'], ['#5c4a4e', '#42363e', '#2c212c'], { texture: 'stone' })] },
-  { materials: [material('helmet', ['#4a4e64', '#686e84', '#8a92a6', '#b0b8c8', '#e0e6ee'], ['#788096', '#c4ccdc', '#4a4e64', '#f0f4fa']), material('bone', ['#a08868', '#c4ac84', '#dccca8', '#f0e6cc', '#fffaec'], ['#f0e6cc', '#ccba98'], { texture: 'smooth', lift: 0.14 })] },
-].map((recipe) => ({ ink: INK, ...recipe }));
+  { materials: [material('jelly', ['#6a2a72', '#96378c', '#c04ba6', '#e070c0', '#f8a8dc'], ['#c44aac'])] },
+  {
+    materials: [
+      material('shell', ['#7a1f2e', '#ab3030', '#d84a34', '#f2744c', '#fca878'], ['#e2523a']),
+      material('belly', ['#c4603c', '#e88c5c', '#fcb484', '#ffd8ac'], ['#fcc8a0']),
+    ],
+  },
+  {
+    materials: [
+      material('rock', ['#3c3c52', '#585a70', '#7c8094', '#a0a4b4', '#c8ccd4'], ['#808498'], { texture: 'stone' }),
+      material('moss', MOSS, ['#4cb048']),
+    ],
+  },
+  {
+    materials: [
+      material('wing', ['#3c2c66', '#4c3a80', '#64509c', '#7e60b0', '#a484cc'], ['#7e60b0']),
+      material('fur', ['#5a4490', '#7e60b0', '#a484cc', '#ccb0e8', '#e4d0f6'], ['#b498dc']),
+    ],
+  },
+  {
+    materials: [
+      material('snow', ['#5b7aa6', '#8aaccb', '#bcd4ea', '#dceaf6', '#ffffff'], ['#d0e2f6'], { lift: 0.1 }),
+      material('ice', ['#3d6a9e', '#4f8cbe', '#6eb4d8', '#a0e0fa', '#e4faff'], ['#6eaac8'], { texture: 'smooth' }),
+    ],
+  },
+  {
+    materials: [
+      material('chitin', ['#38204a', '#54306a', '#764688', '#9a64a8', '#c090c8'], ['#6a3a78']),
+      material('sting', ['#8a4a2c', '#be7832', '#e2a03c', '#ffcd5a'], ['#e2a03c'], { texture: 'smooth' }),
+    ],
+  },
+  { materials: [material('coal', ['#2c212c', '#42363e', '#5c4a4e', '#786470', '#9c8890'], ['#5c4a4e'], { texture: 'stone' })] },
+  {
+    materials: [
+      material('helmet', ['#4a4e64', '#686e84', '#8a92a6', '#b0b8c8', '#e0e6ee'], ['#788096'], { texture: 'smooth' }),
+      material('bone', ['#a08868', '#c4ac84', '#dccca8', '#f0e6cc', '#fffaec'], ['#f0e6cc'], { texture: 'smooth', lift: 0.14 }),
+      material('boot', ['#4e3030', '#683e2a', '#966038', '#b88050'], ['#9c6444'], { texture: 'smooth' }),
+    ],
+  },
+].map((recipe) => ({ ink: INK, seams: LINES, ...recipe }));
 MONSTERS.push(MONSTERS[7]);
 
 const BARK = ['#302639', '#563a3f', '#79584f', '#94785c', '#b4946c'];

@@ -29,16 +29,14 @@ function row(count, { width, x = 0, ...rest }) {
 }
 
 const SHEETS = {
-  /** 16 x 16 in the draft. The larger frames leave room for the shadow. */
   monsters() {
     const draft = draftOf('monsters');
-    const sheet = createImage(48, MONSTERS.length * 24);
+    const sheet = createImage(draft.width, draft.height);
     MONSTERS.forEach((recipe, row) => {
       for (const column of [0, 1]) {
-        const flat = crop(draft, column * 16, row * 16, 16, 16);
+        const flat = crop(draft, column * 24, row * 24, 24, 24);
         if (!flat.data.some((value) => value > 0)) continue;
-        const frame = createImage(24, 24);
-        paste(frame, shade(flat, recipe), 4, 4);
+        const frame = shade(flat, recipe);
         // A bat flies, its shadow lies further down.
         if (row === 3) addShadow(frame, 12.5, 21.5, 4.5, 1.6);
         else addShadow(frame, 13, 20, 8, 2.2);

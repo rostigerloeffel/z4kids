@@ -22,7 +22,7 @@ const SLEEP_MS = 500;
 const SMALL_ORIGIN_Y = 13.6 / 24;
 const LOG_ORIGIN_Y = 0.75;
 const BOSS_ORIGIN_Y = 0.7;
-const ALERT_OFFSET = 18;
+const ALERT_OFFSET = 22;
 const BOSS_ALERT_OFFSET = 42;
 /** Mirror images of the witch. */
 const IMAGE_ALPHA = 0.55;
