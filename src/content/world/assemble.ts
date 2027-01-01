@@ -85,6 +85,8 @@ export interface SceneContent {
   readonly paths?: readonly TileArea[];
   /** Streets of single stones with grass between them. Trails end where a scene has them, only at its border they lead on. */
   readonly streets?: readonly TileArea[];
+  /** Areas in which the shore has a stone edge. */
+  readonly quays?: readonly TileArea[];
   /** Cobbled squares. */
   readonly squares?: readonly TileArea[];
   /** Fields and beds with straight edges. */
@@ -250,6 +252,11 @@ export function assemble(
     );
   if (rim) roughenShores(terrain, (tile) => isKept(tile) || isAtBorder(tile));
   layTrails(terrain, surroundings);
+  for (const { area, quays = [] } of scenes) {
+    quays.forEach((quay) => {
+      terrain.quay(shift(quay, area));
+    });
+  }
   pave(terrain, scenes);
   terrain.smooth(rules);
   layMeadows(terrain, rules, scenes);

@@ -456,6 +456,46 @@ const CROWN = { left: 5 * TILE, top: 16 * TILE, height: 24 };
   }
 });
 
+// Rowing boat seen from above, and reeds that stand in shallow water
+
+const BOAT = { left: 12 * TILE, top: 16 * TILE, width: 46, height: 20 };
+/** Half the height of the boat at this column: pointed at the bow, blunt at the stern. */
+const hull = (x) => (BOAT.height / 2) * Math.min(1, Math.sqrt(Math.max(0, (x + 1) / 16)), Math.sqrt(Math.max(0, (BOAT.width - x) / 5)));
+for (let y = 0; y < BOAT.height + 4; y++) {
+  for (let x = 0; x < BOAT.width; x++) {
+    const distance = Math.abs(y + 0.5 - BOAT.height / 2);
+    const isHull = distance <= hull(x);
+    const isSide = !isHull && y > BOAT.height / 2 && y + 0.5 - BOAT.height / 2 <= hull(x) + 3;
+    if (!isHull && !isSide) continue;
+    const inner = Math.min(hull(x - 3), hull(x + 3)) - 3;
+    const isInside = distance <= inner && x > 4 && x < BOAT.width - 4;
+    const isBench = isInside && ((x >= 15 && x < 20) || (x >= 29 && x < 34));
+    const isRim = distance > hull(x) - 1 || x === 0 || x === BOAT.width - 1;
+    const ink = isSide ? (y + 0.5 - BOAT.height / 2 > hull(x) + 2 ? 'd' : 'a')
+      : isBench ? (x === 19 || x === 33 ? 'a' : 'b')
+      : isInside ? (y % 5 === 0 ? 'd' : 'a')
+      : isRim ? 'a' : y < BOAT.height / 2 ? 'b' : 'c';
+    write(sheet, BOAT.left + 1 + x, BOAT.top + 3 + y, colorOf(INKS[ink]));
+  }
+}
+stamp(sheet, [
+  '...n............',
+  '...n......n.....',
+  '..mn......n..g..',
+  '..nn.g...mn..g..',
+  '...g.g...nn.g...',
+  '.g.g.gg...g.g...',
+  '.g.gGg.g..g.g.g.',
+  '..gg.Gg..gg.Gg..',
+  '..gG.Gg..gG.Gg..',
+  '...G.Gg...GGG...',
+  '...GGG....GGG...',
+  '...GGG....GG....',
+  '....GG....GG....',
+  '..wwGGww.wGGww..',
+  '.w..ww..w.ww..w.',
+], 12 * TILE, 18 * TILE, { n: '79584f', m: '94785c', g: '36a441', G: '1f6b3e', w: '52a8e0' });
+
 writeFileSync(`${TILESETS}/z4kids/village.png`, encodePng(sheet));
 
 // Boards in front of the shed: two tiles of the doorway and the rubble on the ground. Beside them what the bomb leaves.

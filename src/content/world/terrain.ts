@@ -42,6 +42,7 @@ export class Terrain {
   private readonly raised: Hill[] = [];
   private readonly planned: Road[] = [];
   private readonly roadTiles = new Set<string>();
+  private readonly quays: TileArea[] = [];
 
   constructor(columns: number, rows: number, base: string) {
     this.columns = columns;
@@ -97,6 +98,11 @@ export class Terrain {
   /** Road that runs out at its last point. */
   fadingRoad(width: number, ...points: readonly Tile[]): void {
     this.plan({ width, points, fades: true });
+  }
+
+  /** Shores in this area get a stone edge. */
+  quay(area: TileArea): void {
+    this.quays.push(area);
   }
 
   get roads(): readonly Road[] {
@@ -233,7 +239,7 @@ export class Terrain {
       line.map((_, column) => this.cliffFrame(column, row) ?? this.groundFrame(column, row, rules)),
     );
     const overlay = this.ground.map((line, row) =>
-      line.map((_, column) => this.edgeOverlay(column, row, rules) ?? this.overlayFrame(column, row)),
+      line.map((_, column) => this.edgeOverlay(column, row, rules) ?? this.quayFrame(column, row, rules) ?? this.overlayFrame(column, row)),
     );
     const laid = (rules.laid ?? []).map(({ symbol, parts }) =>
       this.ground.map((line, row) =>
@@ -282,6 +288,14 @@ export class Terrain {
     if (this.cliffFrame(column, row) !== undefined) return undefined;
     const [first, second] = this.edges(column, row, rules);
     return second && first?.overlay;
+  }
+
+  private quayFrame(column: number, row: number, { quay }: TerrainRules): number | undefined {
+    const isPlanned = this.quays.some(
+      (area) => column >= area.column && column < area.column + area.columns && row >= area.row && row < area.row + area.rows,
+    );
+    if (!quay || !isPlanned || this.at(column, row) !== quay.base) return undefined;
+    return frameOf(quay.frames, this.contact(column, row, quay.other));
   }
 
   private cliffFrame(column: number, row: number): number | undefined {

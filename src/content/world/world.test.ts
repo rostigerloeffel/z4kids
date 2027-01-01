@@ -273,6 +273,8 @@ describe('Maps', () => {
     const water = isCave(map.sheet) ? CAVE_TERRAIN.fill['~'] : OVERWORLD_TERRAIN.fill['~'];
     const floating = new Set<Prop>([
       PROPS.lily,
+      PROPS.boat,
+      PROPS.reeds,
       PROPS.lilySmall,
       PROPS.lilies,
       PROPS.waterRocks,

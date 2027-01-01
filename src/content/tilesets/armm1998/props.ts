@@ -278,6 +278,9 @@ export const PROPS = {
   pinkFlowers: block('village', 214, 1, 1),
   pinkFlowersPair: block('village', 215, 1, 1),
   lily: block('overworld', 3, 1, 1),
+  /** Floats on the water. */
+  boat: block('village', 268, 3, 2),
+  reeds: block('village', 300, 1, 1),
   lilySmall: block('overworld', 2, 1, 1),
   lilies: block('overworld', 4, 2, 1),
   cabbages: block('overworld', 1360, 1, 1),

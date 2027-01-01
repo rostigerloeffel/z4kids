@@ -1,5 +1,5 @@
 // Draws streets and squares into the sheets of all lands: single stones with grass between them for the
-// streets, big flagstones with sand between them for the squares.
+// streets, big flagstones with sand between them for the squares, and the stone edge of a quay.
 //   node scripts/draw-street.mjs
 // The pattern repeats after two tiles in both directions. Every stone lies completely on the street or is missing.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -111,6 +111,46 @@ function pixelOf(paving, shape, left, top, x, y) {
   return colorOf(grain < 0.06 ? dark : grain > 0.86 ? light : base);
 }
 
+/** First of the twelve frames of a quay, in the order of `SHORES`. */
+const QUAY = 1372;
+const COPING = 5;
+const FACE = 4;
+/** Where the water begins in each frame. The lines cover the foam of the natural shore. */
+const north = (x, y) => y < 3;
+const west = (x) => x < 3;
+const south = (x, y) => y > 10;
+const east = (x) => x > 11;
+const both = (a, b) => (x, y) => a(x, y) && b(x, y);
+const either = (a, b) => (x, y) => a(x, y) || b(x, y);
+const SHORES = [
+  both(south, east), both(south, west), both(north, east), both(north, west),
+  south, east, west, north,
+  either(north, west), either(north, east), either(south, west), either(south, east),
+];
+const INK = { light: 'd4d4d4', joint: 'a8acb4', rim: '707888', wall: '949ca8', dark: '4c4c5c', water: '1e7cb8', shade: '165c88' };
+
+/** Coping stones on the land side. Where the water lies in the south one also sees the face of the wall. */
+function quayPixel(isWater, x, y) {
+  const reach = (stepX, stepY, until) => until.find((steps) => isWater(x + stepX * steps, y + stepY * steps) !== isWater(x, y));
+  const steps = [1, 2, 3, 4, 5, 6];
+  if (isWater(x, y)) {
+    const depth = reach(0, -1, steps) ?? 99;
+    if (depth < FACE) return colorOf((x + (depth > 2 ? 4 : 0)) % 8 === 0 ? INK.rim : INK.wall);
+    if (depth === FACE) return colorOf(INK.dark);
+    const beside = Math.min(reach(1, 0, steps) ?? 99, reach(-1, 0, steps) ?? 99, reach(0, 1, steps) ?? 99);
+    if (beside === 1) return colorOf(INK.shade);
+    return beside <= 3 ? colorOf(INK.water) : [0, 0, 0, 0];
+  }
+  const across = Math.min(reach(1, 0, steps) ?? 99, reach(-1, 0, steps) ?? 99);
+  const along = Math.min(reach(0, 1, steps) ?? 99, reach(0, -1, steps) ?? 99);
+  const diagonal = steps.find((far) => [-1, 1].some((a) => [-1, 1].some((b) => isWater(x + a * far, y + b * far)))) ?? 99;
+  const distance = Math.min(across, along, diagonal);
+  if (distance > COPING) return [0, 0, 0, 0];
+  if (distance === 1 || distance === COPING) return colorOf(INK.rim);
+  const isJoint = along <= COPING ? x % 8 === 4 : across <= COPING && y % 8 === 4;
+  return colorOf(isJoint ? INK.joint : INK.light);
+}
+
 for (const name of SHEETS) {
   const file = `${TILESETS}/${name}.png`;
   const sheet = decodePng(readFileSync(file));
@@ -129,5 +169,11 @@ for (const name of SHEETS) {
       });
     });
   }
+  SHORES.forEach((isWater, index) => {
+    const [column, row] = [(QUAY + index) % SHEET_COLUMNS, Math.floor((QUAY + index) / SHEET_COLUMNS)];
+    for (let y = 0; y < TILE; y++) {
+      for (let x = 0; x < TILE; x++) sheet.data.set(quayPixel(isWater, x, y), ((row * TILE + y) * sheet.width + column * TILE + x) * 4);
+    }
+  });
   writeFileSync(file, encodePng(sheet));
 }

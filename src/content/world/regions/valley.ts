@@ -35,6 +35,13 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 18, row: 22, columns: 2, rows: 1 },
       { column: 37, row: 22, columns: 2, rows: 1 },
     ],
+    // Where people live and unload, the banks are walled. The island and the south stay wild.
+    quays: [
+      { column: 17, row: 2, columns: 4, rows: 26 },
+      { column: 21, row: 2, columns: 12, rows: 16 },
+      { column: 24, row: 16, columns: 15, rows: 2 },
+      { column: 34, row: 17, columns: 5, rows: 8 },
+    ],
     // Market and the forecourt of the shrine
     squares: [{ column: 8, row: 8, columns: 8, rows: 4 }, { column: 25, row: 22, columns: 6, rows: 3 }],
     // Vegetables of the elder
@@ -119,6 +126,8 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.tree, [20, 4], [20, 7], [20, 10]),
       // Pillars welcome whoever comes in from the forest, the castle, the farm or the sea.
       ...at(PROPS.gatePillar, [5, 16], [16, 2], [20, 2], [39, 16], [16, 27], [20, 28]),
+      ...at(PROPS.boat, [20, 18], [20, 25]),
+      ...at(PROPS.reeds, [26, 1], [27, 1], [29, 2], [28, 3], [26, 28], [27, 28], [29, 28], [33, 28], [34, 27], [35, 26]),
       ...at(PROPS.lily, [24, 28], [28, 28], [33, 26]),
       ...at(PROPS.waterStone, [33, 19]),
     ],

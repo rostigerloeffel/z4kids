@@ -42,6 +42,8 @@ export interface TerrainRules {
     /** Only the edge without the base ground, to lay over the transition to a third ground. */
     readonly overlay?: TransitionFrames;
   }[];
+  /** Stone edge that lies on the shore of `base`, where a quay is planned. */
+  readonly quay?: { readonly base: string; readonly other: string; readonly frames: TransitionFrames };
   /** Lies on top of the ground, whatever that is. Its edge covers a part of the tiles around it. */
   readonly laid?: readonly {
     readonly symbol: string;
@@ -96,6 +98,15 @@ export const OVERWORLD_TERRAIN: TerrainRules = {
     { base: 's', other: 'p', frames: transition(950, 953), overlay: PATH_EDGE },
     { base: 's', other: '~', frames: transition(255, 375) },
   ],
+  quay: {
+    base: '.',
+    other: '~',
+    frames: {
+      corner: { se: 1372, sw: 1373, ne: 1374, nw: 1375 },
+      edge: { s: 1376, e: 1377, w: 1378, n: 1379 },
+      bend: { nw: 1380, ne: 1381, sw: 1382, se: 1383 },
+    },
+  },
   laid: [
     { symbol: 'k', parts: [[streetFrames(1184, 1185), streetFrames(1224, 1225)], [streetFrames(1402, 1403), streetFrames(1415, 1416)]] },
     { symbol: 'c', parts: [[streetFrames(1368, 1268), streetFrames(1369, 1308)], [streetFrames(1370, 1348), streetFrames(1371, 1428)]] },
