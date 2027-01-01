@@ -34,11 +34,16 @@ describe('Grounds', () => {
     expect(overlay?.[1]?.[1]).toBeGreaterThan(0);
   });
 
-  it.each(['.', 'p', 'd'])('show the edge of cobbles on top of %s', (base) => {
-    const [ground, overlay] = striped(`${base}${base}c`).layers(OVERWORLD_TERRAIN);
-    expect(ground?.[1]?.[1]).toBe(striped(base.repeat(3)).layers(OVERWORLD_TERRAIN)[0]?.[1]?.[1]);
-    expect(overlay?.[1]?.[1]).toBe(OVERWORLD_TERRAIN.laid?.frames.edge.s);
-    expect(overlay?.[2]?.[1]).toBe(-1);
+  it.each(['.', 'p', 'd'])('carry cobbles and streets on a layer of their own: %s', (base) => {
+    for (const [index, laid] of (OVERWORLD_TERRAIN.laid ?? []).entries()) {
+      const [ground, , stones] = striped(`${base}${base}${laid.symbol}`).layers(OVERWORLD_TERRAIN);
+      expect(ground?.[1]?.[1]).toBe(striped(base.repeat(3)).layers(OVERWORLD_TERRAIN)[0]?.[1]?.[1]);
+      const part = (row: number): (typeof laid.parts)[number][number] | undefined => {
+        const line = laid.parts[row % laid.parts.length] ?? [];
+        return line[1 % line.length];
+      };
+      expect([index, stones?.[0]?.[1], stones?.[1]?.[1], stones?.[2]?.[1]]).toEqual([index, -1, part(1)?.frames.edge.s, part(2)?.full]);
+    }
   });
 
   it('fill a strip between two streets that is too narrow for both edges', () => {

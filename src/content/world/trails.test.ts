@@ -9,7 +9,6 @@ import type { Tile } from './terrain';
 
 const TRAIL_FRAMES = new Set<number | undefined>([
   OVERWORLD_TERRAIN.fill.p,
-  OVERWORLD_TERRAIN.fill.c,
   ...(OVERWORLD_TERRAIN.variants?.p?.frames ?? []),
 ]);
 const LANDS = { overworld: createOverworld, snow: createSnow, desert: createDesert, autumn: createAutumn };
@@ -18,7 +17,7 @@ const lands = Object.entries(LANDS).flatMap(([id, create]) => {
   const [map, place] = [MAPS[id], PLACES[id]];
   if (!map || !place) return [];
   const isTrail = (column: number, row: number): boolean =>
-    TRAIL_FRAMES.has(map.layers[0]?.[row]?.[column]);
+    TRAIL_FRAMES.has(map.layers[0]?.[row]?.[column]) || map.layers.slice(2).some((stones) => (stones[row]?.[column] ?? -1) >= 0);
   const isTrailNear = ([column, row]: Tile, reach: number): boolean => {
     for (let r = Math.floor(row) - reach; r <= row + reach; r++) {
       for (let c = Math.floor(column) - reach; c <= column + reach; c++) if (isTrail(c, r)) return true;

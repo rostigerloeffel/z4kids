@@ -7,7 +7,7 @@ Das Paket `armm1998` (CC0) liegt in `src/content/tilesets/armm1998/`. Rastermaß
 Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim Suchen. Vor der Verwendung das Bild ansehen und den Frame dort benennen.
 
 - `overworld.png` (40 Spalten)
-  - Gras 0, Blumen 320, Busch 562, Weg 1201 mit Rand rundherum (1160 bis 1242), Wegvarianten 1390 bis 1395, Pflaster ab 455
+  - Gras 0, Blumen 320, Busch 562, Weg 1201 mit Rand rundherum (1160 bis 1242), Wegvarianten 1390 bis 1395, Pflaster ab 455, Straßen und Platten ab 1184 aus `scripts/draw-street.mjs`
   - Wasser 283 mit Ufer (242 bis 324), Wellen in acht Bildern (`WAVE_FRAMES`), Holzhaus 6 bis 170, Zaun 680 bis 762
   - Klippen 404 bis 606, Höhleneingang 487, Burg und Türme ab 840
 - `cave.png` (40 Spalten): Boden 0, 40, 127, Wand 121 bis 203, Abgrund 171 bis 253, Wasser 280 bis 362

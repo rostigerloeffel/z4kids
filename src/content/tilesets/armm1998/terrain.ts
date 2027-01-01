@@ -43,7 +43,11 @@ export interface TerrainRules {
     readonly overlay?: TransitionFrames;
   }[];
   /** Lies on top of the ground, whatever that is. Its edge covers a part of the tiles around it. */
-  readonly laid?: { readonly symbol: string; readonly frames: TransitionFrames };
+  readonly laid?: readonly {
+    readonly symbol: string;
+    /** Stones with gaps show the base ground between them. `frames` repeat per row and column. */
+    readonly parts: readonly (readonly { readonly full: number; readonly frames: TransitionFrames }[])[];
+  }[];
 }
 
 /** Edge and corners from a 3x3 block around the other ground, bends from a 2x2 block. */
@@ -66,9 +70,22 @@ const SHORELINE: TransitionFrames = {
 /** Edge of a path without the ground beside it. */
 const PATH_EDGE = transition(1070, 1073);
 
-/** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass, `c` cobbles. Frames from `overworld`. */
+/** One part of the pattern from `scripts/draw-street.mjs`. */
+function streetFrames(full: number, first: number): { full: number; frames: TransitionFrames } {
+  return {
+    full,
+    frames: {
+      edge: { n: first, e: first + 1, s: first + 2, w: first + 3 },
+      corner: { ne: first + 4, se: first + 5, sw: first + 6, nw: first + 7 },
+      bend: { ne: first + 8, se: first + 9, sw: first + 10, nw: first + 11 },
+    },
+  };
+}
+
+/** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass, `c` square of flagstones,
+ * `k` street of single stones. Frames from `overworld`. */
 export const OVERWORLD_TERRAIN: TerrainRules = {
-  fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215, c: 496 },
+  fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215, c: 0, k: 0 },
   // Mostly the turned tile, now and then a tuft of grass or a stone
   variants: { p: { frames: [1390, 1391, 1392, 1390, 1391, 1392, 1393, 1390, 1391, 1392, 1394, 1395], share: 0.8 } },
   transitions: [
@@ -79,7 +96,10 @@ export const OVERWORLD_TERRAIN: TerrainRules = {
     { base: 's', other: 'p', frames: transition(950, 953), overlay: PATH_EDGE },
     { base: 's', other: '~', frames: transition(255, 375) },
   ],
-  laid: { symbol: 'c', frames: transition(455, 575) },
+  laid: [
+    { symbol: 'k', parts: [[streetFrames(1184, 1185), streetFrames(1224, 1225)], [streetFrames(1402, 1403), streetFrames(1415, 1416)]] },
+    { symbol: 'c', parts: [[streetFrames(1368, 1268), streetFrames(1369, 1308)], [streetFrames(1370, 1348), streetFrames(1371, 1428)]] },
+  ],
 };
 
 /** Small wave on open water, eight pictures. */

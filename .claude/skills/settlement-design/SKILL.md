@@ -34,7 +34,7 @@ Jeder Raum hat einen Namen in einem Wort und einen Grund. Ein Lager oder Weiler 
 
 - **Grenze**: Zwei bis vier Eingänge, sonst ist der Ort geschlossen. Jeder Eingang zeigt beim Betreten etwas, das lockt.
 - **Ein Hauptweg** verbindet die Eingänge mit der Mitte und hebt sich ab, breiter oder mit anderem Boden. Alles andere ist schmaler.
-- **Boden**: Im Dorf liegen schmale gepflasterte Straßen (`pavement` der Szene), erst am Rand beginnt der Trampelpfad. Asphalt gibt es in dieser Welt nicht. Braune Erde bleibt für Beete und Äcker. Zwischen den Straßen wächst Grün, am dichtesten dort, wo jemand wohnt oder Pause macht.
+- **Boden**: Im Dorf liegen schmale Straßen aus einzelnen Steinen, zwischen denen Gras wächst (`streets` der Szene), erst am Rand beginnt der Trampelpfad. Nur die Mitte hat geschlossene Steinplatten (`squares`), so bleibt sie etwas Besonderes. Große Flächen in einem Ton wirken flach, egal ob Erde oder Stein. Asphalt gibt es in dieser Welt nicht. Braune Erde bleibt für Beete und Äcker. Zwischen den Straßen wächst Grün, am dichtesten dort, wo jemand wohnt oder Pause macht.
 - **Runden**: Jeder Raum hat zwei Zugänge, sodass man nie denselben Weg zurückmuss. Ausnahme ist die Sackgasse mit Belohnung.
 
 ### 4. Geheimnisse

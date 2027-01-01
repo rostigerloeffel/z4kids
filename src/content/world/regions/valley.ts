@@ -17,26 +17,26 @@ export const VALLEY: readonly SceneContent[] = [
     // Every door stands open, only the shed is boarded up until there are bombs.
     id: 'village',
     area: { column: 32, row: 28, columns: 44, rows: 32 },
-    pavement: [
+    streets: [
       // Cross road and main road
-      { column: 2, row: 14, columns: 20, rows: 2 },
-      { column: 25, row: 14, columns: 16, rows: 2 },
-      { column: 17, row: 2, columns: 2, rows: 27 },
-      // Market, its entrances from both roads and the steps of shop and tailor
-      { column: 8, row: 8, columns: 9, rows: 4 },
-      { column: 11, row: 7, columns: 2, rows: 7 },
-      { column: 3, row: 11, columns: 5, rows: 1 },
+      { column: 2, row: 15, columns: 20, rows: 1 },
+      { column: 25, row: 15, columns: 17, rows: 1 },
+      { column: 18, row: 2, columns: 1, rows: 27 },
+      // To shop and tailor
+      { column: 11, row: 7, columns: 1, rows: 9 },
+      { column: 3, row: 11, columns: 6, rows: 1 },
       // Hen lane and the way through to the forest road
-      { column: 4, row: 23, columns: 13, rows: 1 },
-      { column: 7, row: 16, columns: 1, rows: 7 },
+      { column: 4, row: 23, columns: 15, rows: 1 },
+      { column: 7, row: 15, columns: 1, rows: 9 },
       // From the doors on the other bank to the road
-      { column: 31, row: 10, columns: 1, rows: 4 },
-      { column: 38, row: 6, columns: 1, rows: 8 },
+      { column: 31, row: 10, columns: 1, rows: 6 },
+      { column: 38, row: 6, columns: 1, rows: 17 },
       // To the bridges of the island
-      { column: 19, row: 22, columns: 1, rows: 2 },
-      { column: 38, row: 16, columns: 1, rows: 6 },
+      { column: 18, row: 22, columns: 2, rows: 1 },
       { column: 37, row: 22, columns: 2, rows: 1 },
     ],
+    // Market, the only ground without grass
+    squares: [{ column: 8, row: 8, columns: 8, rows: 4 }],
     // Vegetables of the elder
     fields: [{ column: 36, row: 6, columns: 5, rows: 3 }],
     meadows: [{ center: [40, 27], radiusX: 4, radiusY: 4 }, { center: [9, 29], radiusX: 5, radiusY: 2 }],
@@ -67,10 +67,10 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.redFlowersPair, [6, 12]),
       ...at(PROPS.yellowFlowers, [5, 12], [9, 12], [14, 12]),
       ...at(PROPS.yellowFlowersPair, [3, 12], [7, 12]),
-      ...at(PROPS.cornCrate, [8, 7]),
-      ...at(PROPS.tomatoCrate, [9, 7]),
+      ...at(PROPS.cornCrate, [13, 7]),
+      ...at(PROPS.tomatoCrate, [14, 7]),
       // Quay: what the boats bring
-      ...at(PROPS.crate, [14, 7], [15, 7]),
+      ...at(PROPS.crate, [15, 7], [16, 7]),
       ...at(PROPS.barrels, [14, 26]),
       // Hen lane
       ...at(PROPS.blueHouse, [2, 18]),

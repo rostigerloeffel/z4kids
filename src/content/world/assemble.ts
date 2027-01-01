@@ -83,8 +83,10 @@ export interface SceneContent {
   readonly sheet?: SheetName;
   /** Squares, yards and short paths that only concern this scene. Their edges are worn. */
   readonly paths?: readonly TileArea[];
-  /** Cobbled streets and squares. Trails end where a scene has them, only at its border they lead on. */
-  readonly pavement?: readonly TileArea[];
+  /** Streets of single stones with grass between them. Trails end where a scene has them, only at its border they lead on. */
+  readonly streets?: readonly TileArea[];
+  /** Cobbled squares. */
+  readonly squares?: readonly TileArea[];
   /** Fields and beds with straight edges. */
   readonly fields?: readonly TileArea[];
   /**
@@ -445,8 +447,8 @@ function surroundingsOf(scenes: readonly SceneContent[]): TrailSurroundings {
       for (let c = column; c < column + columns; c++) mark([c, r]);
     }
   };
-  for (const { area, paths = [], pavement = [], props, figures = [] } of scenes) {
-    [...paths, ...pavement].forEach((path) => {
+  for (const { area, paths = [], streets = [], squares = [], props, figures = [] } of scenes) {
+    [...paths, ...streets, ...squares].forEach((path) => {
       visit(shift(path, area), (tile) => yards.set(key(...tile), tile));
     });
     props.forEach(({ prop, column, row }) => {
@@ -584,8 +586,8 @@ function layMeadows(terrain: Terrain, rules: TerrainRules, scenes: readonly Scen
 /** Streets replace the trails of a scene. Around its border one still sees where the trails come from. */
 function pave(terrain: Terrain, scenes: readonly SceneContent[]): void {
   const BORDER = 3;
-  for (const { area, pavement, fields = [] } of scenes) {
-    if (!pavement) continue;
+  for (const { area, streets, squares = [], fields = [] } of scenes) {
+    if (!streets) continue;
     for (let row = BORDER; row < area.rows - BORDER; row++) {
       for (let column = BORDER; column < area.columns - BORDER; column++) {
         const isField = fields.some((field) => column >= field.column && column < field.column + field.columns && row >= field.row && row < field.row + field.rows);
@@ -593,8 +595,11 @@ function pave(terrain: Terrain, scenes: readonly SceneContent[]): void {
         if (!isField && terrain.at(c, r) === 'p') terrain.set(c, r, '.');
       }
     }
-    pavement.forEach((street) => {
-      terrain.fill(shift(street, area), 'c');
+    streets.forEach((street) => {
+      terrain.fill(shift(street, area), 'k');
+    });
+    squares.forEach((square) => {
+      terrain.fill(shift(square, area), 'c');
     });
   }
 }

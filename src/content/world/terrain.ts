@@ -217,25 +217,34 @@ export class Terrain {
           }
         });
       }
-      const laid = rules.laid?.symbol;
-      if (laid === undefined) continue;
-      this.each((column, row, symbol) => {
-        if (symbol === laid || symbol === '~' || this.contact(column, row, laid) !== 'broken') return;
-        this.set(column, row, laid);
-        changed = true;
-      });
+      for (const { symbol: laid } of rules.laid ?? []) {
+        this.each((column, row, symbol) => {
+          if (symbol === laid || symbol === '~' || this.contact(column, row, laid) !== 'broken') return;
+          this.set(column, row, laid);
+          changed = true;
+        });
+      }
     }
   }
 
-  /** One layer of ground, above it one with cliff edge and shadow. */
+  /** One layer of ground, above it one with cliff edge and shadow, then everything laid on the ground. */
   layers(rules: TerrainRules): number[][][] {
     const ground = this.ground.map((line, row) =>
       line.map((_, column) => this.cliffFrame(column, row) ?? this.groundFrame(column, row, rules)),
     );
     const overlay = this.ground.map((line, row) =>
-      line.map((_, column) => this.edgeOverlay(column, row, rules) ?? this.laidFrame(column, row, rules) ?? this.overlayFrame(column, row)),
+      line.map((_, column) => this.edgeOverlay(column, row, rules) ?? this.overlayFrame(column, row)),
     );
-    return [ground, overlay];
+    const laid = (rules.laid ?? []).map(({ symbol, parts }) =>
+      this.ground.map((line, row) =>
+        line.map((here, column) => {
+          const part = parts[row % parts.length]?.[column % (parts[0]?.length ?? 1)];
+          if (!part || here === '~') return -1;
+          return here === symbol ? part.full : (frameOf(part.frames, this.contact(column, row, symbol)) ?? -1);
+        }),
+      ),
+    );
+    return [ground, overlay, ...laid.filter((layer) => layer.some((line) => line.some((frame) => frame >= 0)))];
   }
 
   private groundFrame(column: number, row: number, rules: TerrainRules): number {
@@ -273,11 +282,6 @@ export class Terrain {
     if (this.cliffFrame(column, row) !== undefined) return undefined;
     const [first, second] = this.edges(column, row, rules);
     return second && first?.overlay;
-  }
-
-  private laidFrame(column: number, row: number, { laid }: TerrainRules): number | undefined {
-    if (!laid || this.at(column, row) === laid.symbol || this.at(column, row) === '~') return undefined;
-    return frameOf(laid.frames, this.contact(column, row, laid.symbol));
   }
 
   private cliffFrame(column: number, row: number): number | undefined {
