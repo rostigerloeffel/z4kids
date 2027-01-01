@@ -418,6 +418,44 @@ for (let y = 0; y < PILLAR.height; y++) {
 }
 shadow(15 * TILE + 9, 16 * TILE - 2, 7, 2);
 
+// Linden of the market: the basin of the fountain with grass instead of water, in it a trunk and a crown of several trees.
+
+const LINDEN = { left: 9 * TILE, top: 15 * TILE };
+const inLinden = (x, y, color) => write(sheet, LINDEN.left + x, LINDEN.top + y, color);
+for (let y = 0; y < 3 * TILE; y++) {
+  for (let x = 0; x < 3 * TILE; x++) {
+    const isInside = ((x - 23.5) / 17.5) ** 2 + ((y - 18.5) / 12.8) ** 2 < 1;
+    const color = isInside ? read(overworld, 15 * TILE + (x % TILE), 30 * TILE + (y % TILE)) : read(overworld, 22 * TILE + x, 9 * TILE + y);
+    // The rim throws a shadow on the grass.
+    const isShaded = isInside && ((x - 24.5) / 17.5) ** 2 + ((y - 20.5) / 12.8) ** 2 > 1;
+    inLinden(x, TILE + y, isShaded ? colorOf('1f6b3e') : color);
+  }
+}
+stamp(sheet, [
+  'daccbbccaad',
+  'daccbbccaad',
+  'daccbbccaad',
+  'daccbbccaad',
+  'daccbbccaad',
+  'daccbbccaad',
+  'daccbbccaaad',
+  'daccbbccaaad',
+  'dacccbbccaaad',
+  'daccddbbcdaaad',
+  '.ddd.dbcd.ddd',
+  '......dd',
+].map((line, y) => (y > 7 ? line : `.${line}`)), LINDEN.left + 18, LINDEN.top + 33);
+const CROWN = { left: 5 * TILE, top: 16 * TILE, height: 24 };
+[[8, 0], [0, 7], [16, 7], [8, 11]].forEach(([left, top]) => {
+  for (let y = 0; y < CROWN.height; y++) {
+    for (let x = 0; x < 2 * TILE; x++) {
+      const color = read(overworld, CROWN.left + x, CROWN.top + y);
+      const isLeaf = color[3] === 255 && (color[1] > color[0] * 1.2 || y < 20);
+      if (isLeaf) inLinden(left + x, top + y, color);
+    }
+  }
+});
+
 writeFileSync(`${TILESETS}/z4kids/village.png`, encodePng(sheet));
 
 // Boards in front of the shed: two tiles of the doorway and the rubble on the ground. Beside them what the bomb leaves.

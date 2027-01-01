@@ -263,13 +263,13 @@ export function assemble(
     const rest = PROPS.bush.frames[0]?.[0] ?? 0;
     const isWhole = prop.frames.flat().length === 1;
     return prop.frames.flatMap((line, dy) =>
-      line.map((frame, dx) => ({
+      line.flatMap((frame, dx) => frame < 0 ? [] : [{
         kind,
         sheet: prop.sheet,
         frame,
         tile: [column + dx, row + dy],
         ...(!isWhole && { part: { of, rest } }),
-      })),
+      }]),
     );
   });
   const figures = scenes.flatMap((scene) =>

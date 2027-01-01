@@ -134,6 +134,26 @@ export function longHedge(length: number, isUpright = false): Prop {
   return { sheet: 'overworld', frames, footprint: frames.map((tiles) => '#'.repeat(tiles.length)), isHedge: true };
 }
 
+/** Clipped hedge around a bed, at least 4 x 4 tiles. In the south a gap of `entry` tiles leads inside. */
+export function hedgedBed(columns: number, rows: number, entry = 1): Prop {
+  const inner = columns - 2;
+  const gate = Math.floor((columns - entry) / 2);
+  const top = [521, ...Array.from({ length: inner }, () => 522), 523];
+  const side = [561, ...Array.from({ length: inner }, () => -1), 563];
+  const bottom = Array.from({ length: columns }, (_, column) => {
+    if (column >= gate && column < gate + entry) return -1;
+    return column === 0 ? 601 : column === columns - 1 ? 603 : column === gate - 1 ? 641 : column === gate + entry ? 640 : 602;
+  });
+  const frames = [top, ...Array.from({ length: rows - 2 }, () => side), bottom];
+  return {
+    sheet: 'overworld',
+    frames,
+    footprint: frames.map((tiles) => tiles.map((frame) => (frame < 0 ? '.' : '#')).join('')),
+    isOpen: true,
+    isHedge: true,
+  };
+}
+
 const line = (first: number, length: number): number[] => Array.from({ length }, (_, i) => first + i);
 
 /** Bridge from north to south, two tiles wide between its railings. Both ends rest on land. */
@@ -265,6 +285,8 @@ export const PROPS = {
   tomatoes: block('overworld', 1400, 1, 1),
 
   fountain: { ...block('overworld', 382, 3, 3, 1), animation: [0, 3, 6] },
+  /** Old tree in a stone basin, as wide as the fountain. */
+  linden: block('village', 249, 3, 4, 1),
   statue: block('overworld', 1248, 2, 3, 1),
   bench: block('overworld', 188, 3, 2, 1),
   stall: block('overworld', 898, 5, 6, 2),

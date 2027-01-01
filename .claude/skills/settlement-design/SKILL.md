@@ -47,7 +47,9 @@ Erst wenn eine Regel gilt, fällt die Abweichung auf. Stehen alle Türen offen, 
 
 ### 5. Dinge
 
-Zuletzt. Jedes Ding beantwortet: **Wem gehört es, und was tut er damit?** Fässer stehen dort, wo entladen wird, Krüge dort, wo man Wasser holt. In Gruppen am Rand eines Raums, nie einzeln in der Fläche und nie, um eine Lücke zu füllen. Eine Fläche ist ruhig, wenn sie zu einem Raum gehört, und leer, wenn sie zu keinem gehört. Gegen Leere hilft ein Raum, kein Krug.
+Zuletzt. Jedes Ding beantwortet: **Wem gehört es, und was tut er damit?** Fässer stehen dort, wo entladen wird, Krüge dort, wo man Wasser holt. In Gruppen oder Reihen am Rand eines Raums, nie einzeln in der Fläche und nie, um eine Lücke zu füllen. Eine Fläche ist ruhig, wenn sie zu einem Raum gehört, und leer, wenn sie zu keinem gehört. Gegen Leere hilft ein Raum, kein Krug.
+
+**Ordnung macht Deko wohnlich.** In einem Dorf hat jemand sie hingestellt: gleiche Dinge in einer Reihe (Kisten, Vasen, Bäume einer Allee), Blumen in einem Beet mit Rand (`hedgedBed`, entlang einer Mauer) in Reihen nach Farbe, Paare links und rechts einer Achse. Ein Baum in der Mitte bekommt eine Einfassung (`linden`). Verstreute einzelne Blumen und Büsche gehören in die Wildnis.
 
 Fehlt der Besitzer im Spiel, etwa ein Kamel, das nur im Dialog vorkommt, sag es und schlag vor, was sich ohne neue Grafik belegen lässt.
 
