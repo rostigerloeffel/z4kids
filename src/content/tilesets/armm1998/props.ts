@@ -7,7 +7,7 @@ export interface Prop {
   readonly frames: readonly (readonly number[])[];
   /**
    * One character per column in each row: `#` solid, `o` walkable despite the ground, `.` like the ground,
-   * `^` solid unless `openCrowns` lets one stand behind it. Without it the object lies flat on the ground. One can stand behind rows with `.`.
+   * `^` crown of a tree, `arrangeTrees` decides whether one can stand below it. Without it the object lies flat on the ground. One can stand behind rows with `.`.
    */
   readonly footprint?: readonly string[];
   /** Every row stands on its own, e.g. a fence around a bed one can enter. Otherwise all rows cover together. */
@@ -71,7 +71,7 @@ function block(
       };
 }
 
-/** Tree that closes a forest. One can only stand behind it where the ground behind it is free. */
+/** Tree of a forest. One can stand behind it, or `arrangeTrees` lets another one close up. */
 function forestBlock(sheet: BlockSheet, first: number): Prop {
   return { ...block(sheet, first, 2, 2, 0), footprint: ['^^', '##'] };
 }

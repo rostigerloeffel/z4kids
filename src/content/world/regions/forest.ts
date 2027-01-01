@@ -75,7 +75,9 @@ export const FOREST: readonly SceneContent[] = [
       ...flowerPatch([9, 10], [19, 17]),
       ...at(PROPS.bush, [20, 10], [9, 18]),
       ...at(PROPS.caveEntrance, [18, 5]),
-      ...at(PROPS.magicTree, [16, 7]),
+      // Rocks on both sides of the notched tree, otherwise one could get behind it and into the cave.
+      ...at(PROPS.boulder, [16, 7]),
+      ...at(PROPS.stone, [20, 7]),
       ...at(PROPS.stump, [28, 9]),
       ...flowerField([22, 10]),
       // Camp of the woodcutter

@@ -247,7 +247,7 @@ describe('Maps', () => {
     map.props.forEach(({ prop, column, row }) => {
       prop.footprint?.forEach((line, dy) => {
         Array.from(line).forEach((mark, dx) => {
-          if ('#^'.includes(mark)) take(name([column + dx, row + dy]));
+          if (mark === '#') take(name([column + dx, row + dy]));
         });
       });
     });
