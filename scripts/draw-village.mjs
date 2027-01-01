@@ -199,6 +199,26 @@ drawLongHouse('yellow', 0, 14 * TILE, { columns: 9, rows: 5, windows: [16, 38, 1
 drawChimney(112, 14 * TILE + 1);
 drawShed(10 * TILE, HOUSE.size);
 
+/** Course of stones between wall and ground. It reaches the edge of the tile, so that no paving shows a cut below the wall. */
+function addPlinth(left, top, width, height) {
+  const isWall = (x, y) => read(sheet, left + x, top + y)[3] === 255;
+  for (let x = 0; x < width; x++) {
+    let bottom = height - 1;
+    while (bottom > height - 10 && !isWall(x, bottom)) bottom -= 1;
+    if (bottom <= height - 10) continue;
+    for (let y = Math.min(bottom + 1, height - 4); y < height; y++) {
+      const row = Math.max(0, y - height + 4);
+      const ink = row === 3 ? 'd' : x % 9 === 4 && row > 0 ? 'S' : row === 0 ? 'U' : 'T';
+      write(sheet, left + x, top + y, colorOf(INKS[ink]));
+    }
+  }
+}
+[0, 1, 2].forEach((index) => {
+  addPlinth(index * HOUSE.size, 0, HOUSE.size, HOUSE.size);
+});
+addPlinth(0, HOUSE.size, HOUSE.size, 4 * TILE);
+addPlinth(0, 14 * TILE, 9 * TILE, HOUSE.size);
+
 // Weathercock: looking right, to the front, left and to the back. First tarnished, then polished.
 
 const PLINTH = [
@@ -417,44 +437,6 @@ for (let y = 0; y < PILLAR.height; y++) {
   }
 }
 shadow(15 * TILE + 9, 16 * TILE - 2, 7, 2);
-
-// Linden of the market: the basin of the fountain with grass instead of water, in it a trunk and a crown of several trees.
-
-const LINDEN = { left: 9 * TILE, top: 15 * TILE };
-const inLinden = (x, y, color) => write(sheet, LINDEN.left + x, LINDEN.top + y, color);
-for (let y = 0; y < 3 * TILE; y++) {
-  for (let x = 0; x < 3 * TILE; x++) {
-    const isInside = ((x - 23.5) / 17.5) ** 2 + ((y - 18.5) / 12.8) ** 2 < 1;
-    const color = isInside ? read(overworld, 15 * TILE + (x % TILE), 30 * TILE + (y % TILE)) : read(overworld, 22 * TILE + x, 9 * TILE + y);
-    // The rim throws a shadow on the grass.
-    const isShaded = isInside && ((x - 24.5) / 17.5) ** 2 + ((y - 20.5) / 12.8) ** 2 > 1;
-    inLinden(x, TILE + y, isShaded ? colorOf('1f6b3e') : color);
-  }
-}
-stamp(sheet, [
-  'daccbbccaad',
-  'daccbbccaad',
-  'daccbbccaad',
-  'daccbbccaad',
-  'daccbbccaad',
-  'daccbbccaad',
-  'daccbbccaaad',
-  'daccbbccaaad',
-  'dacccbbccaaad',
-  'daccddbbcdaaad',
-  '.ddd.dbcd.ddd',
-  '......dd',
-].map((line, y) => (y > 7 ? line : `.${line}`)), LINDEN.left + 18, LINDEN.top + 33);
-const CROWN = { left: 5 * TILE, top: 16 * TILE, height: 24 };
-[[8, 0], [0, 7], [16, 7], [8, 11]].forEach(([left, top]) => {
-  for (let y = 0; y < CROWN.height; y++) {
-    for (let x = 0; x < 2 * TILE; x++) {
-      const color = read(overworld, CROWN.left + x, CROWN.top + y);
-      const isLeaf = color[3] === 255 && (color[1] > color[0] * 1.2 || y < 20);
-      if (isLeaf) inLinden(left + x, top + y, color);
-    }
-  }
-});
 
 // Rowing boat seen from above, and reeds that stand in shallow water
 

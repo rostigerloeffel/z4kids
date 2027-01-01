@@ -139,7 +139,8 @@ function quayPixel(isWater, x, y) {
     if (depth === FACE) return colorOf(INK.dark);
     const beside = Math.min(reach(1, 0, steps) ?? 99, reach(-1, 0, steps) ?? 99, reach(0, 1, steps) ?? 99);
     if (beside === 1) return colorOf(INK.shade);
-    return beside <= 3 ? colorOf(INK.water) : [0, 0, 0, 0];
+    const isCorner = steps.slice(0, 5).some((far) => [-1, 1].some((a) => !isWater(x + a * far, y - far)));
+    return beside <= 3 || isCorner ? colorOf(INK.water) : [0, 0, 0, 0];
   }
   const across = Math.min(reach(1, 0, steps) ?? 99, reach(-1, 0, steps) ?? 99);
   const along = Math.min(reach(0, 1, steps) ?? 99, reach(0, -1, steps) ?? 99);

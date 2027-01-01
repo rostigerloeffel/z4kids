@@ -502,6 +502,8 @@ function growGrass(
     const density = isPlanted ? GRASS_DENSITY : symbol === 'd' ? MEADOW_DENSITY : 0;
     const isClump = noise2(column / 2.2, row / 2.2, 17) < density;
     if (!isClump || scatter(column, row + 0.5) < 0.08 || !'.d'.includes(symbol)) return;
+    // Nor between the stones of a street
+    if ([-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => 'kc'.includes(terrain.at(column + dx, row + dy))))) return;
     if (solid[row]?.[column] !== false || isOccupied([column, row])) return;
     tufts.push({ kind: 'grass', sheet: 'breakables', frame: tuft, tile: [column, row] });
   });
@@ -595,19 +597,26 @@ function pave(terrain: Terrain, scenes: readonly SceneContent[]): void {
   const BORDER = 3;
   for (const { area, streets, squares = [], fields = [] } of scenes) {
     if (!streets) continue;
-    for (let row = BORDER; row < area.rows - BORDER; row++) {
-      for (let column = BORDER; column < area.columns - BORDER; column++) {
-        const isField = fields.some((field) => column >= field.column && column < field.column + field.columns && row >= field.row && row < field.row + field.rows);
+    const isIn = (areas: readonly TileArea[], column: number, row: number): boolean =>
+      areas.some((one) => column >= one.column && column < one.column + one.columns && row >= one.row && row < one.row + one.rows);
+    for (let row = 0; row < area.rows; row++) {
+      for (let column = 0; column < area.columns; column++) {
         const [c, r] = [area.column + column, area.row + row];
-        if (!isField && terrain.at(c, r) === 'p') terrain.set(c, r, '.');
+        const depth = Math.min(column, row, area.columns - 1 - column, area.rows - 1 - row);
+        // The trail narrows before the street begins, so that it does not end like cut off.
+        const isTrail = depth < BORDER - 1 || (depth === BORDER - 1 && isIn(streets, column, row));
+        if (!isTrail && !isIn(fields, column, row) && terrain.at(c, r) === 'p') terrain.set(c, r, '.');
       }
     }
-    streets.forEach((street) => {
-      terrain.fill(shift(street, area), 'k');
-    });
-    squares.forEach((square) => {
-      terrain.fill(shift(square, area), 'c');
-    });
+    const lay = (areas: readonly TileArea[], symbol: string): void => {
+      areas.forEach((one) => {
+        for (let row = 0; row < one.rows; row++) {
+          for (let column = 0; column < one.columns; column++) terrain.lay(area.column + one.column + column, area.row + one.row + row, symbol);
+        }
+      });
+    };
+    lay(streets, 'k');
+    lay(squares, 'c');
   }
 }
 

@@ -43,6 +43,8 @@ export class Terrain {
   private readonly planned: Road[] = [];
   private readonly roadTiles = new Set<string>();
   private readonly quays: TileArea[] = [];
+  /** The ground below streets and squares. */
+  private readonly covered = new Map<string, string>();
 
   constructor(columns: number, rows: number, base: string) {
     this.columns = columns;
@@ -54,6 +56,17 @@ export class Terrain {
   /** Outside the map the edge tile continues. */
   at(column: number, row: number): string {
     return clampedGet(this.ground, column, row, '');
+  }
+
+  /** The ground itself, also where a street lies on it. */
+  private under(column: number, row: number): string {
+    return this.covered.get(`${String(column)},${String(row)}`) ?? this.at(column, row);
+  }
+
+  /** Lays a street or a square on the ground. */
+  lay(column: number, row: number, symbol: string): void {
+    this.covered.set(`${String(column)},${String(row)}`, this.under(column, row));
+    this.set(column, row, symbol);
   }
 
   height(column: number, row: number): number {
@@ -191,7 +204,7 @@ export class Terrain {
     // Water in the valley has no shore on the plateau above it, and none along the wall between them.
     const has = (columnOffset: number, rowOffset: number): boolean => {
       const [c, r] = [column + columnOffset, row + rowOffset];
-      return other.includes(this.at(c, r)) && this.height(c, r) === this.height(column, row) && this.wallRow(c, r) === 0;
+      return (other.includes(this.at(c, r)) || other.includes(this.under(c, r))) && this.height(c, r) === this.height(column, row) && this.wallRow(c, r) === 0;
     };
     const [n, e, s, w] = [has(0, -1), has(1, 0), has(0, 1), has(-1, 0)];
     // Corners only count if no side next to them already covers them.
@@ -217,8 +230,9 @@ export class Terrain {
       changed = false;
       for (const { base, other } of rules.transitions) {
         this.each((column, row, symbol) => {
-          if (symbol === base && this.contact(column, row, other) === 'broken') {
-            this.set(column, row, other.charAt(0));
+          if (this.under(column, row) === base && this.contact(column, row, other) === 'broken') {
+            if (symbol === base) this.set(column, row, other.charAt(0));
+            else this.covered.set(`${String(column)},${String(row)}`, other.charAt(0));
             changed = true;
           }
         });
@@ -226,7 +240,7 @@ export class Terrain {
       for (const { symbol: laid } of rules.laid ?? []) {
         this.each((column, row, symbol) => {
           if (symbol === laid || symbol === '~' || this.contact(column, row, laid) !== 'broken') return;
-          this.set(column, row, laid);
+          this.lay(column, row, laid);
           changed = true;
         });
       }
@@ -254,7 +268,7 @@ export class Terrain {
   }
 
   private groundFrame(column: number, row: number, rules: TerrainRules): number {
-    const symbol = this.at(column, row);
+    const symbol = this.under(column, row);
     const edges = this.edges(column, row, rules);
     // Where three grounds meet, the first edge moves to the layer above.
     const edge = edges.length > 1 && edges[0]?.overlay !== undefined ? edges[1] : edges[0];
@@ -275,7 +289,7 @@ export class Terrain {
 
   /** All transitions of a tile that have a picture. */
   private edges(column: number, row: number, rules: TerrainRules): { frame: number; overlay?: number }[] {
-    const symbol = this.at(column, row);
+    const symbol = this.under(column, row);
     return rules.transitions.flatMap(({ base, other, frames, overlay }) => {
       if (symbol !== base) return [];
       const contact = this.contact(column, row, other);
