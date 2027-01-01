@@ -30,7 +30,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Der Knopf zeigt, was er tut**: Auf ihm ist das gewählte Item abgebildet, am Telefon wie im Hinweis für die Tastatur.
 - **Knöpfe wachsen mit**: Was noch nichts bewirkt, ist nicht zu sehen. So lernt das Kind einen Knopf nach dem anderen.
 - **Das Spiel steht still**, solange das Inventar offen ist. Auswählen darf nie unter Druck geschehen.
-- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Ausnahmen sind nur die zweite Seite mit Kostümen und Sammelwerkzeug, die Bücher dahinter und die Karte, siehe unten.
+- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Ausnahmen sind nur die zweite Seite mit den Kostümen, die Bücher und die Karte, siehe unten.
 - **Große Flächen**: am Telefon mindestens 48 CSS-Pixel mit Abstand, gemessen bei 320 x 568 und 568 x 320.
 - **Zurück geht immer** und ändert nichts. Kein Bestätigen, kein Wegwerfen, kein Sortieren, kein Vergleichen von Zahlen.
 - **Fester Platz**: Jedes Item liegt immer an derselben Stelle. Kinder merken sich Orte, keine Listen.
@@ -48,7 +48,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 
 - **Tauschen** wechselt zwischen den zwei zuletzt benutzten Items. Der Knopf zeigt, was man bekommt. Reihum blättern gibt es nicht.
 - **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.
-- **Inventar**: 4 Waffen, 3 Schilde, das Monsterbuch, 8 Items auf festen Plätzen. Auf der zweiten Seite liegt, was nur Spaß macht: Kostüme und Sammelwerkzeug. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
+- **Inventar**: 4 Waffen, 3 Schilde, das Monsterbuch, 8 Items, darunter Angel und Köcher mit ihren Büchern, alles auf festen Plätzen. Was man mit dem Knopf der Items benutzt, liegt immer auf dieser ersten Seite. Auf der zweiten liegen nur die Kostüme. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst. Nur auf sehr kleinen Telefonen im Hochformat fehlt auf der ersten Seite der Platz dafür.
 - **Haus**: führt von beiden Seiten zurück zum Titel, ohne Rückfrage, denn alles ist schon gespeichert. Es liegt immer an derselben Stelle.
 - **Karte**: liegt auf beiden Seiten neben dem Haken, siehe unten. Eine eigene Taste hat sie nicht.
 - **Zustände**: getragen = eingedrückte Taste mit goldenem Rahmen und Häkchen, vorhanden = weiße Taste, fehlend = flache Mulde. Der ruhende Schild ist abgedunkelt. Ein Tipp darauf gibt ihn und die letzte einhändige Waffe zurück.
@@ -72,7 +72,7 @@ Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer, frei kombini
 
 - **Nur Aussehen**: Ein Kostüm macht weder stärker noch schneller und öffnet nichts. So zieht das Kind an, was ihm gefällt, und verpasst nichts.
 - **Sofort an**: Ein neues Teil wird gleich getragen. Ein Tipp auf ein getragenes Teil zieht es aus, darunter sind die eigenen Kleider.
-- **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Darunter liegt das Sammelwerkzeug (`tools` in `GEAR_PLACES`). Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil oder Werkzeug.
+- **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil. Alle Knöpfe liegen auf beiden Seiten an derselben Stelle.
 - **Jedes Teil gibt es genau einmal**: im Laden, in einer Truhe oder als Dank. Nichts geht verloren.
 - **Läden**: Kostüme in der Schneiderei, Kampfhilfen bei Frieda. Preis in Ziffern und Münze über dem Ständer. Die Taste erscheint nur, wenn die Münzen reichen, sonst wackelt der Preis. Was der Held hat, fehlt auf dem Ständer. Der Holzschild ist wieder da, sobald der Held keinen Schild mehr hat.
 - **Herzcontainer**: ein Herz mehr, heilt ganz. Der erste kostet 40 Münzen, jeder weitere 20 mehr (`restock` an der Ware). Ein weiterer liegt im Schuppen in `village`. Nach fünf Stück ist im Laden Schluss, mehr als zehn Herzen passen nicht neben die Münzen.
@@ -101,7 +101,7 @@ Eine eigene Gruppe für Dinge, mit denen das Kind Tiere für ein Kompendium samm
 - **Angeln**: auswerfen, auf das Ausrufezeichen warten, ein Druck. Zu früh oder verpasst kostet nichts, Loslaufen bricht ab. Regeln in `core/fishing.ts` und `core/collecting.ts`, Bild in `FishingView.ts`.
 - **Insekten fangen**: Die Tiere sind sichtbar unterwegs und rasten auf Blumen, Büschen, an Stämmen und Steinen. Kommt der Held in Bewegung zu nah, zuckt das Tier mit den Flügeln und fliegt weiter. Bleibt er stehen, bleibt es auch. Häufige Arten sind zutraulich, seltene scheu. Ein Schwung fängt, was beim Tastendruck vor dem Köcher war, auch im Flug, daneben kostet nichts. Funkel macht dem Tier Platz und drängt nicht, solange eines in der Nähe ist (`companion.ts`). Regeln in `core/insects.ts`, Bild in `InsectsView.ts` und `NetView.ts`.
 - **Neue Art** (`CatchView.ts`): Der Held hält sie hoch, die Welt wartet, dazu Name und Münzen. Bekannte Arten zeigt er nur kurz.
-- **Buch** (`CollectionView.ts`): eine Seite mit festem Platz je Art. Fehlendes ist ein dunkler Umriss, auch dort zeigen Symbole, wo es lebt. Zurück führt ins Inventar. Jedes Buch liegt auf der zweiten Seite neben seinem Werkzeug, sobald dieses da ist. Die Reihe ist mit Angel, Fischbuch, Köcher und Insektenbuch voll.
+- **Buch** (`CollectionView.ts`): eine Seite mit festem Platz je Art. Fehlendes ist ein dunkler Umriss, auch dort zeigen Symbole, wo es lebt. Zurück führt ins Inventar. Jedes Buch liegt auf der ersten Seite neben seinem Werkzeug (`tools` in `GEAR_PLACES`), sobald dieses da ist. Die Reihe ist mit Angel, Fischbuch, Köcher und Insektenbuch voll.
 - **Verkauft** wird alles Passende im Korb auf einmal durch Ansprechen (`trade` in `content/people.ts`). Die Karte im Kompendium bleibt. Solange Passendes im Korb liegt oder das Dankeschön wartet, zeigt der Käufer einen Fisch oder ein Insekt in der Sprechblase.
 - **Gefangenes zählt auch als Ware**: Wer um einen Fisch bittet, nimmt einen aus dem Korb (`goods` an der Art).
 - **Taste lernen**: Bis zum ersten Fang der Sammlung steht sie beim Biss neben dem Ausrufezeichen, beim Köcher über dem Tier, das der Schwung gerade träfe.

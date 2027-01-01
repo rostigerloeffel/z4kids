@@ -18,7 +18,7 @@ export const GEAR_PLACES = {
     ['bow', 'bombs', 'boomerang', 'hook'] satisfies Row,
     ['fire', 'ice', 'earth', 'lantern'] satisfies Row,
   ],
-  /** For collecting. They lie on the other side with the costumes. */
+  /** For collecting, each with its book. They are used like items and lie below them. */
   tools: ['rod', 'book', 'net', 'insect-book'] satisfies Row,
 } as const;
 

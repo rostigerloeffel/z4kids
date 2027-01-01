@@ -12,7 +12,7 @@ const areas = [
   { width: 284, height: 135 },
   { width: 256, height: 224 },
 ].flatMap((size) =>
-  (['gear', 'extras'] as const).flatMap((side) =>
+  (['gear', 'costumes'] as const).flatMap((side) =>
     [false, true].map((hasFlip) => ({ area: { x: 0, y: 0, ...size }, side, hasFlip, ...size })),
   ),
 );
@@ -23,10 +23,11 @@ const overlaps = (a: Area, b: Area): boolean =>
 describe.each(areas)('Inventory on $width x $height, $side, with other side: $hasFlip', ({ area, side, hasFlip }) => {
   const { stage, panels, slots, done, flip, home, map } = layoutInventory(area, side, hasFlip);
   const buttons = flip ? [done, flip, home, map] : [done, home, map];
+  const upper = stage ? [stage, ...panels] : panels;
   const places = flip ? [...slots, flip, home, map] : [...slots, home, map];
 
   it('fits on the screen', () => {
-    for (const { x, y, width, height } of [stage, ...panels, ...buttons]) {
+    for (const { x, y, width, height } of [...upper, ...buttons]) {
       expect(x).toBeGreaterThanOrEqual(0);
       expect(y).toBeGreaterThanOrEqual(0);
       expect(x + width).toBeLessThanOrEqual(area.width);
@@ -35,7 +36,7 @@ describe.each(areas)('Inventory on $width x $height, $side, with other side: $ha
   });
 
   it('has no parts that cover each other', () => {
-    for (const parts of [[stage, ...panels, ...buttons], [stage, ...slots, ...buttons]]) {
+    for (const parts of [[...upper, ...buttons], [...(stage ? [stage] : []), ...slots, ...buttons]]) {
       parts.forEach((part, index) => {
         expect(parts.slice(index + 1).some((other) => overlaps(part, other))).toBe(false);
       });
@@ -53,5 +54,26 @@ describe.each(areas)('Inventory on $width x $height, $side, with other side: $ha
 
   it('has the button to the other side only when there is one', () => {
     expect(flip !== undefined).toBe(hasFlip);
+  });
+});
+
+describe.each(areas.filter(({ side }) => side === 'gear'))('Both sides on $width x $height, with other side: $hasFlip', ({ area, hasFlip }) => {
+  const gear = layoutInventory(area, 'gear', hasFlip);
+  const costumes = layoutInventory(area, 'costumes', hasFlip);
+
+  it('have their buttons at the same place', () => {
+    const buttons = ({ done, flip, home, map }: typeof gear): unknown => ({ done, flip, home, map });
+    expect(buttons(costumes)).toEqual(buttons(gear));
+  });
+
+  it('show the rod and the net with the gear', () => {
+    const kinds = gear.slots.map(({ kind }) => kind);
+    expect(kinds).toEqual(expect.arrayContaining(['bow', 'rod', 'net']));
+    expect(costumes.slots.some(({ kind }) => kind === 'rod' || kind === 'net')).toBe(false);
+  });
+
+  it('only go without the stage on a tiny upright phone', () => {
+    expect(costumes.stage).toBeDefined();
+    expect(gear.stage === undefined).toBe(area.height > area.width && area.height < 200);
   });
 });

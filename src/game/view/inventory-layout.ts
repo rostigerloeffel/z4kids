@@ -5,8 +5,8 @@ import { DIRECTIONS, type Direction, type Area as Rect, type CostumePiece } from
 export type MenuButton = 'flip' | 'map' | 'home';
 /** What the cursor can be on. */
 export type Choice = Belonging | CostumePiece | MenuButton;
-/** `extras` has what is only for fun: costumes and what collects. */
-export type Side = 'gear' | 'extras';
+/** `costumes` are only for fun and have a side of their own. */
+export type Side = 'gear' | 'costumes';
 
 export interface Slot extends Rect {
   /** Empty places have none. */
@@ -14,8 +14,8 @@ export interface Slot extends Rect {
 }
 
 export interface InventoryLayout {
-  /** Here the hero demonstrates what the cursor is on. */
-  readonly stage: Rect;
+  /** Here the hero demonstrates what the cursor is on. Missing where a tiny phone has no room for it. */
+  readonly stage?: Rect | undefined;
   readonly panels: readonly Rect[];
   readonly slots: readonly Slot[];
   readonly done: Rect;
@@ -36,6 +36,8 @@ const GAP = 3;
 /** Half of the gap between two places also counts, so that no tap goes astray. */
 const REACH = 1.5;
 const STAGE_HEIGHT = { min: 36, max: 64 };
+/** Upright: weapons, shields, two rows of items and what collects. */
+const MOST_ROWS = 5;
 /** More than the picture, so that a thumb hits it. */
 const DONE = { width: 26, height: 30 };
 /** Four of them are as wide as a panel. */
@@ -48,24 +50,26 @@ const PANEL_WIDTH = COLUMNS * SLOT_SIZE + (COLUMNS - 1) * COLUMN_GAP + 2 * PADDI
 export function layoutInventory(area: Rect, side: Side = 'gear', hasFlip = false): InventoryLayout {
   const isUpright = area.height > area.width;
   const { weapons, shields, items, tools } = GEAR_PLACES;
-  if (side === 'extras') return isUpright ? stacked(area, [...COSTUME_PLACES, tools], hasFlip) : sideBySide(area, [COSTUME_PLACES, [tools]], hasFlip);
-  const [first, second] = items;
+  if (side === 'costumes') return isUpright ? stacked(area, COSTUME_PLACES, hasFlip) : sideBySide(area, [COSTUME_PLACES], hasFlip);
   return isUpright
-    ? stacked(area, [weapons, shields, first, second], hasFlip)
-    : sideBySide(area, [[weapons, shields], [first, second]], hasFlip);
+    ? stacked(area, [weapons, shields, ...items, tools], hasFlip)
+    : sideBySide(area, [[weapons, shields], [...items, tools]], hasFlip);
 }
 
 type Rows = readonly (readonly (Choice | undefined)[])[];
 
 function stacked(area: Rect, rows: Rows, hasFlip: boolean): InventoryLayout {
-  const panelHeight = heightOf(rows.length);
-  const stageHeight = stageHeightFor(area.height - panelHeight - DONE.height - 2 * GAP);
   const x = area.x + Math.floor((area.width - PANEL_WIDTH) / 2);
-  const total = stageHeight + panelHeight + DONE.height + 2 * GAP;
+  // The side with the most rows decides, so that the buttons stay where they are on the other one.
+  const tallest = heightOf(MOST_ROWS);
+  const free = area.height - tallest - DONE.height - 2 * GAP;
+  const total = tallest + GAP + DONE.height + (free < STAGE_HEIGHT.min ? 0 : stageHeightFor(free) + GAP);
   const y = area.y + Math.max(0, Math.floor((area.height - total) / 2));
-  const panel = { x, y: y + stageHeight + GAP, width: PANEL_WIDTH, height: panelHeight };
+  const panelHeight = heightOf(rows.length);
+  const stageHeight = total - panelHeight - DONE.height - 2 * GAP;
+  const panel = { x, y: y + total - DONE.height - GAP - panelHeight, width: PANEL_WIDTH, height: panelHeight };
   return {
-    stage: { x, y, width: PANEL_WIDTH, height: stageHeight },
+    stage: stageHeight < STAGE_HEIGHT.min ? undefined : { x, y, width: PANEL_WIDTH, height: stageHeight },
     panels: [panel],
     slots: slotsIn(panel, rows),
     done: { ...DONE, x: x + PANEL_WIDTH - DONE.width, y: panel.y + panelHeight + GAP },
@@ -75,14 +79,16 @@ function stacked(area: Rect, rows: Rows, hasFlip: boolean): InventoryLayout {
   };
 }
 
-function sideBySide(area: Rect, groups: readonly [Rows, Rows], hasFlip: boolean): InventoryLayout {
+function sideBySide(area: Rect, groups: readonly Rows[], hasFlip: boolean): InventoryLayout {
   const panelHeight = Math.max(...groups.map(({ length }) => heightOf(length)));
   const stageHeight = stageHeightFor(area.height - panelHeight - GAP);
   const width = 2 * PANEL_WIDTH + GAP;
   const x = area.x + Math.floor((area.width - width) / 2);
   const y = area.y + Math.max(0, Math.floor((area.height - stageHeight - GAP - panelHeight) / 2));
+  // A single panel is in the middle.
+  const indent = (width - groups.length * (PANEL_WIDTH + GAP) + GAP) / 2;
   const panels = groups.map(({ length }, index) => ({
-    x: x + index * (PANEL_WIDTH + GAP),
+    x: x + Math.floor(indent) + index * (PANEL_WIDTH + GAP),
     y: y + stageHeight + GAP,
     width: PANEL_WIDTH,
     height: heightOf(length),
