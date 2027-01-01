@@ -469,6 +469,8 @@ export interface PlayerState extends Point {
     readonly species?: string;
     /** The `id` of the insect that was in front of the net when it was swung. */
     readonly aim?: number | undefined;
+    /** The `id`s of all monsters this swing has already hit. */
+    readonly struck?: readonly number[];
   };
   /** Knockback after a hit. */
   readonly knock?: { readonly direction: Point; readonly remaining: number };

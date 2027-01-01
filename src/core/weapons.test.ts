@@ -86,6 +86,37 @@ describe('Weapons', () => {
     expect(hits).toEqual([6]);
   });
 
+  it('a swing hits a monster once, even if it cannot get out of reach', () => {
+    const solid = createPlace().solid.map((line) => line.map((_, column) => column === 12));
+    const { state, config } = setup('hammer', { solid, monsters: [{ kind: 'log', position: ahead }] });
+    const { combat } = config;
+    const slow = {
+      ...config,
+      combat: {
+        ...combat,
+        monsterHurtSeconds: 0.1,
+        weapons: { ...combat.weapons, hammer: { ...combat.weapons.hammer, seconds: 0.5 } },
+        monsters: { ...combat.monsters, log: { ...combat.monsters.log, health: 9 } },
+      },
+    };
+    const monsters = state.monsters.map((monster) => ({ ...monster, health: 9 }));
+    const swingOnce = (from: GameState) => {
+      let current = from;
+      let hits = 0;
+      for (let index = 0; index < 32; index++) {
+        const result = step(current, index === 0 ? swing : idle, slow, STEP);
+        current = result.state;
+        hits += result.events.filter(({ type }) => type === 'monster-hit').length;
+      }
+      return { current, hits };
+    };
+    const first = swingOnce({ ...state, monsters });
+    expect(first.hits).toBe(1);
+    // The next swing counts anew.
+    const { x, y } = state.player;
+    expect(swingOnce({ ...first.current, monsters, player: { ...first.current.player, x, y } }).hits).toBe(1);
+  });
+
   it.each(['sword', 'longsword', 'hammer', 'axe'] as const)('the %s pulls levers', (weapon) => {
     const { state, run } = setup(weapon, { switches: [{ kind: 'lever', position: ahead }] });
     expect(run(state, swing, 0.1).events).toContain('lever-pulled');

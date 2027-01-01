@@ -78,24 +78,32 @@ export function startAttack(
   };
 }
 
-/** From the moment the weapon comes down until the end of the swing, it hits everything in front of the player. */
+/** From the moment the weapon comes down until the end of the swing, it hits everything in front of the player once. */
 export function swingWeapon(state: GameState, config: SimulationConfig, place: Place, stepSeconds: number): StepResult {
   const { player } = state;
-  const weapon = player.action?.tool;
-  if (!player.action || !isWeapon(weapon)) return { state, events: [] };
+  const { action } = player;
+  const weapon = action?.tool;
+  if (!action || !isWeapon(weapon)) return { state, events: [] };
   const { weapons, monsters } = config.combat;
   const { seconds, windup = 0, reach, width, damage, knock } = weapons[weapon];
-  const striking = seconds - player.action.remaining - windup;
+  const striking = seconds - action.remaining - windup;
   if (striking < -TOLERANCE) return { state, events: [] };
   const area = inFront(player, player.facing, reach, width);
-  const struck = state.monsters.filter((monster) =>
-    overlapsSquare(area, monster, monsters[monster.kind].size),
+  const { struck = [] } = action;
+  const targets = state.monsters.filter(
+    (monster) => !struck.includes(monster.id) && overlapsSquare(area, monster, monsters[monster.kind].size),
   );
-  const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
+  const hit = hitMonsters(state, targets, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
+  // A slow swing lasts longer than a monster is invulnerable, and not every monster is pushed out of reach.
+  const fresh = targets.filter((monster) => !hit.state.monsters.includes(monster)).map(({ id }) => id);
+  const marked =
+    fresh.length === 0
+      ? hit.state
+      : { ...hit.state, player: { ...player, action: { ...action, struck: [...struck, ...fresh] } } };
   // A swing that bounces off only says so once.
   const isFirst = striking < stepSeconds - TOLERANCE;
-  const spun = isFirst ? spinVanes(hit.state, area, place) : [];
-  const hens = teaseHens(hit.state, area, config);
+  const spun = isFirst ? spinVanes(marked, area, place) : [];
+  const hens = teaseHens(marked, area, config);
   const levers = pullLevers(hens.state, area, place);
   const felt = hit.events.filter(({ type }) => isFirst || type !== 'blow-blocked');
   const cut = weapon === 'hammer' ? smashPots : cutPlants;
@@ -161,7 +169,7 @@ export function hitMonsters(
   const { monsters: traits } = config.combat;
   const isFeared = ({ kind }: MonsterState): boolean => by !== undefined && traits[kind].weakness?.to === by;
   const isProof = ({ kind }: MonsterState): boolean => (traits[kind].onlyBy ?? by) !== by;
-  // Whoever was just hit is invulnerable for a moment. So a swing only counts once.
+  // Whoever was just hit is invulnerable for a moment.
   const hit = struck.filter(
     (monster) => !isProof(monster) && (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
   );
