@@ -14,6 +14,8 @@ const gear = (kind: GearKind) => ({ kind: 'gear', gear: kind }) as const;
  * root cave key and combat, beach cave block and plate, mine levers and keys,
  * ice temple and sand temple everything together. Root cave, sand temple and ice temple each hold
  * the gear for the next land, a place to try it out and a boss with an ingredient.
+ * Root cave, mine, sand temple and ice temple have a storey below: one falls through its holes and climbs back
+ * up the stairs. The root cave shows it, the others ask from which side to jump.
  * Rooms are one screen large in the game.
  */
 export const DUNGEONS = {
@@ -55,7 +57,8 @@ export const DUNGEONS = {
           ...at(PROPS.barrel, [12, 9], [13, 9]),
         ],
       },
-      // A chasm splits the room. The lever stands beyond the bridge.
+      // A chasm splits the room, a bridge splits the chasm. The lever stands beyond it. What lies below
+      // depends on the side of the bridge from which one falls.
       'mine-west': {
         cell: [0, 1],
         plan: `
@@ -67,57 +70,57 @@ export const DUNGEONS = {
           #..xxxx........#
           #..====........#
           #..====........#
-          #..xxxxx.......#
-          #..xxxxx.......#
+          #..xxxx........#
+          #..xxxx........#
           #..xxxx.......##
           ##.xxxx......###
           ##.xxxx......###
           ################`,
-        below: { room: 'mine-cellar', at: [7, 7] },
         props: [
-          ...at(PROPS.candle, [2, 1], [12, 1]),
-          ...at(PROPS.goldOre, [4, 1], [11, 2]),
+          ...at(PROPS.candle, [2, 1], [13, 1]),
+          ...at(PROPS.goldOre, [4, 1], [12, 2]),
           ...at(PROPS.coal, [12, 3]),
-          ...at(PROPS.coalSmall, [11, 4]),
+          ...at(PROPS.coalSmall, [12, 5]),
           ...at(PROPS.cavePebbles, [9, 11]),
         ],
-        monsters: [{ kind: 'stoneling', tiles: [[10, 5], [11, 9]] }],
+        monsters: [{ kind: 'stoneling', tiles: [[10, 7], [11, 9]] }],
         levers: { 'mine-west': [1, 4] },
       },
-      // Below the chasm: a dark hollow with a single ray of light. Only the fall leads here.
-      // The lantern shows the way to the island.
+      // Right below the chasm a second one in the dark, from west to east below the bridge. In the south one
+      // sees the treasure, only whoever falls north of the bridge gets there. The lantern shows the way to the island.
       'mine-cellar': {
-        cell: [0, 0],
+        cell: [0, 1],
+        storey: -1,
         plan: `
           ################
-          ################
-          ####wwwwwwww####
-          ##wwwwwwwwwwww##
-          ##ww........ww##
-          ##.xxxx.......##
-          ##..xxx.......##
-          ##..xxx.......##
-          ##.xxxx.......##
-          ###xxxx......###
-          ####........####
-          #####......#####
-          #######..#######
+          #wwwwwwwwww#####
+          #wwwwwwwwww#####
+          #..........#####
+          #..........wwww#
+          #......##..wwww#
+          #xxxxxx##..xx..#
+          #xxxxxxww..xx..#
+          #......ww..xx..#
+          #..........xx..#
+          #..........#####
+          ##......########
+          ##......########
           ################`,
-        meadows: [
-          { center: [10, 9], radiusX: 3, radiusY: 3 },
-        ],
         props: [
-          ...at(PROPS.lightRay, [8, 5]),
-          ...at(PROPS.crystalBlue, [12, 5]),
-          ...at(PROPS.crystalBlueSmall, [7, 5], [10, 10], [2, 8]),
-          ...at(PROPS.gemOre, [5, 2], [9, 3], [11, 4]),
+          ...at(PROPS.lightRay, [4, 3], [4, 9]),
+          ...at(PROPS.crystalBlueSmall, [1, 3], [1, 10], [10, 10], [14, 9]),
+          ...at(PROPS.gemOre, [2, 1], [5, 2], [12, 5]),
+          ...at(PROPS.cavePebbles, [7, 10]),
         ],
         isDark: true,
-        footbridges: [{ column: 4, row: 6, columns: 3, rows: 2 }],
-        levers: { 'mine-cellar': [12, 9] },
+        footbridges: [{ column: 11, row: 7, columns: 2, rows: 2 }],
+        // The chest covers the lever, no arrow from the south hits it.
+        levers: { 'mine-cellar': [1, 4] },
+        gates: [{ tiles: [[7, 3], [7, 4]], lock: ['mine-cellar'] }],
         chests: [
-          { at: [9, 4], content: coins(10) },
-          { at: [2, 6], content: coins(20) },
+          { at: [1, 5], content: coins(30) },
+          { at: [7, 12], content: coins(10) },
+          { at: [14, 7], content: coins(20) },
         ],
       },
       // The gallery: up the stairs to the lever.
@@ -305,7 +308,7 @@ export const DUNGEONS = {
         chests: [{ at: [7, 3], content: gear('earth') }],
         plates: { 'forge-bed': [3, 9] },
       },
-      // One comes in from above. Beyond the thickets two embers guard a shield that does not burn.
+      // One comes in from the north. Beyond the thickets two embers guard a shield that does not burn.
       'mine-ember': {
         cell: [4, 1],
         plan: `
@@ -343,7 +346,7 @@ export const DUNGEONS = {
       { from: 'mine-forge', to: 'mine-ember', lock: ['forge-bed'] },
       { from: 'mine', to: 'mine-west' },
       { from: 'mine', to: 'mine-east' },
-      { from: 'mine-cellar', to: 'mine-west', lock: ['mine-cellar'] },
+      { from: 'mine-west', to: 'mine-cellar', stairs: [9, 2] },
       { from: 'mine', to: 'mine-hall', lock: ['mine-west', 'mine-east'] },
       { from: 'mine-hall', to: 'mine-store', lock: { deed: 'engine' } },
       { from: 'mine-store', to: 'mine-shaft', lock: 'key' },
@@ -701,7 +704,7 @@ export const DUNGEONS = {
         ],
         monsters: [{ kind: 'bat', tiles: [[5, 7], [11, 6]] }],
       },
-      // Rock in the way and cracked floor in front of the key.
+      // Rock in the way and cracked floor in front of the key. Stairs lead down to what lies below the cracks.
       'root-den': {
         cell: [1, 1],
         plan: `
@@ -719,7 +722,6 @@ export const DUNGEONS = {
           #....####......#
           #....####......#
           ################`,
-        below: { room: 'root-cellar', at: [7, 6] },
         meadows: [
           { center: [5, 9], radiusX: 5, radiusY: 1.8 },
           { center: [12, 10], radiusX: 2.5, radiusY: 2 },
@@ -728,44 +730,45 @@ export const DUNGEONS = {
           ...at(PROPS.candle, [3, 1], [10, 1]),
           ...at(PROPS.hangingRoots, [5, 6], [12, 1]),
           ...at(PROPS.glowShrooms, [1, 10]),
-          ...at(PROPS.glowShroom, [9, 3], [9, 11]),
+          ...at(PROPS.glowShroom, [1, 3], [9, 11]),
         ],
         monsters: [{ kind: 'slime', tiles: [[3, 9], [9, 8], [11, 10]] }],
         chests: [{ at: [13, 3], content: KEY }],
       },
-      // Glowing mushrooms below the cracked floor.
+      // Glowing mushrooms right below the cracked floor. Here one learns that a fall leads to the room below.
       'root-cellar': {
-        cell: [2, 1],
+        cell: [1, 1],
+        storey: -1,
         plan: `
           ################
           ######wwww######
           ####wwwwwwww####
-          ####ww....ww####
+          ####ww....wwww##
           ##ww........ww##
-          ##ww......xxww##
-          ##........xxx.##
-          ##........xx..##
-          ##........xx..##
-          ##........xxx.##
-          ###......xxxx###
-          ####.....xxx####
+          ##wwxx........##
+          ##.xxx........##
+          ##..xx........##
+          ##..xx........##
+          ##.xxx........##
+          ###xxxx......###
+          ####xxx.....####
           ######....######
           ################`,
         meadows: [
-          { center: [5, 7], radiusX: 3, radiusY: 2 },
+          { center: [10.5, 7], radiusX: 3, radiusY: 2 },
         ],
         props: [
-          ...at(PROPS.lightRay, [7, 4]),
-          ...at(PROPS.glowShrooms, [4, 4]),
-          ...at(PROPS.glowShroom, [6, 3], [9, 3], [3, 8], [4, 11], [13, 9]),
-          ...at(PROPS.hangingRoots, [8, 1]),
+          ...at(PROPS.lightRay, [12, 5]),
+          ...at(PROPS.glowShrooms, [10, 4]),
+          ...at(PROPS.glowShroom, [6, 3], [12, 9], [11, 11], [2, 9]),
+          ...at(PROPS.hangingRoots, [6, 1]),
         ],
         isDark: true,
-        footbridges: [{ column: 10, row: 7, columns: 2, rows: 2 }],
-        levers: { 'root-cellar': [2, 6] },
+        footbridges: [{ column: 4, row: 7, columns: 2, rows: 2 }],
+        levers: { 'root-cellar': [13, 8] },
         chests: [
-          { at: [8, 12], content: coins(10) },
-          { at: [13, 7], content: coins(20) },
+          { at: [7, 12], content: coins(10) },
+          { at: [2, 7], content: coins(20) },
         ],
       },
       // A chamber in the shape of a heart.
@@ -870,7 +873,7 @@ export const DUNGEONS = {
     links: [
       { from: 'root-cave', to: 'root-den' },
       { from: 'root-hoard', to: 'root-garden', lock: ['root-pool'] },
-      { from: 'root-cellar', to: 'root-den', lock: ['root-cellar'] },
+      { from: 'root-cellar', to: 'root-den', stairs: [8, 2], lock: ['root-cellar'] },
       { from: 'root-cave', to: 'root-nest', lock: 'key' },
       { from: 'root-nest', to: 'root-hoard', lock: 'monsters' },
     ],
@@ -944,7 +947,7 @@ export const DUNGEONS = {
         monsters: [{ kind: 'frostling', tiles: [[4, 5], [6, 11]] }],
       },
       // Beyond the black water the key lies at the end of the pier.
-      'ice-cellar': {
+      'ice-pier': {
         cell: [0, 1],
         plan: `
           ################
@@ -969,7 +972,7 @@ export const DUNGEONS = {
         monsters: [{ kind: 'frostling', tiles: [[4, 9], [10, 10]] }],
         chests: [{ at: [7, 3], content: KEY }],
       },
-      // Narrow walks between four chasms.
+      // Narrow walks between four shafts. Only one of them leads to the treasure below.
       'ice-hall': {
         cell: [1, 1],
         plan: `
@@ -994,6 +997,41 @@ export const DUNGEONS = {
           ...at(PROPS.iceSpikes, [1, 3], [14, 3]),
         ],
         monsters: [{ kind: 'frostling', tiles: [[6, 5], [9, 6], [7, 9], [8, 10]] }],
+      },
+      // Right below the shafts: where walks cross above, a cross of rock and black water divides the vault.
+      // Three parts lead to the stairs, from there one sees the treasure in the fourth.
+      'ice-vault': {
+        cell: [1, 1],
+        storey: -1,
+        plan: `
+          ################
+          #wwwwwwwwwwwwww#
+          #wwwwwwwwwwwwww#
+          #..............#
+          #..............#
+          #.....####.....#
+          #.....####.....#
+          #~~~~~####~||~~#
+          #~~~~~####~||~~#
+          #.....wwww.....#
+          #.....wwww.....#
+          ##............##
+          ####........####
+          ################`,
+        props: [
+          ...at(PROPS.lightRay, [3, 4], [11, 4], [3, 9], [11, 9]),
+          ...at(PROPS.candle, [3, 1], [7, 9], [8, 9]),
+          ...at(PROPS.bannerBlue, [5, 1], [10, 1]),
+          ...at(PROPS.iceSpikes, [14, 3], [2, 11], [13, 11]),
+          ...at(PROPS.caveWaterStone, [3, 7]),
+        ],
+        // The chests cover the lever, no arrow from the south hits it.
+        levers: { 'ice-vault': [1, 4] },
+        gates: [{ tiles: [[6, 3], [6, 4]], lock: ['ice-vault'] }],
+        chests: [
+          { at: [1, 5], content: coins(40) },
+          { at: [1, 6], content: HEART },
+        ],
       },
       // Meltwater winds through the room. The lever stands beyond it.
       'ice-lake': {
@@ -1158,8 +1196,9 @@ export const DUNGEONS = {
     links: [
       { from: 'ice-temple', to: 'ice-blocks' },
       { from: 'ice-seal', to: 'ice-floes' },
-      { from: 'ice-blocks', to: 'ice-cellar', lock: ['ice-blocks'] },
+      { from: 'ice-blocks', to: 'ice-pier', lock: ['ice-blocks'] },
       { from: 'ice-temple', to: 'ice-hall', lock: 'key' },
+      { from: 'ice-hall', to: 'ice-vault', stairs: [12, 2] },
       { from: 'ice-hall', to: 'ice-lake', lock: 'monsters' },
       { from: 'ice-lake', to: 'ice-store', lock: ['ice-lake'] },
       { from: 'ice-hall', to: 'ice-seal', lock: 'key' },
@@ -1168,7 +1207,7 @@ export const DUNGEONS = {
     exits: ['ice-temple'],
   }),
 
-  // Sand temple. Combat on the left, bow on the right, both levers open the middle.
+  // Sand temple. Combat and a jump on the left, bow on the right, both levers open the middle.
   // The fire staff on top lights the way to the boss.
   'sand-temple': dungeon({
     sheet: 'sandstone',
@@ -1232,8 +1271,9 @@ export const DUNGEONS = {
         ],
         monsters: [{ kind: 'scorpion', tiles: [[4, 8], [5, 10], [11, 5]] }],
       },
-      // The lever stands on an island in the abyss.
-      'west-lever': {
+      // An island in the abyss. Its stairs show what lies below: the lever, but beyond a wall. The coins lead to
+      // the edge from which one falls on the right side of it.
+      'sand-chasm': {
         cell: [0, 1],
         plan: `
           ################
@@ -1250,51 +1290,56 @@ export const DUNGEONS = {
           ##............##
           ####........####
           ################`,
-        below: { room: 'sand-cellar', at: [7, 7] },
         meadows: [
           { center: [7.5, 11], radiusX: 5, radiusY: 1.8 },
         ],
         props: [
           ...at(PROPS.sandRock, [2, 10], [12, 10]),
           ...at(PROPS.candle, [2, 1], [13, 1]),
-          ...at(PROPS.bannerRed, [5, 1], [10, 1]),
-          ...at(PROPS.pillar, [4, 5], [11, 5]),
+          ...at(PROPS.bannerRed, [4, 1], [11, 1]),
+          ...at(PROPS.pillar, [4, 5], [11, 3]),
           ...at(PROPS.urn, [1, 9], [14, 9]),
         ],
-        levers: { 'sand-west': [6, 4] },
-        chests: [{ at: [10, 4], content: HEART }],
+        coins: [[9, 6], [10, 6], [11, 6]],
+        chests: [{ at: [9, 3], content: HEART }],
       },
-      // Forgotten store in the shape of a cross. Only the fall leads here.
+      // Forgotten store right below the abyss, split by a wall. On the left the stairs and scorpions, on the
+      // right the lever. It also opens the way out.
       'sand-cellar': {
-        cell: [0, 0],
+        cell: [0, 1],
+        storey: -1,
         plan: `
           ################
-          ######wwww######
-          ######wwww######
-          ######....######
-          #wwwww....wwwww#
-          #wwwww....wwwww#
-          #..............#
-          #..............#
-          #..............#
-          #..............#
-          ######....######
-          ######....######
-          ######....######
+          #wwwwww##wwwwww#
+          #wwwwww##wwwwww#
+          #......##......#
+          #......##......#
+          #......##,,,...#
+          #......##,,,...#
+          #......##......#
+          #......##......#
+          #......ww......#
+          #......ww......#
+          ##............##
+          ####........####
           ################`,
         meadows: [
-          { center: [4, 8], radiusX: 3.5, radiusY: 2 },
-          { center: [11, 8], radiusX: 3.5, radiusY: 2 },
+          { center: [4, 9], radiusX: 2.5, radiusY: 2.5 },
+          { center: [11.5, 9], radiusX: 2.5, radiusY: 2 },
         ],
         props: [
-          ...at(PROPS.lightRay, [7, 5]),
-          ...at(PROPS.relief, [3, 4], [12, 4]),
-          ...at(PROPS.urn, [1, 6], [2, 6], [1, 7], [13, 6], [14, 6], [14, 7]),
+          ...at(PROPS.lightRay, [2, 4], [12, 4]),
+          ...at(PROPS.relief, [10, 1], [7, 9]),
+          ...at(PROPS.candle, [3, 1], [13, 1]),
+          ...at(PROPS.urn, [1, 10], [1, 9], [2, 11], [14, 10], [13, 11]),
+          ...at(PROPS.brokenPillar, [4, 3]),
         ],
-        monsters: [{ kind: 'scorpion', tiles: [[4, 8], [11, 7]] }],
-        chests: [{ at: [6, 3], content: coins(10) }],
+        levers: { 'sand-west': [10, 4] },
+        gates: [{ tiles: [[8, 11], [8, 12]], lock: ['sand-west'] }],
+        monsters: [{ kind: 'scorpion', tiles: [[3, 10], [5, 9]] }],
+        chests: [{ at: [9, 3], content: coins(10) }],
       },
-      // A spring below the temple. The mark on the floor shows where to shoot.
+      // A spring inside the temple. The mark on the floor shows where to shoot.
       'well-room': {
         cell: [2, 2],
         plan: `
@@ -1521,8 +1566,8 @@ export const DUNGEONS = {
       { from: 'sand-treasure', to: 'sand-trial' },
       { from: 'sand-trial', to: 'sand-vault', lock: ['trial-west', 'trial-east'] },
       { from: 'sand-temple', to: 'well-room' },
-      { from: 'scorpion-room', to: 'west-lever', lock: 'monsters' },
-      { from: 'sand-cellar', to: 'west-lever', lock: 'monsters' },
+      { from: 'scorpion-room', to: 'sand-chasm', lock: 'monsters' },
+      { from: 'sand-chasm', to: 'sand-cellar', stairs: [5, 2] },
       { from: 'sand-temple', to: 'sand-hall', lock: ['sand-west', 'sand-east'] },
       { from: 'sand-hall', to: 'key-room', lock: ['sand-hall'] },
       { from: 'sand-hall', to: 'guard-room', lock: 'key' },
