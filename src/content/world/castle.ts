@@ -9,6 +9,7 @@ const coins = (amount: number) => ({ kind: 'coins', amount }) as const;
  * The castle is the first place of the game and the last one. At the feast only hall, kitchen and cellar
  * are open. Later one comes back through the gatehouse, wakes the knight, gets the mirror shield and
  * climbs to the witch. The idea of this dungeon: the mirror turns light and throws spells back.
+ * People live on the ground floor, so its rooms use the sheet `hall`. Cellar and tower stay dark.
  * The cellar lies right below the great hall, its store below the kitchen, the room of the witch on top of the throne room.
  */
 export const CASTLE = dungeon({
@@ -141,6 +142,7 @@ export const CASTLE = dungeon({
     },
     // Two guardrooms beside the way in.
     'castle-gatehouse': {
+      sheet: 'hall',
       cell: [1, 2],
       plan: `
         ################
@@ -168,6 +170,7 @@ export const CASTLE = dungeon({
     },
     // The mirror shield on show on a stage.
     'castle-armory': {
+      sheet: 'hall',
       cell: [2, 1],
       plan: `
         ################
@@ -195,23 +198,25 @@ export const CASTLE = dungeon({
     },
     // Nobody sits here any more. Two stone kings watch the way to the tower, below them walk the stones of the witch.
     'castle-throne': {
+      sheet: 'hall',
       cell: [1, 0],
       plan: `
         ################
         #wwwwwwwwwwwwww#
         #wwwwwwwwwwwwww#
-        #...^^^,,^^^...#
-        #...^^^,,^^^...#
-        #...mmm,,mmm...#
-        #...mmm,,mmm...#
-        #......,,......#
-        #......,,......#
-        #......,,......#
-        #......,,......#
-        ##.....,,.....##
-        ####...,,...####
+        #...^^^..^^^...#
+        #...^^^..^^^...#
+        #...mmm..mmm...#
+        #...mmm..mmm...#
+        #..............#
+        #..............#
+        #..............#
+        #..............#
+        ##............##
+        ####........####
         ################`,
       props: [
+        ...at(carpet(2, 10), [7, 3]),
         ...at(PROPS.bannerRed, [5, 1], [10, 1]),
         ...at(PROPS.candle, [2, 1], [13, 1]),
         ...at(PROPS.caveIdol, [5, 3], [10, 3]),
@@ -222,6 +227,7 @@ export const CASTLE = dungeon({
     },
     // Round chamber with the treasure of the king.
     'castle-treasury': {
+      sheet: 'hall',
       cell: [2, 0],
       plan: `
         ################

@@ -1,4 +1,4 @@
-// Draws the rooms of the castle where people live: tiled floor, walls of cut stone, burning candles.
+// Draws the rooms of the castle where people live: tiled floor and stages, walls of cut stone, burning candles.
 //   node scripts/draw-hall.mjs
 // Starts with `castle.png` and keeps its frame numbers, so walls, stairs and gates fit as in every cave.
 // What makes a cellar of it is replaced by pixels of `interior.png` and `cave.png`.
@@ -18,10 +18,11 @@ const pixel = (image, frame, x, y) => ((Math.floor(frame / COLUMNS) * TILE + y) 
 const bytes = (hex) => [0, 2, 4].map((from) => parseInt(hex.slice(from, from + 2), 16));
 const hexOf = (data, at) => [...data.subarray(at, at + 3)].map((value) => value.toString(16).padStart(2, '0')).join('');
 
-/** Replaces a frame by one of another sheet, `recolor` swaps colors. */
-function copy(image, from, to, recolor = {}) {
+/** Replaces a frame by one of another sheet. `recolor` swaps colors, `keeps` names pixels that stay. */
+function copy(image, from, to, recolor = {}, keeps = () => false) {
   for (let y = 0; y < TILE; y++) {
     for (let x = 0; x < TILE; x++) {
+      if (keeps(x, y)) continue;
       const source = pixel(image, from, x, y);
       const color = [...image.data.subarray(source, source + 4)];
       const other = recolor[hexOf(image.data, source)];
@@ -44,6 +45,22 @@ for (const frame of [0, 265, 266, 267]) copy(interior, 0, frame, CALM);
 for (const [upper, lower] of [[122, 202], [268, 308], [269, 309]]) {
   copy(interior, 246, upper);
   copy(interior, 326, lower);
+}
+
+// Stages: a floor of cool stone in front of the warm one, their face like the wall. The outline stays.
+const STONE = { '786860': '8d90a0', c8b8b8: 'a9acba', a89080: 'b8bbc6', '464b57': '6c6f82' };
+const EDGE = TILE - 1;
+[20, 60, 100].forEach((first, row) => {
+  [0, 1, 2].forEach((column) => {
+    const isOutline = (x, y) =>
+      (column === 0 && x === 0) || (column === 2 && x === EDGE) || (row === 0 && y === 0) || (row === 2 && y === EDGE);
+    copy(interior, 0, first + column, STONE, isOutline);
+  });
+});
+for (const [first, wall] of [[140, 246], [180, 326]]) {
+  [0, 1, 2].forEach((column) => {
+    copy(interior, wall, first + column, {}, (x) => (column === 0 && x === 0) || (column === 2 && x === EDGE));
+  });
 }
 
 // Candles that burn.

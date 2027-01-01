@@ -384,7 +384,7 @@ export function soilBed(columns: number, rows: number): Prop {
   };
 }
 
-/** Red carpet of any size from three tiles on, made of the parts of `rugRed`. */
+/** Red carpet of any size from two tiles on, made of the parts of `rugRed`. */
 export function carpet(columns: number, rows: number): Prop {
   const part = (index: number, count: number): number => (index === 0 ? 0 : index === count - 1 ? 2 : 1);
   return {
