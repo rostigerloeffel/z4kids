@@ -5,6 +5,7 @@
 | Quelle | Hinweis |
 | --- | --- |
 | opengameart.org | Lizenz steht je Stück auf der Seite. Sammlungen haben keine eigene Lizenz, immer das einzelne Stück öffnen |
+| incompetech.com | Kevin MacLeod, sehr viele gute Stücke, sortiert nach Stimmung, Tempo und Länge. CC-BY: Namensnennung in `QUELLE.md` und im Spiel nötig. Liegt als MP3 vor, selten als nahtlose Schleife |
 | itch.io | Lizenz und "AI Disclosure" unten auf der Seite, oft kostenpflichtig |
 | freesound.org | Anmeldung nötig, viel CC-BY-NC, genau hinsehen |
 
