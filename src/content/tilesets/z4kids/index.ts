@@ -38,6 +38,7 @@ import mapUrl from './map.png';
 import menuUrl from './menu.png';
 import mineUrl from './mine.png';
 import monstersUrl from './monsters.png';
+import padUrl from './pad.png';
 import natureUrl from './nature.png';
 import obstaclesUrl from './obstacles.png';
 import rootsUrl from './roots.png';
@@ -174,6 +175,8 @@ export const SHEETS = {
   menu: { key: 'menu', url: menuUrl, frameWidth: 24, frameHeight: 24 },
   /** Symbols of the map, drawn by `scripts/draw-map.mjs`, see `MAP_FRAMES`. */
   map: { key: 'map', url: mapUrl, frameWidth: 16, frameHeight: 16 },
+  /** Buttons of a gamepad, drawn by `scripts/draw-pad.mjs`, see `PAD_FRAMES`. */
+  pad: { key: 'pad', url: padUrl, frameWidth: 16, frameHeight: 16 },
   /** The name of the game, drawn by `scripts/draw-title.mjs`. */
   logo: { key: 'logo', url: titleUrl, frameWidth: 120, frameHeight: 38 },
   /** The same file on a 16 pixel grid for the symbols of the title, see `TITLE_FRAMES`. */
@@ -658,6 +661,9 @@ export const HELD_SHIELDS: Readonly<Record<ShieldKind, HeldShield>> = {
 
 /** Frames from `menu`. */
 export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
+
+/** Frames from `pad`: the four buttons under the right thumb with the one to press, and the one for menus. */
+export const PAD_FRAMES = { use: 0, item: 1, swap: 2, bag: 3 } as const;
 
 /** Frames from `map`: the button, a sign for every map, and the marks that stand on a tile. */
 export const MAP_FRAMES = {

@@ -24,6 +24,7 @@
 - **`furniture.png`**: erzeugt von `scripts/draw-furniture.mjs`. Regale, Theken und Teppiche stammen aus `armm1998/interior.png` (ArMM1998, CC0), die Teppiche umgefärbt, ebenso der Kamin, dessen Feuer neu gezeichnet ist. Waren, Kleinkram, Wandschmuck und die übrigen Möbel sind für dieses Projekt gezeichnet. Eine Lizenz dafür ist noch nicht festgelegt.
 - **`village.png`**, Bretter (8, 24, 40, 41) in `obstacles.png`: erzeugt von `scripts/draw-village.mjs`. Häuser, Schuppen, Mauer, Pfeiler, Linde und Blumen sind aus `armm1998/overworld.png` (ArMM1998, CC0) umgefärbt und zusammengesetzt. Hühner, Wetterhahn, Nest und Bretter sind für dieses Projekt gezeichnet. Eine Lizenz dafür ist noch nicht festgelegt.
 - **`breakables.png`**: hohes Gras, Stoppeln, Blätter, Scherben und Splitter. Für dieses Projekt gezeichnet, Farben aus Boden, Busch und Töpfen von `armm1998`. Eine Lizenz ist noch nicht festgelegt.
+- **`pad.png`**: erzeugt von `scripts/draw-pad.mjs`. Knöpfe des Gamepads, für dieses Projekt gezeichnet. Eine Lizenz ist noch nicht festgelegt.
 - **`map.png`**: erzeugt von `scripts/draw-map.mjs`. Zeichen der Karte, für dieses Projekt gezeichnet. Eine Lizenz ist noch nicht festgelegt.
 - **`menu.png`**: Plätze und Rahmen des Inventars, zusammengesetzt aus den Tastenkappen und der Sprechblase.
 - **`magic.png`**: Stäbe, Zauber, Eisschollen, Dürrgestrüpp und Beet. Feuerball, Feuerschale, Blätter, Ranken und Beet stammen aus Kacheln von `armm1998` und `cavern.png`, der Rest ist für dieses Projekt gezeichnet. Eine Lizenz ist noch nicht festgelegt.
