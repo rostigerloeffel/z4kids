@@ -210,6 +210,7 @@ const TOOLS: Readonly<Record<ObstacleKind, GearKind>> = {
   boulder: 'bombs',
   peg: 'hammer',
   'notched-tree': 'axe',
+  boards: 'bombs',
 };
 
 /** The same riddle comes up in every order of the doors and with every new gear. */

@@ -34,7 +34,7 @@ const { chestTilesOf } = await server.ssrLoadModule('/src/content/world/assemble
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, STAND_FRAME, wareIcon, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, STAND_FRAME, wareIcon, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame, henFrame, VANE_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { figureDepth, monsterDepth } = await server.ssrLoadModule('/src/game/view/depth.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
@@ -158,7 +158,7 @@ const items = [
   })),
   ...[
     // A cold fireplace is one of the props.
-    ...map.switches.filter(({ kind }) => kind !== 'hearth').map(({ kind, tile }) =>
+    ...map.switches.filter(({ kind }) => kind !== 'hearth' && kind !== 'vane').map(({ kind, tile }) =>
       kind === 'crystal'
         ? [tile, SHEETS.gear, CRYSTAL_FRAMES[0] + 16, 1]
         : kind === 'torch'
@@ -182,6 +182,8 @@ const items = [
       [[column, row - 1], SHEETS.gear, CRYSTAL_FRAMES[1], 1],
       [[column, row], SHEETS.gear, CRYSTAL_FRAMES[1] + 16, 1],
     ]),
+    ...map.switches.filter(({ kind }) => kind === 'vane').map(({ tile: [column, row] }) => [[column, row - 1], SHEETS.vanes, VANE_FRAMES.tarnished[2], 1]),
+    ...map.hens.map((tile, index) => [tile, SHEETS.village, henFrame(index, 'stand'), 1]),
     ...map.posts.flatMap(([column, row]) => [
       [[column, row - 1], SHEETS.gear, POST_FRAME, 1],
       [[column, row], SHEETS.gear, POST_FRAME + 16, 1],

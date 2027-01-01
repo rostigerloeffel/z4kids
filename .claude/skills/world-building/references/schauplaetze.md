@@ -9,9 +9,12 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 | Schauplatz | Anregung | In z4kids | Stand |
 | --- | --- | --- | --- |
 | Beerenfeld | Büsche schneiden, Beute finden | Reihen zum Abernten, Bäuerin bittet darum | steht: `farm` |
-| Geheimer Garten | Versteck hinter dem Burggebüsch | Hecke ohne Tor, innen Blumen und Münzen | entfallen, Platz für den Burggraben |
+| Geheimer Garten | Versteck hinter dem Burggebüsch | Zaun mit Gittertor, innen Blumen und ein Herz aus Münzen | steht: `village`, der Wetterhahn öffnet ihn |
 | Schneeburg | dasselbe als Kinderspiel | Ring aus Schneebüschen mit Schatz | steht: `snow-village` |
-| Dorfplatz | Kakariko | Brunnen, Pflaster, Beete mit Zaun, viele Leute | steht: `village` |
+| Dorfplatz | Kakariko | Brunnen, der heilt, Pflaster, Häuser mit eigener Dachfarbe und Vorgarten, viele Leute | steht: `village` |
+| Hühnerhof | Hühner in Kakariko | Hühner flattern weg. Wer sie sechsmal ärgert, den schubst der ganze Schwarm | steht: `village`, einzelne auf der `farm` und im Schuppen |
+| Wetterhahn | Hahn auf dem Dorfplatz | Ein Hieb dreht und poliert ihn, dann zeigt er zum geheimen Garten und dessen Tor geht auf | steht: `village` |
+| Vernagelter Schuppen | Schuppen in Kakariko | Erst Bomben öffnen die Bretter, innen Hühner und ein Herzcontainer | steht: `village` |
 | Lichtung im Nebelwald | Verlorene Wälder | Mehrere gleiche Lichtungen, nur eine hat die Statue. Blumen zeigen den Weg | offen |
 | Lied im Hain | Flötenjunge mit Tieren | Jemand sitzt auf einem Baumstumpf, kommt man näher, wird es still | offen |
 | Höhle hinter dem Wasserfall | Wunschbrunnen | Münzen führen am Ufer entlang bis hinter das Wasser | offen |
@@ -27,11 +30,10 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 
 | Schauplatz | Anregung | In z4kids | Fehlt |
 | --- | --- | --- | --- |
-| Hühnerhof | Hühner in Kakariko | Hühner laufen weg und lassen sich zurücktragen | Tiere |
 | Schleuse | Staudamm im Sumpf | Hebel senkt den See, am Grund liegt eine Truhe | wechselndes Gelände |
 | Steinschlag | Todesberg | Kiesel kündigen rollende Steine an, Nischen bieten Schutz | rollende Hindernisse |
 | Begleitung nach Hause | Alter Mann in der Berghöhle | Verirrtes Kind läuft hinterher und kennt den Weg | Begleiter |
 | Schießbude | Bogenspiel im Dorf | Ziele treffen ohne Zeitdruck, Preis ist eine Münze | bewegte Ziele |
-| Wetterhahn | Vogel auf dem Dorfplatz | Geweckter Vogel trägt das Kind zu bekannten Orten | Schnellreise |
+| Reisevogel | Vogel auf dem Dorfplatz | Geweckter Vogel trägt das Kind zu bekannten Orten | Schnellreise |
 
 Grabsteine und Schreckhaftes bleiben draußen, auch wenn das Vorbild sie nutzt.

@@ -14,7 +14,7 @@ Alles liegt in `src/content/world/`. Beispiele stehen in den vorhandenen Dateien
 | Dungeons | `dungeons.ts` | Räume im Raster mit Verbindungen und Stockwerken, Regeln im Skill `dungeon-design` |
 | Türen | `index.ts`, `PASSAGES` | Türkachel außen und Ausgang innen |
 
-Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen. In variabler Größe gibt es `fence`, `fencedBed` (Beet mit Zaun und Tor im Süden, Büsche und Blumen kommen als eigene Props hinein) und `paving` (Kopfsteinpflaster).
+Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen. In variabler Größe gibt es `fence`, `fencedBed` (Beet mit Zaun und Tor im Süden, Büsche und Blumen kommen als eigene Props hinein) `frontGarden` (Vorgarten, den oben die Hauswand abschließt, eine Reihe unter der Tür ansetzen) und `paving` (Kopfsteinpflaster). Häuser mit farbigem Dach, Schuppen und bunte Blumen kommen aus `village.png`.
 
 ## Ansehen
 
@@ -53,6 +53,8 @@ Jede Außenszene außerhalb des Schnees braucht eine Landschaft in `content/inse
 - `figures` nennt eine Person aus `content/people.ts`, jede steht genau einmal in der Welt. Wünscht sie sich etwas, liegt es als `goods` an einem Ort, an dem es wächst oder verloren ging und den ihr Text nennt. Die Tests prüfen Menge und Erreichbarkeit. Draußen gehen alle in einem Umkreis von zwei Kacheln umher, außer mit `stays: true` (Wache, Angler). Wer bleibt, dreht sich nach einem Gespräch wieder zu seiner Arbeit. Mit `casts` hält er eine Angel, der Schwimmer liegt so viele Kacheln vor ihm im Wasser. Sie betreten nur Kacheln, um die herum alles frei ist. Wer in einer Ecke steht, bleibt also dort.
 - An Brücken muss der Fluss gerade sein. Beide Enden liegen auf dem Ufer und schließen an den Weg an, sonst scheint die Brücke zu schweben. `plankBridge(n, breite)` führt von West nach Ost über n Kacheln Wasser, auf einer Straße mit Breite 3: Prop eine Spalte vor dem Ufer und eine Zeile über dem Weg. Brücken auf Lehmwegen sind aus Holz, heller Stein wirkt dort fremd. `woodenBridge(n)` führt von Nord nach Süd und beginnt und endet auf dem Ufer. `jetty(n)` ist ein Steg, der im Wasser auf Pfosten endet. Seine letzte Reihe ist nur halb gezeichnet, Figuren und Münzen gehören eine Reihe höher.
 - Klippenkanten alle 5 bis 12 Kacheln um 1 bis 3 Reihen versetzen, darüber eine zweite Stufe und Bäume.
+- `hens` leben, wo sie stehen, und streifen in einem kleinen Umkreis umher. `vanes` sind Wetterhähne und öffnen Tore wie `levers`. Jeder `PROPS.fountain` heilt, wer daneben steht.
+- Das Hindernis `boards` vernagelt die Tür von `PROPS.shed` und beginnt auf der oberen Türkachel.
 - `house` hat eine offene Tür und braucht einen Innenraum in `PASSAGES`. `closedHouse` ist Kulisse.
 - Ein Waldstreifen von nur vier Reihen sieht aus wie eine Hecke. Tiefer pflanzen oder mit `clearings` Lücken lassen.
 - Kein Gegenstand ragt über den Szenenrand. Szenen decken jede Karte lückenlos ab, nur in Dungeons darf ein Rasterplatz aus Fels frei bleiben. Wächst die Welt, wachsen Größe in `overworld.ts` und Szenen gemeinsam. Füllen die neuen Szenen nicht die ganze Höhe oder Breite, die Nachbarszenen in den Rest verlängern und dort unbegehbares Gebirge, Wald oder Meer anlegen. Nur dann darf eine Szene größer sein als vorgesehen.
