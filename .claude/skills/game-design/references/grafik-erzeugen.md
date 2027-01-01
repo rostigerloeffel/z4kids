@@ -27,7 +27,7 @@ Gibt es den Stoff im Paket, nimmt man dessen Pixel statt eines Rezepts. Die Kron
 1. Die nächstverwandte Kachel in `armm1998` achtfach vergrößert ansehen und ihre Farben auslesen.
 2. Entwurf in `drafts/` zeichnen: Flächen in einer Farbe je Material, Teile durch Umrisslinien getrennt (jedes getrennte Teil wird eigens gewölbt), Augen, Zähne und Glanzpunkte in Farben, die kein Material nennt. Sie bleiben, wie sie sind.
 3. Rezept in `recipes.mjs`: Töne, die Farben des Entwurfs, Körnung. `contrast` für Glänzendes, `lift` für Helles, `isNested` für Teile, die in einem größeren liegen, etwa ein Kinn im Gesicht, `isColumn` für Stämme und Säulen, die nur von links nach rechts rund sind und unten nicht dunkel werden. `seams` nennt Farben für Linien im Material (Kiefer, Fugen): Sie trennen Teile, werden aber zwei Töne dunkler als ihre Umgebung gemalt statt schwarz.
-4. In `paint.mjs` eintragen, Platz für den Schatten lassen (Monster: 16 x 16 in 24 x 24), `npm run paint`.
+4. In `paint.mjs` eintragen, Platz für den Schatten lassen (Monster: 24 x 24, Körper höchstens 20 breit, unterste Reihe 19, Flieger höher), `npm run paint`.
 5. Prüfen, erst vergrößert, dann im Spiel in Originalgröße neben Baum, Fels und Held: Erkennt man Umriss und Gesicht sofort? Sitzt das Licht links? Fällt es neben den Nachbarn auf?
 
 ## Gelernt am Brummbaum
@@ -35,7 +35,15 @@ Gibt es den Stoff im Paket, nimmt man dessen Pixel statt eines Rezepts. Die Kron
 - Erst im Paket nach dem Verwandten suchen und dessen Töne zählen. Der Stamm wurde erst ruhig, als er die drei Töne und die Bretter (`planks`: helle linke Kante, Riss rechts, dazwischen nichts) des Baumstamm-Gegners bekam.
 - Was aus mehreren Wülsten besteht, im Entwurf durch Umrisslinien in einzelne Teile trennen. Die Wurzeln sind fünf kleine Teile wie am Baumstumpf, jedes mit eigenem Licht. Eine durchgehende Fläche wird ein flacher Keil.
 - Körnung hängt an der Ecke des Teils, nicht am Bild. So wandert sie beim Gehen mit und flimmert nicht.
-- Eine Änderung am Maler trifft alle Bilder. Vorher alle Blätter sichern und nebeneinander vergleichen. Weniger Töne für die kleinen Monster brachte nichts und blieb draußen.
+- Eine Änderung am Maler trifft alle Bilder. Vorher alle Blätter sichern und nebeneinander vergleichen.
+
+## Gelernt an den kleinen Monstern
+
+- Wirkt ein Bild trotz Licht glatt, liegt es am Entwurf, nicht am Maler. Eine einzige Fläche bleibt ein Ball, egal mit welchen Tönen. Erst einzelne Teile geben Form: Scheren, Beine, Flügelhäute, Fäuste, Zacken.
+- Ein Merkmal je Monster, das schon der Umriss verrät: Stachelschwanz, Eiszacken, Flammen, Kochtopf. Dazu ein zweites Material als Farbtupfer, etwa Moos auf dem Steinling.
+- Reihenfolge beim Zeichnen: Beine, Arme, dann der Körper darüber. Arme vor dem Körper zerschneiden ihn. Zwischen Teilen steht die Fugenfarbe `#301c2a`, außen der Umriss.
+- Augen mindestens 2 x 3 Pixel mit Glanzpunkt oben, mit Abstand zueinander. Brauen direkt am Auge wirken wie eine Brille.
+- Die zwei Bilder unterscheiden sich in der Haltung (eine Schere hoch, die andere tief), nicht nur in der Höhe.
 
 ## Was es nicht kann
 
