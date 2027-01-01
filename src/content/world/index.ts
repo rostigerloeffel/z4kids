@@ -264,11 +264,11 @@ function createPlace(id: string, map: PlaceMap): Place {
     shafts: shaftsOf(id),
     goods: map.goods.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     breakables: map.breakables.map(({ kind, tile }) => ({ kind, position: center(tile) })),
-    obstacles: map.obstacles.map(({ kind, tiles, trunk }) => ({
+    obstacles: map.obstacles.map(({ kind, tiles, overgrown, trunk }) => ({
       kind,
       tiles: tiles.map(center),
       // Behind the boards is the wall of the shed, only the rubble in front of the door gives way.
-      opens: [...(kind === 'boards' ? tiles.slice(-1) : tiles), ...trunk].map(center),
+      opens: [...(kind === 'boards' ? tiles.slice(-1) : tiles.filter((tile) => !overgrown.includes(tile))), ...trunk].map(center),
       trunk: trunk.map(center),
     })),
     catches: map.scenes.map(({ id: scene }) => catchesIn(scene)),

@@ -5,7 +5,7 @@ import type { SheetName } from '../tilesets';
 import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
 import { closeGaps, closeLanes, plantRim, type Ground, type Rim } from './borders';
-import { openCrowns } from './crowns';
+import { arrangeTrees } from './crowns';
 import { noise2, scatter, type Terrain, type Tile, type TileArea } from './terrain';
 import { carveHills } from './hills';
 import { roughenShores } from './shores';
@@ -190,6 +190,8 @@ export interface PlaceMap {
   readonly obstacles: readonly {
     readonly kind: ObstacleKind;
     readonly tiles: readonly Tile[];
+    /** Those of them that another tree covers, they stay closed. */
+    readonly overgrown: readonly Tile[];
     /** Where the trunk of a felled tree lies, from its left end to the right one. */
     readonly trunk: readonly Tile[];
   }[];
@@ -382,25 +384,50 @@ export function assemble(
     return gaps.length > 0 ? gaps : closeLanes(surface, borders);
   };
   for (let added = rim ? close(rim) : []; rim && added.length > 0; added = close(rim)) grow(added);
+  const closed = new Set(
+    [
+      ...breakables.map(({ tile }) => tile),
+      ...things.gates.flatMap(({ tiles }) => tiles),
+      ...things.blocks,
+      ...things.obstacles.flatMap(({ tiles }) => tiles),
+      ...figures.map(({ column, row }): Tile => [column, row]),
+    ].map((tile) => key(...tile)),
+  );
+  const later = new Set(
+    [...things.obstacles, ...things.gates].flatMap(({ tiles }) => tiles).concat(breakables.map(({ tile }) => tile)).map((tile) => key(...tile)),
+  );
+  const targets = new Set([...things.chests.flatMap(chestTilesOf), ...things.switches.map(({ tile }) => tile)].map((tile) => key(...tile)));
+  const all = [...props, ...trees];
+  const isTree = ({ prop }: PlacedProp): boolean => prop.footprint?.[0]?.includes('^') === true;
+  const arranged = arrangeTrees(
+    all.filter(isTree),
+    // A notched tree is a tree like all others.
+    things.obstacles.filter(({ kind }) => kind === 'notched-tree').flatMap(({ tiles }) => at(PROPS.forestTree, ...tiles.slice(0, 1))),
+    {
+      scenes,
+      solid,
+      ground,
+      isBlocked: (tile) => closed.has(key(...tile)),
+      canGrow: (tile) => !occupied.has(key(...tile)) && '.d'.includes(terrain.at(...tile)) && !terrain.isRoad(...tile),
+      // Ice carries on water.
+      opensLater: ([column, row]) => later.has(key(column, row)) || water[row]?.[column] === true,
+      isTarget: (tile) => targets.has(key(...tile)),
+      isUsed: (tile) => occupied.has(key(...tile)) || 'pkc'.includes(terrain.at(...tile)),
+    },
+  );
+  arranged.trees.forEach(occupy);
+  const isOvergrown = ([c, r]: Tile): boolean =>
+    arranged.trees.some(({ prop, column, row }) => prop.footprint?.[r - row]?.[c - column] === '#');
   if (rim) breakables.push(...growGrass(sheet, scenes, surface));
+  // Last of all, so that nothing grows there.
+  arranged.opened.forEach(([column, row]) => {
+    const line = solid[row];
+    if (line) line[column] = false;
+  });
   // Whoever walks around or comes and goes blocks the tile only while standing on it, the core takes care of that.
   figures.forEach(({ person, column, row, stays }) => {
     const line = solid[row];
     if (line && (!stays || personOf(person).stays)) line[column] = false;
-  });
-
-  const closed = new Set(
-    [
-      ...breakables.filter(({ kind }) => kind !== 'grass').map(({ tile }) => tile),
-      ...things.gates.flatMap(({ tiles }) => tiles),
-      ...things.blocks,
-      ...figures.map(({ column, row }): Tile => [column, row]),
-    ].map((tile) => key(...tile)),
-  );
-  // Last of all, so that everything above still takes the trees for closed.
-  openCrowns([...props, ...trees], { scenes, solid, ground, isBlocked: (tile) => closed.has(key(...tile)) }).forEach(([column, row]) => {
-    const line = solid[row];
-    if (line) line[column] = false;
   });
 
   return {
@@ -409,7 +436,7 @@ export function assemble(
     rows: terrain.rows,
     layers: terrain.layers(rules),
     scenes: scenes.map(({ id, area, sheet: own = sheet }) => ({ id, area, sheet: own })),
-    props: [...props, ...trees],
+    props: [...all.filter((prop) => !isTree(prop)), ...arranged.trees],
     figures,
     solid,
     low,
@@ -420,6 +447,8 @@ export function assemble(
     dark: scenes.flatMap(({ isDark }, scene) => (isDark ? [scene] : [])),
     drops: scenes.flatMap(({ drop }, scene) => (drop ? [{ scene, offset: drop }] : [])),
     ...things,
+    // Behind a felled tree the one that closed up stays.
+    obstacles: things.obstacles.map(({ tiles, ...obstacle }) => ({ ...obstacle, tiles, overgrown: tiles.filter((tile) => isOvergrown(tile)) })),
     springs: props.filter(({ prop }) => prop === PROPS.fountain).map(({ column, row }): Tile => [column + 1, row + 1]),
     // The opening lies in the middle of the two lower tiles.
     switches: [
@@ -577,6 +606,7 @@ function placeThings(
         return {
           kind,
           tiles: obstacleTiles(kind, [column, row]),
+          overgrown: [],
           trunk: Array.from({ length }, (_, index): Tile => [column + 1 + index, row + 1]),
         };
       }),
