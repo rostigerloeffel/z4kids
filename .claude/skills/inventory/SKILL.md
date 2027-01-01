@@ -113,7 +113,7 @@ Zählt Siege je Monsterart. Regeln in `core/bestiary.ts`, Texte und Fundorte in 
 - **Liegt neben den Schilden**, sobald das erste Monster besiegt ist. Es hat kein Werkzeug und keinen Käufer.
 - **Eine Seite**: fester Platz je Art, Unbesiegtes als dunkler Umriss. Der Fundort steht immer da, Name, Geschichte und Anzahl erst nach dem ersten Sieg.
 - **Geschichte**: zwei kurze Sätze mit Witz, gern mit einem Hinweis für den Kampf. `bestiary-layout.test.ts` prüft, dass sie auf jedes Telefon passt.
-- **Zehn Siege** (`masteryAfter` in `balancing.ts`) geben einen Stern: Diese Art braucht künftig einen Treffer weniger, egal womit. Mindestens einer bleibt immer. Im Buch stehen dafür Schwert und -1.
+- **Zehn Siege** (`masteryAfter` in `balancing.ts`) geben einen Stern: Diese Art braucht künftig einen Treffer weniger, egal womit. Im Buch stehen dafür Schwert und -1. Wer ohnehin beim ersten Treffer fällt, lässt stattdessen immer ein Herz oder eine Münze fallen, im Buch als Herz und Münze.
 - **Bosse** kommen nie wieder, sie stehen im Buch ohne Stempel und Stern.
 - Im Spiel zeigen nur ein aufsteigendes Buch (neue Art) und ein Stern (zehnter Sieg), dass sich etwas getan hat. Kein Zähler im HUD.
 

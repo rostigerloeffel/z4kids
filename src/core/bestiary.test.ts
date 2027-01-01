@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isMastered } from './bestiary';
+import { hitMonsters } from './combat';
 import { createConfig, createPlace } from './fixtures';
+import { spawnMonsters } from './monsters';
 import type { MonsterKind, Place } from './place';
 import { hasProgressed, restoreGame, toSavedGame } from './save';
 import { createInitialState, step, type GameEvent, type GameState } from './simulation';
@@ -68,6 +70,22 @@ describe('Monster book', () => {
     expect(setup([at(kind)], { [kind]: 3 }).blows(weapon)).toBe(after);
     // Only this kind is known so well.
     expect(setup([at(kind)], { bat: 3 }).blows(weapon)).toBe(before);
+  });
+
+  it.each([
+    { kind: 'slime', kills: 1, isCertain: false },
+    { kind: 'slime', kills: 2, isCertain: true },
+    { kind: 'log', kills: 9, isCertain: false },
+  ] as const)('a $kind after $kills victories leaves something for certain: $isCertain', ({ kind, kills, isCertain }) => {
+    const { config } = setup([]);
+    const combat = { ...config.combat, heartChance: 0.1, coinChance: 0.1 };
+    const start = { ...createInitialState(config), kills: { [kind]: kills } };
+    const target = spawnMonsters(createPlace({ monsters: [at(kind)] }), 0, [], config);
+    const kinds = Array.from({ length: 200 }, (_, seed) =>
+      hitMonsters({ ...start, seed, monsters: target }, target, { x: 0, y: 1 }, { ...config, combat }, { damage: 9 }).state.loot[0]?.kind,
+    );
+    expect(kinds.every((found) => found !== undefined)).toBe(isCertain);
+    expect(new Set(kinds)).toEqual(new Set(isCertain ? ['heart', 'coin'] : ['heart', 'coin', undefined]));
   });
 
   it('never makes a boss easier', () => {

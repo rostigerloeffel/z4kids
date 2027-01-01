@@ -1,5 +1,5 @@
 import { isBoss, isClosed, isUnder, open, opensTo, wound } from './bosses';
-import { countKill, isMastered } from './bestiary';
+import { countKill, isGenerous, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
   contains,
@@ -220,7 +220,8 @@ export function hitMonsters(
         return [];
       }
     }
-    const value = luck();
+    // Hearts and coins keep their proportion, only the empty hands are gone.
+    const value = luck() * (isGenerous({ kills }, monster.kind, config) ? heartChance + coinChance : 1);
     if (value < heartChance + coinChance) {
       loot.push({ ...at, id: nextId++, kind: value < heartChance ? 'heart' : 'coin', remaining: heartSeconds });
     }

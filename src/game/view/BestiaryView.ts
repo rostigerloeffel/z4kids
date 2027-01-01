@@ -2,8 +2,9 @@ import type Phaser from 'phaser';
 import { BALANCING } from '../../content/balancing';
 import { BESTIARY, HAUNT_SYMBOLS, HAUNTS } from '../../content/bestiary';
 import { SHEETS, type SheetName } from '../../content/tilesets';
+import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { BESTIARY_FRAMES, bossFrame, CHECK_FRAME, hasBossLook, ITEM_FRAMES, MENU_FRAMES, portraitFrames } from '../../content/tilesets/z4kids';
-import { isMastered } from '../../core/bestiary';
+import { isGenerous, isMastered } from '../../core/bestiary';
 import { isBoss } from '../../core/bosses';
 import { contains, type Area, type Direction, type MonsterKind, type Point } from '../../core/place';
 import type { Kills } from '../../core/state';
@@ -158,7 +159,7 @@ export class BestiaryView {
     this.add(area.x + edge, area.y + edge, 'bestiary', isKnown ? picture : outline);
   }
 
-  /** How often it has been defeated, and the stamps on the way to the star. Then the sword shows what it is good for. */
+  /** How often it has been defeated, and the stamps on the way to the star. Then the sword, or heart and coin, show what it is good for. */
   private drawVictories(kind: MonsterKind, count: number, hasStar: boolean): void {
     const { x, y, width, isLevel } = this.layout.victories;
     const total = `${String(Math.min(MOST, count))}x`;
@@ -177,8 +178,11 @@ export class BestiaryView {
       for (let index = 0; index < combat.masteryAfter; index++) this.addStamp(at, index, index < count);
       return;
     }
-    // Whoever falls with the first blow anyway cannot fall any sooner.
-    if (combat.monsters[kind].health < 2) return;
+    if (isGenerous({ kills: { [kind]: count } }, kind, BALANCING)) {
+      this.add(at.x - 1, at.y - 3, 'objects', OBJECT_FRAMES.heart[0]);
+      this.add(at.x + SYMBOL - 1, at.y - 3, 'objects', OBJECT_FRAMES.coin[0]);
+      return;
+    }
     this.add(at.x, at.y - 3, 'items', ITEM_FRAMES.sword);
     this.write('-1', { x: at.x + SYMBOL + 1, y: at.y - 1 }, NAME_COLOR);
   }

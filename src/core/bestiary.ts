@@ -15,6 +15,15 @@ export function isMastered(
   return !isBoss({ kind }, config) && (kills[kind] ?? 0) >= config.combat.masteryAfter;
 }
 
+/** Whoever falls with the first blow anyway cannot fall any sooner. Once mastered, it always leaves a heart or a coin instead. */
+export function isGenerous(
+  state: Pick<GameState, 'kills'>,
+  kind: MonsterKind,
+  config: Pick<SimulationConfig, 'combat'>,
+): boolean {
+  return config.combat.monsters[kind].health < 2 && isMastered(state, kind, config);
+}
+
 /** Bosses from before the book was there are gone forever, but the story remembers them. */
 export function withBosses(kills: Kills, deeds: readonly string[], { places }: Pick<SimulationConfig, 'places'>): Kills {
   const known = Object.values(places).flatMap((place) =>
