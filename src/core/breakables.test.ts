@@ -98,6 +98,18 @@ describe('Pots', () => {
     expect(state.player.carrying).toBeUndefined();
   });
 
+  it('stays in the hands as long as another one is flying', () => {
+    const { start, run } = setup({ breakables: [pot, thing('pot', 105, 75)] });
+    const flying = run(run(start, sword, 0.1).state, sword, STEP).state;
+    const both = { ...flying, player: { ...flying.player, carrying: 1 } };
+    const { state, events } = run(both, sword, STEP);
+    expect(events).toEqual([]);
+    expect(state).toMatchObject({ player: { carrying: 1 }, thrown: { pot: 0 } });
+    const landed = run(state, { moveX: 0, moveY: 0 }, 1);
+    expect(landed.events).toEqual(['object-broken']);
+    expect(run(landed.state, sword, 1).events).toEqual(['pot-thrown', 'object-broken']);
+  });
+
   it('hits a monster', () => {
     const { start, run } = setup({
       breakables: [pot],

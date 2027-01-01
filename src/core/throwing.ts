@@ -5,8 +5,9 @@ import { contains, DIRECTIONS, touches, type Place } from './place';
 import { isBlockedInAir, pullLevers } from './puzzle';
 import type { GameEvent, GameState, SimulationConfig, StepResult } from './state';
 
-/** Throws the carried pot in the direction the player is facing. */
+/** Throws the carried pot in the direction the player is facing. Only one flies at a time, the next one waits in the hands. */
 export function throwPot(state: GameState, pot: number, config: SimulationConfig): StepResult {
+  if (state.thrown) return { state, events: [] };
   const { x, y, facing } = state.player;
   return {
     state: {
