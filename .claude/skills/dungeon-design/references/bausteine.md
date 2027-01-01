@@ -52,6 +52,7 @@ Ein neuer Ort braucht außerdem Musik (Skill `game-audio`) und einen Eingang: `P
 - Reihe 0 und 13, Spalte 0 und 15 sind Fels. Durchgänge schneidet `links` selbst hinein: oben und unten in Spalte 7 und 8, seitlich in Reihe 7 und 8. Dort muss Boden anschließen, kein Abgrund, kein Podest, keine Einrichtung.
 - An beiden Enden einer Brücke liegt eine Reihe Boden für das Auflager. Darauf keine Truhe.
 - Der Rand eines Podests ist oben und seitlich gesperrt, wo er nicht an Wand grenzt. Deshalb mindestens drei Reihen tief bauen, nichts Benutzbares auf den Rand stellen und keines direkt unter ein Tor legen.
+- In Tempeln fasst eine gemauerte Kante jeden Abgrund ein. Säulen, Krüge und Eiszapfen eine Kachel davon entfernt aufstellen, sonst stehen sie auf der Kante.
 - Inseln im Abgrund pflastern (`,`). Mit einfachem Boden fransen ihre Ränder aus.
 - Umrisse in Stufen von zwei Kacheln führen. Einzelne Kacheln Fels, Boden oder Ufer füllt die Glättung auf.
 - Boden am Ufer und am Abgrund ist nur halb zu sehen. Truhen, Münzen und Marken eine Kachel weiter weg setzen.

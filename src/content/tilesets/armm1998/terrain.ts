@@ -126,13 +126,13 @@ const WALL_TOP: TransitionFrames = {
 /**
  * Caves, drawn with the sheets of the dungeon themes, see `CAVE_SHEETS`.
  * `#` darkness, `.` floor, `,` paved floor, `%` cracked floor, `d` cover like sand, moss or snow,
- * `~` water, `x` chasm, `y` its upper row with the rock face, `k` and `l` rim beside it, `w` and `v` upper and lower row of the wall.
+ * `~` water, `x` chasm, `y` its upper row with the rock face, `i` and `j` the same with only its right or left half, `k` and `l` rim beside it, `w` and `v` upper and lower row of the wall.
  * Ledge: `A` floor, `1` to `9` its edges from the top left to the bottom right,
  * `a` `b` `c` and `D` `E` `F` upper and lower row of the face, `s` `t` `u` stairs.
  */
 export const CAVE_TERRAIN: TerrainRules = {
   fill: {
-    ...{ '#': 42, '.': 0, '%': 16, d: 261, '~': 321, x: 212, y: 18, k: 270, l: 271, w: 122, v: 202 },
+    ...{ '#': 42, '.': 0, '%': 16, d: 261, '~': 321, x: 212, y: 18, i: 392, j: 393, k: 270, l: 271, w: 122, v: 202 },
     ...{ A: 61, 1: 20, 2: 21, 3: 22, 4: 60, 6: 62, 7: 100, 8: 101, 9: 102 },
     ...{ a: 140, b: 141, c: 142, D: 180, E: 181, F: 182, s: 143, t: 144, u: 145 },
   },
@@ -148,14 +148,14 @@ export const CAVE_TERRAIN: TerrainRules = {
     v: { frames: [308, 309], share: 0.4, byColumn: true },
   },
   transitions: [
-    { base: '#', other: '.,%d~xyklwvA12346789abcDEFstu', frames: WALL_TOP },
+    { base: '#', other: '.,%d~xyijklwvA12346789abcDEFstu', frames: WALL_TOP },
     { base: '.', other: '~', frames: transition(280, 283) },
-    { base: '.', other: 'xy', frames: transition(171, 174) },
+    { base: '.', other: 'xyij', frames: transition(171, 174) },
     { base: '.', other: 'd', frames: transition(256, 259) },
   ],
 };
 /** Ground characters of `CAVE_TERRAIN` that stop the player. */
-export const CAVE_SOLID = '#wv~xy1234679abcDEF';
+export const CAVE_SOLID = '#wv~xyij1234679abcDEF';
 
 export const HOUSE_TERRAIN: TerrainRules = {
   fill: { '#': 42, '.': 40, w: 120, v: 200 },

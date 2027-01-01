@@ -94,7 +94,9 @@ export function shapeLevels(terrain: Terrain): void {
     } else if (symbol === 'S') {
       place('stu'.charAt(side('S')));
     } else if (symbol === 'x' && near(0, -1) !== 'x') {
-      place('y');
+      // Beside an inner corner the floor above ends halfway, and with it the face.
+      const hasCorner = (dx: number): boolean => near(0, -1) === '.' && near(dx, -1) === 'x';
+      place(hasCorner(-1) ? 'i' : hasCorner(1) ? 'j' : 'y');
     } else if (symbol === '.' && !'x'.includes(near(0, -1)) && !'x'.includes(near(0, 1))) {
       // The rock face starts right at the rim, so the rim beside it shows a piece of it.
       const isTop = (dx: number): boolean => near(dx, 0) === 'x' && near(dx, -1) !== 'x';

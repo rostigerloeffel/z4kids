@@ -319,7 +319,7 @@ export function assemble(
   });
 
   const low = solid.map((line, row) =>
-    line.map((isSolid, column) => isSolid && '~xy'.includes(terrain.at(column, row))),
+    line.map((isSolid, column) => isSolid && '~xyij'.includes(terrain.at(column, row))),
   );
   const water = solid.map((line, row) =>
     line.map(
@@ -342,7 +342,7 @@ export function assemble(
   terrain.each((column, row, symbol) => {
     // Nobody falls through a railing.
     const isOpen = solid[row]?.[column] === true && !obstructed.has(key(column, row));
-    if ('xy'.includes(symbol) && isOpen) pits.push([column, row]);
+    if ('xyij'.includes(symbol) && isOpen) pits.push([column, row]);
     if (symbol === '%') cracks.push([column, row]);
   });
   const reserve = ([column, row]: Tile): void => {
