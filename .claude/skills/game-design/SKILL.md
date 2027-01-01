@@ -34,7 +34,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 ## Steuerung und Schwierigkeit
 
-- Alles geht mit Tastatur und mit den Knöpfen auf dem Touchscreen. Hinweise im Bild zeigen die Taste, die das Kind gerade vor sich hat (`talkKeyFrame`).
+- Alles geht mit Tastatur, Gamepad und den Knöpfen auf dem Touchscreen. Hinweise im Bild zeigen die Taste, die das Kind gerade vor sich hat (`view/keys.ts`). Beim Gamepad zeigen sie die Lage des Knopfs, nie Buchstaben, denn die sind je Hersteller anders.
 - Laufen und vier Aktionen: Waffe, Item, Tauschen, Inventar. Jede erscheint erst, wenn sie etwas bewirkt, so lernt das Kind eine Taste nach der anderen. Weitere Tasten gibt es nicht, neue Gegenstände teilen sich die vorhandenen (Skill `inventory`). Keine Kombinationen, kein schnelles Hämmern, kein langes Halten.
 - Trefferflächen sind großzügig: beim Angriff größer als das Bild, bei der Figur kleiner.
 - Gegner kündigen Angriffe sichtbar an. Nach einem Treffer ist die Figur kurz unverwundbar.

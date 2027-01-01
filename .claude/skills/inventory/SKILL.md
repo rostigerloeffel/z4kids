@@ -35,16 +35,16 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Zurück geht immer** und ändert nichts. Kein Bestätigen, kein Wegwerfen, kein Sortieren, kein Vergleichen von Zahlen.
 - **Fester Platz**: Jedes Item liegt immer an derselben Stelle. Kinder merken sich Orte, keine Listen.
 - **Ohne Lesen**: Getragenes erkennt man an Rahmen und Form, nicht nur an der Farbe. Namen ergänzen nur.
-- Tastatur und Touch können dasselbe. Was mit dem Finger ein Tipp ist, ist mit Pfeiltasten ein Schritt und eine Bestätigung.
+- Tastatur, Gamepad und Touch können dasselbe. Was mit dem Finger ein Tipp ist, ist mit Pfeiltasten oder Steuerkreuz ein Schritt und eine Bestätigung.
 
 ## Tasten, Schnellwahl, Bildschirm
 
-| Aktion | Tastatur | Touch | Erscheint |
-| --- | --- | --- | --- |
-| Waffe, reden, heben, kaufen | Leertaste | großer Knopf unten | von Anfang an |
-| Item benutzen | X | großer Knopf darüber | mit dem ersten Item |
-| Tauschen | V | kleiner Knopf | mit dem zweiten Item |
-| Inventar | Eingabe | Rucksack | von Anfang an, denn dort geht es auch zurück zum Titel |
+| Aktion | Tastatur | Gamepad | Touch | Erscheint |
+| --- | --- | --- | --- | --- |
+| Waffe, reden, heben, kaufen | Leertaste | unten | großer Knopf unten | von Anfang an |
+| Item benutzen | X | links | großer Knopf darüber | mit dem ersten Item |
+| Tauschen | V | oben | kleiner Knopf | mit dem zweiten Item |
+| Inventar | Eingabe | Menü, zurück auch rechts | Rucksack | von Anfang an, denn dort geht es auch zurück zum Titel |
 
 - **Tauschen** wechselt zwischen den zwei zuletzt benutzten Items. Der Knopf zeigt, was man bekommt. Reihum blättern gibt es nicht.
 - **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.

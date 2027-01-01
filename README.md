@@ -2,14 +2,16 @@
 
 2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Lina, die große Schwester des Helden, feiert im Schloss Geburtstag. Nur Hexe Esmeralda wurde nicht eingeladen und versteinert aus Wut das ganze Fest. Drei Zutaten aus Wald, Wüste und Schnee brechen den Zauber. Die Welt hat 94 Szenen in vier Ländern, verbunden durch Höhlen und Dungeons mit Hebeln, Blöcken, Schlüsseln, Brücken und Stockwerken, in die man durch Löcher springt. 37 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen, Herzen oder Kostüm-Teile. Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer lassen sich beliebig mischen. Wer ein Kostüm vollständig trägt, bekommt einen Bonus. Es gibt sie in der Schneiderei im Dorf, in Truhen und als Belohnung.
 
-| Taste | Auf Telefon und Tablet | Wirkung |
-| --- | --- | --- |
-| WASD oder Pfeiltasten | Steuerkreuz | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
-| Leertaste | Schwert | reden, wenn jemand vor einem steht, Vasen heben und werfen, sonst Schwert, schneidet Büsche und Gras, legt auch Hebel um |
-| X | großer Knopf darüber | benutzt das gewählte Item, der Knopf zeigt es |
-| V | kleiner Knopf | tauscht zwischen den zwei zuletzt benutzten Items |
-| Eingabe | Rucksack | öffnet das Inventar |
-| M | Lautsprecher | Ton aus und an |
+| Taste | Gamepad | Auf Telefon und Tablet | Wirkung |
+| --- | --- | --- | --- |
+| WASD oder Pfeiltasten | Steuerkreuz oder linker Stick | Steuerkreuz | laufen, Blöcke schieben, Truhen und Schlosstüren öffnen |
+| Leertaste | unterer Knopf | Schwert | reden, wenn jemand vor einem steht, Vasen heben und werfen, sonst Schwert, schneidet Büsche und Gras, legt auch Hebel um |
+| X | linker Knopf | großer Knopf darüber | benutzt das gewählte Item, der Knopf zeigt es |
+| V | oberer Knopf | kleiner Knopf | tauscht zwischen den zwei zuletzt benutzten Items |
+| Eingabe | Menü (Start, Options, Plus) | Rucksack | öffnet das Inventar |
+| M | Select (View, Create, Minus) | Lautsprecher | Ton aus und an |
+
+Ein Gamepad wird mit dem ersten Druck auf einen Knopf erkannt, auch am Telefon. Der rechte Knopf führt in Menüs zurück. Die Hinweise im Bild zeigen immer die Tasten des Geräts, das gerade benutzt wird.
 
 Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unten, quer an den Seiten. Die Welt füllt dort den ganzen Bildschirm. Ein Tipp ins Bild blättert Texte weiter.
 
