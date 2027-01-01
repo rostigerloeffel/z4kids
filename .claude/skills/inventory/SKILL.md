@@ -48,7 +48,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 
 - **Tauschen** wechselt zwischen den zwei zuletzt benutzten Items. Der Knopf zeigt, was man bekommt. Reihum blättern gibt es nicht.
 - **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.
-- **Inventar**: 4 Waffen, 3 Schilde, 8 Items auf festen Plätzen. Auf der zweiten Seite liegt, was nur Spaß macht: Kostüme und Sammelwerkzeug. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
+- **Inventar**: 4 Waffen, 3 Schilde, das Monsterbuch, 8 Items auf festen Plätzen. Auf der zweiten Seite liegt, was nur Spaß macht: Kostüme und Sammelwerkzeug. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
 - **Haus**: führt von beiden Seiten zurück zum Titel, ohne Rückfrage, denn alles ist schon gespeichert. Es liegt immer an derselben Stelle.
 - **Zustände**: getragen = eingedrückte Taste mit goldenem Rahmen und Häkchen, vorhanden = weiße Taste, fehlend = flache Mulde. Der ruhende Schild ist abgedunkelt. Ein Tipp darauf gibt ihn und die letzte einhändige Waffe zurück.
 - Am Telefon hat das Inventar den Maßstab der Knöpfe (`menuZoom`), nicht den des HUD.
@@ -62,7 +62,7 @@ Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer, frei kombini
 - **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Darunter liegt das Sammelwerkzeug (`tools` in `GEAR_PLACES`). Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil oder Werkzeug.
 - **Jedes Teil gibt es genau einmal**: im Laden, in einer Truhe oder als Dank. Nichts geht verloren.
 - **Läden**: Kostüme in der Schneiderei, Kampfhilfen bei Frieda. Preis in Ziffern und Münze über dem Ständer. Die Taste erscheint nur, wenn die Münzen reichen, sonst wackelt der Preis. Was der Held hat, fehlt auf dem Ständer. Der Holzschild ist wieder da, sobald der Held keinen Schild mehr hat.
-- **Herzcontainer**: ein Herz mehr, heilt ganz. Der erste kostet 40 Münzen, jeder weitere 20 mehr (`restock` an der Ware). Nach sechs Stück ist Schluss, mehr als zehn Herzen passen nicht neben die Münzen.
+- **Herzcontainer**: ein Herz mehr, heilt ganz. Der erste kostet 40 Münzen, jeder weitere 20 mehr (`restock` an der Ware). Ein weiterer liegt im Schuppen in `village`. Nach fünf Stück ist im Laden Schluss, mehr als zehn Herzen passen nicht neben die Münzen.
 - Ein neues Kostüm braucht eine Spalte in `scripts/draw-costumes.mjs`, einen Eintrag in `CostumeKind` und für jedes Teil einen Ort. Der Test "have every piece in exactly one place" prüft Letzteres.
 
 ## Neues Item
@@ -92,6 +92,17 @@ Eine eigene Gruppe für Dinge, mit denen das Kind Tiere für ein Kompendium samm
 - **Verkauft** wird alles Passende im Korb auf einmal durch Ansprechen (`trade` in `content/people.ts`). Die Karte im Kompendium bleibt. Solange Passendes im Korb liegt oder das Dankeschön wartet, zeigt der Käufer einen Fisch oder ein Insekt in der Sprechblase.
 - **Gefangenes zählt auch als Ware**: Wer um einen Fisch bittet, nimmt einen aus dem Korb (`goods` an der Art).
 - **Taste lernen**: Bis zum ersten Fang der Sammlung steht sie beim Biss neben dem Ausrufezeichen, beim Köcher über dem Tier, das der Schwung gerade träfe.
+
+## Monsterbuch
+
+Zählt Siege je Monsterart. Regeln in `core/bestiary.ts`, Texte und Fundorte in `content/bestiary.ts`, Bild in `BestiaryView.ts`.
+
+- **Liegt neben den Schilden**, sobald das erste Monster besiegt ist. Es hat kein Werkzeug und keinen Käufer.
+- **Eine Seite**: fester Platz je Art, Unbesiegtes als dunkler Umriss. Der Fundort steht immer da, Name, Geschichte und Anzahl erst nach dem ersten Sieg.
+- **Geschichte**: zwei kurze Sätze mit Witz, gern mit einem Hinweis für den Kampf. `bestiary-layout.test.ts` prüft, dass sie auf jedes Telefon passt.
+- **Zehn Siege** (`masteryAfter` in `balancing.ts`) geben einen Stern: Diese Art braucht künftig einen Treffer weniger, egal womit. Mindestens einer bleibt immer. Im Buch stehen dafür Schwert und -1.
+- **Bosse** kommen nie wieder, sie stehen im Buch ohne Stempel und Stern.
+- Im Spiel zeigen nur ein aufsteigendes Buch (neue Art) und ein Stern (zehnter Sieg), dass sich etwas getan hat. Kein Zähler im HUD.
 
 ## Vorgeschmack und Rückkehr
 

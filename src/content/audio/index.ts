@@ -21,7 +21,11 @@ import bowUrl from './sounds/bow.wav';
 import clangUrl from './sounds/clang.wav';
 import coinUrl from './sounds/coin.wav';
 import coinsUrl from './sounds/coins.wav';
+import cluck1Url from './sounds/cluck-1.wav';
+import cluck2Url from './sounds/cluck-2.wav';
 import crackUrl from './sounds/crack.wav';
+import creakUrl from './sounds/creak.wav';
+import crowUrl from './sounds/crow.wav';
 import crumbleUrl from './sounds/crumble.wav';
 import rattlerUrl from './sounds/rattler.wav';
 import crabUrl from './sounds/crab.ogg';
@@ -184,6 +188,11 @@ export const SOUNDS = {
   crack: { url: crackUrl, volume: 0.6 },
   crumble: { url: crumbleUrl, volume: 0.3 },
   rattler: { url: rattlerUrl, volume: 0.25 },
+  cluck1: { url: cluck1Url, volume: 0.35 },
+  cluck2: { url: cluck2Url, volume: 0.35 },
+  // It announces the flock after the frightened hen.
+  crow: { url: crowUrl, volume: 0.35, delay: 0.15 },
+  creak: { url: creakUrl, volume: 0.35 },
   fall: { url: fallUrl, volume: 0.28 },
   talk: { url: talkUrl, volume: 0.16 },
   goods: { url: goodsUrl, volume: 0.3 },

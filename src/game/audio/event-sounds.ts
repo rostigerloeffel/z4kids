@@ -32,6 +32,8 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['crumble'];
     case 'monster-defeated':
       return ['monsterDefeated'];
+    case 'monster-mastered':
+      return ['reward'];
     case 'player-hurt':
       return ['playerHurt'];
     case 'player-fainted':
@@ -64,13 +66,20 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'bomb-burst':
       return ['blast'];
     case 'obstacle-cleared':
-      return ({ boulder: ['shatter', 'solved'], peg: ['block'], 'notched-tree': ['crack', 'block', 'solved'] } as const)[event.kind];
+      return ({ boulder: ['shatter', 'solved'], boards: ['crack', 'solved'], peg: ['block'], 'notched-tree': ['crack', 'block', 'solved'] } as const)[event.kind];
     case 'pot-lifted':
       return ['lift'];
     case 'pot-thrown':
       return ['sword1'];
     case 'lever-pulled':
       return ['lever'];
+    case 'vane-turned':
+      return ['creak'];
+    case 'hen-teased':
+    case 'hen-bumped':
+      return ['cluck1'];
+    case 'flock-called':
+      return ['crow'];
     case 'block-pushed':
       return ['block'];
     case 'gate-opened':

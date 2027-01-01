@@ -7,6 +7,7 @@ import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
 import { CracksView } from './CracksView';
 import { CrossingsView } from './CrossingsView';
+import { HensView } from './HensView';
 import { InsectsView } from './InsectsView';
 import { LightView } from './LightView';
 import { DarknessView } from './DarknessView';
@@ -17,6 +18,7 @@ import { ObstaclesView } from './ObstaclesView';
 import { PuzzleView } from './PuzzleView';
 import { SceneView } from './SceneView';
 import { SpellsView } from './SpellsView';
+import { SpringsView } from './SpringsView';
 import { VillagersView } from './VillagersView';
 import { WaresView } from './WaresView';
 
@@ -38,6 +40,8 @@ export class WorldView {
   private puzzle?: PuzzleView;
   private obstacles?: ObstaclesView;
   private goods?: GoodsView;
+  private hens?: HensView;
+  private springs?: SpringsView;
   private villagers?: VillagersView;
   private wares?: WaresView;
   private spells?: SpellsView;
@@ -76,6 +80,8 @@ export class WorldView {
       this.puzzle = new PuzzleView(this.scene, place);
       this.obstacles = new ObstaclesView(this.scene, place, map.sheet);
       this.goods = new GoodsView(this.scene, place);
+      this.hens = new HensView(this.scene, place);
+      this.springs = new SpringsView(this.scene, place);
       this.villagers = new VillagersView(this.scene, place, map);
       this.wares = new WaresView(this.scene, place);
       this.spells = new SpellsView(this.scene, map);
@@ -87,6 +93,8 @@ export class WorldView {
     this.puzzle?.render(state);
     this.obstacles?.render(state);
     this.goods?.render(state);
+    this.hens?.render(previous, state, alpha);
+    this.springs?.render(state);
     this.villagers?.render(previous, state, alpha, this.config, isTouch);
     this.wares?.render(state, this.config, isTouch);
     this.monsters.render(previous.monsters, state.monsters, alpha);
@@ -155,6 +163,19 @@ export class WorldView {
     this.puzzle?.showTreasure(at, content);
   }
 
+  spinVane(at: Point): void {
+    this.puzzle?.spinVane(at);
+  }
+
+  ruffleFeathers(at: Point): void {
+    this.hens?.ruffle(at);
+  }
+
+  /** Something great that is not in a chest rises above its place. */
+  showSign(at: Point, sheet: SheetName, frame: number): void {
+    this.puzzle?.showSign(at, sheet, frame);
+  }
+
   refuseWare(at: Point): void {
     this.wares?.refuse(at);
   }
@@ -179,6 +200,8 @@ export class WorldView {
     this.puzzle?.destroy();
     this.obstacles?.destroy();
     this.goods?.destroy();
+    this.hens?.destroy();
+    this.springs?.destroy();
     this.villagers?.destroy();
     this.wares?.destroy();
     this.spells?.destroy();

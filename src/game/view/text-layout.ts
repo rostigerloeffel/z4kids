@@ -49,13 +49,13 @@ export function textOf(
 }
 
 /** Replaces placeholders with pictures and wraps between words. `coins` is what a sale has brought in. */
-export function layoutText(text: string, id?: PersonId, coins = 0): PlacedGlyph[] {
+export function layoutText(text: string, id?: PersonId, coins = 0, maxWidth = TEXT_WIDTH): PlacedGlyph[] {
   const placed: PlacedGlyph[] = [];
   let [x, line] = [0, 0];
   for (const word of text.split(' ')) {
     const glyphs = glyphsOf(word, id, coins);
     const width = glyphs.reduce((sum, glyph) => sum + glyph.width + 1, -1);
-    if (x > 0 && x + width > TEXT_WIDTH) {
+    if (x > 0 && x + width > maxWidth) {
       x = 0;
       line++;
     }

@@ -3,7 +3,9 @@ import { COSTUMES, COSTUME_SLOTS, pieceOf } from '../core/wardrobe';
 
 /** The books with everything caught lie beside the gear, but nobody wears them. */
 export type Book = 'book' | 'insect-book';
-export type Belonging = GearKind | Book;
+/** The book with everybody defeated lies beside what helps in a fight. */
+export type MonsterBook = 'monster-book';
+export type Belonging = GearKind | Book | MonsterBook;
 
 /** Four places per row. An empty place waits for something that is not in the game yet. */
 type Row = readonly [Belonging?, Belonging?, Belonging?, Belonging?];
@@ -11,7 +13,7 @@ type Row = readonly [Belonging?, Belonging?, Belonging?, Belonging?];
 /** Everything has a fixed place in the inventory, children remember places. */
 export const GEAR_PLACES = {
   weapons: ['sword', 'longsword', 'hammer', 'axe'] satisfies Row,
-  shields: ['wood', 'metal', 'mirror'] satisfies Row,
+  shields: ['wood', 'metal', 'mirror', 'monster-book'] satisfies Row,
   items: [
     ['bow', 'bombs', 'boomerang', 'hook'] satisfies Row,
     ['fire', 'ice', 'earth', 'lantern'] satisfies Row,

@@ -29,7 +29,7 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4, fishing: 16, furniture: 16 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4, fishing: 16, furniture: 16, village: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Lower edge of what a row of the object belongs to, in rows of the map. Flat things lie at 0. */
@@ -89,17 +89,17 @@ export function fence(columns: number): Prop {
   };
 }
 
-/** Bed with a fence around it, at least 5 x 3 tiles. In the south a gap of one tile leads inside. */
-export function fencedBed(columns: number, rows: number): Prop {
+/** Bed with a fence around it, at least 5 x 3 tiles. In the south a gap of `entry` tiles leads inside. */
+export function fencedBed(columns: number, rows: number, entry = 1): Prop {
   const inner = columns - 2;
-  const gate = Math.floor(columns / 2);
+  const gate = Math.floor((columns - entry) / 2);
   const top = [682, ...Array.from({ length: inner }, () => 684), 683];
   const side = [724, ...Array.from({ length: inner }, () => -1), 724];
   const bottom = Array.from({ length: columns }, (_, column) => {
     if (column === 0) return 722;
     if (column === columns - 1) return 723;
-    if (column === gate) return -1;
-    return column === gate - 1 ? 761 : column === gate + 1 ? 760 : 684;
+    if (column >= gate && column < gate + entry) return -1;
+    return column === gate - 1 ? 761 : column === gate + entry ? 760 : 684;
   });
   const frames = [top, ...Array.from({ length: rows - 2 }, () => side), bottom];
   return {
@@ -108,6 +108,12 @@ export function fencedBed(columns: number, rows: number): Prop {
     footprint: frames.map((tiles) => tiles.map((frame) => (frame < 0 ? '.' : '#')).join('')),
     isOpen: true,
   };
+}
+
+/** Front garden: like `fencedBed`, but the wall of the house closes it in the north. */
+export function frontGarden(columns: number, rows: number): Prop {
+  const { frames, footprint = [], ...rest } = fencedBed(columns, rows + 1);
+  return { ...rest, frames: frames.slice(1), footprint: footprint.slice(1) };
 }
 
 /** Cobbled ground, at least 3 x 3 tiles. Its edge frays into the ground around it. */
@@ -172,6 +178,15 @@ export function plankBridge(length: number, width = 2): Prop {
 export const PROPS = {
   house: block('overworld', 6, 5, 5, 1),
   closedHouse: closedHouse(),
+  /** The same house, everybody in the village knows theirs by the roof. */
+  blueHouse: block('village', 0, 5, 5, 1),
+  redHouse: block('village', 5, 5, 5, 1),
+  yellowHouse: block('village', 10, 5, 5, 1),
+  purpleHouse: block('village', 80, 5, 5, 1),
+  greenHouse: block('village', 85, 5, 5, 1),
+  /** Its door is the tile in the middle. */
+  shed: block('village', 90, 3, 5, 1),
+  nest: block('village', 216, 1, 1, 0),
   /** Hangs on the front of a house. */
   tailorSign: { ...block('costumes', 13, 1, 1), lift: 1 },
   shopSign: { ...block('costumes', 15, 1, 1), lift: 1 },
@@ -223,6 +238,14 @@ export const PROPS = {
   flowersDense: block('overworld', 443, 1, 1),
   flowersSmall: block('overworld', 482, 1, 1),
   flowersPair: block('overworld', 483, 1, 1),
+  blueFlowers: block('village', 208, 1, 1),
+  blueFlowersPair: block('village', 209, 1, 1),
+  redFlowers: block('village', 210, 1, 1),
+  redFlowersPair: block('village', 211, 1, 1),
+  yellowFlowers: block('village', 212, 1, 1),
+  yellowFlowersPair: block('village', 213, 1, 1),
+  pinkFlowers: block('village', 214, 1, 1),
+  pinkFlowersPair: block('village', 215, 1, 1),
   lily: block('overworld', 3, 1, 1),
   lilySmall: block('overworld', 2, 1, 1),
   lilies: block('overworld', 4, 2, 1),
@@ -412,4 +435,12 @@ export const SWAYING_PROPS: readonly Prop[] = [
   PROPS.flowersDense,
   PROPS.flowersSmall,
   PROPS.flowersPair,
+  PROPS.blueFlowers,
+  PROPS.blueFlowersPair,
+  PROPS.redFlowers,
+  PROPS.redFlowersPair,
+  PROPS.yellowFlowers,
+  PROPS.yellowFlowersPair,
+  PROPS.pinkFlowers,
+  PROPS.pinkFlowersPair,
 ];

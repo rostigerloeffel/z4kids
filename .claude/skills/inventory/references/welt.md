@@ -42,7 +42,7 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | --- | --- | --- |
 | Bogen | Hebel im See, Gittertor am Fels in `mountain-lake` | Lagune in `beach-cave`, Truhen in `crystal-cave` |
 | Bumerang | Münzinseln neben dem Steg in `fishing-bay` und `river-meadows` | Münzen in `pearl-room` |
-| Bomben | Felsbrocken vor dem Stollen in `hills`, Truhe zwischen Bäumen in `north-forest`, Nischen in `mountain-lake` und `crystal-cave` | Nische in `caravan-camp` |
+| Bomben | vernagelter Schuppen in `village`, Felsbrocken vor dem Stollen in `hills`, Truhe zwischen Bäumen in `north-forest`, Nischen in `mountain-lake` und `crystal-cave` | Nische in `caravan-camp` |
 | Hammer | keins | Nischen in `sand-treasure` und `lookout` |
 | Axt | Kerbbäume in `north-forest` und vor der `root-cave`, am Bach in `cliff-beach`, am Ufer in `river-mouth` | `golden-wood`, `pine-forest` |
 | Feuerstab | Dürrgestrüpp in `deep-forest`, Eiszapfen in `waterfall` | Eiszapfen in `ice-peaks` |

@@ -47,6 +47,8 @@ function remainsOf({ kind, tiles, trunk = [] }: Obstacle): { readonly at: Point;
   switch (kind) {
     case 'boulder':
       return [];
+    case 'boards':
+      return tiles.slice(-1).map((at) => ({ at, frame: REMAINS_FRAMES.splinters }));
     case 'peg':
       return tiles.map((at) => ({ at, frame: REMAINS_FRAMES.peg }));
     case 'notched-tree': {

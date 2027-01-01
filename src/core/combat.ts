@@ -1,4 +1,5 @@
 import { isBoss, isClosed, isUnder, open, opensTo, wound } from './bosses';
+import { countKill, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
   contains,
@@ -13,7 +14,8 @@ import {
 } from './place';
 import { isShield, isWeapon, own } from './gear';
 import { clearObstacles } from './obstacles';
-import { currentSolid, pullLevers } from './puzzle';
+import { teaseHens } from './hens';
+import { currentSolid, pullLevers, spinVanes } from './puzzle';
 import { nextRandom } from './random';
 import { dropsShield, holdOff, isGuarded } from './shield';
 import { isWithin } from './reach';
@@ -89,14 +91,16 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
     overlapsSquare(area, monster, monsters[monster.kind].size),
   );
   const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
-  const levers = pullLevers(hit.state, area, place);
   // A swing that bounces off only says so once.
   const isFirst = striking < stepSeconds - TOLERANCE;
+  const spun = isFirst ? spinVanes(hit.state, area, place) : [];
+  const hens = teaseHens(hit.state, area, config);
+  const levers = pullLevers(hens.state, area, place);
   const felt = hit.events.filter(({ type }) => isFirst || type !== 'blow-blocked');
   const cut = weapon === 'hammer' ? smashPots : cutPlants;
   const plants = cut(levers.state, area, config, place);
   const ways = clearObstacles(CLEARS[weapon] ?? [], plants.state, area, place);
-  return { state: ways.state, events: [...felt, ...levers.events, ...plants.events, ...ways.events] };
+  return { state: ways.state, events: [...felt, ...spun, ...hens.events, ...levers.events, ...plants.events, ...ways.events] };
 }
 
 export function flyArrows(
@@ -173,6 +177,7 @@ export function hitMonsters(
   const events: GameEvent[] = [...tricks];
   const loot = [...state.loot];
   const defeated = [...state.defeated];
+  let { kills } = state;
 
   const monsters = state.monsters.flatMap((monster) => {
     if (!hit.includes(monster)) return [monster];
@@ -186,7 +191,9 @@ export function hitMonsters(
       events.push(hasChanged ? { type: 'boss-changed', at, kind: monster.kind } : { type: 'monster-hit', at });
       return [{ ...wounded, hurt: { direction: { x: 0, y: 0 }, remaining: monsterHurtSeconds } }];
     }
-    if (monster.health > loss) {
+    // Whoever knows this kind well has done it with the blow before the last one.
+    const reach = isMastered(state, monster.kind, config) ? 2 * loss : loss;
+    if (monster.health > reach) {
       events.push({ type: crumbleSeconds ? 'monster-crumbled' : 'monster-hit', at });
       return [
         {
@@ -198,7 +205,11 @@ export function hitMonsters(
         },
       ];
     }
-    events.push({ type: 'monster-defeated', at });
+    kills = countKill(kills, monster.kind);
+    events.push({ type: 'monster-defeated', at, kind: monster.kind, kills: kills[monster.kind] ?? 0 });
+    if (!isMastered(state, monster.kind, config) && isMastered({ kills }, monster.kind, config)) {
+      events.push({ type: 'monster-mastered', at, kind: monster.kind });
+    }
     defeated.push(monster.id);
     if (!config.combat.monsters[monster.kind].isHot) {
       const drop = dropsShield({ gear: state.gear, shieldDue }, luck, config);
@@ -215,7 +226,7 @@ export function hitMonsters(
     }
     return [];
   });
-  return { state: { ...state, monsters, loot, defeated, seed, nextId, shieldDue }, events };
+  return { state: { ...state, monsters, loot, defeated, kills, seed, nextId, shieldDue }, events };
 }
 
 /** A boss in its armor: the right thing opens it, everything else bounces off. Whoever is below the ground notices nothing. */

@@ -37,6 +37,8 @@ const OBSTACLE_TILES: Readonly<Record<ObstacleKind, readonly Tile[]>> = {
   boulder: [[0, 0], [1, 0], [0, 1], [1, 1]],
   peg: [[0, 0]],
   'notched-tree': [[0, 0], [1, 0], [0, 1], [1, 1]],
+  // The doorway of a shed and the rubble in front of it
+  boards: [[0, 0], [0, 1], [0, 2]],
 };
 
 /** Villager who stands at a fixed spot. */
@@ -98,6 +100,7 @@ export interface SceneContent {
   readonly clearings?: readonly TileArea[];
   readonly props: readonly PlacedProp[];
   readonly figures?: readonly Figure[];
+  readonly hens?: readonly Tile[];
   readonly coins?: readonly Tile[];
   readonly monsters?: readonly Pack[];
   /** What villagers wish for. */
@@ -108,6 +111,8 @@ export interface SceneContent {
   readonly landings?: readonly Tile[];
   /** Switch names are valid for the whole map. */
   readonly levers?: Readonly<Record<string, Tile>>;
+  /** Weathercocks. They work like levers and are two tiles high. */
+  readonly vanes?: Readonly<Record<string, Tile>>;
   readonly plates?: Readonly<Record<string, Tile>>;
   /** Only fire lights them. The flame covers the tile above. */
   readonly torches?: Readonly<Record<string, Tile>>;
@@ -158,6 +163,9 @@ export interface PlaceMap {
   readonly hidden: readonly Tile[];
   readonly posts: readonly Tile[];
   readonly beams: readonly { readonly tile: Tile; readonly direction: Direction }[];
+  readonly hens: readonly Tile[];
+  /** Middles of the fountains. */
+  readonly springs: readonly Tile[];
   readonly coins: readonly Tile[];
   readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile; readonly deed?: string }[];
   readonly goods: readonly { readonly kind: LooseKind; readonly tile: Tile }[];
@@ -331,7 +339,7 @@ export function assemble(
   breakables.forEach(({ tile }) => {
     reserve(tile);
   });
-  things.coins.forEach(reserve);
+  [...things.coins, ...things.hens].forEach(reserve);
   [...things.monsters, ...things.goods].forEach(({ tile }) => {
     reserve(tile);
   });
@@ -380,6 +388,7 @@ export function assemble(
     dark: scenes.flatMap(({ isDark }, scene) => (isDark ? [scene] : [])),
     drops: scenes.flatMap(({ drop }, scene) => (drop ? [{ scene, offset: drop }] : [])),
     ...things,
+    springs: props.filter(({ prop }) => prop === PROPS.fountain).map(({ column, row }): Tile => [column + 1, row + 1]),
     // The opening lies in the middle of the two lower tiles.
     switches: [
       ...things.switches,
@@ -487,7 +496,7 @@ function growGrass(
 /** Converts everything movable and usable to tiles of the map. */
 function placeThings(
   scenes: readonly SceneContent[],
-): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests' | 'wares' | 'obstacles' | 'hidden' | 'posts' | 'beams'> {
+): Pick<PlaceMap, 'hens' | 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests' | 'wares' | 'obstacles' | 'hidden' | 'posts' | 'beams'> {
   const collect = <T>(pick: (scene: SceneContent, move: (tile: Tile) => Tile) => readonly T[]): T[] =>
     scenes.flatMap((scene) =>
       pick(scene, ([column, row]) => [scene.area.column + column, scene.area.row + row]),
@@ -495,6 +504,7 @@ function placeThings(
   const named = (kind: Switch['kind'], tiles: Readonly<Record<string, Tile>> = {}): PlaceMap['switches'] =>
     Object.entries(tiles).map(([id, tile]) => ({ id, kind, tile }));
   return {
+    hens: collect(({ hens = [] }, move) => hens.map(move)),
     coins: collect(({ coins = [] }, move) => coins.map(move)),
     monsters: collect(({ monsters = [] }, move) =>
       monsters.flatMap(({ tiles, ...pack }) => tiles.map((tile) => ({ ...pack, tile: move(tile) }))),
@@ -502,8 +512,8 @@ function placeThings(
     goods: collect(({ goods = [] }, move) =>
       goods.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),
     ),
-    switches: collect(({ levers, plates, torches, crystals }, move) =>
-      [...named('lever', levers), ...named('plate', plates), ...named('torch', torches), ...named('crystal', crystals)].map((item) => ({
+    switches: collect(({ levers, vanes, plates, torches, crystals }, move) =>
+      [...named('lever', levers), ...named('vane', vanes), ...named('plate', plates), ...named('torch', torches), ...named('crystal', crystals)].map((item) => ({
         ...item,
         tile: move(item.tile),
       })),

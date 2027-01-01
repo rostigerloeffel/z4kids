@@ -14,7 +14,7 @@ const visits = story.visits ?? [];
 const config = { ...BALANCING, places: PLACES, start: START, story };
 const finds = story.chapters.flatMap(({ goal }) => (goal.by === 'gear' ? [goal.gear] : []));
 const everything = explore();
-const TOOLS: Readonly<Record<ObstacleKind, GearKind>> = { boulder: 'bombs', peg: 'hammer', 'notched-tree': 'axe' };
+const TOOLS: Readonly<Record<ObstacleKind, GearKind>> = { boulder: 'bombs', boards: 'bombs', peg: 'hammer', 'notched-tree': 'axe' };
 
 describe('Main thread', () => {
   it.each(story.chapters.map((chapter, index) => ({ id: chapter.id, chapter, before: story.chapters.slice(0, index) })))(

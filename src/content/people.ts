@@ -181,7 +181,19 @@ export const PEOPLE = {
     name: 'Paul',
     look: 1,
     stone: VILLAGE_STONE,
-    greeting: 'Schneid ruhig die Büsche. Die wachsen nach!',
+    greeting: 'Der Wetterhahn klemmt schon ewig. Stups ihn mal kräftig an!',
+  },
+  trude: {
+    name: 'Tante Trude',
+    look: 3,
+    stone: VILLAGE_STONE,
+    greeting: 'Ärger bloß nicht meine Hühner! Die halten zusammen.',
+  },
+  fiete: {
+    name: 'Fiete',
+    look: 0,
+    stone: VILLAGE_STONE,
+    greeting: 'Hörst du? Im Schuppen gackert es! Da hilft nur {bombs}',
   },
   frieda: {
     name: 'Frieda',

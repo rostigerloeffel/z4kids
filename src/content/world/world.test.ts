@@ -446,11 +446,12 @@ describe('Shops', () => {
   });
 
   it('sell heart containers that get dearer, as many as fit beside the coins', () => {
+    const found = places.flatMap(({ place }) => place.chests.filter(({ content }) => content.kind === 'container'));
     const containers = wares.filter(({ content }) => content.kind === 'container');
     expect(containers).toHaveLength(1);
     const { raise = 0, limit = 0 } = containers[0]?.restock ?? {};
     expect(raise).toBeGreaterThan(0);
-    expect(BALANCING.combat.maxHealth / 2 + limit).toBeLessThanOrEqual(10);
+    expect(BALANCING.combat.maxHealth / 2 + limit + found.length).toBeLessThanOrEqual(10);
   });
 });
 

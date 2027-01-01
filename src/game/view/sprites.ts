@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { CRYSTAL_FRAMES, ITEM_FRAMES, MENU_FRAMES, gateFrame } from '../../content/tilesets/z4kids';
+import { CRYSTAL_FRAMES, ITEM_FRAMES, MENU_FRAMES, gateFrame, VANE_FRAMES } from '../../content/tilesets/z4kids';
 import type { Area, Point } from '../../core/place';
 
 const EFFECT_FPS = 12;
@@ -94,6 +94,11 @@ export function addItem(
 /** A crystal is two tiles high and stands on the lower one. */
 export function addCrystal(scene: Phaser.Scene, { x, y }: Point, tileSize: number): Phaser.GameObjects.Image {
   return scene.add.image(x, y - tileSize / 2, SHEETS.posts.key, CRYSTAL_FRAMES[0]);
+}
+
+/** A weathercock on its post, two tiles high as well. */
+export function addVane(scene: Phaser.Scene, { x, y }: Point, tileSize: number): Phaser.GameObjects.Image {
+  return scene.add.image(x, y - tileSize / 2, SHEETS.vanes.key, VANE_FRAMES.tarnished[2]);
 }
 
 /** Bars between two posts, two tiles high like a crystal. */
