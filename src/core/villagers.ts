@@ -1,4 +1,4 @@
-import { addDeed, isMet, isStone, isThere } from './deeds';
+import { addDeed, isAsking, isMet, isStone, isThere } from './deeds';
 import { DIRECTIONS, touches, type Place, type Quest } from './place';
 import { receive } from './puzzle';
 import { collectors } from './reach';
@@ -26,7 +26,7 @@ export function startTalk(
   place: Place,
 ): StepResult {
   const person = place.villagers[villager];
-  const { id, quest, encounters = [] } = person ?? {};
+  const { id, encounters = [] } = person ?? {};
   const isFrozen = person !== undefined && isStone(person, state);
   const encounter = encounters.find(
     ({ deed, needs }) => !state.deeds.includes(deed) && needs.every((need) => isMet(need, state)),
@@ -48,7 +48,7 @@ export function startTalk(
     };
   }
   const isHelped = id !== undefined && state.helped.includes(id);
-  const part = isHelped ? 'after' : quest ? 'ask' : 'greet';
+  const part = isHelped ? 'after' : person && isAsking(person, state) ? 'ask' : 'greet';
   return {
     state: {
       ...facePlayer(state, villager),

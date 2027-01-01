@@ -58,6 +58,13 @@ describe('Villagers', () => {
     expect(run(waited, press).state.talk).toBeUndefined();
   });
 
+  it('only greet as long as it is too early for their request', () => {
+    const early = { ...jonas, quest: { kind: 'ball', amount: 1, reward: { kind: 'coins', amount: 5 }, since: { by: 'deed', deed: 'witch' } } } as const;
+    const { start, run } = setup({ villagers: [early] });
+    expect(run(start, press).state.talk?.part).toBe('greet');
+    expect(run({ ...start, deeds: ['witch'] }, press).state.talk?.part).toBe('ask');
+  });
+
   it('keep asking while something is missing and then give a reward exactly once', () => {
     const { start, run } = setup({ villagers: [jonas] });
     const asked = run(start, press, 0.5).state;

@@ -143,6 +143,8 @@ export interface Goods {
 export interface Quest {
   readonly kind: GoodsKind;
   readonly amount: number;
+  /** Nobody asks before that, there is only a greeting. */
+  readonly since?: Condition;
   readonly reward: Exclude<Treasure, { readonly kind: 'key' | 'gear' }>;
 }
 

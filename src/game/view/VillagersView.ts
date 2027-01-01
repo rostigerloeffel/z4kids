@@ -4,7 +4,7 @@ import { SHEETS } from '../../content/tilesets';
 import { VILLAGER_STEPS } from '../../content/tilesets/armm1998';
 import { GOODS_FRAMES, lookFrame, stoneFrame } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
-import { isStone, isThere } from '../../core/deeds';
+import { isAsking, isStone, isThere } from '../../core/deeds';
 import type { Place, Quest } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
@@ -73,8 +73,7 @@ export class VillagersView {
         .setPosition(x, y)
         .setDepth(villager.y);
 
-      const { id, quest } = known;
-      const isOpen = quest !== undefined && !isFrozen && !state.helped.includes(id);
+      const isOpen = !isFrozen && isAsking(known, state);
       const isAhead = index === ahead;
       const depth = villager.y + 2 * this.place.tileSize;
       talkKey

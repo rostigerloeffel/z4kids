@@ -22,6 +22,11 @@ export function isStone({ stone }: Villager, state: Progress): boolean {
   return (!stone.since || isMet(stone.since, state)) && !isMet(stone.until, state);
 }
 
+/** Does somebody wait for something right now? */
+export function isAsking({ id, quest }: Villager, state: Progress & Pick<GameState, 'helped'>): boolean {
+  return quest !== undefined && !state.helped.includes(id) && (!quest.since || isMet(quest.since, state));
+}
+
 /** Some only turn up later or leave again. */
 export function isThere({ stays }: Villager, state: Progress): boolean {
   if (!stays) return true;

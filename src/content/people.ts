@@ -258,7 +258,7 @@ export const PEOPLE = {
     stone: CASTLE_STONE,
     greeting: 'Sitzt sie gerade? Ein König muss gut aussehen!',
     quest: {
-      kind: 'crown', amount: 1, reward: coins(20),
+      kind: 'crown', amount: 1, reward: coins(20), since: deed('witch'),
       ask: 'Meine {goal} ist weg! Eine Fledermaus trug sie zum Bergsee.',
       thanks: 'Endlich! Du bist ein Held: {reward}',
     },
@@ -280,7 +280,7 @@ export const PEOPLE = {
   ida: {
     name: 'Ida',
     look: 0,
-    greeting: 'Mein Schneemann Egon läuft mit dem Eisstab übers Wasser!',
+    greeting: 'Brr! Alle drei Feuer sind aus. Hast du {fire} dabei?',
   },
   nils: {
     name: 'Nils',
