@@ -9,11 +9,11 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 | Schauplatz | Anregung | In z4kids | Stand |
 | --- | --- | --- | --- |
 | Beerenfeld | Büsche schneiden, Beute finden | Reihen zum Abernten, Bäuerin bittet darum | steht: `farm` |
-| Geheimer Garten | Versteck hinter dem Burggebüsch | Zaun mit Gittertor, innen Blumen und ein Herz aus Münzen | steht: `village`, der Wetterhahn öffnet ihn |
+| Geheimer Garten | Versteck hinter dem Burggebüsch | Insel im Fluss, von überall im Dorf zu sehen, Gittertore auf beiden Brücken, darauf Blumen und ein Herz aus Münzen | steht: `village`, der Wetterhahn öffnet sie |
 | Schneeburg | dasselbe als Kinderspiel | Ring aus Schneebüschen mit Schatz | steht: `snow-village` |
-| Dorfplatz | Kakariko | Brunnen, der heilt, Pflaster, Häuser mit eigener Dachfarbe und Vorgarten, viele Leute | steht: `village` |
+| Markt am Brückenkopf | Dorf am Flussübergang | Brunnen, der heilt, Pflaster, Schneiderei und Laden. Die Straßen streifen ihn nur, das Dorf schaut aufs Wasser | steht: `village` |
 | Hühnerhof | Hühner in Kakariko | Hühner flattern weg. Wer sie sechsmal ärgert, den schubst der ganze Schwarm | steht: `village`, einzelne auf der `farm` und im Schuppen |
-| Wetterhahn | Hahn auf dem Dorfplatz | Ein Hieb dreht und poliert ihn, dann zeigt er zum geheimen Garten und dessen Tor geht auf | steht: `village` |
+| Wetterhahn | Windzeiger für die Boote | Steht am Kai. Ein Hieb dreht und poliert ihn, dann zeigt er zur Insel und deren Tore gehen auf | steht: `village` |
 | Vernagelter Schuppen | Schuppen in Kakariko | Erst Bomben öffnen die Bretter, innen Hühner und ein Herzcontainer | steht: `village` |
 | Lichtung im Nebelwald | Verlorene Wälder | Mehrere gleiche Lichtungen, nur eine hat die Statue. Blumen zeigen den Weg | offen |
 | Lied im Hain | Flötenjunge mit Tieren | Jemand sitzt auf einem Baumstumpf, kommt man näher, wird es still | offen |

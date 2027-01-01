@@ -110,12 +110,6 @@ export function fencedBed(columns: number, rows: number, entry = 1): Prop {
   };
 }
 
-/** Front garden: like `fencedBed`, but the wall of the house closes it in the north. */
-export function frontGarden(columns: number, rows: number): Prop {
-  const { frames, footprint = [], ...rest } = fencedBed(columns, rows + 1);
-  return { ...rest, frames: frames.slice(1), footprint: footprint.slice(1) };
-}
-
 /** Cobbled ground, at least 3 x 3 tiles. Its edge frays into the ground around it. */
 export function paving(columns: number, rows: number): Prop {
   const part = (index: number, length: number): number => (index === 0 ? 0 : index === length - 1 ? 2 : 1);

@@ -4,9 +4,9 @@ import { Terrain, type Tile } from './terrain';
  * Level 1: the river valley.
  *
  * A mountain range stands in the north. The river drops into the valley as a waterfall in the northeast,
- * runs along the foot of the mountains, where it fills the moat of the castle, then turns south, passes the
- * village, flows through the meadows and reaches the sea. Forest grows in the west down to the coast, fields
- * lie in the east because the land is flat. The castle stands between two spurs of rock above the village.
+ * runs along the foot of the mountains, where it fills the moat of the castle, then turns south, divides the
+ * village and embraces its island, flows through the meadows and reaches the sea. Forest grows in the west
+ * down to the coast, fields lie in the east because the land is flat. The castle stands between two spurs of rock above the village.
  * The main road follows the river, a second one crosses it in the village.
  *
  * Mountains, dense forest and the sea bound the world.
@@ -90,12 +90,13 @@ function layRiver(terrain: Terrain): void {
     [70, 18],
     [66, 17],
     [62, 18],
-    [62, 29],
-    [65, 33],
-    [65, 36],
-    [64, 40],
-    [64, 49],
-    [66, 55],
+    [62, 24],
+    [58, 29],
+    [55, 33],
+    [54, 38],
+    [54, 46],
+    [62, 54],
+    [64, 58],
     [64, 60],
     [64, 65],
     [62, 67],
@@ -107,6 +108,11 @@ function layRiver(terrain: Terrain): void {
     [55, 92],
     [55, 104],
   );
+  // In the village the river widens into a basin around an island.
+  terrain.ellipse([60, 50.5], 8.6, 6.4, '~');
+  terrain.fill({ column: 52, row: 46, columns: 4, rows: 9 }, '~');
+  terrain.ellipse([60, 51], 5.4, 4.6, '.');
+  terrain.fill({ column: 63, row: 45, columns: 3, rows: 1 }, '.');
   // Brook from the cliff in front of the beach cave
   terrain.band('~', 3, [100, 97], [100, 109]);
   // Basin below the waterfall

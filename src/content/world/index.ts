@@ -37,11 +37,11 @@ interface Passage {
 }
 
 const PASSAGES: readonly Passage[] = [
-  { scene: 'village', column: 5, row: 7, columns: 1, interior: 'home', exit: 0 },
-  { scene: 'village', column: 12, row: 6, columns: 1, interior: 'tailor', exit: 0 },
-  { scene: 'village', column: 23, row: 7, columns: 1, interior: 'shop', exit: 0 },
-  { scene: 'village', column: 6, row: 23, columns: 1, interior: 'elder', exit: 0 },
-  { scene: 'village', column: 12, row: 22, columns: 1, interior: 'shed', exit: 0 },
+  { scene: 'village', column: 4, row: 22, columns: 1, interior: 'home', exit: 0 },
+  { scene: 'village', column: 9, row: 7, columns: 1, interior: 'tailor', exit: 0 },
+  { scene: 'village', column: 14, row: 6, columns: 1, interior: 'shop', exit: 0 },
+  { scene: 'village', column: 39, row: 7, columns: 1, interior: 'elder', exit: 0 },
+  { scene: 'village', column: 10, row: 21, columns: 1, interior: 'shed', exit: 0 },
   { scene: 'farm', column: 23, row: 10, columns: 1, interior: 'farmhouse', exit: 0 },
   { scene: 'fishing-bay', column: 14, row: 5, columns: 1, interior: 'hut', exit: 0 },
   { scene: 'castle-moat', column: 20, row: 11, columns: 2, interior: 'castle', exit: 0 },
@@ -60,7 +60,7 @@ const PASSAGES: readonly Passage[] = [
   { scene: 'ice-temple-gate', column: 18, row: 9, columns: 1, interior: 'ice-temple', exit: 0 },
   { scene: 'caravan-camp', column: 22, row: 7, columns: 1, interior: 'caravan-house', exit: 0 },
   { scene: 'sand-temple-gate', column: 18, row: 10, columns: 1, interior: 'sand-temple', exit: 0 },
-  { scene: 'village', column: 27, row: 23, columns: 1, interior: 'herb-house', exit: 0 },
+  { scene: 'village', column: 31, row: 9, columns: 1, interior: 'herb-house', exit: 0 },
   { scene: 'golden-wood', column: 11, row: 11, columns: 1, interior: 'wood-hut', exit: 0 },
   { scene: 'deep-forest', column: 18, row: 6, columns: 1, interior: 'root-cave', exit: 0 },
 ];
