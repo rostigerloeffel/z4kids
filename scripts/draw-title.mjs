@@ -47,30 +47,44 @@ function distance(x, y, [ax, ay], [bx, by]) {
   return Math.hypot(x - ax - share * dx, y - ay - share * dy);
 }
 
-/** Color per pixel of the logo, first without the outline. */
-const logo = new Map();
-const at = (x, y) => `${x} ${y}`;
-for (const { left, tones, lines, stroke = STROKE } of LETTERS) {
-  const isInside = (x, y) =>
-    lines.some((line) => line.slice(1).some((end, index) => distance(x - left, y, line[index], end) < stroke));
-  const inside = [];
-  for (let y = 0; y < LOGO_HEIGHT; y++) for (let x = 0; x < WIDTH; x++) if (isInside(x, y)) inside.push([x, y]);
-  for (const [x, y] of inside) for (const depth of [1, 2, 3]) logo.set(at(x, y + depth), SIDES.get(tones));
-  for (const [x, y] of inside) {
-    const isLit = !isInside(x, y - 1) || !isInside(x - 1, y);
-    const isDark = !isInside(x, y + 1) || !isInside(x + 1, y);
-    const isShining = !isInside(x, y - 2) && isInside(x, y - 1) && isInside(x - 1, y - 1) && isInside(x + 2, y);
-    logo.set(at(x, y), isLit && !isDark ? tones[1] : isDark ? tones[3] : isShining ? tones[0] : tones[2]);
+/** The same dot for the large name. */
+const LARGE_HEART = [
+  '..rrr..rrr..', '.rrrrrrrrrr.', 'rrwwrrrrrrrd', 'rrwrrrrrrrrd', 'rrrrrrrrrrrd', '.rrrrrrrrrd.', '..rrrrrrrd..', '...rrrrrd...', '....rrrd....', '.....rd.....',
+];
+
+/** Draws the name into the upper left corner. The pen grows with `scale`, its pixels do not. */
+function drawLogo({ data, width, height }, scale, heart, [heartX, heartY]) {
+  const draw = (x, y, color) => data.set([0, 2, 4].map((from) => parseInt(color.slice(from, from + 2), 16)).concat(255), (y * width + x) * 4);
+  /** Color per pixel, first without the outline. */
+  const logo = new Map();
+  const at = (x, y) => `${x} ${y}`;
+  const [thick, edge] = [Math.round(3 * scale), Math.round(scale)];
+  for (const { left, tones, lines, stroke = STROKE } of LETTERS) {
+    const isInside = (x, y) =>
+      lines.some((line) => line.slice(1).some((end, index) => distance(x / scale - left, y / scale, line[index], end) < stroke));
+    const inside = [];
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (isInside(x, y)) inside.push([x, y]);
+    for (const [x, y] of inside) for (let depth = 1; depth <= thick; depth++) logo.set(at(x, y + depth), SIDES.get(tones));
+    for (const [x, y] of inside) {
+      const isLit = !isInside(x, y - edge) || !isInside(x - edge, y);
+      const isDark = !isInside(x, y + edge) || !isInside(x + edge, y);
+      const isShining = !isInside(x, y - 2 * edge) && isInside(x, y - edge) && isInside(x - edge, y - edge) && isInside(x + 2 * edge, y);
+      logo.set(at(x, y), isLit && !isDark ? tones[1] : isDark ? tones[3] : isShining ? tones[0] : tones[2]);
+    }
+  }
+  heart.forEach((line, y) => [...line].forEach((ink, x) => ink !== '.' && logo.set(at(heartX + x, heartY + y), HEART_INKS[ink])));
+  for (const [place, color] of logo) {
+    const [x, y] = place.split(' ').map(Number);
+    draw(x, y, color);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      if (!logo.has(at(x + dx, y + dy))) draw(x + dx, y + dy, INK);
+    }
   }
 }
-HEART.forEach((line, y) => [...line].forEach((ink, x) => ink !== '.' && logo.set(at(65 + x, 2 + y), HEART_INKS[ink])));
-for (const [place, color] of logo) {
-  const [x, y] = place.split(' ').map(Number);
-  put(x, y, color);
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-    if (!logo.has(at(x + dx, y + dy))) put(x + dx, y + dy, INK);
-  }
-}
+const logoArea = { ...sheet, height: LOGO_HEIGHT };
+drawLogo(logoArea, 1, HEART, [65, 2]);
+const large = { width: 208, height: 62, data: new Uint8Array(208 * 62 * 4) };
+drawLogo(large, 1.75, LARGE_HEART, [113, 3]);
 
 const ICONS = [
   // Go on
@@ -113,3 +127,4 @@ ICONS.forEach((icon, index) => {
 });
 
 writeFileSync('src/content/tilesets/z4kids/title.png', encodePng(sheet));
+writeFileSync('src/content/tilesets/z4kids/title-logo.png', encodePng(large));
