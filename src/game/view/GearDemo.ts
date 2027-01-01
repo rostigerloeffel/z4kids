@@ -1,9 +1,10 @@
 import type Phaser from 'phaser';
-import { SHEETS, type SheetName } from '../../content/tilesets';
+import type { SheetName } from '../../content/tilesets';
 import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
 import { breakableFrames, CRACKED_STONE, CRYSTAL_FRAMES, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
-import type { Area, GearKind } from '../../core/place';
+import type { Area, Direction, GearKind } from '../../core/place';
+import { dressedKey } from './outfit';
 import { addRay, showRay } from './sprites';
 
 const TILE = 16;
@@ -26,6 +27,11 @@ const ACT_SECONDS = 0.35;
 const FLIGHT_SECONDS = 0.35;
 const BURST_SECONDS = 0.35;
 const FUSE_SECONDS = 1;
+
+/** Walking on the spot, seen from all sides. */
+const PARADE: readonly Direction[] = ['down', 'right', 'up', 'left'];
+const TURN_SECONDS = 1.5;
+const STRIDE_SECONDS = 0.5;
 
 type Picture = readonly [sheet: SheetName, frame: number];
 
@@ -169,13 +175,16 @@ export class GearDemo {
   private readonly rays: readonly Phaser.GameObjects.Rectangle[][];
   private readonly night: Phaser.GameObjects.Rectangle;
   private readonly demo?: Demo | undefined;
+  /** The hero only shows the clothes from all sides. */
+  private readonly isParade: boolean;
   private readonly startX: number;
   private readonly targetX: number;
   private readonly feetY: number;
 
-  constructor(scene: Phaser.Scene, stage: Area, kind: GearKind | undefined) {
+  constructor(scene: Phaser.Scene, stage: Area, kind: GearKind | 'parade' | undefined) {
     this.scene = scene;
-    this.demo = kind && DEMOS[kind];
+    this.isParade = kind === 'parade';
+    this.demo = kind && kind !== 'parade' ? DEMOS[kind] : undefined;
     const inner = {
       x: stage.x + BORDER,
       width: stage.width - 2 * BORDER,
@@ -189,7 +198,7 @@ export class GearDemo {
 
     this.targetX = columnX(column);
     const isFar = this.demo?.flying ?? this.demo?.fuse ?? this.demo?.shines;
-    this.startX = columnX(column - (this.demo?.pulls ? 4 : isFar ? 3 : 1)) - (isFar ? 0 : 4);
+    this.startX = this.isParade ? Math.round(inner.x + inner.width / 2) : columnX(column - (this.demo?.pulls ? 4 : isFar ? 3 : 1)) - (isFar ? 0 : 4);
     const tileY = inner.bottom - TILE / 2;
     this.feetY = tileY + 3;
     if (this.demo?.ground === 'soil') this.addSoil(this.targetX, tileY);
@@ -215,6 +224,12 @@ export class GearDemo {
     const hitAt = ACT_AT + (demo?.flying ? FLIGHT_SECONDS : ACT_SECONDS / 2);
     const bursting = (time - hitAt) / BURST_SECONDS;
 
+    if (this.isParade) {
+      const turn = PARADE[Math.floor(seconds / TURN_SECONDS) % PARADE.length] ?? 'down';
+      this.show(this.hero, ['hero', at(HERO_WALK_FRAMES[turn], (seconds % STRIDE_SECONDS) / STRIDE_SECONDS)]);
+      [this.target, this.held, this.flying, this.burst, this.night].forEach((image) => image.setVisible(false));
+      return;
+    }
     this.night.setVisible(demo?.isNight === true && time < hitAt);
     if (demo?.shines) {
       this.renderMirror(demo, time >= ACT_AT, time - ACT_AT);
@@ -310,7 +325,7 @@ export class GearDemo {
   }
 
   private add(x: number, y: number, [sheet, frame]: Picture): Phaser.GameObjects.Image {
-    const image = this.scene.add.image(x, y, SHEETS[sheet].key, frame);
+    const image = this.scene.add.image(x, y, dressedKey(sheet), frame);
     this.images.push(image);
     return image;
   }
@@ -319,7 +334,7 @@ export class GearDemo {
     image.setVisible(picture !== undefined);
     if (!picture) return;
     const [sheet, frame] = picture;
-    image.setTexture(SHEETS[sheet].key, frame);
+    image.setTexture(dressedKey(sheet), frame);
     // Large pictures stand on the same ground.
     if (sheet === 'weapons') image.setOrigin(0.5, SWING_ORIGIN_Y);
     else if (image === this.hero) image.setOrigin(0.5, FEET_ORIGIN_Y);

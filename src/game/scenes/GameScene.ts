@@ -12,6 +12,7 @@ import {
 } from '../../core/simulation';
 import { equip } from '../../core/gear';
 import { hasProgressed, restoreGame, toSavedGame } from '../../core/save';
+import { changeCostume, hasChoice, isCostumePiece } from '../../core/wardrobe';
 import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
@@ -96,7 +97,8 @@ export class GameScene extends Phaser.Scene {
     if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
     if (this.controls.takeMenu()) this.toggleInventory();
     this.controls.showMuted(this.sound.mute);
-    this.controls.showGear(this.current.gear);
+    this.controls.showGear(this.current.gear, hasChoice(this.current));
+    this.playerView.dress(this.current.wardrobe);
     this.fitScreen(isTouch);
     if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
     else this.play(isTouch, deltaMs);
@@ -146,13 +148,13 @@ export class GameScene extends Phaser.Scene {
 
   /** While someone is talking or the picture is moving, the inventory stays closed. */
   private toggleInventory(): void {
-    const { gear, talk, transition } = this.current;
+    const { talk, transition } = this.current;
     if (this.inventoryView.isOpen) this.closeInventory();
-    else if (!talk && !transition && gear.owned.length > 1) {
+    else if (!talk && !transition && hasChoice(this.current)) {
       this.controls.forget();
       this.controls.showMenu(true);
       this.anims.pauseAll();
-      this.inventoryView.open(gear);
+      this.inventoryView.open(this.current);
       this.hudView.forgetBagHint();
     }
   }
@@ -173,16 +175,18 @@ export class GameScene extends Phaser.Scene {
       this.closeInventory();
       return;
     }
-    const chosen = tapped ?? (isConfirmed ? this.inventoryView.choice : undefined);
+    const chosen = tapped ?? (isConfirmed ? this.inventoryView.confirm() : undefined);
     if (chosen) {
-      const { state, events } = equip(this.current, chosen);
+      const { state, events } = isCostumePiece(chosen)
+        ? changeCostume(this.current, chosen)
+        : equip(this.current, chosen);
       this.current = state;
       events.forEach((event) => {
         this.sounds.present(event);
       });
     }
     this.cameraView.render(this.current, this.playerView.sprite);
-    this.inventoryView.render(this.current.gear, isTouch, seconds);
+    this.inventoryView.render(this.current, isTouch, seconds);
   }
 
   private fitScreen(isTouch: boolean): void {
@@ -286,6 +290,7 @@ export class GameScene extends Phaser.Scene {
       case 'boomerang-caught':
       case 'bomb-placed':
       case 'gear-equipped':
+      case 'costume-changed':
       case 'shot-thrown':
       case 'spell-cast':
       case 'monster-bound':

@@ -5,6 +5,7 @@ import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4
 import { isShieldResting, isWeapon } from '../../core/gear';
 import type { GearKind } from '../../core/place';
 import type { GameState } from '../../core/state';
+import { hasChoice } from '../../core/wardrobe';
 import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
 import { addItem } from './sprites';
 
@@ -100,7 +101,7 @@ export class HudView {
   }
 
   /** The touch buttons show the gear themselves, except for the shield. */
-  private renderGear({ gear, player }: GameState, isTouch: boolean): void {
+  private renderGear({ gear, player, wardrobe }: GameState, isTouch: boolean): void {
     if (player.action) this.learned.add(isWeapon(player.action.tool) ? 'weapon' : 'item');
     // Something found is at hand at once, that was no swap.
     const before = this.lastGear;
@@ -119,7 +120,7 @@ export class HudView {
     for (const action of ACTIONS) {
       const [picture, key] = this.actions[action];
       const kind = icons[action];
-      const isBag = action === 'bag' && gear.owned.length > 1 && !this.learned.has('bag');
+      const isBag = action === 'bag' && hasChoice({ gear, wardrobe }) && !this.learned.has('bag');
       const isVisible = (!isTouch || action === 'shield') && (kind !== undefined || isBag);
       const hasKey = isVisible && !this.learned.has(action);
       picture.setVisible(isVisible).setPosition(x, y);
