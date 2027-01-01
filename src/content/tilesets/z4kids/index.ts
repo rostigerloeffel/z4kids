@@ -312,13 +312,17 @@ interface HeldRod {
   readonly tip: Point;
 }
 
-/** The rod in the hand while the line is out, and `raised` for casting and pulling in. */
-export const HELD_RODS: Readonly<Record<Direction | 'raised', HeldRod>> = {
+/**
+ * The rod in the hand while the line is out, `raised` for casting and pulling in, and `aside` during a talk,
+ * leaning away from whoever stands in front.
+ */
+export const HELD_RODS: Readonly<Record<Direction | 'raised' | 'aside', HeldRod>> = {
   right: { frame: 24, x: 12, y: -8, tip: { x: 24, y: -17 } },
   left: { frame: 24, isFlipped: true, x: -12, y: -8, tip: { x: -24, y: -17 } },
   up: { frame: 25, x: 6, y: -11, tip: { x: 7, y: -24 } },
   down: { frame: 26, x: -4, y: 11, tip: { x: -5, y: 21 } },
   raised: { frame: 27, x: 5, y: -10, tip: { x: -1, y: -23 } },
+  aside: { frame: 27, isFlipped: true, x: 8, y: -10, tip: { x: 13, y: -23 } },
 };
 
 interface HeldNet {

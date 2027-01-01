@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectionOf, speciesAt } from '../core/collecting';
-import type { Direction, GearKind, Place } from '../core/place';
+import { DIRECTIONS, type Direction, type GearKind, type Place } from '../core/place';
 import { createInitialState, step } from '../core/simulation';
 import type { GameState, PlayerCommand } from '../core/state';
 import { BALANCING } from './balancing';
@@ -74,6 +74,19 @@ describe('The pond in the meadows', () => {
       .filter(({ column, row }) => column !== 69 || row !== 82);
     for (const { column, row, facing } of casts) {
       expect(castFrom(column, row, facing)?.species, [column, row, facing].join(' ')).toEqual(idsOf('lake'));
+    }
+  });
+
+  it('has the line of everybody who fishes in the water', () => {
+    const anglers = Object.entries(MAPS).flatMap(([id, map]) =>
+      (map?.figures ?? []).flatMap(({ person, column, row, facing, stays, casts }) =>
+        casts === undefined ? [] : [{ id, person, stays, column: column + DIRECTIONS[facing].x * casts, row: row + DIRECTIONS[facing].y * casts }],
+      ),
+    );
+    expect(anglers.map(({ person }) => person).sort()).toEqual(['finn', 'ole']);
+    for (const { id, person, stays, column, row } of anglers) {
+      expect(stays, person).toBe(true);
+      expect(PLACES[id]?.water[row]?.[column], person).toBe(true);
     }
   });
 

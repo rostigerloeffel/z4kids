@@ -18,7 +18,8 @@ export function spawnVillagers(place: Place, config: SimulationConfig): Villager
 
 /**
  * Villagers stroll from tile to tile around their home. Next to the player they stop and look at
- * them, so that children can talk to them without chasing them.
+ * them, so that children can talk to them without chasing them. Whoever stays at their place turns
+ * back to what they were doing once the player has left.
  */
 export function moveVillagers(
   state: GameState,
@@ -35,12 +36,18 @@ export function moveVillagers(
   };
   let villagers = state.villagers;
   place.villagers.forEach((person, index) => {
-    const { position: home, roams } = person;
+    const { position: home, facing: usual = 'down', roams } = person;
     const villager = villagers[index];
-    if (!villager || !roams || isStone(person, state) || !isThere(person, state) || sceneAt(place, home) !== state.scene) return;
+    if (!villager || isStone(person, state) || !isThere(person, state) || sceneAt(place, home) !== state.scene) return;
     const replace = (next: VillagerState): void => {
       villagers = villagers.map((other, i) => (i === index ? next : other));
     };
+    const { player } = state;
+    const isNearPlayer = Math.hypot(player.x - villager.x, player.y - villager.y) < 2 * place.tileSize;
+    if (!roams) {
+      if (!isNearPlayer && villager.facing !== usual) replace({ ...villager, facing: usual });
+      return;
+    }
     const { target, remaining } = villager;
     if (target) {
       // A talk may have turned them away from where they are going.
@@ -57,8 +64,7 @@ export function moveVillagers(
       }
       return;
     }
-    const { player } = state;
-    if (Math.hypot(player.x - villager.x, player.y - villager.y) < 2 * place.tileSize) {
+    if (isNearPlayer) {
       replace({ ...villager, facing: headingTo(villager, player), remaining: restSeconds / 2 });
       return;
     }
