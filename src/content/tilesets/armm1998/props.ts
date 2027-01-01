@@ -6,8 +6,8 @@ export interface Prop {
   /** Frames per row. */
   readonly frames: readonly (readonly number[])[];
   /**
-   * One character per column in each row: `#` solid, `o` walkable despite the ground, `.` like the ground.
-   * Without it the object lies flat on the ground. One can stand behind rows with `.`.
+   * One character per column in each row: `#` solid, `o` walkable despite the ground, `.` like the ground,
+   * `^` solid unless `openCrowns` lets one stand behind it. Without it the object lies flat on the ground. One can stand behind rows with `.`.
    */
   readonly footprint?: readonly string[];
   /** Every row stands on its own, e.g. a fence around a bed one can enter. Otherwise all rows cover together. */
@@ -69,6 +69,11 @@ function block(
         frames,
         footprint: frames.map((line, row) => (row < solidFrom ? '.' : '#').repeat(line.length)),
       };
+}
+
+/** Tree that closes a forest. One can only stand behind it where the ground behind it is free. */
+function forestBlock(sheet: BlockSheet, first: number): Prop {
+  return { ...block(sheet, first, 2, 2, 0), footprint: ['^^', '##'] };
 }
 
 /** House without a drawn door, with a closed wooden door. */
@@ -242,10 +247,10 @@ export const PROPS = {
   },
   tree: block('overworld', 645, 2, 2, 1),
   /** For dense forest: there is no way through between the crowns. */
-  forestTree: block('overworld', 645, 2, 2, 0),
-  magicTree: block('objects', 412, 2, 2, 0),
-  pine: block('nature', 0, 2, 2, 0),
-  cactus: block('nature', 2, 2, 2, 0),
+  forestTree: forestBlock('overworld', 645),
+  magicTree: forestBlock('objects', 412),
+  pine: forestBlock('nature', 0),
+  cactus: forestBlock('nature', 2),
   smallCactus: block('nature', 10, 1, 1, 0),
   bush: block('overworld', 562, 1, 1, 0),
   hedge: block('overworld', 640, 2, 1, 0),

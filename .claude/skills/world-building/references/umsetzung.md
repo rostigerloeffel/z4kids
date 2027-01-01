@@ -38,6 +38,7 @@ Jede Außenszene außerhalb des Schnees braucht eine Landschaft in `content/inse
 - Die Wegkachel wechselt mit Kieseln und Grasflecken (`variants` in `terrain.ts` des Tilesets).
 - Klippenwände: Unter jeder Kante liegen zwei Reihen Wand.
 - `woods` hält eine Kachel Abstand zu Wegen und Wasser und weicht Gegenständen aus. Dichte 1 ist undurchdringlich, 0,5 ein lichter Hain. `plateau: true` bewaldet Hochflächen. Der Rand franst aus, an Szenengrenzen stehen lückige, versetzte Bäume (`woods.ts`).
+- Hinter Bäumen kann man laufen: Nur der Stamm sperrt, unter der Krone ist frei, wenn dahinter freier Boden liegt (`crowns.ts`). Zu bleibt sie an Szenengrenzen und überall, wo sonst ein neuer Weg entstünde, etwa durch einen Waldrand oder an einem Busch vorbei. Beim Planen gelten Bäume deshalb weiter als dicht. `^` in `footprint` kennzeichnet solche Kronen.
 - Am Kartenrand steht auf jeder Hochfläche eine Reihe Bäume oder Felsen, denn von hinten ist eine Klippe nur eine dünne Linie. An Szenengrenzen bekommt jedes Hindernis ein Gegenstück auf der sichtbaren Seite (`borders.ts`, letztes Argument von `assemble`).
 - Schmale Streifen entlang einer Szenengrenze (weniger als drei Kacheln tief, ab drei Kacheln lang) schließt `closeLanes` in `borders.ts` mit Bäumen und Steinen. Offen bleiben sie, wo eine Straße kreuzt oder dahinter sonst etwas unerreichbar würde.
 - `meadows` hält zwei Kacheln Abstand zu anderem Boden. Bleibt ein Fleck aus, fehlt der Platz.
