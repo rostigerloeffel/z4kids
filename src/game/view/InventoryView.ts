@@ -141,7 +141,7 @@ export class InventoryView {
     const shown = !isButton(cursor) && !isCostumePiece(cursor) && isOwned(possessions, cursor) ? cursor : undefined;
     const complete = completeCostume(wardrobe);
     if (stage) {
-      this.demo = this.side === 'costumes' ? new CostumeStage(this.scene, stage, complete) : new GearDemo(this.scene, stage, shown);
+      this.demo = this.side === 'costumes' ? new CostumeStage(this.scene, stage) : new GearDemo(this.scene, stage, shown);
     }
     this.addColumnFrame(slots.filter(({ kind }) => isCostumePiece(kind) && partsOf(kind).kind === complete));
     slots.forEach((slot) => {
