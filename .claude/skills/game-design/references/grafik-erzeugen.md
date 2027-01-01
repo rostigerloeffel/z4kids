@@ -45,6 +45,12 @@ Gibt es den Stoff im Paket, nimmt man dessen Pixel statt eines Rezepts. Die Kron
 - Augen mindestens 2 x 3 Pixel mit Glanzpunkt oben, mit Abstand zueinander. Brauen direkt am Auge wirken wie eine Brille.
 - Die zwei Bilder unterscheiden sich in der Haltung (eine Schere hoch, die andere tief), nicht nur in der Höhe.
 
+## Gelernt am Boot
+
+- **Blick von vorn oben**: Man sieht hinein und zugleich auf die nahe Seite, wie bei Bank, Fass und Truhe. Genau von oben gezeichnet wirkt ein Ding wie ein Plan, auch in den richtigen Farben.
+- Was im Wasser liegt, hat unten eine weiße Schaumkante mit hellblauen Enden und darunter den Schatten, wie die Felsen im Paket.
+- Gewölbte Kanten als Läufe von Hand festlegen (`FAR_RIM` in `draw-village.mjs`). Aus einer Formel gerundet zittern sie.
+
 ## Was es nicht kann
 
 - Feine Zeichnung in einer Materialfarbe geht verloren. Rippen, Adern und Risse bekommen eine eigene Farbe, die kein Rezept nennt.
