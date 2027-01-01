@@ -1,9 +1,11 @@
 import type Phaser from 'phaser';
 import { isPersonId, personOf, type PersonId } from '../../content/people';
+import { DISCOVERY_TEXT, speciesOf } from '../../content/species';
 import { GUIDE_NAME, isStoryLine, STORY_LINES } from '../../content/story';
 import { SHEETS } from '../../content/tilesets';
 import { PANEL } from '../../content/tilesets/armm1998';
 import { CHECK_FRAME } from '../../content/tilesets/z4kids';
+import { carriedGoods } from '../../core/collecting';
 import type { Place } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { DEFAULT_FRAME, type Frame } from './frame';
@@ -28,21 +30,32 @@ interface Speech {
   readonly id?: PersonId;
   /** So many of the wanted items are in the bag. */
   readonly carried: number;
+  /** What a sale has brought in. */
+  readonly coins?: number | undefined;
   /** Position of the speaker in the world. */
   readonly y: number;
 }
 
-function speechOf(state: GameState, talk: NonNullable<GameState['talk']>, place: Place | undefined): Speech | undefined {
+function speechOf(
+  state: GameState,
+  talk: NonNullable<GameState['talk']>,
+  place: Place | undefined,
+  config: SimulationConfig,
+): Speech | undefined {
   if (talk.part === 'tale') {
     const [line = ''] = talk.lines;
     // The companion flies beside the hero.
     return isStoryLine(line) ? { name: GUIDE_NAME, text: STORY_LINES[line], carried: 0, y: state.player.y } : undefined;
   }
+  if (talk.part === 'catch') {
+    const name = speciesOf(talk.species)?.name ?? '';
+    return { name, text: DISCOVERY_TEXT, carried: 0, coins: config.collecting.firstCatchCoins, y: state.player.y };
+  }
   const { id, position } = place?.villagers[talk.villager] ?? {};
   if (id === undefined || !position || !isPersonId(id)) return undefined;
   const { name, quest } = personOf(id);
-  const carried = quest && talk.part === 'ask' ? (state.bag[quest.kind] ?? 0) : 0;
-  return { name, text: textOf(id, talk.part, talk.deed), id, carried, y: state.villagers[talk.villager]?.y ?? position.y };
+  const carried = quest && talk.part === 'ask' ? carriedGoods(state, quest.kind, config) : 0;
+  return { name, text: textOf(id, talk.part, talk.deed), id, carried, coins: talk.coins, y: state.villagers[talk.villager]?.y ?? position.y };
 }
 
 /** Panel with name and text. Stays until the child continues. */
@@ -69,9 +82,9 @@ export class DialogView {
     this.shown = undefined;
   }
 
-  render(state: GameState, { places }: SimulationConfig, isTouch: boolean, toOverlayY: (y: number) => number): void {
+  render(state: GameState, config: SimulationConfig, isTouch: boolean, toOverlayY: (y: number) => number): void {
     const { talk } = state;
-    const speech = talk && speechOf(state, talk, places[state.place]);
+    const speech = talk && speechOf(state, talk, config.places[state.place], config);
     const key = speech && `${speech.name} ${speech.text}`;
     if (key !== this.shown) {
       this.clear();
@@ -81,7 +94,7 @@ export class DialogView {
     this.next?.setFrame(talkKeyFrame(isTouch)).setVisible(talk?.remaining === 0);
   }
 
-  private open({ name, text, id, carried }: Speech, speakerY: number): void {
+  private open({ name, text, id, carried, coins }: Speech, speakerY: number): void {
     const { width, height, overlayZoom, coveredBottom, buttonsBottom, insets } = this.frame;
     const left = Math.round((width / overlayZoom - PANEL.width) / 2);
     const hidden = coveredBottom + Math.max(buttonsBottom, insets.bottom);
@@ -95,7 +108,7 @@ export class DialogView {
     layoutText(name, id).forEach((glyph) => {
       this.addGlyph(glyph, x, y, NAME_COLOR);
     });
-    layoutText(text, id).forEach((glyph) => {
+    layoutText(text, id, coins).forEach((glyph) => {
       this.addGlyph(glyph, x, y + NAME_HEIGHT, TEXT_COLOR);
       if (glyph.wish !== undefined && glyph.wish < carried) {
         this.addGlyph({ ...glyph, frame: CHECK_FRAME }, x, y + NAME_HEIGHT, TEXT_COLOR);

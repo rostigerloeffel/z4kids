@@ -28,6 +28,8 @@ describe('Saved game', () => {
       wardrobe: { owned: ['pirate-hat', 'wizard-top'], worn: { top: 'wizard' } },
       bag: { apple: 1 },
       helped: ['emil'],
+      catches: ['carp', 'pike'],
+      basket: { carp: 2 },
       coins: { field: [{ x: 25, y: 15 }] },
       keys: { field: 1 },
       opened: { field: [0] },
@@ -59,6 +61,19 @@ describe('Saved game', () => {
     // Whoever owns the piece has emptied the chest.
     const kept = { ...played, wardrobe: { owned: ['knight-top', 'pirate-hat'], worn: {} } as const };
     expect(restoreGame(toSavedGame(kept, config), config)).toMatchObject({ opened: { field: [0] }, wardrobe: kept.wardrobe });
+  });
+
+  it('loads a game from before the rod with an empty collection', () => {
+    const config = configOf({});
+    const { catches, basket, ...old } = toSavedGame({ ...createInitialState(config), score: 4, catches: ['carp'], basket: { carp: 1 } }, config);
+    expect([catches, basket]).toEqual([['carp'], { carp: 1 }]);
+    expect(restoreGame(old, config)).toMatchObject({ score: 4, catches: [], basket: {} });
+  });
+
+  it('is due after every catch, also of a known species', () => {
+    const state = { ...createInitialState(configOf({})), catches: ['carp'], basket: { carp: 1 } };
+    expect(hasProgressed(state, { ...state, basket: { carp: 2 } })).toBe(true);
+    expect(hasProgressed(state, { ...state, catches: ['carp', 'pike'] })).toBe(true);
   });
 
   it('still opens the key door after a break', () => {

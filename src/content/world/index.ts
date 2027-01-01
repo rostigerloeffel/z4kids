@@ -1,5 +1,6 @@
 import type { Area, Door, Place, Point, Spot } from '../../core/place';
 import { personOf } from '../people';
+import { catchesIn, pondsIn } from '../species';
 import { PROPS } from '../tilesets/armm1998/props';
 import { OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { assemble, TILE_SIZE, tileCenter, type PlaceMap } from './assemble';
@@ -201,14 +202,22 @@ function createPlace(id: string, map: PlaceMap): Place {
       opens: [...tiles, ...trunk].map(center),
       trunk: trunk.map(center),
     })),
+    catches: map.scenes.map(({ id: scene }) => catchesIn(scene)),
+    ponds: map.scenes.flatMap(({ id: scene, area: { column, row } }) =>
+      pondsIn(scene).map(({ area, species }) => ({
+        area: { x: (column + area.x) * TILE_SIZE, y: (row + area.y) * TILE_SIZE, width: area.width * TILE_SIZE, height: area.height * TILE_SIZE },
+        species,
+      })),
+    ),
     villagers: map.figures.map(({ person, column, row, facing, stays }) => {
-      const { quest, stone, stays: stay, encounters } = personOf(person);
+      const { quest, trade, stone, stays: stay, encounters } = personOf(person);
       return {
         id: person,
         position: center([column, row]),
         facing,
         roams: !stays,
         ...(quest && { quest }),
+        ...(trade && { trade }),
         ...(stone && { stone }),
         ...(stay && { stays: stay }),
         ...(encounters && { encounters }),

@@ -1,9 +1,11 @@
 import { burnFuse, placeBomb } from './bombs';
 import { flyBoomerang, throwBoomerang } from './boomerang';
 import { liftPot, potAhead } from './breakables';
+import { continueDiscovery } from './collecting';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingWeapon } from './combat';
 import { goneMonsters, noteDeeds } from './deeds';
 import { breakFloor, isOverHole, landing } from './falling';
+import { castRod, tendLine } from './fishing';
 import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
 import { flyHook, isPulled, throwHook } from './hook';
@@ -44,6 +46,7 @@ import type {
 export type * from './state';
 
 const FIRST_SEED = 1;
+const STANDING: PlayerCommand = { moveX: 0, moveY: 0 };
 
 export function createInitialState(config: SimulationConfig): GameState {
   const { maxHealth } = config.combat;
@@ -62,6 +65,8 @@ export function createInitialState(config: SimulationConfig): GameState {
     taken: {},
     helped: [],
     deeds: [],
+    catches: [],
+    basket: {},
     isReminded: false,
     quiet: 0,
     lit: [],
@@ -86,6 +91,7 @@ export function step(
   }
   const place = findPlace(config, state.place);
   if (state.talk?.part === 'tale') return continueTale(state, state.talk, command, config, stepSeconds);
+  if (state.talk?.part === 'catch') return continueDiscovery(state, state.talk, command, stepSeconds);
   if (state.talk) return continueTalk(state, state.talk, command, config, place, stepSeconds);
   const swapped = command.swap ? swapItem(state) : { state, events: [] };
   const { state: next, events } = act(swapped.state, command, config, place, stepSeconds);
@@ -95,15 +101,20 @@ export function step(
 
 function act(
   state: GameState,
-  { use, ...rest }: PlayerCommand,
+  wish: PlayerCommand,
   config: SimulationConfig,
   place: Place,
   stepSeconds: number,
 ): StepResult {
+  const line = tendLine(tickPlayer(state, stepSeconds), wish, config, place, stepSeconds);
+  const rested = line.state;
+  if (rested.talk) return line;
+  // Whoever holds the rod stands still, and the key has already done its work.
+  const isFishing = state.fishing !== undefined && (rested.fishing ?? rested.player.action) !== undefined;
+  const { use, ...rest } = isFishing ? STANDING : wish;
   // Without an item its key does nothing, unless there is a pot to throw.
   const isIdle = use === 'item' && !state.gear.item && state.player.carrying === undefined;
   const command: PlayerCommand = { ...rest, ...(use && !isIdle && { use }) };
-  const rested = tickPlayer(state, stepSeconds);
   const { action, knock } = rested.player;
 
   const door =
@@ -112,24 +123,24 @@ function act(
     place.doors.find(
       ({ trigger, direction }) => contains(trigger, state.player) && isHeading(command, direction),
     );
-  if (door) return door.stairs ? climb(rested, door.target, door.stairs, place, config) : enter(rested, door.target, config);
+  if (door) return after(line, door.stairs ? climb(rested, door.target, door.stairs, place, config) : enter(rested, door.target, config));
 
   if (command.use === 'weapon' && !action && !knock) {
     // Whoever stands in front of someone talks instead of striking, in front of a ware they buy it.
     const facing = turn(state.player.facing, command);
     const turned = { ...rested, player: { ...rested.player, facing } };
     const villager = villagerAhead(turned, config);
-    if (villager >= 0) return startTalk(turned, villager, config, place);
+    if (villager >= 0) return after(line, startTalk(turned, villager, config, place));
     const ware = place.wares[wareAhead(turned, place, config)];
-    if (ware) return buyWare(turned, ware);
+    if (ware) return after(line, buyWare(turned, ware));
   }
 
   if (command.use && !action && !knock) {
     const hands = useHands(rested, command, config, place);
-    if (hands) return hands;
+    if (hands) return after(line, hands);
   }
 
-  const events: GameEvent[] = [];
+  const events: GameEvent[] = [...line.events];
   const apply = ({ state: next, events: more }: StepResult): GameState => {
     events.push(...more);
     return next;
@@ -140,12 +151,12 @@ function act(
   next = apply(flyHook(next, config, place, stepSeconds));
   const isFlying = isPulled(next);
   if (!isFlying) next = apply(meltFloes(rememberShore(rested, next, place), config, place, stepSeconds));
-  if (next.transition) return { state: next, events };
+  if (next.transition) return { state: { ...next, fishing: undefined }, events };
   if (!isFlying) next = apply(breakFloor(next, config, place, stepSeconds));
   if (!isFlying && isOverHole(next, place)) {
     const player = { ...next.player, moving: false, pushing: 0 };
     const transition = { kind: 'fall', into: 'hole', remaining: config.fall.fallSeconds } as const;
-    return { state: { ...next, player, transition }, events: [...events, { type: 'player-fell' }] };
+    return { state: { ...next, player, transition, fishing: undefined }, events: [...events, { type: 'player-fell' }] };
   }
   next = moveVillagers(next, config, place, stepSeconds);
   next = apply(moveMonsters(next, config, place, stepSeconds));
@@ -202,6 +213,10 @@ function climb(state: GameState, target: Spot, to: 'up' | 'down', place: Place, 
     },
     events: [{ type: 'stairs-used', to }],
   };
+}
+
+function after({ events }: StepResult, next: StepResult): StepResult {
+  return { state: next.state, events: [...events, ...next.events] };
 }
 
 /** With a pot in front or above the head the key lifts or throws instead of striking. */
@@ -269,6 +284,7 @@ function movePlayer(
     if (tool === 'hook') return throwHook(turned, config);
     if (tool === 'lantern') return flashLantern(turned, config);
     if (tool === 'bombs') return placeBomb(turned, config, place);
+    if (tool === 'rod') return castRod(turned, command, config, place);
     if (tool) return startAttack(turned, tool, config);
   }
 
@@ -326,6 +342,7 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     thrown: undefined,
     boomerang: undefined,
     hook: undefined,
+    fishing: undefined,
     bomb: undefined,
     breaking: [],
     transition: {
@@ -406,7 +423,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'hook' | 'bomb'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'hook' | 'fishing' | 'bomb'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -439,6 +456,7 @@ function appearAt(
     thrown: undefined,
     boomerang: undefined,
     hook: undefined,
+    fishing: undefined,
     bomb: undefined,
   };
 }

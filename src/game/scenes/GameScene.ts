@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { FISHING_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
 import { FixedStepClock } from '../../core/fixed-step';
 import {
@@ -17,7 +17,9 @@ import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
+import { CollectionView } from '../view/CollectionView';
 import { DialogView } from '../view/DialogView';
+import { FishingView } from '../view/FishingView';
 import { GuideView } from '../view/GuideView';
 import { HudView } from '../view/HudView';
 import { InventoryView } from '../view/InventoryView';
@@ -50,6 +52,8 @@ export class GameScene extends Phaser.Scene {
   private frame?: Frame;
   private hudView!: HudView;
   private inventoryView!: InventoryView;
+  private collectionView!: CollectionView;
+  private fishingView!: FishingView;
   private dialogView!: DialogView;
   private guideView!: GuideView;
   private sounds!: SoundPlayer;
@@ -73,6 +77,7 @@ export class GameScene extends Phaser.Scene {
     this.controls = new Controls(this);
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, this.config);
+    this.fishingView = new FishingView(this, this.config);
     this.guideView = new GuideView(this, this.config);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.frame = undefined;
@@ -85,6 +90,7 @@ export class GameScene extends Phaser.Scene {
     this.dialogView = new DialogView(this.overlay);
     this.menu = this.scene.get<OverlayScene>(SCENE_KEYS.menu);
     this.inventoryView = new InventoryView(this.menu);
+    this.collectionView = new CollectionView(this.menu);
     this.sounds = new SoundPlayer(this.sound);
     this.music = new MusicPlayer(
       this,
@@ -100,7 +106,8 @@ export class GameScene extends Phaser.Scene {
     this.controls.showGear(this.current.gear, hasChoice(this.current));
     this.playerView.dress(this.current.wardrobe);
     this.fitScreen(isTouch);
-    if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
+    if (this.collectionView.isOpen) this.useCollection(isTouch);
+    else if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
     else this.play(isTouch, deltaMs);
     this.saveProgress();
     this.hudView.render(this.current, this.sound.mute, isTouch);
@@ -141,15 +148,17 @@ export class GameScene extends Phaser.Scene {
     this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress(), this.dropProgress());
     this.worldView.renderPot(this.current, this.playerView.sprite);
     this.worldView.renderLight(this.current, this.playerView.sprite);
+    this.fishingView.render(this.current, this.playerView.sprite, isTouch);
     this.guideView.render(this.current, this.playerView.sprite, deltaMs / 1000);
-    this.cameraView.render(this.current, this.playerView.sprite);
+    this.cameraView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
   }
 
   /** While someone is talking or the picture is moving, the inventory stays closed. */
   private toggleInventory(): void {
     const { talk, transition } = this.current;
-    if (this.inventoryView.isOpen) this.closeInventory();
+    if (this.collectionView.isOpen) this.closeCollection();
+    else if (this.inventoryView.isOpen) this.closeInventory();
     else if (!talk && !transition && hasChoice(this.current)) {
       this.controls.forget();
       this.controls.showMenu(true);
@@ -176,7 +185,9 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const chosen = tapped ?? (isConfirmed ? this.inventoryView.confirm() : undefined);
-    if (chosen) {
+    if (chosen === 'book') {
+      if (this.current.gear.owned.includes('rod')) this.openCollection();
+    } else if (chosen) {
       const { state, events } = isCostumePiece(chosen)
         ? changeCostume(this.current, chosen)
         : equip(this.current, chosen);
@@ -185,8 +196,28 @@ export class GameScene extends Phaser.Scene {
         this.sounds.present(event);
       });
     }
-    this.cameraView.render(this.current, this.playerView.sprite);
+    this.cameraView.render(this.current, this.playerView.sprite, 0);
     this.inventoryView.render(this.current, isTouch, seconds);
+  }
+
+  /** The book lies in the inventory. Going back leads there again. */
+  private openCollection(): void {
+    this.controls.forget();
+    this.inventoryView.close();
+    this.collectionView.open(this.current.catches);
+  }
+
+  private closeCollection(): void {
+    this.controls.forget();
+    this.collectionView.close();
+    this.inventoryView.open(this.current, 'book');
+  }
+
+  private useCollection(isTouch: boolean): void {
+    const { step: direction, tap } = this.controls.takeChoice();
+    if (direction) this.collectionView.move(direction);
+    if (tap && this.collectionView.tap(tap) === 'close') this.closeCollection();
+    else this.collectionView.render(this.current.catches, isTouch);
   }
 
   private fitScreen(isTouch: boolean): void {
@@ -197,6 +228,7 @@ export class GameScene extends Phaser.Scene {
     this.overlay.setFrame(frame, frame.overlayZoom);
     this.menu.setFrame(frame, frame.menuZoom);
     this.inventoryView.setFrame(frame);
+    this.collectionView.setFrame(frame);
     this.hudView.setFrame(frame);
     this.dialogView.setFrame(frame);
   }
@@ -267,6 +299,7 @@ export class GameScene extends Phaser.Scene {
         this.worldView.showGoods(event.at, event.kind);
         break;
       case 'quest-solved':
+      case 'collection-rewarded':
         this.worldView.showTreasure(event.at, event.reward);
         break;
       case 'player-splashed':
@@ -296,6 +329,23 @@ export class GameScene extends Phaser.Scene {
         if (event.how === 'curse') this.cameraView.flash();
         else if (event.how === 'wake') showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.earth);
         break;
+      case 'float-landed':
+      case 'fish-bit':
+      case 'line-pulled-in':
+        showEffect(this, event.at, 'fishing', FISHING_FRAMES.splash);
+        break;
+      case 'fish-escaped':
+        showEffect(this, event.at, 'fishing', FISHING_FRAMES.ring);
+        break;
+      case 'species-caught': {
+        // Here the fish has just left the water.
+        const { fishing } = this.previous;
+        if (fishing) showEffect(this, fishing, 'fishing', FISHING_FRAMES.splash);
+        break;
+      }
+      case 'basket-sold':
+        this.worldView.showTreasure(event.at, { kind: 'coins', amount: event.coins });
+        break;
       case 'monster-crumbled':
       case 'boomerang-thrown':
       case 'scene-lit':
@@ -314,6 +364,9 @@ export class GameScene extends Phaser.Scene {
       case 'player-fell':
       case 'talk-started':
       case 'weapon-swung':
+      case 'rod-swung':
+      case 'rod-cast':
+      case 'float-nudged':
       case 'arrow-shot':
       case 'monster-alerted':
       case 'block-pushed':

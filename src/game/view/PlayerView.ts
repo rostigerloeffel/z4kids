@@ -70,7 +70,13 @@ export class PlayerView {
     }
   }
 
-  render(previous: PlayerState, { player: current, gear }: Pick<GameState, 'player' | 'gear'>, alpha: number, fall: number, drop: number): void {
+  render(
+    previous: PlayerState,
+    { player: current, gear, talk, fishing }: Pick<GameState, 'player' | 'gear' | 'talk' | 'fishing'>,
+    alpha: number,
+    fall: number,
+    drop: number,
+  ): void {
     this.sprite.setPosition(
       Math.round(Phaser.Math.Linear(previous.x, current.x, alpha)),
       Math.round(Phaser.Math.Linear(previous.y, current.y, alpha)),
@@ -118,6 +124,12 @@ export class PlayerView {
       this.showAction('weapons', swingFrames(gear.item, facing), 1 - action.remaining / this.staffSeconds);
       return;
     }
+    if (talk?.part === 'catch' || action?.species !== undefined) {
+      // Both hands hold up the catch, FishingView draws it.
+      this.sprite.anims.stop();
+      this.sprite.setTexture(dressedKey('hero'), HERO_CARRY_FRAMES.down[0]);
+      return;
+    }
     const gait = current.carrying === undefined ? 'walk' : 'carry';
     if (current.moving) {
       this.sprite.anims.play(`${gait}-${facing}`, true);
@@ -126,7 +138,7 @@ export class PlayerView {
       this.sprite.setTexture(dressedKey('hero'), GAITS[gait][facing][0]);
     }
     if (gear.item === 'lantern' && current.carrying === undefined) this.showLantern(current);
-    if (gear.shield && !isShieldResting(gear) && !action && current.carrying === undefined) this.showShield(gear.shield, current);
+    if (gear.shield && !isShieldResting(gear) && !action && !fishing && current.carrying === undefined) this.showShield(gear.shield, current);
   }
 
   /** Changes clothes as soon as others are worn. */

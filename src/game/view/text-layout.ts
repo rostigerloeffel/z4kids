@@ -1,8 +1,8 @@
 import { personOf, type PersonId } from '../../content/people';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { costumeIcon, GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
+import { costumeIcon, GEAR_FRAMES, GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS } from '../../content/tilesets/z4kids';
 import { isGear } from '../../core/gear';
-import type { CostumePiece, GoodsKind } from '../../core/place';
+import type { CostumePiece, GoodsKind, Reward } from '../../core/place';
 import type { Talk } from '../../core/state';
 import { isCostumePiece } from '../../core/wardrobe';
 
@@ -33,21 +33,23 @@ const SILENCE = '... blinzel, blinzel ...';
 
 /** The text for the current part of the talk. */
 export function textOf(id: PersonId, part: Talk['part'], deed?: string): string {
-  const { greeting, quest, encounters = [] } = personOf(id);
+  const { greeting, quest, trade, encounters = [] } = personOf(id);
   if (part === 'stone') return SILENCE;
   const encounter = part === 'deed' && encounters.find((other) => other.deed === deed);
   if (encounter) return encounter.text;
   if (quest && part === 'ask') return quest.ask;
   if (quest && part === 'thanks') return quest.thanks;
+  if (trade && part === 'sale') return trade.sale;
+  if (trade && part === 'present') return trade.praise;
   return greeting;
 }
 
-/** Replaces placeholders with pictures and wraps between words. */
-export function layoutText(text: string, id?: PersonId): PlacedGlyph[] {
+/** Replaces placeholders with pictures and wraps between words. `coins` is what a sale has brought in. */
+export function layoutText(text: string, id?: PersonId, coins = 0): PlacedGlyph[] {
   const placed: PlacedGlyph[] = [];
   let [x, line] = [0, 0];
   for (const word of text.split(' ')) {
-    const glyphs = glyphsOf(word, id);
+    const glyphs = glyphsOf(word, id, coins);
     const width = glyphs.reduce((sum, glyph) => sum + glyph.width + 1, -1);
     if (x > 0 && x + width > TEXT_WIDTH) {
       x = 0;
@@ -62,10 +64,10 @@ export function layoutText(text: string, id?: PersonId): PlacedGlyph[] {
   return placed;
 }
 
-function glyphsOf(word: string, id: PersonId | undefined): Glyph[] {
+function glyphsOf(word: string, id: PersonId | undefined, coins: number): Glyph[] {
   return word.split(/(\{[\w-]+\})/).flatMap((part) => {
     const name = /^\{([\w-]+)\}$/.exec(part)?.[1];
-    return name === undefined ? Array.from(part, letter) : pictures(name, id);
+    return name === undefined ? Array.from(part, letter) : pictures(name, id, coins);
   });
 }
 
@@ -75,26 +77,31 @@ function letter(char: string): Glyph {
   return { sheet: 'letters', frame, width: Number(LETTER_WIDTHS[frame]) };
 }
 
-function pictures(name: string, id: PersonId | undefined): Glyph[] {
-  const quest = id && personOf(id).quest;
+function pictures(name: string, id: PersonId | undefined, coins: number): Glyph[] {
+  const { quest, trade } = id ? personOf(id) : {};
   if (quest && name === 'goal') {
     return Array.from({ length: quest.amount }, (_, wish) => ({ ...goods(quest.kind), wish }));
   }
-  if (quest && name === 'reward') {
-    const { reward } = quest;
-    if (reward.kind === 'costume') return [costume(reward.piece)];
-    if (reward.kind === 'heart') return [object(OBJECT_FRAMES.heart[0], ICON_WIDTH)];
-    return [
-      ...Array.from(String(reward.amount), (digit) =>
-        object(DIGIT_FRAMES[Number(digit)] ?? DIGIT_FRAMES[0], DIGIT_WIDTH),
-      ),
-      object(OBJECT_FRAMES.coin[0], ICON_WIDTH),
-    ];
-  }
+  if (quest && name === 'reward') return rewardPictures(quest.reward);
+  if (trade && name === 'present') return rewardPictures(trade.present);
+  if (name === 'coins') return rewardPictures({ kind: 'coins', amount: coins });
+  if (name === 'book') return [{ sheet: 'gear', frame: GEAR_FRAMES.book, width: ICON_WIDTH }];
   if (isGoods(name)) return [goods(name)];
   if (isGear(name)) return [{ ...GEAR_ICONS[name], width: ICON_WIDTH }];
   if (isCostumePiece(name)) return [costume(name)];
   throw new Error(`Unknown placeholder "${name}".`);
+}
+
+function rewardPictures(reward: Reward): Glyph[] {
+  if (reward.kind === 'heart') return [object(OBJECT_FRAMES.heart[0], ICON_WIDTH)];
+  if (reward.kind === 'gear') return [{ ...GEAR_ICONS[reward.gear], width: ICON_WIDTH }];
+  if (reward.kind === 'costume') return [costume(reward.piece)];
+  return [
+    ...Array.from(String(reward.amount), (digit) =>
+      object(DIGIT_FRAMES[Number(digit)] ?? DIGIT_FRAMES[0], DIGIT_WIDTH),
+    ),
+    object(OBJECT_FRAMES.coin[0], ICON_WIDTH),
+  ];
 }
 
 function isGoods(name: string): name is GoodsKind {

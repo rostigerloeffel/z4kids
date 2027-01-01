@@ -15,8 +15,10 @@ import type {
   ObstacleKind,
   Place,
   Point,
-  Quest,
+  Rarity,
+  Reward,
   ShieldKind,
+  Species,
   Spot,
   StaffKind,
   Treasure,
@@ -24,7 +26,7 @@ import type {
 } from './place';
 
 /** What the hero is doing with the hands. */
-export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang' | 'lantern' | 'hook';
+export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang' | 'lantern' | 'hook' | 'rod';
 
 /** What can hurt a monster. A `shot` is its own, thrown back by the mirror. */
 export type Blade = WeaponKind | 'arrow' | 'fire' | 'shot' | 'hook' | 'bomb' | 'pot';
@@ -196,6 +198,37 @@ export interface ItemsConfig {
   readonly smallSize: number;
 }
 
+/** Everything that is caught for the collection, no matter with what. */
+export interface CollectingConfig {
+  /** How often a species comes compared to the others. */
+  readonly weights: Readonly<Record<Rarity, number>>;
+  /** So many times more often comes what is still missing in the collection. */
+  readonly missingFactor: number;
+  /** What one catch is sold for. */
+  readonly prices: Readonly<Record<Rarity, number>>;
+  /** For every new species. */
+  readonly firstCatchCoins: number;
+}
+
+/** Times in seconds. */
+export interface FishingConfig {
+  /** Length of the line. */
+  readonly castTiles: number;
+  /** Until the float lands on the water. */
+  readonly castSeconds: number;
+  /** Shortest and longest time until the bite, including the nibbling. */
+  readonly waitSeconds: readonly [number, number];
+  readonly nibbleSeconds: number;
+  /** How long the player can pull. */
+  readonly biteSeconds: number;
+  /** After a miss until the next one sets off. */
+  readonly escapeSeconds: number;
+  /** How long the player holds up a catch that is already known. */
+  readonly showSeconds: number;
+  /** How long the hands are busy with pulling the line in, or with a cast on dry land. */
+  readonly handSeconds: number;
+}
+
 export interface PuzzleConfig {
   /** How long the player pushes until a block slides. */
   readonly pushSeconds: number;
@@ -246,6 +279,8 @@ export interface SimulationConfig {
   readonly combat: CombatConfig;
   readonly magic: MagicConfig;
   readonly items: ItemsConfig;
+  readonly collecting: CollectingConfig;
+  readonly fishing: FishingConfig;
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
   readonly roaming: RoamingConfig;
@@ -290,7 +325,12 @@ export interface PlayerState extends Point {
   readonly maxHealth: number;
   /** Time left after a hit in which nothing hurts. */
   readonly invulnerable: number;
-  readonly action?: { readonly tool: Tool; readonly remaining: number };
+  readonly action?: {
+    readonly tool: Tool;
+    readonly remaining: number;
+    /** The `id` of a catch that is already known. It is held up for a moment. */
+    readonly species?: string;
+  };
   /** Knockback after a hit. */
   readonly knock?: { readonly direction: Point; readonly remaining: number };
   /** How long the player has been pushing against a block. */
@@ -399,6 +439,17 @@ export interface Floe extends Point {
   readonly remaining: number;
 }
 
+/** The line is out, the position is the one of the float. Every phase lasts for `remaining`. */
+export type Fishing = Point & {
+  readonly remaining: number;
+  /** The player still presses the direction from before the cast. That does not count as walking off. */
+  readonly isPushing: boolean;
+} & (
+    | { readonly phase: 'cast' }
+    /** Somebody is on the way, nudges the float, pulls it down and, if nobody reacts, swims away again. */
+    | { readonly phase: 'wait' | 'nibble' | 'bite' | 'escape'; readonly species: Species }
+  );
+
 /** While a transition runs, input has no effect. */
 export type Transition =
   | {
@@ -459,17 +510,28 @@ export interface Tale {
   readonly remaining: number;
 }
 
+/** A new species, held up for everybody to see. The world stands still meanwhile. */
+export interface Discovery {
+  readonly part: 'catch';
+  /** Its `id`. */
+  readonly species: string;
+  readonly remaining: number;
+}
+
 /**
  * Current talk with a villager, the world stands still meanwhile. `greet` is a greeting, `ask` the request,
  * `thanks` the handover and `after` a greeting once the quest is solved. `deed` is a step of the story and
- * `stone` the silence of somebody turned to stone.
+ * `stone` the silence of somebody turned to stone. In a `sale` the basket has just been paid, and `present` is
+ * the thanks for the complete collection.
  */
 export interface Talk {
   /** Index in `Place.villagers`. */
   readonly villager: number;
-  readonly part: 'greet' | 'ask' | 'thanks' | 'after' | 'deed' | 'stone';
+  readonly part: 'greet' | 'ask' | 'thanks' | 'after' | 'deed' | 'stone' | 'sale' | 'present';
   /** Name of the step for `deed`. */
   readonly deed?: string;
+  /** What the basket was worth in a `sale`. */
+  readonly coins?: number;
   /** Time left until the text can be dismissed. */
   readonly remaining: number;
 }
@@ -484,7 +546,7 @@ export interface GameState {
   readonly entry: Spot;
   readonly player: PlayerState;
   readonly transition?: Transition;
-  readonly talk?: Talk | Tale | undefined;
+  readonly talk?: Talk | Tale | Discovery | undefined;
   /** The last chapter of the story the player has heard about. */
   readonly told?: string | undefined;
   /** After loading a game the current chapter is told once more. */
@@ -511,6 +573,10 @@ export interface GameState {
   readonly bag: Readonly<Partial<Record<GoodsKind, number>>>;
   /** Indices of the goods picked up. */
   readonly taken: PerPlace<number>;
+  /** The collection: every species that has ever been caught, in the order of the first catch. */
+  readonly catches: readonly string[];
+  /** Catches by species that are not sold yet. */
+  readonly basket: Readonly<Partial<Record<string, number>>>;
   /** Villagers whose quest is solved. */
   readonly helped: readonly string[];
   /** Names of the steps of the story that have happened. */
@@ -541,6 +607,7 @@ export interface GameState {
   readonly thrown?: Thrown | undefined;
   readonly boomerang?: Boomerang | undefined;
   readonly hook?: Hook | undefined;
+  readonly fishing?: Fishing | undefined;
   /** Indices of the dark scenes that have been lit. After a door to another place they are dark again. */
   readonly lit: readonly number[];
   /** Lies on the ground until its fuse has burnt down. */
@@ -609,7 +676,18 @@ export type GameEvent =
   | { readonly type: 'chest-opened'; readonly at: Point; readonly content: Treasure }
   | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: LooseKind }
   | { readonly type: 'talk-started'; readonly part: Talk['part'] | Tale['part'] }
-  | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Quest['reward'] }
+  | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Reward }
+  /** No water in reach. */
+  | { readonly type: 'rod-swung' }
+  | { readonly type: 'rod-cast'; readonly at: Point }
+  | { readonly type: 'float-landed'; readonly at: Point }
+  | { readonly type: 'float-nudged'; readonly at: Point }
+  | { readonly type: 'fish-bit'; readonly at: Point }
+  | { readonly type: 'fish-escaped'; readonly at: Point }
+  | { readonly type: 'line-pulled-in'; readonly at: Point }
+  | { readonly type: 'species-caught'; readonly at: Point; readonly species: string; readonly isNew: boolean }
+  | { readonly type: 'basket-sold'; readonly at: Point; readonly coins: number }
+  | { readonly type: 'collection-rewarded'; readonly at: Point; readonly reward: Reward }
   | {
       readonly type: 'deed-done';
       readonly deed: string;

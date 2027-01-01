@@ -18,7 +18,7 @@ export function tellStory(state: GameState, { story, talk }: SimulationConfig, s
   const chapter = currentChapter(state, story);
   const id = chapter?.id ?? EPILOGUE;
   if (state.told === id && state.isReminded) return { state, events: [] };
-  const isBusy = state.player.action !== undefined || state.player.carrying !== undefined || isInCombat(state);
+  const isBusy = state.player.action !== undefined || state.player.carrying !== undefined || state.fishing !== undefined || isInCombat(state);
   const quiet = isBusy ? 0 : state.quiet + stepSeconds;
   if (quiet < story.quietSeconds) return { state: { ...state, quiet }, events: [] };
   const lines = chapter?.lines ?? story.epilogue;

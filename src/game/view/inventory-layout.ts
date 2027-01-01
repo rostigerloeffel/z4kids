@@ -1,9 +1,10 @@
-import { COSTUME_PLACES, GEAR_PLACES } from '../../content/gear';
-import { DIRECTIONS, type Direction, type Area as Rect, type CostumePiece, type GearKind } from '../../core/place';
+import { COSTUME_PLACES, GEAR_PLACES, type Belonging } from '../../content/gear';
+import { DIRECTIONS, type Direction, type Area as Rect, type CostumePiece } from '../../core/place';
 
 /** What the cursor can be on. `flip` shows the other side. */
-export type Choice = GearKind | CostumePiece | 'flip';
-export type Side = 'gear' | 'costumes';
+export type Choice = Belonging | CostumePiece | 'flip';
+/** `extras` has what is only for fun: costumes and what collects. */
+export type Side = 'gear' | 'extras';
 
 export interface Slot extends Rect {
   /** Empty places have none. */
@@ -26,7 +27,8 @@ const COLUMN_GAP = 2;
 const ROW_GAP = 3;
 const PADDING = 4;
 const GAP = 3;
-const STACKED_ROWS = 4;
+/** Half of the gap between two places also counts, so that no tap goes astray. */
+const REACH = 1.5;
 const STAGE_HEIGHT = { min: 36, max: 64 };
 /** More than the picture, so that a thumb hits it. */
 const DONE = { width: 32, height: 30 };
@@ -37,8 +39,8 @@ const PANEL_WIDTH = COLUMNS * SLOT_SIZE + (COLUMNS - 1) * COLUMN_GAP + 2 * PADDI
 /** Divides the free area of the screen, all in pixels of the menu. Upright everything is stacked, otherwise side by side. */
 export function layoutInventory(area: Rect, side: Side = 'gear', hasFlip = false): InventoryLayout {
   const isUpright = area.height > area.width;
-  if (side === 'costumes') return isUpright ? stacked(area, COSTUME_PLACES, hasFlip) : sideBySide(area, [COSTUME_PLACES], hasFlip);
-  const { weapons, shields, items } = GEAR_PLACES;
+  const { weapons, shields, items, tools } = GEAR_PLACES;
+  if (side === 'extras') return isUpright ? stacked(area, [...COSTUME_PLACES, tools], hasFlip) : sideBySide(area, [COSTUME_PLACES, [tools]], hasFlip);
   const [first, second] = items;
   return isUpright
     ? stacked(area, [weapons, shields, first, second], hasFlip)
@@ -49,9 +51,7 @@ type Rows = readonly (readonly (Choice | undefined)[])[];
 
 function stacked(area: Rect, rows: Rows, hasFlip: boolean): InventoryLayout {
   const panelHeight = heightOf(rows.length);
-  // A side with fewer rows has a higher stage, so the buttons stay where they are.
-  const missing = (STACKED_ROWS - rows.length) * (SLOT_SIZE + ROW_GAP);
-  const stageHeight = stageHeightFor(area.height - panelHeight - missing - DONE.height - 2 * GAP) + missing;
+  const stageHeight = stageHeightFor(area.height - panelHeight - DONE.height - 2 * GAP);
   const x = area.x + Math.floor((area.width - PANEL_WIDTH) / 2);
   const total = stageHeight + panelHeight + DONE.height + 2 * GAP;
   const y = area.y + Math.max(0, Math.floor((area.height - total) / 2));
@@ -65,19 +65,17 @@ function stacked(area: Rect, rows: Rows, hasFlip: boolean): InventoryLayout {
   };
 }
 
-function sideBySide(area: Rect, groups: readonly Rows[], hasFlip: boolean): InventoryLayout {
-  const panelHeight = heightOf(groups[0]?.length ?? 0);
+function sideBySide(area: Rect, groups: readonly [Rows, Rows], hasFlip: boolean): InventoryLayout {
+  const panelHeight = Math.max(...groups.map(({ length }) => heightOf(length)));
   const stageHeight = stageHeightFor(area.height - panelHeight - GAP);
   const width = 2 * PANEL_WIDTH + GAP;
   const x = area.x + Math.floor((area.width - width) / 2);
   const y = area.y + Math.max(0, Math.floor((area.height - stageHeight - GAP - panelHeight) / 2));
-  // A single panel stands in the middle.
-  const start = x + Math.floor(((2 - groups.length) * (PANEL_WIDTH + GAP)) / 2);
-  const panels = groups.map((_, index) => ({
-    x: start + index * (PANEL_WIDTH + GAP),
+  const panels = groups.map(({ length }, index) => ({
+    x: x + index * (PANEL_WIDTH + GAP),
     y: y + stageHeight + GAP,
     width: PANEL_WIDTH,
-    height: panelHeight,
+    height: heightOf(length),
   }));
   const button = { ...DONE, y: y + Math.floor((stageHeight - DONE.height) / 2) };
   const left = hasFlip ? DONE.width + GAP : 0;
@@ -108,14 +106,22 @@ function slotsIn(panel: Rect, rows: Rows): Slot[] {
 
 /** The nearest place in that direction which holds something, otherwise the same one. */
 export function nextSlot(slots: readonly Slot[], from: Slot, direction: Direction): Slot {
+  return nextArea(slots.filter(({ kind }) => kind !== undefined), from, direction);
+}
+
+/** The nearest one in that direction, otherwise the same one. */
+export function nextArea<Place extends Rect>(places: readonly Place[], from: Place, direction: Direction): Place {
   const { x, y } = DIRECTIONS[direction];
-  const distance = (slot: Slot): number => {
+  const distance = (slot: Place): number => {
     const [dx, dy] = [slot.x - from.x, slot.y - from.y];
     const ahead = dx * x + dy * y;
     // Something beside the way counts as further away.
     return ahead > 0 ? ahead + 2 * Math.abs(dx * y + dy * x) : Infinity;
   };
-  return slots
-    .filter(({ kind }) => kind !== undefined)
-    .reduce((best, slot) => (distance(slot) < distance(best) ? slot : best), from);
+  return places.reduce((best, slot) => (distance(slot) < distance(best) ? slot : best), from);
+}
+
+/** Half of the gap between two places also counts, so that no tap goes astray. */
+export function widen({ x, y, width, height }: Rect): Rect {
+  return { x: x - REACH, y: y - REACH, width: width + 2 * REACH, height: height + 2 * REACH };
 }

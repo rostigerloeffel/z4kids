@@ -89,7 +89,7 @@ export interface Chest {
 
 export type WeaponKind = 'sword' | 'longsword' | 'hammer' | 'axe';
 /** What the item key can use. */
-export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang' | 'lantern' | 'hook';
+export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang' | 'lantern' | 'hook' | 'rod';
 export type ShieldKind = 'wood' | 'metal' | 'mirror';
 export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
@@ -142,7 +142,7 @@ export interface Obstacle {
 /** What villagers ask for. */
 export type GoodsKind =
   | 'fish' | 'apple' | 'flower' | 'mushroom' | 'shell'
-  | 'egg' | 'date' | 'herb' | 'ball' | 'crown'
+  | 'egg' | 'date' | 'herb' | 'ball' | 'crown' | 'float'
   /** For the potion. They stay in the bag. */
   | 'heartleaf' | 'fireflower' | 'springdrop';
 
@@ -161,7 +161,35 @@ export interface Quest {
   readonly amount: number;
   /** Nobody asks before that, there is only a greeting. */
   readonly since?: Condition;
-  readonly reward: Exclude<Treasure, { readonly kind: 'key' | 'gear' }>;
+  readonly reward: Reward;
+}
+
+/** What villagers give away. Keys only fit where they are found. */
+export type Reward = Exclude<Treasure, { readonly kind: 'key' }>;
+
+/** Decides how often it comes, what it is worth and how big its shadow is. */
+export type Rarity = 'common' | 'uncommon' | 'rare';
+
+/** An animal for the collection. */
+export interface Species {
+  readonly id: string;
+  readonly rarity: Rarity;
+  /** Counts as this for whoever asks for it. */
+  readonly goods?: GoodsKind;
+}
+
+/** Part of a scene with inhabitants of its own, for example a pond beside a river. */
+export interface Pond {
+  readonly area: Area;
+  readonly species: readonly Species[];
+}
+
+/** Buys every catch. */
+export interface Trade {
+  /** For the complete collection, once. */
+  readonly present: Reward;
+  /** The present is remembered under this name. */
+  readonly deed: string;
 }
 
 /** Villager one can talk to. Whoever does not roam stands on a solid tile. */
@@ -173,6 +201,7 @@ export interface Villager {
   readonly facing?: Direction;
   readonly roams?: boolean;
   readonly quest?: Quest;
+  readonly trade?: Trade;
   /** Turned to stone for a while, without `since` from the start. */
   readonly stone?: { readonly since?: Condition; readonly until: Condition };
   /** Is only here for a while. */
@@ -239,6 +268,10 @@ export interface Place {
   readonly villagers: readonly Villager[];
   /** Their stands are solid. */
   readonly wares: readonly Ware[];
+  /** What can be caught, in the order of `scenes`. Nobody bites where the list is empty. */
+  readonly catches: readonly (readonly Species[])[];
+  /** Inside of them `catches` does not count. */
+  readonly ponds: readonly Pond[];
 }
 
 export const DIRECTIONS: Readonly<Record<Direction, Point>> = {

@@ -1,5 +1,6 @@
+import { carriedGoods, giveGoods, givePresent, sellBasket } from './collecting';
 import { addDeed, isAsking, isMet, isStone, isThere } from './deeds';
-import { touches, type Place, type Quest } from './place';
+import { touches, type Place } from './place';
 import { receive } from './puzzle';
 import { collectors, isAhead } from './reach';
 import { headingTo } from './roaming';
@@ -42,6 +43,11 @@ export function startTalk(
       ],
     };
   }
+  if (person?.trade) {
+    const looking = facePlayer(state, villager);
+    const traded = sellBasket(looking, villager, config) ?? givePresent(looking, villager, person.trade, config);
+    if (traded) return traded;
+  }
   const isHelped = id !== undefined && state.helped.includes(id);
   const part = isHelped ? 'after' : person && isAsking(person, state) ? 'ask' : 'greet';
   return {
@@ -77,15 +83,16 @@ export function continueTalk(
     const remaining = Math.max(0, talk.remaining - stepSeconds);
     return { state: { ...state, talk: { ...talk, remaining } }, events: [] };
   }
-  const { id, quest } = place.villagers[talk.villager] ?? {};
+  const { id, quest, trade } = place.villagers[talk.villager] ?? {};
+  const present = trade && talk.part === 'sale' ? givePresent(state, talk.villager, trade, config) : undefined;
+  if (present) return present;
   const position = state.villagers[talk.villager];
-  if (id === undefined || !position || !quest || talk.part !== 'ask' || !canSolve(state, quest)) {
+  if (id === undefined || !position || !quest || talk.part !== 'ask' || carriedGoods(state, quest.kind, config) < quest.amount) {
     return { state: { ...state, talk: undefined }, events: [] };
   }
   const { kind, amount, reward } = quest;
   const given = {
-    ...state,
-    bag: { ...state.bag, [kind]: (state.bag[kind] ?? 0) - amount },
+    ...giveGoods(state, kind, amount, config),
     helped: [...state.helped, id],
     talk: { ...talk, part: 'thanks' as const, remaining: config.talk.holdSeconds },
   };
@@ -93,10 +100,6 @@ export function continueTalk(
     state: receive(given, reward),
     events: [{ type: 'quest-solved', at: { x: position.x, y: position.y }, reward }],
   };
-}
-
-function canSolve({ bag }: Pick<GameState, 'bag'>, { kind, amount }: Quest): boolean {
-  return (bag[kind] ?? 0) >= amount;
 }
 
 /** Goods can be picked up before anyone has asked for them. */

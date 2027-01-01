@@ -50,6 +50,13 @@ describe('Saves in the browser', () => {
     expect(lasting.load()).toBeUndefined();
   });
 
+  it('keeps the rod, the collection and the basket', () => {
+    const storage = createStorage();
+    const angler: SavedGame = { ...game, gear: { owned: ['sword', 'rod'], weapon: 'sword', item: 'rod' }, catches: ['carp'], basket: { carp: 2 } };
+    new BrowserSaves(() => storage).save(angler);
+    expect(new BrowserSaves(() => storage).load()).toEqual(angler);
+  });
+
   it.each([
     ['broken text', '{"version":3,'],
     ['another version', JSON.stringify({ ...game, version: 99 })],
@@ -58,6 +65,8 @@ describe('Saves in the browser', () => {
     ['an unknown costume', JSON.stringify({ ...game, wardrobe: { owned: ['clown-hat'], worn: {} } })],
     ['a costume nobody owns', JSON.stringify({ ...game, wardrobe: { owned: ['pirate-hat'], worn: { hat: 'wizard' } } })],
     ['a costume at the wrong place', JSON.stringify({ ...game, wardrobe: { owned: ['pirate-hat'], worn: { shoes: 'pirate' } } })],
+    ['a damaged collection', JSON.stringify({ ...game, catches: 'carp' })],
+    ['a damaged basket', JSON.stringify({ ...game, basket: { carp: -1 } })],
     ['a missing part', JSON.stringify({ ...game, places: { field: {} } })],
   ])('treats %s like a missing game', (_, text) => {
     const storage = createStorage();

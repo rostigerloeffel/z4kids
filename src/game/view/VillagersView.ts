@@ -4,8 +4,9 @@ import { SHEETS } from '../../content/tilesets';
 import { VILLAGER_STEPS } from '../../content/tilesets/armm1998';
 import { GOODS_FRAMES, lookFrame, stoneFrame } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
+import { isBuying } from '../../core/collecting';
 import { isAsking, isStone, isThere } from '../../core/deeds';
-import type { Place, Quest } from '../../core/place';
+import type { GoodsKind, Place, Villager } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
 import { figureDepth } from './depth';
@@ -27,7 +28,7 @@ interface Look {
   readonly sprite: Phaser.GameObjects.Image;
   /** The key for talking when talking is possible. */
   readonly talkKey: Phaser.GameObjects.Image;
-  /** Speech bubble with the wanted item, as long as the request is open. */
+  /** Speech bubble with what the villager wants right now. */
   readonly wish?: { readonly bubble: Phaser.GameObjects.Image; readonly item: Phaser.GameObjects.Image };
 }
 
@@ -43,7 +44,7 @@ export class VillagersView {
       person,
       sprite: scene.add.image(0, 0, SHEETS.villagers.key).setOrigin(0.5, FEET_ORIGIN_Y),
       talkKey: scene.add.image(0, 0, SHEETS.items.key),
-      wish: this.addWish(place.villagers[index]?.quest),
+      wish: this.addWish(place.villagers[index]),
     }));
   }
 
@@ -74,16 +75,17 @@ export class VillagersView {
         .setPosition(x, y)
         .setDepth(figureDepth(villager.y));
 
-      const isOpen = !isFrozen && isAsking(known, state);
+      const wanted = isFrozen ? undefined : wantedBy(known, state, config);
       const isAhead = index === ahead;
       const depth = villager.y + 2 * this.place.tileSize;
       talkKey
         .setFrame(talkKeyFrame(isTouch))
         .setPosition(x, y + (state.player.facing === 'down' ? KEY_OFFSET.below : KEY_OFFSET.above))
         .setDepth(depth)
-        .setVisible(!state.talk && isAhead);
-      const isWishing = !state.talk && isOpen && !isAhead;
+        .setVisible(!state.talk && !state.fishing && isAhead);
+      const isWishing = !state.talk && wanted !== undefined && !isAhead;
       wish?.bubble.setPosition(x, y - BUBBLE_OFFSET).setDepth(depth).setVisible(isWishing);
+      if (wanted) wish?.item.setFrame(GOODS_FRAMES[wanted]);
       wish?.item.setPosition(x, y - WISH_OFFSET).setDepth(depth).setVisible(isWishing);
     });
   }
@@ -97,11 +99,17 @@ export class VillagersView {
     });
   }
 
-  private addWish(quest: Quest | undefined): Look['wish'] {
-    if (!quest) return undefined;
+  private addWish(villager: Villager | undefined): Look['wish'] {
+    if (!villager?.quest && !villager?.trade) return undefined;
     return {
       bubble: this.scene.add.image(0, 0, SHEETS.bubble.key),
-      item: this.scene.add.image(0, 0, SHEETS.goods.key, GOODS_FRAMES[quest.kind]),
+      item: this.scene.add.image(0, 0, SHEETS.goods.key),
     };
   }
+}
+
+/** Whoever can sell something sees that first, as in the talk itself. */
+function wantedBy(villager: Villager, state: GameState, config: SimulationConfig): GoodsKind | undefined {
+  if (villager.trade && isBuying(state, villager.trade, config)) return 'fish';
+  return isAsking(villager, state) ? villager.quest?.kind : undefined;
 }

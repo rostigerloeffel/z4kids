@@ -126,6 +126,10 @@ function layRiver(terrain: Terrain): void {
   terrain.ellipse([25.5, 53.5], 3.2, 2.4, '~');
   // Oxbow in the meadows: the river ran here before it dug a new bed.
   terrain.band('~', 3, [62, 79], [65, 82], [70, 82], [72, 80]);
+  // Open water on both sides of the pier, otherwise nobody could cast a line from there.
+  terrain.fill({ column: 66, row: 81, columns: 6, rows: 1 }, '~');
+  // A cove, so that the south shore does not run straight.
+  terrain.fill({ column: 71, row: 84, columns: 3, rows: 2 }, '~');
   // Islands with treasure in sight of the shore
   terrain.fill({ column: 64, row: 81, columns: 2, rows: 2 }, '.');
   terrain.fill({ column: 24, row: 109, columns: 2, rows: 2 }, 's');

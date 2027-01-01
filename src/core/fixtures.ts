@@ -33,6 +33,8 @@ export function createPlace(place: Partial<Place> = {}): Place {
     beams: [],
     villagers: [],
     wares: [],
+    catches: [],
+    ponds: [],
     ...place,
   };
 }
@@ -126,6 +128,8 @@ export function createConfig(
       maxBushes: 3,
     },
     items: { handSeconds: 0.2, bombSeconds: 1, bombRadius: 18, bombDamage: 2, boomerangSpeed: 100, boomerangRange: 50, boomerangSize: 6, stunSeconds: 1, lanternRadius: 40, fleeSeconds: 1, hookSpeed: 200, hookRange: 70, hookSize: 6, pullSpeed: 150, smallSize: 10 },
+    collecting: { weights: { common: 4, uncommon: 2, rare: 1 }, missingFactor: 2, prices: { common: 1, uncommon: 2, rare: 5 }, firstCatchCoins: 3 },
+    fishing: { castTiles: 3, castSeconds: 0.2, waitSeconds: [1, 2], nibbleSeconds: 0.5, biteSeconds: 1, escapeSeconds: 0.5, showSeconds: 0.5, handSeconds: 0.2 },
     breaking: { throwSpeed: 100, throwRange: 40, throwSize: 6, lootChance: { bush: 0, grass: 0, pot: 0, withered: 0, icicle: 0 } },
     fall: { fallSeconds: 0.5, dropSeconds: 0.2, crackSeconds: 0.3 },
     roaming: { speed: 20, radius: 2, restSeconds: 0.5 },

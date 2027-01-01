@@ -38,6 +38,9 @@ export interface SavedGame {
   readonly bag: GameState['bag'];
   readonly helped: readonly string[];
   readonly deeds: readonly string[];
+  /** Missing in games from before the rod. */
+  readonly catches?: GameState['catches'];
+  readonly basket?: GameState['basket'];
   /** Missing until the story has started. */
   readonly told?: string | undefined;
   readonly places: Readonly<Partial<Record<string, PlaceProgress>>>;
@@ -45,12 +48,12 @@ export interface SavedGame {
 
 /** Has anything changed that belongs in a saved game? */
 export function hasProgressed(before: GameState, after: GameState): boolean {
-  const kept = ['entry', 'score', 'gear', 'wardrobe', 'bag', 'helped', 'deeds', 'told', 'coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'] as const;
+  const kept = ['entry', 'score', 'gear', 'wardrobe', 'bag', 'helped', 'deeds', 'catches', 'basket', 'told', 'coins', 'opened', 'pulled', 'unlocked', 'taken', 'cleared'] as const;
   return kept.some((part) => before[part] !== after[part]);
 }
 
 export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig, 'places'>): SavedGame {
-  const { entry, score, gear, wardrobe, bag, helped, deeds, told } = state;
+  const { entry, score, gear, wardrobe, bag, helped, deeds, catches, basket, told } = state;
   const progress = Object.entries(places).flatMap(([id, place]): [string, PlaceProgress][] => {
     if (!place) return [];
     const marks = marksOf(place);
@@ -67,12 +70,12 @@ export function toSavedGame(state: GameState, { places }: Pick<SimulationConfig,
     };
     return Object.values(done).some((names) => names.length > 0) ? [[id, done]] : [];
   });
-  return { version: SAVE_VERSION, world: WORLD_VERSION, spot: entry, score, gear, wardrobe, bag, helped, deeds, ...(told !== undefined && { told }), places: Object.fromEntries(progress) };
+  return { version: SAVE_VERSION, world: WORLD_VERSION, spot: entry, score, gear, wardrobe, bag, helped, deeds, catches, basket, ...(told !== undefined && { told }), places: Object.fromEntries(progress) };
 }
 
 /** Continues a saved game, even if the world has changed since. */
 export function restoreGame(saved: SavedGame, config: SimulationConfig): GameState {
-  const { score, gear, bag, helped, deeds, told } = saved;
+  const { score, gear, bag, helped, deeds, catches = [], basket = {}, told } = saved;
   const wardrobe = withThanks(saved.wardrobe ?? PLAIN, helped, config);
   const start = saved.world === WORLD_VERSION && isFree(config, saved) ? saved.spot : entranceOf(saved.spot.place, config);
   const indices = (part: 'pulled' | 'unlocked' | 'taken' | 'cleared'): Record<string, number[]> =>
@@ -101,6 +104,8 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
     bag,
     helped,
     deeds,
+    catches,
+    basket,
     told,
     opened,
     unlocked,

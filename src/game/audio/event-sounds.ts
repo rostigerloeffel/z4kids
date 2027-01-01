@@ -126,6 +126,24 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'deed-done':
       return DEED_SOUNDS[event.how];
     case 'quest-solved':
+    case 'collection-rewarded':
       return ['reward'];
+    case 'rod-cast':
+    case 'rod-swung':
+      return ['sword1'];
+    case 'float-landed':
+      return ['goods'];
+    case 'float-nudged':
+      return [];
+    case 'fish-bit':
+      return ['splash'];
+    case 'fish-escaped':
+      return [];
+    case 'line-pulled-in':
+      return ['lift'];
+    case 'species-caught':
+      return event.isNew ? ['solved'] : ['goods'];
+    case 'basket-sold':
+      return ['coins'];
   }
 }

@@ -277,6 +277,8 @@ export function assemble(
   props.forEach(occupy);
   figures.forEach(({ column, row }) => {
     occupied.add(key(column, row));
+    // Somebody on a pier is no water, even if it flows below.
+    obstructed.add(key(column, row));
     const line = solid[row];
     if (line) line[column] = true;
   });

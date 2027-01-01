@@ -72,6 +72,8 @@ function isSavedGame(value: unknown): value is SavedGame {
     Object.values(value.bag).every(isCount) &&
     isListOf(value.helped, isText) &&
     isListOf(value.deeds, isText) &&
+    (value.catches === undefined || isListOf(value.catches, isText)) &&
+    (value.basket === undefined || (isObject(value.basket) && Object.values(value.basket).every(isCount))) &&
     (value.told === undefined || isText(value.told)) &&
     isObject(value.places) &&
     Object.values(value.places).every(isProgress)

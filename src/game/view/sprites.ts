@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { CRYSTAL_FRAMES, ITEM_FRAMES, gateFrame } from '../../content/tilesets/z4kids';
-import type { Point } from '../../core/place';
+import { CRYSTAL_FRAMES, ITEM_FRAMES, MENU_FRAMES, gateFrame } from '../../content/tilesets/z4kids';
+import type { Area, Point } from '../../core/place';
 
 const EFFECT_FPS = 12;
 /** Effects cover whoever they happen to, up to the size of a boss. */
@@ -37,6 +37,36 @@ export function showEffect(
     sprite.destroy();
   });
   play(sprite, sheet, frames, EFFECT_FPS, 0);
+}
+
+const PANEL_CORNER = 6;
+
+export type PanelFrame = keyof typeof MENU_FRAMES;
+
+/** Part of a menu in any size, its corners stay as they are. */
+export function addPanel(scene: Phaser.Scene, { x, y, width, height }: Area, frame: PanelFrame): Phaser.GameObjects.NineSlice {
+  const corner = PANEL_CORNER;
+  return scene.add
+    .nineslice(x, y, SHEETS.menu.key, MENU_FRAMES[frame], width, height, corner, corner, corner, corner)
+    .setOrigin(0);
+}
+
+const LINE_COLOR = 0xe2f0fa;
+const LINE_ALPHA = 0.85;
+
+/** Thin fishing line in whole pixels. It hangs down by `sag` in the middle. */
+export function drawLine(graphics: Phaser.GameObjects.Graphics, from: Point, to: Point, sag: number): void {
+  graphics.clear().fillStyle(LINE_COLOR, LINE_ALPHA);
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) + sag));
+  let last = '';
+  for (let index = 0; index <= steps; index++) {
+    const share = index / steps;
+    const x = Math.round(from.x + (to.x - from.x) * share);
+    const y = Math.round(from.y + (to.y - from.y) * share + 4 * sag * share * (1 - share));
+    const pixel = `${String(x)} ${String(y)}`;
+    if (pixel !== last) graphics.fillRect(x, y, 1, 1);
+    last = pixel;
+  }
 }
 
 /** The key for talking as the child sees it: on the keyboard or on the touch screen. */

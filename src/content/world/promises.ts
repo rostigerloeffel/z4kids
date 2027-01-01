@@ -1,11 +1,11 @@
 import { chestTiles, sceneAt, type GearKind, type Place, type Point } from '../../core/place';
-import { center, isCollected, key, near, tileOf, type Journey, type Limits } from './solver';
+import { center, isCollected, key, near, shoresOf, tileOf, type Journey, type Limits } from './solver';
 
 /** Something the player sees but only gets to with a certain gear. */
 export interface Promised {
   readonly place: string;
   readonly scene: string;
-  readonly what: 'chest' | 'door' | 'coins';
+  readonly what: 'chest' | 'door' | 'coins' | 'water';
 }
 
 /** A single coin is no promise. */
@@ -16,7 +16,8 @@ type Places = Readonly<Partial<Record<string, Place>>>;
 /**
  * Chests and doors in scenes that can be entered without the gear, while they themselves stay out of
  * reach until it is found. What lies on an island counts for bow, boomerang and hook, although the
- * ice that comes later leads there as well. Only the tests use it.
+ * ice that comes later leads there as well. The rod opens nothing, its promise is the water where fish
+ * live. Only the tests use it.
  */
 export function promisesOf(
   places: Places,
@@ -27,6 +28,14 @@ export function promisesOf(
   explore: (limits: Omit<Limits, 'visits' | 'deeds'>) => Journey,
 ): Promised[] {
   const without = explore({ ignored: [gear] });
+  if (gear === 'rod') {
+    return Object.entries(places).flatMap(([id, place]) =>
+      (place?.catches ?? []).flatMap((table, scene): Promised[] => {
+        const isSeen = place && table.length > 0 && shoresOf(place, scene, without.reached.get(id) ?? new Set()).length > 0;
+        return isSeen ? [{ place: id, scene: names[id]?.[scene] ?? '', what: 'water' }] : [];
+      }),
+    );
+  }
   // With everything else at hand, so that only what really waits for this gear counts.
   const missing = [gear, ...(gear === 'boomerang' || gear === 'bow' ? (['ice', 'hook'] as const) : gear === 'hook' ? (['ice'] as const) : [])];
   const others = [...everything.gear].filter((kind) => !missing.some((other) => other === kind));

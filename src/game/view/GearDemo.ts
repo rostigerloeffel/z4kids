@@ -1,11 +1,12 @@
 import type Phaser from 'phaser';
+import type { Belonging } from '../../content/gear';
 import type { SheetName } from '../../content/tilesets';
-import { HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
+import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, CRACKED_STONE, CRYSTAL_FRAMES, GEAR_FRAMES, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
-import type { Area, Direction, GearKind } from '../../core/place';
+import { breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_RODS, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
+import type { Area, Direction } from '../../core/place';
 import { dressedKey } from './outfit';
-import { addRay, showRay } from './sprites';
+import { addRay, drawLine, showRay } from './sprites';
 
 const TILE = 16;
 /** Edge of the stage. */
@@ -27,6 +28,8 @@ const ACT_SECONDS = 0.35;
 const FLIGHT_SECONDS = 0.35;
 const BURST_SECONDS = 0.35;
 const FUSE_SECONDS = 1;
+/** Casting, bite and catch, on a longer loop than the rest so that the float floats for a while. */
+const ANGLING = { cycle: 4, flight: 0.35, biteAt: 1.8, catchAt: 2.5, rise: 24, sag: 4, floatTop: 5 };
 
 /** Walking on the spot, seen from all sides. */
 const PARADE: readonly Direction[] = ['down', 'right', 'up', 'left'];
@@ -55,6 +58,8 @@ interface Demo {
   readonly pulls?: boolean;
   /** Lies beside the target from the first moment on until everything bursts. */
   readonly fuse?: Picture;
+  /** Hangs on the line in the end. */
+  readonly prey?: Picture;
 }
 
 const pictures = (sheet: SheetName, frames: readonly number[]): Picture[] => frames.map((frame) => [sheet, frame]);
@@ -65,7 +70,7 @@ const { stubble, pieces } = breakableFrames('overworld');
 const { spell, burst, floes } = MAGIC_FRAMES;
 
 /** Everything explains itself with the thing it was made for. */
-const DEMOS: Readonly<Record<GearKind, Demo>> = {
+const DEMOS: Readonly<Record<Belonging, Demo>> = {
   sword: { before: BUSH, after: ['breakables', stubble], burst: pictures('breakables', pieces) },
   longsword: {
     before: SLIME,
@@ -140,6 +145,18 @@ const DEMOS: Readonly<Record<GearKind, Demo>> = {
     pulls: true,
     ground: 'river',
   },
+  rod: {
+    burst: pictures('fishing', FISHING_FRAMES.splash),
+    prey: ['catches', catchFrames('perch').picture],
+    ground: 'river',
+  },
+  book: {
+    before: ['gear', GEAR_FRAMES.book],
+    after: ['gear', GEAR_FRAMES.book],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    held: ['catches', catchFrames('perch').picture],
+    flying: ['catches', catchFrames('perch').picture],
+  },
   fire: {
     before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],
     burst: pictures('magic', burst.fire),
@@ -171,6 +188,7 @@ export class GearDemo {
   private readonly target: Phaser.GameObjects.Image;
   private readonly flying: Phaser.GameObjects.Image;
   private readonly burst: Phaser.GameObjects.Image;
+  private readonly line: Phaser.GameObjects.Graphics;
   private readonly stageTop: number;
   private readonly rays: readonly Phaser.GameObjects.Rectangle[][];
   private readonly night: Phaser.GameObjects.Rectangle;
@@ -181,7 +199,7 @@ export class GearDemo {
   private readonly targetX: number;
   private readonly feetY: number;
 
-  constructor(scene: Phaser.Scene, stage: Area, kind: GearKind | 'parade' | undefined) {
+  constructor(scene: Phaser.Scene, stage: Area, kind: Belonging | 'parade' | undefined) {
     this.scene = scene;
     this.isParade = kind === 'parade';
     this.demo = kind && kind !== 'parade' ? DEMOS[kind] : undefined;
@@ -197,7 +215,7 @@ export class GearDemo {
     this.addGround(inner, columns, column);
 
     this.targetX = columnX(column);
-    const isFar = this.demo?.flying ?? this.demo?.fuse ?? this.demo?.shines;
+    const isFar = this.demo?.flying ?? this.demo?.fuse ?? this.demo?.shines ?? this.demo?.prey;
     this.startX = this.isParade ? Math.round(inner.x + inner.width / 2) : columnX(column - (this.demo?.pulls ? 4 : isFar ? 3 : 1)) - (isFar ? 0 : 4);
     const tileY = inner.bottom - TILE / 2;
     this.feetY = tileY + 3;
@@ -207,6 +225,7 @@ export class GearDemo {
     this.hero = this.add(this.startX, this.feetY, ['hero', HERO_WALK_FRAMES.right[0]]).setOrigin(0.5, FEET_ORIGIN_Y);
     this.flying = this.add(0, tileY, ['objects', 0]);
     this.burst = this.add(this.targetX, tileY, ['objects', 0]);
+    this.line = scene.add.graphics();
     this.stageTop = inner.top;
     this.rays = [addRay(scene), addRay(scene)];
     this.night = scene.add
@@ -217,6 +236,11 @@ export class GearDemo {
 
   render(seconds: number): void {
     const { demo } = this;
+    if (demo?.prey) {
+      this.night.setVisible(false);
+      this.renderAngling(demo, demo.prey, seconds % ANGLING.cycle);
+      return;
+    }
     const time = seconds % CYCLE;
     const acting = demo ? (time - ACT_AT) / ACT_SECONDS : -1;
     const isActing = acting >= 0 && acting < 1;
@@ -272,6 +296,34 @@ export class GearDemo {
     this.show(this.burst, bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
   }
 
+  /** Cast, wait, bite, catch. The same pictures as outside. */
+  private renderAngling({ burst }: Demo, prey: Picture, time: number): void {
+    const { flight, biteAt, catchAt, rise, sag, floatTop } = ANGLING;
+    const isCaught = time >= catchAt;
+    const isBiting = time >= biteAt && !isCaught;
+    const flown = Math.min(1, Math.max(0, (time - ACT_AT) / flight));
+    const isOut = time >= ACT_AT && !isCaught;
+    const { frame, x, y, tip } = HELD_RODS[time < ACT_AT ? 'raised' : 'right'];
+    this.show(this.hero, ['hero', (isCaught ? HERO_CARRY_FRAMES.down : HERO_WALK_FRAMES.right)[0]]);
+    this.show(this.held, isCaught ? undefined : ['angling', frame]);
+    this.held.setPosition(this.startX + x, this.feetY + y);
+
+    const from = { x: this.startX + tip.x, y: this.feetY + tip.y };
+    const float = { x: Math.round(from.x + (this.targetX - from.x) * flown), y: Math.round(from.y + (this.feetY - 3 - from.y) * flown) };
+    this.show(this.flying, isOut ? ['fishing', isBiting ? FISHING_FRAMES.sunk : FISHING_FRAMES.float] : undefined);
+    this.flying.setPosition(float.x, float.y);
+    if (flown < 1) this.flying.setCrop(FLOAT_BODY.x, FLOAT_BODY.y, FLOAT_BODY.width, FLOAT_BODY.height);
+    else this.flying.setCrop();
+    this.line.setVisible(isOut);
+    if (isOut) drawLine(this.line, from, { x: float.x - 1, y: float.y - (isBiting ? 0 : floatTop) }, isBiting ? 0 : sag);
+
+    // It jumps over to the hero, above the raised hands.
+    this.show(this.target, isCaught ? prey : isBiting ? ['objects', OBJECT_FRAMES.exclamation] : undefined);
+    this.target.setPosition(isCaught ? this.startX : this.targetX, this.feetY - (isCaught ? rise : TILE + 3));
+    const splashing = [ACT_AT + flight, biteAt, catchAt].map((start) => (time - start) / BURST_SECONDS).find((share) => share >= 0 && share < 1);
+    this.show(this.burst, splashing === undefined ? undefined : at(burst, splashing));
+  }
+
   private renderFuse(demo: Demo, bomb: Picture, burning: number): void {
     const bursting = (burning - FUSE_SECONDS) / BURST_SECONDS;
     this.show(this.target, bursting < 0 ? demo.before : demo.after);
@@ -295,7 +347,7 @@ export class GearDemo {
   }
 
   destroy(): void {
-    [...this.images, ...this.rays.flat(), this.night].forEach((image) => {
+    [...this.images, ...this.rays.flat(), this.night, this.line].forEach((image) => {
       image.destroy();
     });
   }

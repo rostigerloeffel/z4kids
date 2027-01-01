@@ -174,6 +174,23 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     pullSpeed: 190,
     smallSize: 12,
   },
+  collecting: {
+    weights: { common: 6, uncommon: 3, rare: 1.5 },
+    missingFactor: 2,
+    prices: { common: 1, uncommon: 2, rare: 5 },
+    firstCatchCoins: 3,
+  },
+  fishing: {
+    castTiles: 3,
+    castSeconds: 0.45,
+    waitSeconds: [1.5, 4],
+    nibbleSeconds: 0.7,
+    // Enough time for a child that is still looking for the key.
+    biteSeconds: 1.6,
+    escapeSeconds: 0.8,
+    showSeconds: 1,
+    handSeconds: 0.35,
+  },
   breaking: { throwSpeed: 170, throwRange: 72, throwSize: 10, lootChance: { bush: 0.3, grass: 0.12, pot: 0.5, withered: 0.1, icicle: 0.1 } },
   fall: { fallSeconds: 0.6, dropSeconds: 0.35, crackSeconds: 0.45 },
   roaming: { speed: 26, radius: 2, restSeconds: 1.8 },

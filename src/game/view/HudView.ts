@@ -101,8 +101,12 @@ export class HudView {
   }
 
   /** The touch buttons show the gear themselves, except for the shield. */
-  private renderGear({ gear, player, wardrobe }: GameState, isTouch: boolean): void {
-    if (player.action) this.learned.add(isWeapon(player.action.tool) ? 'weapon' : 'item');
+  private renderGear({ gear, player, talk, wardrobe }: GameState, isTouch: boolean): void {
+    const { action } = player;
+    if (action && isWeapon(action.tool)) this.learned.add('weapon');
+    // The rod needs the key twice, so only a catch proves that the child knows it.
+    const isCatch = action?.species !== undefined || talk?.part === 'catch';
+    if (isCatch || (action && !isWeapon(action.tool) && action.tool !== 'rod')) this.learned.add('item');
     // Something found is at hand at once, that was no swap.
     const before = this.lastGear;
     if (before && before.item !== gear.item && before.owned.length === gear.owned.length) this.learned.add('swap');

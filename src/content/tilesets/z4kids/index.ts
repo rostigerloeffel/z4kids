@@ -1,4 +1,5 @@
-import type { CostumeKind, CostumePiece, CostumeSlot, Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, ShieldKind, WeaponKind } from '../../../core/place';
+import type { CostumeKind, CostumePiece, CostumeSlot, Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, Point, Rarity, ShieldKind, WeaponKind } from '../../../core/place';
+import type { Habitat, SpeciesId } from '../../species';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
@@ -6,6 +7,7 @@ import bossesUrl from './bosses.png';
 import bridgesUrl from './bridges.png';
 import bubbleUrl from './bubble.png';
 import castleUrl from './castle.png';
+import catchesUrl from './catches.png';
 import cavernUrl from './cavern.png';
 import costumeHatsSwingUrl from './costume-hats-swing.png';
 import costumeHatsUrl from './costume-hats.png';
@@ -17,6 +19,7 @@ import costumesUrl from './costumes.png';
 import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
 import figuresUrl from './figures.png';
+import fishingUrl from './fishing.png';
 import gatesUrl from './gates.png';
 import gearUrl from './gear.png';
 import goodsUrl from './goods.png';
@@ -47,6 +50,7 @@ import swapLanternUrl from './touch-swap-lantern.png';
 import touchBowUrl from './touch-bow.png';
 import touchMutedUrl from './touch-muted.png';
 import touchPadUrl from './touch-pad.png';
+import touchRodUrl from './touch-rod.png';
 import touchSoundUrl from './touch-sound.png';
 import touchEarthUrl from './touch-staff-earth.png';
 import touchFireUrl from './touch-staff-fire.png';
@@ -57,6 +61,7 @@ import swapBowUrl from './touch-swap-bow.png';
 import swapEarthUrl from './touch-swap-earth.png';
 import swapFireUrl from './touch-swap-fire.png';
 import swapIceUrl from './touch-swap-ice.png';
+import swapRodUrl from './touch-swap-rod.png';
 import touchSwordUrl from './touch-sword.png';
 import touchLongswordUrl from './touch-longsword.png';
 import touchHammerUrl from './touch-hammer.png';
@@ -124,6 +129,12 @@ export const SHEETS = {
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
   /** Empty speech bubble with room for one of the goods. */
   bubble: { key: 'bubble', url: bubbleUrl, frameWidth: 24, frameHeight: 24 },
+  /** Everything that can be caught, looking to the left. 16 columns, the row below has the dark outlines, see `catchFrames`. */
+  catches: { key: 'catches', url: catchesUrl, frameWidth: 24, frameHeight: 24 },
+  /** Float, rings, jumping fish and the symbols of the waters. 16 columns, see `FISHING_FRAMES`. */
+  fishing: { key: 'fishing', url: fishingUrl, frameWidth: 16, frameHeight: 16 },
+  /** The same file on a 32 pixel grid: shadows under water and the rod in the hand, see `SHADOW_FRAMES` and `HELD_RODS`. */
+  angling: { key: 'angling', url: fishingUrl, frameWidth: 32, frameHeight: 32 },
   /** Places and panels of the inventory. */
   menu: { key: 'menu', url: menuUrl, frameWidth: 24, frameHeight: 24 },
   /** White font with umlauts for tinting, left-aligned. 16 columns, see `LETTERS`. */
@@ -170,16 +181,80 @@ export const GOODS_FRAMES: Readonly<Record<GoodsKind, number>> = {
   herb: 7,
   ball: 8,
   crown: 9,
+  float: 14,
   heartleaf: 11,
   fireflower: 12,
   springdrop: 13,
+};
+
+const CATCH_COLUMNS: Readonly<Record<SpeciesId, number>> = {
+  trout: 0, perch: 1, salmon: 2, pike: 3, carp: 4, catfish: 5, boot: 6, herring: 7, plaice: 8, octopus: 9,
+  pufferfish: 10, goldfish: 11, eel: 12, icefish: 13, lanternfish: 14,
+};
+
+/** Frames from `catches`: the picture and the outline for what is still missing. */
+export function catchFrames(id: SpeciesId): { readonly picture: number; readonly outline: number } {
+  return { picture: CATCH_COLUMNS[id], outline: 16 + CATCH_COLUMNS[id] };
+}
+
+/** Frames from `fishing`. */
+export const FISHING_FRAMES = {
+  /** On the water, nudged and pulled under. The water line is 3 pixels below the middle. */
+  float: 0,
+  nudged: 1,
+  sunk: 2,
+  /** Grows and fades, for fish close to the surface. */
+  ring: [3, 4, 5, 6],
+  splash: [7, 8, 9],
+  /** Out of the water, in the air and in again, from left to right. */
+  jump: [10, 11, 12],
+  /** The item key on the touch screen with the rod on it. */
+  rodKey: 24,
+  /** Empty, for the pause in between. */
+  calm: 23,
+} as const;
+
+/** The float without the rings around it, for the flight. */
+export const FLOAT_BODY = { x: 5, y: 3, width: 5, height: 7 } as const;
+
+/** Symbols of the waters, from `fishing`. */
+export const WATER_FRAMES: Readonly<Record<Habitat, number>> = { river: 16, lake: 17, sea: 18, ice: 19, oasis: 20, cave: 21 };
+
+/**
+ * Two beats of the tail from `angling`, centered. `side` swims to the right and `down` downwards,
+ * the other two directions are mirrored.
+ */
+export const SHADOW_FRAMES: Readonly<Record<Rarity, { readonly side: readonly [number, number]; readonly down: readonly [number, number] }>> = {
+  common: { side: [8, 9], down: [16, 17] },
+  uncommon: { side: [10, 11], down: [18, 19] },
+  rare: { side: [12, 13], down: [20, 21] },
+};
+
+interface HeldRod {
+  /** From `angling`. */
+  readonly frame: number;
+  readonly isFlipped?: boolean;
+  /** Center of the picture, counted from the position of the hero. */
+  readonly x: number;
+  readonly y: number;
+  /** Where the line starts, counted from the same position. */
+  readonly tip: Point;
+}
+
+/** The rod in the hand while the line is out, and `raised` for casting and pulling in. */
+export const HELD_RODS: Readonly<Record<Direction | 'raised', HeldRod>> = {
+  right: { frame: 24, x: 12, y: -8, tip: { x: 24, y: -17 } },
+  left: { frame: 24, isFlipped: true, x: -12, y: -8, tip: { x: -24, y: -17 } },
+  up: { frame: 25, x: 6, y: -11, tip: { x: 7, y: -24 } },
+  down: { frame: 26, x: -4, y: 11, tip: { x: -5, y: 21 } },
+  raised: { frame: 27, x: 5, y: -10, tip: { x: -1, y: -23 } },
 };
 
 /** Check mark for what is already in the bag, from `goods`. */
 export const CHECK_FRAME = 10;
 
 /** Shadow on the ground below goods, from `goods`. */
-export const GOODS_SHADOW_FRAME = 14;
+export const GOODS_SHADOW_FRAME = 15;
 
 /** Characters in frame order and their widths in pixels. */
 export const LETTERS =
@@ -265,6 +340,7 @@ export const TOUCH_IMAGES = {
     fire: touchFireUrl,
     ice: touchIceUrl,
     earth: touchEarthUrl,
+    rod: touchRodUrl,
   } satisfies Record<ItemKind, string>,
   swaps: {
     bow: swapBowUrl,
@@ -275,6 +351,7 @@ export const TOUCH_IMAGES = {
     fire: swapFireUrl,
     ice: swapIceUrl,
     earth: swapEarthUrl,
+    rod: swapRodUrl,
   } satisfies Record<ItemKind, string>,
   sound: touchSoundUrl,
   muted: touchMutedUrl,
@@ -347,6 +424,9 @@ export const GEAR_FRAMES = {
   hook: 5,
   lantern: 6,
   mirrorShield: 7,
+  rod: 10,
+  /** The collection of everything caught with the rod. */
+  book: 11,
   /** Small enough for the hand. */
   heldLantern: 25,
   /** Pointing right, and one link of its chain. */
@@ -450,6 +530,7 @@ export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | '
   boomerang: { sheet: 'gear', frame: GEAR_FRAMES.boomerang },
   lantern: { sheet: 'gear', frame: GEAR_FRAMES.lantern },
   hook: { sheet: 'gear', frame: GEAR_FRAMES.hook },
+  rod: { sheet: 'gear', frame: GEAR_FRAMES.rod },
   fire: { sheet: 'magic', frame: MAGIC_FRAMES.staff.fire },
   ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },
   earth: { sheet: 'magic', frame: MAGIC_FRAMES.staff.earth },

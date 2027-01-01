@@ -12,7 +12,7 @@ const areas = [
   { width: 284, height: 135 },
   { width: 256, height: 224 },
 ].flatMap((size) =>
-  (['gear', 'costumes'] as const).flatMap((side) =>
+  (['gear', 'extras'] as const).flatMap((side) =>
     [false, true].map((hasFlip) => ({ area: { x: 0, y: 0, ...size }, side, hasFlip, ...size })),
   ),
 );

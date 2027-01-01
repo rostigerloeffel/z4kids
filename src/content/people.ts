@@ -1,9 +1,10 @@
-import type { Condition, CostumePiece, Encounter, GoodsKind, Quest, Villager } from '../core/place';
+import type { Condition, CostumePiece, Encounter, GoodsKind, Quest, Trade, Villager } from '../core/place';
 
 /**
  * Villagers with a name, a quirk and short texts. A text fills two lines at most.
  * Placeholders become pictures: `{fish}` is a fish, `{bombs}` a bomb, `{goal}` the wanted item as often as requested,
- * `{reward}` the reward, `{pirate-hat}` a piece of a costume.
+ * `{reward}` the reward, `{pirate-hat}` a piece of a costume, `{coins}` what the basket was worth and `{present}` the
+ * thanks for the whole collection.
  */
 export interface Person {
   readonly name: string;
@@ -18,6 +19,13 @@ export interface Person {
     readonly ask: string;
     /** Contains `{reward}`. */
     readonly thanks: string;
+  };
+  /** Buys every catch. */
+  readonly trade?: Trade & {
+    /** Contains `{coins}`. */
+    readonly sale: string;
+    /** Contains `{present}`. */
+    readonly praise: string;
   };
   readonly stone?: Villager['stone'];
   readonly stays?: Villager['stays'];
@@ -186,7 +194,12 @@ export const PEOPLE = {
   finn: {
     name: 'Finn',
     look: 0,
-    greeting: 'Leise! Gleich beißt ein {fish} an. Ganz bestimmt.',
+    greeting: 'Leise, gleich beißt einer! Fischer Ole am Meer kauft {fish}',
+    quest: {
+      kind: 'float', amount: 1, reward: { kind: 'gear', gear: 'rod' },
+      ask: 'Oje, mein {goal} ist abgerissen! Er liegt irgendwo am Ufer.',
+      thanks: 'Da ist er! Ich habe zwei Angeln. Die hier ist für dich: {reward}',
+    },
   },
 
   // House of the herbalist
@@ -275,11 +288,16 @@ export const PEOPLE = {
   ole: {
     name: 'Fischer Ole',
     look: 3,
-    greeting: 'Hörst du das Meer in der {shell} rauschen?',
+    greeting: 'Hörst du die {shell} rauschen? Sie ruft: Ole kauft jeden {fish}',
     quest: {
       kind: 'shell', amount: 3, reward: costume('pirate-trousers'),
       ask: 'Ahoi! Am Strand liegen {goal}. Holst du sie mir?',
       thanks: 'Wie sie glänzen! Damit war ich früher auf See: {reward}',
+    },
+    trade: {
+      deed: 'angler', present: coins(50),
+      sale: 'Potzblitz, was für ein Fang! Ich nehme alles: {coins}',
+      praise: 'Du hast alle gefangen! Nicht mal ich schaffte das: {present}',
     },
   },
 

@@ -12,6 +12,8 @@ import { currentChapter } from '../../core/story';
 const LEAD = 3;
 /** Beside the head, where it usually stays. */
 const PERCH = { x: 13, y: -16 };
+/** It makes room for a catch in the raised hands. */
+const ASIDE = { x: 24, y: -12 };
 const HEIGHT = 10;
 /** Share of the distance that is left after a second. */
 const LAG = 0.03;
@@ -71,8 +73,9 @@ export class GuideView {
     const chapter = currentChapter(state, story);
     this.measure(state, chapter);
 
-    const { player, talk, transition } = state;
-    const isResting = !player.moving && !player.action && !talk && !transition;
+    const { player, talk, transition, fishing } = state;
+    // Whoever waits for a bite does not wait for help.
+    const isResting = !player.moving && !player.action && !fishing && !talk && !transition;
     this.restSeconds = isResting ? this.restSeconds + seconds : 0;
     this.hint(state, chapter, seconds);
     this.fly(state, hero, seconds);
@@ -100,7 +103,8 @@ export class GuideView {
 
   private fly(state: GameState, hero: Point, seconds: number): void {
     const ahead = this.way && this.hintSeconds > 0 ? pointAhead(this.way, state, this.config, LEAD) : undefined;
-    const target = ahead ? { x: ahead.x, y: ahead.y - HEIGHT } : { x: hero.x + PERCH.x, y: hero.y + PERCH.y };
+    const perch = state.talk?.part === 'catch' || state.player.action?.species !== undefined ? ASIDE : PERCH;
+    const target = ahead ? { x: ahead.x, y: ahead.y - HEIGHT } : { x: hero.x + perch.x, y: hero.y + perch.y };
     const isFar = Math.hypot(target.x - this.at.x, target.y - this.at.y) > JUMP;
     if (this.place !== state.place || isFar) this.at = { x: hero.x + PERCH.x, y: hero.y + PERCH.y };
     this.place = state.place;

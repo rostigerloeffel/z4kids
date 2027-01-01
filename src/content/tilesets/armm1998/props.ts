@@ -29,7 +29,7 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4, fishing: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Lower edge of what a row of the object belongs to, in rows of the map. Flat things lie at 0. */
@@ -296,6 +296,10 @@ export const PROPS = {
   coral: block('cavern', 72, 1, 1, 0),
   starfish: block('cavern', 73, 1, 1),
   brazier: { ...block('cavern', 74, 1, 2, 1), animation: [0, 1, 2, 3] },
+
+  /** Somebody fishes here: a rod on the edge of a pier, its line in the water below. */
+  restingRod: { ...block('fishing', 13, 1, 2), footprint: ['.', '.'], flat: true, animation: [0, 1, 2, 1] },
+  fishBucket: block('fishing', 22, 1, 1, 0),
 
   rug: block('interior', 280, 3, 3),
   table: block('interior', 50, 3, 3, 0),

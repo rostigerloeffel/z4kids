@@ -36,7 +36,8 @@ const isReached = (id: string, tile: Tile): boolean => reached.get(id)?.has(name
 describe('Gear', () => {
   it('lies somewhere within reach, each without owning it already', () => {
     const hidden = places.flatMap(({ place }) =>
-      place.chests.flatMap(({ content }) => (content.kind === 'gear' ? [content.gear] : [])),
+      [...place.chests.map(({ content }) => content), ...place.villagers.flatMap(({ quest }) => quest?.reward ?? [])]
+        .flatMap((content) => (content.kind === 'gear' ? [content.gear] : [])),
     );
     expect([...everything.gear].sort()).toEqual([...new Set(['sword', ...hidden])].sort());
   });

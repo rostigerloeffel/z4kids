@@ -1,5 +1,5 @@
 import { below } from '../../core/falling';
-import { chestTiles, contains, DIRECTIONS, isSameTile, sceneAt, type Area, type Condition, type GearKind, type GoodsKind, type MonsterKind, type ObstacleKind, type Place, type Point } from '../../core/place';
+import { chestTiles, contains, DIRECTIONS, isSameTile, sceneAt, type Area, type Condition, type Direction, type GearKind, type GoodsKind, type MonsterKind, type ObstacleKind, type Place, type Point } from '../../core/place';
 import type { Blade, Visit } from '../../core/state';
 import { BALANCING } from '../balancing';
 import { magicGround } from './magic-ground';
@@ -103,6 +103,24 @@ export function floodWithHook(place: Place, entries: readonly Tile[], isFree: (t
     if (!next) return reached;
     starts.push(next.landing);
   }
+}
+
+/** Where one can stand in a scene with water right ahead, and the direction to look. */
+export function shoresOf(
+  place: Place,
+  scene: number,
+  reached: ReadonlySet<string>,
+): { readonly tile: Tile; readonly facing: Direction }[] {
+  return [...reached].flatMap((name) => {
+    const [column = 0, row = 0] = name.split(',').map(Number);
+    // Ice leads onto the water, but it thaws.
+    if (place.water[row]?.[column] || sceneAt(place, center(place, [column, row])) !== scene) return [];
+    return (['down', 'up', 'left', 'right'] as const).flatMap((facing) => {
+      const ahead: Tile = [column + DIRECTIONS[facing].x, row + DIRECTIONS[facing].y];
+      const isShore = place.water[ahead[1]]?.[ahead[0]] === true && sceneAt(place, center(place, ahead)) === scene;
+      return isShore ? [{ tile: [column, row] as const, facing }] : [];
+    });
+  });
 }
 
 export function center({ tileSize }: Place, [column, row]: Tile): Point {
@@ -407,6 +425,8 @@ export function travel(
   const gear = new Set<GearKind>(['sword', ...brought]);
   const deeds = new Set<string>(before);
   const goods = new Set<GoodsKind>();
+  /** Every single one of them, a villager may want several. */
+  const collected = new Map<GoodsKind, Set<string>>();
   const entries = new Map<string, Map<string, Tile>>();
   const reached = new Map<string, ReadonlySet<string>>();
   const solved = new Map<string, string>();
@@ -428,13 +448,20 @@ export function travel(
   };
   /** Collects what the story asks for and takes every step of it that is possible by now. */
   const notice = (id: string, place: Place, tiles: ReadonlySet<string>): boolean => {
-    const before = deeds.size + goods.size;
+    const before = deeds.size + goods.size + gear.size;
     const isBeside = (at: Point): boolean => near(tileOf(place, at)).some((tile) => tiles.has(key(tile)));
     for (const { kind, position } of place.goods) {
-      if (kind !== 'key' && isCollected(place, position, tiles, gear)) goods.add(kind);
+      if (kind === 'key' || !isCollected(place, position, tiles, gear)) continue;
+      goods.add(kind);
+      collected.set(kind, (collected.get(kind) ?? new Set()).add(`${id} ${key(tileOf(place, position))}`));
     }
     for (const { kind, deed, position } of place.monsters) {
       if (deed !== undefined && isBeside(position) && trickOf(kind).every((item) => gear.has(item))) deeds.add(deed);
+    }
+    for (const { position, quest } of place.villagers) {
+      if (quest?.reward.kind !== 'gear' || ignored.includes(quest.reward.gear)) continue;
+      const isSolved = (!quest.since || isMet(quest.since)) && (collected.get(quest.kind)?.size ?? 0) >= quest.amount;
+      if (isSolved && isBeside(position)) gear.add(quest.reward.gear);
     }
     for (const { position, encounters = [] } of place.villagers) {
       for (const { deed, needs } of encounters) {
@@ -449,7 +476,7 @@ export function travel(
       });
       if (isInside) deeds.add(deed);
     }
-    return deeds.size + goods.size > before;
+    return deeds.size + goods.size + gear.size > before;
   };
 
   for (let isNew = true; isNew; ) {

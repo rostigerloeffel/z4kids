@@ -20,6 +20,9 @@ export const COAST: readonly SceneContent[] = [
     props: [
       ...at(PROPS.house, [12, 1]),
       ...at(jetty(8), [19, 16]),
+      ...at(PROPS.restingRod, [21, 23]),
+      // The fisherman buys every catch.
+      ...at(PROPS.fishBucket, [16, 14]),
       ...at(PROPS.barrels, [17, 4]),
       ...at(PROPS.crates, [20, 12]),
       ...at(PROPS.sack, [22, 13]),

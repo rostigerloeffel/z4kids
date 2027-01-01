@@ -112,7 +112,8 @@ export class WorldView {
     for (const index of visible) {
       const area = map.scenes[index]?.area;
       if (area && !this.sceneViews.has(index)) {
-        this.sceneViews.set(index, new SceneView(this.scene, map, area, place.tileSize));
+        const water = place.catches[index]?.length ? place.water : undefined;
+        this.sceneViews.set(index, new SceneView(this.scene, map, area, place.tileSize, water));
       }
     }
     this.sceneViews.forEach((view) => {

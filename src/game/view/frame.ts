@@ -1,5 +1,6 @@
 import { SCREEN } from '../../content/balancing';
 import { PANEL } from '../../content/tilesets/armm1998';
+import type { Area } from '../../core/place';
 
 /** How the picture is divided. Lengths are in screen pixels, zooms say how many of them an image pixel covers. */
 export interface Frame {
@@ -43,6 +44,17 @@ export const DEFAULT_FRAME: Frame = {
   buttonsBottom: 0,
   insets: NO_INSETS,
 };
+
+/** What a menu may use, in its own pixels. Nothing hides behind the camera of a phone or the bar of the browser. */
+export function menuArea({ width, height, menuZoom, insets, coveredBottom }: Frame): Area {
+  const [x, y] = [Math.ceil(insets.left / menuZoom), Math.ceil(insets.top / menuZoom)];
+  return {
+    x,
+    y,
+    width: Math.floor((width - insets.right) / menuZoom) - x,
+    height: Math.floor((height - Math.max(insets.bottom, coveredBottom)) / menuZoom) - y,
+  };
+}
 
 /** With a keyboard: always the same section of the world, as large as whole steps allow. */
 export function fixedFrame({ width, height }: Size): Frame {

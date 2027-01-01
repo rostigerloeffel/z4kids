@@ -5,6 +5,10 @@ import { DEFAULT_FRAME, type Frame } from './frame';
 
 const FADE_MS = 300;
 const FLASH_MS = 900;
+/** While fishing the picture moves so far from the player to the float, otherwise a narrow phone would cut it off. */
+const LEAN_SHARE = 0.5;
+/** Share of the way that is left after a second. */
+const LEAN_LAG = 0.01;
 
 /** Follows the player within the scene and pans to the next one on a transition. */
 export class CameraView {
@@ -12,6 +16,7 @@ export class CameraView {
   private readonly places: Readonly<Partial<Record<string, Place>>>;
   private readonly scrollSeconds: number;
   private frame: Frame = DEFAULT_FRAME;
+  private lean: Point = { x: 0, y: 0 };
 
   constructor(
     camera: Phaser.Cameras.Scene2D.Camera,
@@ -34,8 +39,15 @@ export class CameraView {
     return ((y - this.camera.scrollY) * this.frame.worldZoom) / this.frame.overlayZoom;
   }
 
-  /** `focus` is the drawn position of the player so that picture and player do not jitter. */
-  render({ place, scene, transition }: GameState, focus: Point): void {
+  /** `hero` is the drawn position of the player so that picture and player do not jitter. */
+  render({ place, scene, transition, fishing }: GameState, hero: Point, seconds: number): void {
+    const wanted = fishing ? { x: (fishing.x - hero.x) * LEAN_SHARE, y: (fishing.y - hero.y) * LEAN_SHARE } : { x: 0, y: 0 };
+    const share = transition ? 1 : 1 - LEAN_LAG ** seconds;
+    this.lean = {
+      x: Phaser.Math.Linear(this.lean.x, wanted.x, share),
+      y: Phaser.Math.Linear(this.lean.y, wanted.y, share),
+    };
+    const focus = { x: hero.x + this.lean.x, y: hero.y + this.lean.y };
     const scenes = this.places[place]?.scenes;
     const target = scenes?.[scene];
     if (!target) return;
