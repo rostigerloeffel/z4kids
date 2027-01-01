@@ -113,6 +113,15 @@ describe('Way', () => {
     expect(ahead(setup({ solid: walls([5]), gates }), bow, 99)).toEqual({ x: 145, y: 55 });
   });
 
+  it('passes by something closed that lies nearer to the goal', () => {
+    const gates = [{ tiles: [{ x: 45, y: 55 }], opens: { by: 'key' } }] as const;
+    const config = setup({ gates });
+    const state = createInitialState(config);
+    const way = bow && findWay(bow, state, config);
+    const at = { ...state, player: { ...state.player, x: 35, y: 55 } };
+    expect(way && pointAhead(way, at, config, 1)?.x).toBe(35);
+  });
+
   it('leads nowhere from an island', () => {
     expect(ahead(setup({ solid: walls([]) }), bow, 99)).toBeUndefined();
   });

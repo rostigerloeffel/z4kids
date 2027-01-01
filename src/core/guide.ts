@@ -2,8 +2,15 @@ import { DIRECTIONS, type Place, type Point } from './place';
 import { isGateOpen } from './puzzle';
 import type { Destination, GameState, SimulationConfig } from './state';
 
-/** Distance to the destination for every tile of a place, row by row. `Infinity` where no way leads on. */
-export type Way = ReadonlyMap<string, readonly (readonly number[])[]>;
+type Grid = readonly (readonly number[])[];
+
+/** Both per place and tile, row by row. `Infinity` where no way leads on. */
+export interface Way {
+  /** How far it is to the destination. */
+  readonly distances: ReadonlyMap<string, Grid>;
+  /** What it takes to enter a tile. */
+  readonly costs: ReadonlyMap<string, Grid>;
+}
 
 /** A detour of this many tiles is better than something closed, but a closed way is still a way. */
 const CLOSED = 60;
@@ -55,7 +62,7 @@ export function findWay(
       }
     }
   }
-  return way;
+  return { distances: way, costs };
 }
 
 /**
@@ -69,17 +76,22 @@ export function pointAhead(
   tiles: number,
 ): Point | undefined {
   const place = places[id];
-  const distances = way.get(id);
-  if (!place || !distances) return undefined;
+  const distances = way.distances.get(id);
+  const costs = way.costs.get(id);
+  if (!place || !distances || !costs) return undefined;
   const { tileSize, doors } = place;
   const distanceAt = (column: number, row: number): number => distances[row]?.[column] ?? Infinity;
+  // The destination itself may be solid.
+  const costAt = (column: number, row: number): number => (distanceAt(column, row) === 0 ? 1 : (costs[row]?.[column] ?? Infinity));
   let [column, row] = [Math.floor(player.x / tileSize), Math.floor(player.y / tileSize)];
   for (let step = 0; step < tiles; step++) {
     const here = distanceAt(column, row);
     const next = Object.values(DIRECTIONS)
-      .map(({ x, y }) => ({ column: column + x, row: row + y, distance: distanceAt(column + x, row + y) }))
+      .map(({ x, y }) => ({ column: column + x, row: row + y }))
+      // A closed tile may lie nearer to the destination and still be the longer way.
+      .map((tile) => ({ ...tile, distance: distanceAt(tile.column, tile.row) + costAt(tile.column, tile.row) }))
       .reduce((best, other) => (other.distance < best.distance ? other : best));
-    if (next.distance >= here) {
+    if (next.distance > here || next.distance === Infinity) {
       if (here === Infinity) return undefined;
       const door = here > 0 && doors.find((other) => isAt(entryOf(other, tileSize), { column, row }));
       if (door) {
@@ -89,7 +101,7 @@ export function pointAhead(
       break;
     }
     ({ column, row } = next);
-    if (here < Infinity && here - next.distance >= CLOSED) break;
+    if (costAt(column, row) >= CLOSED) break;
   }
   return { x: (column + 0.5) * tileSize, y: (row + 0.5) * tileSize };
 }

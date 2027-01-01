@@ -49,8 +49,8 @@ describe('Main thread', () => {
         const ahead = direction === 'up' ? next.y < state.player.y : next.y > state.player.y;
         return isIn && ahead && next.x === state.player.x;
       });
-      const isThrough = door && (way.get(door.target.place)?.[Math.floor(door.target.position.y / 16)]?.[Math.floor(door.target.position.x / 16)] ?? Infinity)
-        < (way.get(state.place)?.[Math.floor(state.player.y / 16)]?.[Math.floor(state.player.x / 16)] ?? Infinity);
+      const isThrough = door && (way.distances.get(door.target.place)?.[Math.floor(door.target.position.y / 16)]?.[Math.floor(door.target.position.x / 16)] ?? Infinity)
+        < (way.distances.get(state.place)?.[Math.floor(state.player.y / 16)]?.[Math.floor(state.player.x / 16)] ?? Infinity);
       state = isThrough
         ? { ...state, place: door.target.place, player: { ...state.player, ...door.target.position } }
         : { ...state, player: { ...state.player, ...next } };
