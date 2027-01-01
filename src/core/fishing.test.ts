@@ -193,6 +193,23 @@ describe('Fishing', () => {
     expect(state.fishing).toBeUndefined();
   });
 
+  it('ends when the ice melts under the player', () => {
+    const { start, run } = setup({ water: lake(10) });
+    const floating: GameState = { ...start, shore: { x: 95, y: 55 }, frozen: [{ x: 105, y: 55, remaining: 0.4 }] };
+    const fishing = run(floating, cast, 0.3).state;
+    expect(fishing.fishing).toBeDefined();
+    const { state } = run(fishing, idle, 0.2);
+    expect(state.transition).toMatchObject({ kind: 'fall', into: 'water' });
+    expect(state.fishing).toBeUndefined();
+  });
+
+  it('holds the player in place, also when pressing along the shore', () => {
+    const { start, run } = setup();
+    const { state } = run(start, { ...cast, moveX: 1, moveY: 1 }, 0.5);
+    expect(state.fishing).toBeDefined();
+    expect(state.player).toMatchObject({ x: start.player.x, y: start.player.y });
+  });
+
   it('ends when something else is taken into the hand', () => {
     const { start, run, until } = setup();
     const waiting = until(run(start, cast).state, 'wait').state;
