@@ -107,7 +107,8 @@ export const FARMLAND: readonly SceneContent[] = [
       // A gap between these trees leads to hidden coins in the next scene.
       ...at(PROPS.forestTree, [4, 24], [8, 24], [4, 26], [8, 26]),
     ],
-    coins: [[6, 23], [7, 25]],
+    // Two lead to the gap, the others lie behind the hill.
+    coins: [[6, 23], [7, 25], [24, 2], [25, 2], [26, 2]],
     // The way to the mine and the autumn hills.
     obstacles: [{ kind: 'boulder', at: [27, 10] }],
     figures: [

@@ -146,6 +146,8 @@ export const AUTUMN: readonly SceneContent[] = [
       ...bushGroup([13, 12], [30, 18]),
     ],
     figures: [{ person: 'knut', facing: 'down', column: 25, row: 13 }],
+    // In the cleft beside the mine
+    coins: [[4, 5], [3, 6], [4, 7]],
   },
   {
     // Pond full of leaves. Landmark: the water between red trees.

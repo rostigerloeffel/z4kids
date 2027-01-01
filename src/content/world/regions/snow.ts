@@ -28,6 +28,9 @@ export function createSnow(): Terrain {
   terrain.raise({ column: 7, row: 34, columns: 11, rows: 5 });
   terrain.raise({ column: 77, row: 21, columns: 6, rows: 4 });
   terrain.raise({ column: 96, row: 17, columns: 6, rows: 4 });
+  // Ledges of the side walls, each leaves a cleft beside a hill where something is hidden.
+  terrain.raise({ column: 103, row: 17, columns: 2, rows: 3 });
+  terrain.raise({ column: 3, row: 35, columns: 3, rows: 3 });
   terrain.ellipse([54, 44], 9, 5.5, '~');
   // Island with a chest, only ice leads there.
   terrain.ellipse([56, 42], 2.2, 1.6, '.');
@@ -111,12 +114,14 @@ export const SNOW: readonly SceneContent[] = [
     ],
     props: [
       ...icicleRing(5, 19, 2, 1),
+      // The cleft beside the eastern needle, a chest shows behind the icicles.
+      ...at(PROPS.iceSpikes, [30, 18], [30, 21]),
       ...rockGroup([12, 8], [5, 26], [29, 24]),
       ...at(PROPS.boulder, [21, 13], [12, 21]),
       ...at(PROPS.stones, [23, 14], [14, 23]),
       ...at(PROPS.stone, [11, 11]),
     ],
-    chests: [{ at: [5, 19], content: { kind: 'costume', piece: 'wizard-trousers' } }],
+    chests: [{ at: [5, 19], content: { kind: 'costume', piece: 'wizard-trousers' } }, { at: [30, 19], content: { kind: 'coins', amount: 30 } }],
     monsters: [
       { kind: 'stoneling', tiles: [[26, 13], [29, 15], [22, 21]] },
       { kind: 'stoneling', tiles: [[15, 22], [12, 24]] },
@@ -148,10 +153,12 @@ export const SNOW: readonly SceneContent[] = [
       // Snow fort of the children, with their treasure inside
       ...hedgeRing(5, 14, 3, 3),
       ...at(PROPS.pot, [6, 14]),
+      // A snowy bush hides the cleft beside the hill.
+      ...at(PROPS.bush, [6, 9]),
     ],
     torches: { 'fire-west': [24, 15], 'fire-south': [28, 17], 'fire-east': [33, 15] },
     figures: [{ person: 'ida', facing: 'down', column: 29, row: 14 }],
-    coins: [[5, 15], [7, 15], [6, 16]],
+    coins: [[5, 15], [7, 15], [6, 16], [6, 6], [6, 7], [6, 8]],
   },
   {
     // Cold lake with island stones. Landmark: the water itself.

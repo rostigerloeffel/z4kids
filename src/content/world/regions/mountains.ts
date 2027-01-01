@@ -47,6 +47,8 @@ export const MOUNTAINS: readonly SceneContent[] = [
     // The castle above the village: two towers with the gate in between, a moat in front.
     // The bridge is gone, only the hook leads across. The spurs of rock close both sides.
     id: 'castle-moat',
+    // In the notch of the eastern spur
+    coins: [[40, 8], [41, 8], [41, 7]],
     area: { column: 32, row: 0, columns: 44, rows: 28 },
     paths: [{ column: 16, row: 13, columns: 10, rows: 3 }],
     meadows: [

@@ -19,6 +19,8 @@ export function createDesert(): Terrain {
   terrain.raise({ column: 85, row: 0, columns: 11, rows: 5 }, 2);
   terrain.raise({ column: 0, row: 0, columns: 4, rows: 60 });
   terrain.raise({ column: 104, row: 0, columns: 4, rows: 60 });
+  // Ledge above a corner where something is hidden
+  terrain.raise({ column: 4, row: 22, columns: 2, rows: 3 });
   // Mesas of the canyon
   terrain.raise({ column: 8, row: 10, columns: 8, rows: 5 });
   terrain.raise({ column: 10, row: 10, columns: 4, rows: 2 }, 2);
@@ -67,6 +69,8 @@ export const DESERT: readonly SceneContent[] = [
       ...at(PROPS.smallCactus, [32, 8], [28, 25]),
       ...at(PROPS.cactus, [30, 24]),
     ],
+    // In the corner below the western rock, and in the gap behind the barred niche
+    coins: [[4, 27], [5, 27], [5, 28], [26, 7], [27, 7], [28, 7]],
     monsters: [
       { kind: 'stoneling', tiles: [[18, 7], [20, 9], [19, 13]] },
       { kind: 'scorpion', tiles: [[8, 23], [11, 25], [25, 26]] },
