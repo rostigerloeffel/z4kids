@@ -3,7 +3,7 @@
 // A new costume needs a palette per piece, a hat from three sides and a place in `COSTUMES`.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePng, encodePng } from './png.mjs';
-import { drawSwings } from './swings.mjs';
+import { CELL, drawSwings } from './swings.mjs';
 
 const TILESETS = 'src/content/tilesets';
 /** The order is that of `COSTUME_ROWS` in the tileset. */
@@ -351,11 +351,14 @@ for (const [side, row] of Object.entries(SIDES)) {
   }
 }
 const swings = drawSwings();
+/** Free space around the hero with a weapon, for hats while he jumps. `SWING_MARGIN` in `outfit.ts` fits to it. */
+const ROOM = 8;
+const SWING_CELL = 32 + 2 * ROOM;
 for (const { side, column, row, body, nudge, isCovered } of swings.pictures) {
-  pictures.push({ source: body, side, width: 32, from: [0, 0], to: [column * 32, row * 32], sheet: 'swing', nudge, isCovered });
+  pictures.push({ source: body, side, width: 32, from: [0, 0], to: [column * SWING_CELL + ROOM, row * SWING_CELL + ROOM], sheet: 'swing', room: ROOM, nudge, isCovered });
 }
 
-const SHEETS = { hero: [hero.width, hero.height], swing: [swings.sheet.width / 2, swings.sheet.height / 2] };
+const SHEETS = { hero: [hero.width, hero.height], swing: [swings.sheet.width, swings.sheet.height].map((length) => (length / CELL) * SWING_CELL) };
 const layersOf = (rows) => Object.fromEntries(Object.entries(SHEETS).map(([name, [width, height]]) => [name, blank(width, height * rows)]));
 const layers = { hats: layersOf(COSTUMES.length + 1), tops: layersOf(COSTUMES.length), trousers: layersOf(COSTUMES.length) };
 
@@ -369,7 +372,7 @@ function headOf(pixel, side, width) {
     }
   }
   let best = { score: -1, dx: 0, dy: 0 };
-  for (let dy = -2; dy <= 4; dy++) {
+  for (let dy = -5; dy <= 4; dy++) {
     for (let dx = -2; dx <= width - 14; dx++) {
       const score = head.filter(([x, y, char]) => pixel(x + dx, y + dy) === char).length;
       if (score > best.score) best = { score, dx, dy };
@@ -389,14 +392,14 @@ function topColor(costume, tone, x, y, side) {
   return plain;
 }
 
-for (const { source, side, width, from, to, sheet, nudge = 0, isCovered = () => false } of pictures) {
+for (const { source, side, width, from, to, sheet, room = 0, nudge = 0, isCovered = () => false } of pictures) {
   const pixel = (x, y) => (x < 0 || y < 0 || x >= width || y >= 32 ? '.' : charAt(source, from[0] + x, from[1] + y));
   const head = headOf(pixel, side, width);
   const [dx, dy] = [head.dx + nudge, head.dy];
   const height = SHEETS[sheet][1];
   const draw = (layer, row, x, y, hex) => {
     // A weapon in front of the hero stays visible.
-    if (x < 0 || y < 0 || x >= width || y >= 32 || isCovered(x, y)) return;
+    if (x < -room || y < -room || x >= width + room || y >= 32 + room || isCovered(x, y)) return;
     put(layer[sheet], to[0] + x, to[1] + y + row * height, hex);
   };
   // From behind everything sits one row higher.

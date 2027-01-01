@@ -110,7 +110,7 @@ Wo was angekündigt ist, steht in [references/welt.md](references/welt.md). Der 
 
 - Mit jeder Waffe ist jedes Monster besiegbar. Die passende macht es leichter, die falsche nie unmöglich.
 - Ein Schild hilft auch ohne Übung. Er belohnt Hinschauen, verlangt aber keinen Zeitpunkt.
-- **Ein Hieb hat drei Teile**: ausholen, durchziehen, absinken. Klingen ziehen vor dem Körper durch, Axt und Hammer kommen von über der Schulter herunter, nie von unten herauf. Die Schneide geht voran, eine helle Spur zeigt den Weg. Getroffen wird erst nach dem Ausholen (`windup` in `balancing.ts`), sonst fällt der Baum vor dem Schlag. Posen und Winkel: `scripts/swings.mjs`.
+- **Ein Hieb hat drei Teile**: ausholen, durchziehen, absinken. Klingen ziehen vor dem Körper durch, Axt und Hammer kommen von über der Schulter herunter, nie von unten herauf. Von vorn und hinten bleiben sie dabei senkrecht vor dem Helden und werden perspektivisch verkürzt, nie kreisen sie über die Seite. Sie sind schwer: Der Held hüpft beim Ausholen und schwitzt. Die Schneide geht voran, eine helle Spur zeigt den Weg. Getroffen wird erst nach dem Ausholen (`windup` in `balancing.ts`), sonst fällt der Baum vor dem Schlag. Posen und Winkel: `scripts/swings.mjs`.
 - Vorteile sieht man: Ein Monster, gegen das der Hammer hilft, reagiert deutlich anders auf ihn.
 
 ## Bei Bedarf lesen

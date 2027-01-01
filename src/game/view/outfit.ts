@@ -10,7 +10,7 @@ const ORDER: readonly CostumeSlot[] = ['top', 'trousers', 'hat'];
 const BODIES = { hero: 'body', weapons: 'swing' } as const;
 type Body = keyof typeof BODIES;
 /** A costume covers only the middle of the large pictures with a weapon. */
-const SWING_MARGIN = 16;
+const SWING_MARGIN = 8;
 
 const isBody = (sheet: SheetName): sheet is Body => Object.hasOwn(BODIES, sheet);
 

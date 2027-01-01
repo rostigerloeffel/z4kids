@@ -135,10 +135,10 @@ export const SHEETS = {
   costumeHats: { key: 'costume-hats', url: costumeHatsUrl, frameWidth: 272, frameHeight: 256 },
   costumeTops: { key: 'costume-tops', url: costumeTopsUrl, frameWidth: 272, frameHeight: 256 },
   costumeTrousers: { key: 'costume-trousers', url: costumeTrousersUrl, frameWidth: 272, frameHeight: 256 },
-  /** The same over the middle 32 x 32 pixels of every picture in `weapons`. */
-  costumeHatsSwing: { key: 'costume-hats-swing', url: costumeHatsSwingUrl, frameWidth: 768, frameHeight: 224 },
-  costumeTopsSwing: { key: 'costume-tops-swing', url: costumeTopsSwingUrl, frameWidth: 768, frameHeight: 224 },
-  costumeTrousersSwing: { key: 'costume-trousers-swing', url: costumeTrousersSwingUrl, frameWidth: 768, frameHeight: 224 },
+  /** The same over the middle 48 x 48 pixels of every picture in `weapons`. */
+  costumeHatsSwing: { key: 'costume-hats-swing', url: costumeHatsSwingUrl, frameWidth: 1152, frameHeight: 336 },
+  costumeTopsSwing: { key: 'costume-tops-swing', url: costumeTopsSwingUrl, frameWidth: 1152, frameHeight: 336 },
+  costumeTrousersSwing: { key: 'costume-trousers-swing', url: costumeTrousersSwingUrl, frameWidth: 1152, frameHeight: 336 },
   /** Goods, in the order of `GOODS_FRAMES`. */
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
   /** Empty speech bubble with room for one of the goods. */
@@ -403,10 +403,10 @@ export type SwingKind = keyof typeof SWING_ROWS;
 const SWING_COLUMNS: Readonly<Record<Direction, number>> = { down: 0, up: 6, right: 12, left: 18 };
 /**
  * Pictures of a swing, all equally long: drawing back, two of the stroke, the hit, its end, lowering the weapon.
- * Blades are fast, axe and hammer rest over the shoulder and again where they hit.
+ * Blades are fast, axe and hammer hang in the air for a moment and rest again where they hit.
  */
 const BLADE_STEPS = [0, 1, 2, 3, 3, 4, 5];
-const CHOP_STEPS = [0, 0, 1, 2, 3, 3, 4, 4, 5, 5];
+const CHOP_STEPS = [0, 1, 1, 2, 3, 3, 4, 4, 5, 5];
 /** A staff goes up only briefly, then it points ahead and its tip shines. */
 const STAFF_STEPS = [0, 1, 2, 2, 3, 3];
 const SWING_STEPS: Readonly<Record<SwingKind, readonly number[]>> = {
