@@ -42,6 +42,12 @@ import snowUrl from './snow.png';
 import weaponsUrl from './weapons.png';
 import stoneUrl from './stone.png';
 import titleUrl from './title.png';
+import titleCardsUrl from './title-cards.png';
+import titleCloudsUrl from './title-clouds.png';
+import titleFlagUrl from './title-flag.png';
+import titleLandUrl from './title-land.png';
+import titleLogoUrl from './title-logo.png';
+import titleSkyUrl from './title-sky.png';
 import touchBagUrl from './touch-bag.png';
 import touchBombsUrl from './touch-bombs.png';
 import touchBoomerangUrl from './touch-boomerang.png';
@@ -145,6 +151,14 @@ export const SHEETS = {
   logo: { key: 'logo', url: titleUrl, frameWidth: 120, frameHeight: 38 },
   /** The same file on a 16 pixel grid for the symbols of the title, see `TITLE_FRAMES`. */
   title: { key: 'title', url: titleUrl, frameWidth: 16, frameHeight: 16 },
+  largeLogo: { key: 'large-logo', url: titleLogoUrl, frameWidth: 208, frameHeight: 62 },
+  /** Picture of the main menu in layers, see `PANORAMA`. They repeat sideways. */
+  titleSky: { key: 'title-sky', url: titleSkyUrl, frameWidth: 16, frameHeight: 320 },
+  titleClouds: { key: 'title-clouds', url: titleCloudsUrl, frameWidth: 640, frameHeight: 96 },
+  titleLand: { key: 'title-land', url: titleLandUrl, frameWidth: 640, frameHeight: 368 },
+  titleFlag: { key: 'title-flag', url: titleFlagUrl, frameWidth: 16, frameHeight: 16 },
+  /** Cards of the saved games, see `CARD_FRAMES`. */
+  titleCards: { key: 'title-cards', url: titleCardsUrl, frameWidth: 24, frameHeight: 24 },
   /** White font with umlauts for tinting, left-aligned. 16 columns, see `LETTERS`. */
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;
@@ -513,8 +527,14 @@ export const HELD_SHIELDS: Readonly<Record<ShieldKind, HeldShield>> = {
 /** Frames from `menu`. */
 export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
 
+/** Cards of saved games from `titleCards`. */
+export const CARD_FRAMES = { saved: 0, chosen: 1, free: 2 } as const;
+
+/** Row of `titleLand` where the meadow begins, and the colors that go on above the sky and below the land. */
+export const PANORAMA = { ridge: 112, skyColor: 0x2c66b8, grassColor: 0x3abe41 } as const;
+
 /** Frames from `title`. */
-export const TITLE_FRAMES = { play: 24, bin: 25, cross: 26, check: 27, home: 28 } as const;
+export const TITLE_FRAMES = { bin: 25, cross: 26, check: 27, home: 28 } as const;
 
 /** Order of the costumes in all of their sheets. */
 const COSTUME_COLUMNS: Readonly<Record<CostumeKind, number>> = { pirate: 0, knight: 1, ranger: 2, wizard: 3 };

@@ -69,6 +69,15 @@ export function fixedFrame({ width, height }: Size): Frame {
   };
 }
 
+/** Smallest picture of the main menu, in its own pixels. */
+const MENU = { width: 300, height: 256 };
+
+/** The main menu with a keyboard: nothing of the window stays empty. */
+export function menuFrame({ width, height }: Size): Frame {
+  const zoom = Math.max(1, Math.floor(Math.min(width / MENU.width, height / MENU.height)));
+  return { ...DEFAULT_FRAME, width, height, worldZoom: zoom, overlayZoom: zoom, menuZoom: zoom };
+}
+
 /**
  * On a touch screen: the world fills everything. `smallest` is the smallest scene of the place,
  * the zoom is large enough that nothing beside it becomes visible. A room of a dungeon is as large

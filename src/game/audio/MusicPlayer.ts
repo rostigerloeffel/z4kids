@@ -41,9 +41,11 @@ export class MusicPlayer {
   }
 
   render(state: GameState, seconds: number): void {
-    const region = musicFor(state.place, this.sceneName(state));
-    const isFighting = this.mood.update(isInCombat(state), seconds);
+    this.play(musicFor(state.place, this.sceneName(state)), this.mood.update(isInCombat(state), seconds), seconds);
+  }
 
+  /** Call it in every frame: it fades in one track and everything else out. */
+  play(region: MusicName, isFighting: boolean, seconds: number): void {
     this.request(region);
     for (const [name, track] of this.tracks) {
       const level = this.levels.get(name) ?? 0;

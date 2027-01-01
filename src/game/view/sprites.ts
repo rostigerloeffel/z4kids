@@ -45,9 +45,18 @@ export type PanelFrame = keyof typeof MENU_FRAMES;
 
 /** Part of a menu in any size, its corners stay as they are. */
 export function addPanel(scene: Phaser.Scene, { x, y, width, height }: Area, frame: PanelFrame): Phaser.GameObjects.NineSlice {
-  const corner = PANEL_CORNER;
+  return addNineSlice(scene, { x, y, width, height }, 'menu', MENU_FRAMES[frame], PANEL_CORNER);
+}
+
+export function addNineSlice(
+  scene: Phaser.Scene,
+  { x, y, width, height }: Area,
+  sheet: SheetName,
+  frame: number,
+  corner: number,
+): Phaser.GameObjects.NineSlice {
   return scene.add
-    .nineslice(x, y, SHEETS.menu.key, MENU_FRAMES[frame], width, height, corner, corner, corner, corner)
+    .nineslice(x, y, SHEETS[sheet].key, frame, width, height, corner, corner, corner, corner)
     .setOrigin(0);
 }
 

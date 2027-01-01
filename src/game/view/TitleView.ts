@@ -1,14 +1,14 @@
 import Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { DIGIT_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { GEAR_ICONS, ITEM_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
+import { CARD_FRAMES, GEAR_ICONS, ITEM_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
 import { contains, type Area, type Direction, type Point } from '../../core/place';
 import type { SavedGame } from '../../core/save';
 import { PLAIN } from '../../core/wardrobe';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
 import { nextArea, widen } from './inventory-layout';
 import { drawPortrait } from './outfit';
-import { addPanel, type PanelFrame } from './sprites';
+import { addNineSlice, addPanel, type PanelFrame } from './sprites';
 import { layoutText } from './text-layout';
 import { layoutTitle, type SlotCard, type TitleLayout } from './title-layout';
 
@@ -26,22 +26,29 @@ interface Target extends Area {
   readonly slot: number;
 }
 
-const SHADE = 0x0c0a18;
-const SHADE_ALPHA = 0.5;
-const HOLLOW_COLOR = 0xa89a96;
+const HOLLOW_COLOR = 0x8a7662;
 const TEXT_COLOR = 0x46343a;
 const NUMBER_COLOR = 0xa03c28;
-const NEW_GAME = 'Neues Spiel';
+const NEW_GAME = ['Neues', 'Spiel'] as const;
+const CARD_CORNER = 8;
+const LINE_HEIGHT = 14;
 const ICON = 16;
 const DIGITS = 3;
 const DIGIT_SPACING = 11;
-/** Places on a card, counted from its corner. */
-const PLACES = { number: { x: 6, y: 10 }, hero: { x: 14, y: 2 }, gear: { x: 33, y: 1 }, coins: { x: 33, y: 16 }, text: { x: 36, y: 10 } };
-/** The button invites to press it, one pixel up and down. */
+/** Places on a card, counted from its corner. `asking` is what it shows while it asks whether the game should go. */
+const WIDE = {
+  number: { x: 9, y: 12 }, hero: { x: 17, y: 2 }, gear: { x: 35, y: 4 }, coins: { x: 35, y: 19 }, text: { x: 40, y: 12 },
+  asking: { hero: { x: 17, y: 2 }, bin: { x: 36, y: 12 } },
+};
+const TALL: typeof WIDE = {
+  number: { x: 9, y: 7 }, hero: { x: 20, y: 5 }, gear: { x: 12, y: 38 }, coins: { x: 12, y: 54 }, text: { x: 0, y: 40 },
+  asking: { hero: { x: 14, y: 34 }, bin: { x: 34, y: 45 } },
+};
+/** The key invites to press it, one pixel up and down. */
 const BOB_SECONDS = 0.5;
 const KEY_GAP = 2;
 
-type Part = Phaser.GameObjects.Image | Phaser.GameObjects.NineSlice | Phaser.GameObjects.Rectangle;
+type Part = Phaser.GameObjects.Image | Phaser.GameObjects.NineSlice;
 
 /**
  * The name of the game, then a card per saved game: the hero in his clothes with gear and coins. Before a game is
@@ -53,9 +60,8 @@ export class TitleView {
   /** What bobs, with its place at rest. */
   private readonly inviting: { readonly part: Part; readonly y: number }[] = [];
   private frame: Frame = DEFAULT_FRAME;
-  private layout: TitleLayout;
+  layout: TitleLayout;
   private games: Games;
-  private isChoosing = false;
   /** This card asks whether its game should go. */
   private asking?: number | undefined;
   private cursor: Pick<Target, 'kind' | 'slot'>;
@@ -88,19 +94,16 @@ export class TitleView {
   move(direction: Direction): void {
     const { targets } = this;
     const from = targets.find((target) => this.isUnderCursor(target));
-    if (this.isChoosing && from) this.cursor = nextArea(targets, from, direction);
+    if (from) this.cursor = nextArea(targets, from, direction);
   }
 
   /** The confirming key chooses what the cursor is on. */
   confirm(): TitleChoice | undefined {
-    if (this.isChoosing) return this.choose(this.cursor);
-    this.isChoosing = true;
-    return undefined;
+    return this.choose(this.cursor);
   }
 
-  /** A tap at a point of the screen. On the title any point will do. */
+  /** A tap at a point of the screen. */
   tap(point: Point): TitleChoice | undefined {
-    if (!this.isChoosing) return this.confirm();
     const at = { x: point.x / this.frame.menuZoom, y: point.y / this.frame.menuZoom };
     // The buttons lie on the cards, so they come first.
     const { targets } = this;
@@ -113,7 +116,7 @@ export class TitleView {
   }
 
   render(isTouch: boolean, seconds: number): void {
-    const shown = [this.isChoosing, this.asking, this.cursor.kind, this.cursor.slot, isTouch].join(' ');
+    const shown = [this.asking, this.cursor.kind, this.cursor.slot, isTouch].join(' ');
     if (shown !== this.shown) {
       this.shown = shown;
       this.draw(isTouch);
@@ -163,64 +166,71 @@ export class TitleView {
 
   private draw(isTouch: boolean): void {
     this.destroy();
-    const { logo, hasLogoAboveCards, play, cards } = this.layout;
-    if (!this.isChoosing) {
-      this.add(logo, 'logo', 0);
-      const key = this.addPanel(play, 'key');
-      const icon = this.add({ x: play.x + (play.width - ICON) / 2, y: play.y + 6 }, 'title', TITLE_FRAMES.play);
-      this.inviting.push({ part: key, y: key.y }, { part: icon, y: icon.y });
-      if (!isTouch) this.addSpaceKey(play);
-      return;
-    }
-    const { width, height, menuZoom } = this.frame;
-    this.parts.push(
-      this.scene.add.rectangle(0, 0, Math.ceil(width / menuZoom), Math.ceil(height / menuZoom), SHADE, SHADE_ALPHA).setOrigin(0),
-    );
-    if (hasLogoAboveCards) this.add(logo, 'logo', 0);
+    const { logo, cards, isRow } = this.layout;
+    if (logo) this.add(logo, logo.isLarge ? 'largeLogo' : 'logo', 0);
     cards.forEach((card, slot) => {
-      this.drawCard(card, slot);
+      this.drawCard(card, slot, !isTouch && this.cursor.slot === slot);
     });
-    const last = cards.at(-1);
     if (isTouch) return;
-    if (last) this.addSpaceKey(last);
+    // The key shows below the chosen card, below the last one if they lie on top of each other.
+    const keyCard = isRow ? cards[this.cursor.slot] : cards.at(-1);
+    if (keyCard) this.addSpaceKey(keyCard);
+    // The golden frame already shows a chosen card.
     this.targets.forEach((target) => {
-      if (this.isUnderCursor(target)) this.addPanel(target, 'cursor');
+      if (target.kind !== 'start' && this.isUnderCursor(target)) this.addPanel(target, 'cursor');
     });
   }
 
-  private drawCard(card: SlotCard, slot: number): void {
+  private drawCard(card: SlotCard, slot: number, isChosen: boolean): void {
     const game = this.games[slot];
-    this.addPanel(card, game ? 'key' : 'hollow');
-    this.addText(String(slot + 1), on(card, PLACES.number), NUMBER_COLOR);
+    const places = this.layout.isRow ? TALL : WIDE;
+    const look = isChosen ? 'chosen' : game ? 'saved' : 'free';
+    this.parts.push(addNineSlice(this.scene, card, 'titleCards', CARD_FRAMES[look], CARD_CORNER));
+    const isAsking = slot === this.asking;
+    if (!isAsking || !this.layout.isRow) this.addText(String(slot + 1), on(card, places.number), NUMBER_COLOR);
     if (!game) {
-      this.add(on(card, PLACES.hero), 'hero', HERO_WALK_FRAMES.down[0]).setTint(HOLLOW_COLOR).setTintMode(Phaser.TintModes.FILL);
-      this.addText(NEW_GAME, on(card, PLACES.text), TEXT_COLOR);
+      const hero = this.layout.isRow ? { x: (card.width - ICON) / 2, y: places.hero.y } : places.hero;
+      this.add(on(card, hero), 'hero', HERO_WALK_FRAMES.down[0]).setTint(HOLLOW_COLOR).setTintMode(Phaser.TintModes.FILL);
+      this.addNewGame(card, places.text);
       return;
     }
-    const { x, y } = on(card, PLACES.hero);
+    const { x, y } = on(card, isAsking ? places.asking.hero : places.hero);
     this.parts.push(this.scene.add.image(x, y, `portrait-${String(slot)}`).setOrigin(0));
-    if (slot === this.asking) {
-      const bin = this.add(on(card, { x: PLACES.gear.x, y: 9 }), 'title', TITLE_FRAMES.bin);
-      this.addText('?', { x: bin.x + ICON + 1, y: bin.y + 1 }, TEXT_COLOR);
+    if (isAsking) {
+      const bin = this.add(on(card, places.asking.bin), 'title', TITLE_FRAMES.bin);
+      this.addText('?', { x: bin.x + ICON, y: bin.y + 1 }, TEXT_COLOR);
       this.addButton(card.erase, TITLE_FRAMES.check);
       this.addButton(card.bin, TITLE_FRAMES.cross);
       return;
     }
-    this.drawProgress(card, game);
+    this.drawProgress(card, places, game);
     this.addButton(card.bin, TITLE_FRAMES.bin);
   }
 
+  /** In two lines on a tall card. */
+  private addNewGame(card: SlotCard, place: Point): void {
+    if (!this.layout.isRow) {
+      this.addText(NEW_GAME.join(' '), on(card, place), TEXT_COLOR);
+      return;
+    }
+    NEW_GAME.forEach((word, line) => {
+      const last = layoutText(word).at(-1);
+      const width = last ? last.x + last.width : 0;
+      this.addText(word, on(card, { x: Math.round((card.width - width) / 2), y: place.y + line * LINE_HEIGHT }), TEXT_COLOR);
+    });
+  }
+
   /** What the hero carries and how rich he is, like beside the hearts. */
-  private drawProgress(card: SlotCard, { gear, score }: SavedGame): void {
+  private drawProgress(card: SlotCard, places: typeof WIDE, { gear, score }: SavedGame): void {
     [gear.weapon, gear.shield, gear.item].forEach((kind, index) => {
       if (!kind) return;
       const { sheet, frame } = GEAR_ICONS[kind];
-      this.add(on(card, { x: PLACES.gear.x + index * ICON, y: PLACES.gear.y }), sheet, frame);
+      this.add(on(card, { x: places.gear.x + index * ICON, y: places.gear.y }), sheet, frame);
     });
-    this.add(on(card, PLACES.coins), 'objects', OBJECT_FRAMES.coin[0]);
+    this.add(on(card, places.coins), 'objects', OBJECT_FRAMES.coin[0]);
     Array.from(String(Math.min(score, 10 ** DIGITS - 1)), Number).forEach((digit, index) => {
-      const x = PLACES.coins.x + ICON - 2 + index * DIGIT_SPACING;
-      this.add(on(card, { x, y: PLACES.coins.y }), 'objects', DIGIT_FRAMES[digit] ?? DIGIT_FRAMES[0]);
+      const x = places.coins.x + ICON - 2 + index * DIGIT_SPACING;
+      this.add(on(card, { x, y: places.coins.y }), 'objects', DIGIT_FRAMES[digit] ?? DIGIT_FRAMES[0]);
     });
   }
 
@@ -230,7 +240,8 @@ export class TitleView {
   }
 
   private addSpaceKey({ x, y, width, height }: Area): void {
-    this.add({ x: x + (width - ICON) / 2, y: y + height + KEY_GAP }, 'items', ITEM_FRAMES.spaceKey);
+    const key = this.add({ x: x + (width - ICON) / 2, y: y + height + KEY_GAP }, 'items', ITEM_FRAMES.spaceKey);
+    this.inviting.push({ part: key, y: key.y });
   }
 
   private addText(text: string, { x, y }: Point, color: number): void {

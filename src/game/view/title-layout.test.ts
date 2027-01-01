@@ -11,6 +11,10 @@ const sizes = [
   { width: 281, height: 130 },
   { width: 227, height: 120 },
   { width: 256, height: 224 },
+  // Windows of a computer
+  { width: 480, height: 270 },
+  { width: 683, height: 325 },
+  { width: 300, height: 480 },
 ];
 
 const overlaps = (a: Area, b: Area): boolean =>
@@ -20,15 +24,21 @@ const isInside = (inner: Area, outer: Area): boolean =>
 
 describe.each(sizes)('Title on $width x $height', (size) => {
   const screen = { x: 3, y: 5, ...size };
-  const { logo, hasLogoAboveCards, play, cards } = layoutTitle(screen, 3);
+  const { logo, hasView, ridge, cards } = layoutTitle(screen, 3);
 
   it('fits on the screen without parts that cover each other', () => {
-    for (const parts of [[logo, play], hasLogoAboveCards ? [logo, ...cards] : cards]) {
-      parts.forEach((part, index) => {
-        expect(isInside(part, screen)).toBe(true);
-        expect(parts.slice(index + 1).some((other) => overlaps(part, other))).toBe(false);
-      });
-    }
+    const parts = [...(logo ? [logo] : []), ...cards];
+    expect(parts).toHaveLength(4);
+    parts.forEach((part, index) => {
+      expect(isInside(part, screen)).toBe(true);
+      expect(parts.slice(index + 1).some((other) => overlaps(part, other))).toBe(false);
+    });
+  });
+
+  it('shows the hero only between logo and cards', () => {
+    const hero = { x: ridge.x - 36, y: ridge.y - 14, width: 16, height: 22 };
+    if (hasView) expect([logo, ...cards].some((part) => part && overlaps(part, hero))).toBe(false);
+    expect(ridge.y).toBeLessThan(screen.y + screen.height);
   });
 
   it('has both buttons inside their card', () => {

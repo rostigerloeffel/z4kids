@@ -140,6 +140,9 @@ const SCENE_MUSIC: Readonly<Partial<Record<string, MusicName>>> = {
   'cliff-beach': 'coast',
 };
 
+/** The main menu sounds as safe as a village. */
+export const TITLE_MUSIC: MusicName = 'village';
+
 /** Houses sound like a village. */
 export function musicFor(place: string, scene: string): MusicName {
   return SCENE_MUSIC[scene] ?? PLACE_MUSIC[place] ?? 'village';
