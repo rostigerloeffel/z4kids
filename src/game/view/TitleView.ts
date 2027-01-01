@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
 import { DIGIT_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { CARD_FRAMES, GEAR_ICONS, ITEM_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
+import { CARD_FRAMES, GEAR_ICONS, TITLE_FRAMES } from '../../content/tilesets/z4kids';
 import { contains, type Area, type Direction, type Point } from '../../core/place';
 import type { SavedGame } from '../../core/save';
 import { PLAIN } from '../../core/wardrobe';
+import type { Device } from '../input/device';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
+import { keyPicture } from './keys';
 import { nextArea, widen } from './inventory-layout';
 import { drawPortrait } from './outfit';
 import { addNineSlice, addPanel, type PanelFrame } from './sprites';
@@ -96,6 +98,11 @@ export class TitleView {
     if (from) this.cursor = nextArea(targets, from, direction);
   }
 
+  /** The key for going back keeps the game that is asked about. */
+  cancel(): void {
+    if (this.asking !== undefined) this.choose({ kind: 'keep', slot: this.asking });
+  }
+
   /** The confirming key chooses what the cursor is on. */
   confirm(): TitleChoice | undefined {
     return this.choose(this.cursor);
@@ -110,15 +117,15 @@ export class TitleView {
       targets.find((target) => target.kind !== 'start' && contains(widen(target), at)) ??
       targets.find((target) => contains(target, at));
     if (hit) return this.choose(hit);
-    if (this.asking !== undefined) this.choose({ kind: 'keep', slot: this.asking });
+    this.cancel();
     return undefined;
   }
 
-  render(isTouch: boolean, seconds: number): void {
-    const shown = [this.asking, this.cursor.kind, this.cursor.slot, isTouch].join(' ');
+  render(device: Device, seconds: number): void {
+    const shown = [this.asking, this.cursor.kind, this.cursor.slot, device].join(' ');
     if (shown !== this.shown) {
       this.shown = shown;
-      this.draw(isTouch);
+      this.draw(device);
     }
     this.seconds += seconds;
     const lift = Math.floor(this.seconds / BOB_SECONDS) % 2;
@@ -163,17 +170,17 @@ export class TitleView {
     return kind === this.cursor.kind && slot === this.cursor.slot;
   }
 
-  private draw(isTouch: boolean): void {
+  private draw(device: Device): void {
     this.destroy();
     const { logo, cards, isRow } = this.layout;
     if (logo) this.add(logo, logo.isLarge ? 'largeLogo' : 'logo', 0);
     cards.forEach((card, slot) => {
-      this.drawCard(card, slot, !isTouch && this.cursor.slot === slot);
+      this.drawCard(card, slot, device !== 'touch' && this.cursor.slot === slot);
     });
-    if (isTouch) return;
+    if (device === 'touch') return;
     // The key shows below the chosen card, below the last one if they lie on top of each other.
     const keyCard = isRow ? cards[this.cursor.slot] : cards.at(-1);
-    if (keyCard) this.addSpaceKey(keyCard);
+    if (keyCard) this.addConfirmKey(keyCard, device);
     // The golden frame already shows a chosen card.
     this.targets.forEach((target) => {
       if (target.kind !== 'start' && this.isUnderCursor(target)) this.addPanel(target, 'cursor');
@@ -238,8 +245,9 @@ export class TitleView {
     this.add({ x: area.x + 4, y: area.y + 3 }, 'title', frame);
   }
 
-  private addSpaceKey({ x, y, width, height }: Area): void {
-    const key = this.add({ x: x + (width - ICON) / 2, y: y + height + KEY_GAP }, 'items', ITEM_FRAMES.spaceKey);
+  private addConfirmKey({ x, y, width, height }: Area, device: Device): void {
+    const { sheet, frame } = keyPicture(device, 'use');
+    const key = this.add({ x: x + (width - ICON) / 2, y: y + height + KEY_GAP }, sheet, frame);
     this.inviting.push({ part: key, y: key.y });
   }
 

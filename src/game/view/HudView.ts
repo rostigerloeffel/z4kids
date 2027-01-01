@@ -2,11 +2,13 @@ import type Phaser from 'phaser';
 import { ALBUMS } from '../../content/collections';
 import { SHEETS } from '../../content/tilesets';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { GEAR_ICONS, ITEM_FRAMES } from '../../content/tilesets/z4kids';
 import { isShieldResting, isWeapon } from '../../core/gear';
 import type { GearKind } from '../../core/place';
 import type { GameState, Tool } from '../../core/state';
+import type { Device } from '../input/device';
 import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
+import { showKey } from './keys';
 import { addItem } from './sprites';
 
 const MARGIN = 10;
@@ -24,6 +26,8 @@ const RESTING_ALPHA = 0.4;
 
 type Action = 'weapon' | 'shield' | 'item' | 'swap' | 'bag';
 const ACTIONS: readonly Action[] = ['weapon', 'shield', 'item', 'swap', 'bag'];
+/** The shield works without a key, so its one never shows. */
+const ACTION_KEYS = { weapon: 'use', shield: 'use', item: 'item', swap: 'swap', bag: 'bag' } as const;
 
 /**
  * Hearts on the left, coins and keys on the right. Weapon, shield and item are below the hearts. Every key is shown
@@ -49,14 +53,8 @@ export class HudView {
     this.digits = Array.from({ length: DIGITS }, () => this.object(DIGIT_FRAMES[0]));
     this.coin = this.object(OBJECT_FRAMES.coin[0]);
     this.muted = addItem(scene, { x: 0, y: 0 }, 'muted');
-    const pair = (key: Phaser.GameObjects.Image) => [addItem(scene, { x: 0, y: 0 }, 'bag'), key] as const;
-    this.actions = {
-      weapon: pair(addItem(scene, { x: 0, y: 0 }, 'spaceKey')),
-      shield: pair(addItem(scene, { x: 0, y: 0 }, 'spaceKey')),
-      item: pair(addItem(scene, { x: 0, y: 0 }, 'xKey')),
-      swap: pair(scene.add.image(0, 0, SHEETS.magic.key, MAGIC_FRAMES.swapKey)),
-      bag: pair(addItem(scene, { x: 0, y: 0 }, 'enterKey')),
-    };
+    const pair = () => [addItem(scene, { x: 0, y: 0 }, 'bag'), addItem(scene, { x: 0, y: 0 }, 'bag')] as const;
+    this.actions = { weapon: pair(), shield: pair(), item: pair(), swap: pair(), bag: pair() };
   }
 
   /** Moves everything to the edges of the picture. */
@@ -73,11 +71,11 @@ export class HudView {
     this.heartsPerRow = Math.max(1, Math.floor(free / HEART_SPACING) + 1);
   }
 
-  render(state: GameState, isMuted: boolean, isTouch: boolean): void {
+  render(state: GameState, isMuted: boolean, device: Device): void {
     const { player, score, keys, place } = state;
-    this.renderGear(state, isTouch);
+    this.renderGear(state, device);
     // The touch buttons already show the gear and the speaker.
-    this.muted.setVisible(isMuted && !isTouch);
+    this.muted.setVisible(isMuted && device !== 'touch');
     const { hearts: frames } = OBJECT_FRAMES;
     for (let index = 0; index < player.maxHealth / 2; index++) {
       const heart = (this.hearts[index] ??= this.object(frames[0]));
@@ -107,7 +105,7 @@ export class HudView {
   }
 
   /** The touch buttons show the gear themselves, except for the shield. */
-  private renderGear({ gear, player, talk }: GameState, isTouch: boolean): void {
+  private renderGear({ gear, player, talk }: GameState, device: Device): void {
     const { action } = player;
     if (action && isWeapon(action.tool)) this.learned.add('weapon');
     // The rod needs the key twice and the net somebody in front of it, so only a catch proves that the child knows it.
@@ -132,10 +130,10 @@ export class HudView {
       const [picture, key] = this.actions[action];
       const kind = icons[action];
       const isBag = action === 'bag' && !this.learned.has('bag');
-      const isVisible = (!isTouch || action === 'shield') && (kind !== undefined || isBag);
+      const isVisible = (device !== 'touch' || action === 'shield') && (kind !== undefined || isBag);
       const hasKey = isVisible && !this.learned.has(action);
       picture.setVisible(isVisible).setPosition(x, y);
-      key.setVisible(hasKey).setPosition(x + ICON_SPACING, y);
+      showKey(key, device, ACTION_KEYS[action]).setVisible(hasKey).setPosition(x + ICON_SPACING, y);
       const { sheet, frame } = kind ? GEAR_ICONS[kind] : ({ sheet: 'items', frame: ITEM_FRAMES.bag } as const);
       picture.setTexture(SHEETS[sheet].key, frame).setAlpha(action === 'shield' && isShieldResting(gear) ? RESTING_ALPHA : 1);
       if (isVisible) x += (hasKey ? 2 : 1) * ICON_SPACING + GROUP_SPACING;

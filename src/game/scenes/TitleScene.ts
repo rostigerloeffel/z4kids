@@ -4,6 +4,7 @@ import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
+import type { GamepadInput } from '../input/GamepadInput';
 import type { Frame } from '../view/frame';
 import { PanoramaView } from '../view/PanoramaView';
 import { ScreenView } from '../view/ScreenView';
@@ -15,6 +16,7 @@ import { SCENE_KEYS } from './scene-keys';
 /** The main menu: the name of the game and the saved games, in front of a picture that fills the screen. */
 export class TitleScene extends Phaser.Scene {
   private readonly slots: readonly Saves[];
+  private readonly gamepad: GamepadInput;
   private controls!: Controls;
   private panoramaView!: PanoramaView;
   private screenView!: ScreenView;
@@ -24,13 +26,14 @@ export class TitleScene extends Phaser.Scene {
   private sounds!: SoundPlayer;
   private music!: MusicPlayer;
 
-  constructor(slots: readonly Saves[]) {
+  constructor(slots: readonly Saves[], gamepad: GamepadInput) {
     super(SCENE_KEYS.title);
     this.slots = slots;
+    this.gamepad = gamepad;
   }
 
   create(): void {
-    this.controls = new Controls(this);
+    this.controls = new Controls(this, this.gamepad);
     // Nobody walks here, so the buttons for that stay away.
     this.controls.showMenu(true);
     this.panoramaView = new PanoramaView(this);
@@ -47,13 +50,15 @@ export class TitleScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    const { isTouch } = this.controls;
+    this.controls.update();
+    if (this.controls.hasPadPress) this.sounds.unlock();
+    const { device } = this.controls;
     const seconds = deltaMs / 1000;
     if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
-    this.fitScreen(isTouch);
+    this.fitScreen();
     this.panoramaView.render(seconds);
     const choice = this.readChoice();
-    this.titleView.render(isTouch, seconds);
+    this.titleView.render(device, seconds);
     if (choice?.kind === 'erase') this.erase(choice.slot);
     if (choice?.kind === 'start') this.start(choice.slot);
     this.sounds.render();
@@ -64,6 +69,7 @@ export class TitleScene extends Phaser.Scene {
     const { step: direction, isConfirmed, tap } = this.controls.takeChoice();
     // Enter is the other key children try.
     const isPressed = this.controls.takeMenu() || isConfirmed;
+    if (this.controls.takeBack()) this.titleView.cancel();
     if (direction) this.titleView.move(direction);
     if (!tap && !isPressed) return undefined;
     this.sounds.play('lift');
@@ -85,8 +91,8 @@ export class TitleScene extends Phaser.Scene {
     this.scene.start(SCENE_KEYS.game, start);
   }
 
-  private fitScreen(isTouch: boolean): void {
-    const frame = this.screenView.renderMenu(isTouch);
+  private fitScreen(): void {
+    const frame = this.screenView.renderMenu(this.controls.isFullScreen);
     if (frame === this.frame) return;
     this.frame = frame;
     this.menu.setFrame(frame);

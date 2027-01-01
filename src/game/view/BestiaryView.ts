@@ -8,8 +8,10 @@ import { isGenerous, isMastered } from '../../core/bestiary';
 import { isBoss } from '../../core/bosses';
 import { contains, type Area, type Direction, type MonsterKind, type Point } from '../../core/place';
 import type { Kills } from '../../core/state';
+import type { Device } from '../input/device';
 import { layoutBestiary, type BestiaryLayout } from './bestiary-layout';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
+import { keyPicture } from './keys';
 import { nextArea, widen } from './inventory-layout';
 import { addPanel, type PanelFrame } from './sprites';
 import { layoutText, LETTER_LINE } from './text-layout';
@@ -81,15 +83,15 @@ export class BestiaryView {
   }
 
   /** The world stands still meanwhile, so nobody is defeated while the book is open. */
-  render(kills: Kills, isTouch: boolean): void {
+  render(kills: Kills, device: Device): void {
     if (!this.isOpen) return;
-    const shown = [this.chosen, isTouch].join(' ');
+    const shown = [this.chosen, device].join(' ');
     if (shown === this.shown) return;
     this.shown = shown;
-    this.draw(kills, isTouch);
+    this.draw(kills, device);
   }
 
-  private draw(kills: Kills, isTouch: boolean): void {
+  private draw(kills: Kills, device: Device): void {
     this.clear();
     const { width, height, zoom } = this.frame;
     const { detail, panel, cards, done } = this.layout;
@@ -113,11 +115,12 @@ export class BestiaryView {
     this.drawDetail(kills);
 
     const button = { x: done.x + Math.floor((done.width - 24) / 2), y: done.y + Math.floor((done.height - 24) / 2) };
-    if (isTouch) {
+    if (device === 'touch') {
       this.add(button.x, button.y, 'menu', MENU_FRAMES.key);
       this.add(button.x + 1, button.y, 'goods', CHECK_FRAME);
     } else {
-      this.add(button.x + 4, button.y + 4, 'items', ITEM_FRAMES.enterKey);
+      const { sheet, frame } = keyPicture(device, 'bag');
+      this.add(button.x + 4, button.y + 4, sheet, frame);
     }
   }
 

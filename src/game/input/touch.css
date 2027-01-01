@@ -52,6 +52,7 @@
 
 .touch .touch-button[hidden],
 .touch.menu .touch-button,
+.touch.gamepad .touch-button,
 .touch.talking .touch-sound {
   display: none;
 }

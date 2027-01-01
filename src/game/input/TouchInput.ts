@@ -15,6 +15,8 @@ const TOUCH_CLASS = 'touch';
 const MENU_CLASS = 'menu';
 /** Set while a dialog is open, its panel may lie where the sound button is. */
 const TALK_CLASS = 'talking';
+/** Set while a gamepad is in use and the buttons are not needed. */
+const PAD_CLASS = 'gamepad';
 /** Share of the pad in the middle that does nothing. */
 const DEAD_ZONE = 0.12;
 
@@ -94,6 +96,14 @@ export class TouchInput {
     document.addEventListener('visibilitychange', this.release, { signal });
   }
 
+  /** With a gamepad only the buttons go, the picture goes on filling the screen. */
+  showButtons(areShown: boolean): void {
+    if (document.documentElement.classList.contains(PAD_CLASS) !== areShown) return;
+    document.documentElement.classList.toggle(PAD_CLASS, !areShown);
+    if (!areShown) this.release();
+  }
+
+  /** True while the page is laid out for fingers. */
   get isVisible(): boolean {
     return document.documentElement.classList.contains(TOUCH_CLASS);
   }

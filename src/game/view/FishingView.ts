@@ -2,10 +2,12 @@ import type Phaser from 'phaser';
 import { ALBUMS, caughtIn } from '../../content/collections';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { FISHING_FRAMES, FLOAT_BODY, ITEM_FRAMES, HELD_RODS, SHADOW_FRAMES } from '../../content/tilesets/z4kids';
+import { FISHING_FRAMES, FLOAT_BODY, HELD_RODS, SHADOW_FRAMES } from '../../content/tilesets/z4kids';
 import { DIRECTIONS, type Direction, type Place, type Point, type Rarity } from '../../core/place';
 import type { Fishing, GameState, SimulationConfig } from '../../core/state';
+import type { Device } from '../input/device';
 import { figureDepth, TOP_DEPTH } from './depth';
+import { showKey } from './keys';
 import { FLOAT_TOP, floatDip, holdRod, SLACK } from './rod';
 import { drawLine } from './sprites';
 
@@ -49,18 +51,16 @@ export class FishingView {
   }
 
   /** `hero` is the drawn position of the player. */
-  render(state: GameState, hero: Point, isTouch: boolean): void {
+  render(state: GameState, hero: Point, device: Device): void {
     const { fishing, player, catches } = state;
     this.renderRod(state, hero);
     this.renderFloat(fishing, player.facing, hero);
     this.renderShadow(state);
     this.mark.setVisible(fishing?.phase === 'bite');
     if (fishing) this.mark.setPosition(Math.round(fishing.x), Math.round(fishing.y) - MARK_OFFSET - (this.beat(4) % 2));
-    this.key
+    showKey(this.key, device, 'rod')
       .setVisible(this.mark.visible && caughtIn(ALBUMS.fish, catches).length === 0)
       .setPosition(this.mark.x + KEY_DISTANCE, this.mark.y);
-    if (isTouch) this.key.setTexture(SHEETS.fishing.key, FISHING_FRAMES.rodKey);
-    else this.key.setTexture(SHEETS.items.key, ITEM_FRAMES.xKey);
   }
 
   private renderRod({ fishing, player }: GameState, hero: Point): void {

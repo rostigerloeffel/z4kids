@@ -1,14 +1,16 @@
 import type Phaser from 'phaser';
 import { isCave, SHEETS, type SheetName } from '../../content/tilesets';
-import { CHECK_FRAME, ITEM_FRAMES, MAP_FRAMES, MENU_FRAMES, obstacleFrames } from '../../content/tilesets/z4kids';
+import { CHECK_FRAME, MAP_FRAMES, MENU_FRAMES, obstacleFrames } from '../../content/tilesets/z4kids';
 import { storeysOf } from '../../content/world';
 import type { PlaceMap } from '../../content/world/assemble';
 import { isCharted } from '../../core/chart';
 import { contains, type Area, type Direction, type Place, type Point } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
+import type { Device } from '../input/device';
 import { fitChart, layoutChart, type ChartLayout } from './chart-layout';
 import { heroOn, isOn, marksOn, pagesOf, type Page } from './chart-pages';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
+import { keyPicture } from './keys';
 import { widen } from './inventory-layout';
 import { clearRock, detailFor, drawMiniature, resample, shrink, sketchEdge, type Detail, type Pixels, type PlacedTile } from './miniature';
 import { addPanel, type PanelFrame } from './sprites';
@@ -98,12 +100,12 @@ export class ChartView {
     return undefined;
   }
 
-  render(state: GameState, isTouch: boolean, seconds: number): void {
+  render(state: GameState, device: Device, seconds: number): void {
     if (!this.isOpen) return;
-    const shown = [this.page, this.storey, isTouch].join(' ');
+    const shown = [this.page, this.storey, device].join(' ');
     if (shown !== this.shown) {
       this.shown = shown;
-      this.draw(state, isTouch);
+      this.draw(state, device);
     }
     this.seconds += seconds;
     const hop = Math.floor(this.seconds / HOP_SECONDS) % 2;
@@ -135,7 +137,7 @@ export class ChartView {
     if (this.floors[index]) this.storey = index;
   }
 
-  private draw(state: GameState, isTouch: boolean): void {
+  private draw(state: GameState, device: Device): void {
     this.clear();
     const { width, height, zoom } = this.frame;
     const { paper, done } = this.layout;
@@ -143,14 +145,15 @@ export class ChartView {
     this.addPanel(paper, 'panel');
     this.addRectangle({ x: paper.x + BORDER, y: paper.y + BORDER, width: paper.width - 2 * BORDER, height: paper.height - 2 * BORDER }, PAPER);
     this.drawMap(state);
-    this.drawButtons(state, isTouch);
+    this.drawButtons(state, device);
 
     const button = { x: done.x + (done.width - 24) / 2, y: done.y + (done.height - 24) / 2 };
-    if (isTouch) {
+    if (device === 'touch') {
       this.add(button, 'menu', MENU_FRAMES.key);
       this.add({ x: button.x + 1, y: button.y }, 'goods', CHECK_FRAME);
     } else {
-      this.add({ x: button.x + BUTTON_ICON, y: button.y + BUTTON_ICON }, 'items', ITEM_FRAMES.enterKey);
+      const { sheet, frame } = keyPicture(device, 'bag');
+      this.add({ x: button.x + BUTTON_ICON, y: button.y + BUTTON_ICON }, sheet, frame);
     }
   }
 
@@ -199,14 +202,14 @@ export class ChartView {
     return picture;
   }
 
-  private drawButtons(state: GameState, isTouch: boolean): void {
+  private drawButtons(state: GameState, device: Device): void {
     if (this.hasTabs) {
       // Whoever is in a dungeon is there, not in front of it.
       const here = this.pageOfHero(state);
       this.pages.forEach(({ tab, sign }, index) => {
         const button = this.layout.tabs[tab];
         if (!button) return;
-        const lift = this.addButton(button, index === this.page, isTouch);
+        const lift = this.addButton(button, index === this.page, device);
         this.add({ x: button.x + BUTTON_ICON, y: button.y + BUTTON_ICON - lift }, 'map', sign);
         if (index !== this.page && index === here) this.addHere(button);
       });
@@ -217,7 +220,7 @@ export class ChartView {
     floors.forEach(({ area }, index) => {
       const button = this.layout.storeys[index];
       if (!button) return;
-      const lift = this.addButton(button, index === this.storey, isTouch);
+      const lift = this.addButton(button, index === this.storey, device);
       const pile = (floors.length - 1) * SLAB.step + SLAB.height;
       floors.forEach((_, level) => {
         this.addRectangle(
@@ -235,9 +238,9 @@ export class ChartView {
   }
 
   /** Returns how far its picture is raised. */
-  private addButton(area: Area, isDown: boolean, isTouch: boolean): number {
+  private addButton(area: Area, isDown: boolean, device: Device): number {
     this.addPanel(area, isDown ? 'worn' : 'key');
-    if (isDown && !isTouch) this.addPanel(area, 'cursor');
+    if (isDown && device !== 'touch') this.addPanel(area, 'cursor');
     return isDown ? 0 : 1;
   }
 

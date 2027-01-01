@@ -85,11 +85,6 @@ export function drawLine(graphics: Phaser.GameObjects.Graphics, from: Point, to:
   }
 }
 
-/** The key for talking as the child sees it: on the keyboard or on the touch screen. */
-export function talkKeyFrame(isTouch: boolean): number {
-  return isTouch ? ITEM_FRAMES.swordKey : ITEM_FRAMES.spaceKey;
-}
-
 export function addItem(
   scene: Phaser.Scene,
   { x, y }: Point,

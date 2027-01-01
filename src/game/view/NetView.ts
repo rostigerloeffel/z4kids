@@ -1,11 +1,13 @@
 import type Phaser from 'phaser';
 import { ALBUMS, caughtIn } from '../../content/collections';
 import { SHEETS } from '../../content/tilesets';
-import { HELD_NETS, ITEM_FRAMES, NET_FRAMES } from '../../content/tilesets/z4kids';
+import { HELD_NETS } from '../../content/tilesets/z4kids';
 import { insectAhead } from '../../core/insects';
 import type { Point } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
+import type { Device } from '../input/device';
 import { figureDepth, TOP_DEPTH } from './depth';
+import { showKey } from './keys';
 
 /** Shares of the lifting after which the next picture follows. In the last one the net is down and catches. */
 const LIFT_STEPS = [0.35, 0.7] as const;
@@ -31,9 +33,9 @@ export class NetView {
   }
 
   /** `hero` is the drawn position of the player. */
-  render(state: GameState, hero: Point, isTouch: boolean): void {
+  render(state: GameState, hero: Point, device: Device): void {
     this.renderSwing(state, hero);
-    this.renderKey(state, isTouch);
+    this.renderKey(state, device);
   }
 
   private renderSwing({ player: { action, facing, y: feet } }: GameState, hero: Point): void {
@@ -51,14 +53,13 @@ export class NetView {
   }
 
   /** Above the insect that the net would catch right now. */
-  private renderKey(state: GameState, isTouch: boolean): void {
+  private renderKey(state: GameState, device: Device): void {
     const { gear, player, talk, transition, catches } = state;
     const isReady = gear.item === 'net' && player.carrying === undefined && !player.action && !talk && !transition;
     const insect = isReady && caughtIn(ALBUMS.insects, catches).length === 0 ? insectAhead(state, this.config) : undefined;
     this.key.setVisible(insect !== undefined);
     if (!insect) return;
-    if (isTouch) this.key.setTexture(SHEETS.insects.key, NET_FRAMES.netKey);
-    else this.key.setTexture(SHEETS.items.key, ITEM_FRAMES.xKey);
+    showKey(this.key, device, 'net');
     const beat = Math.floor(this.scene.time.now / KEY_MS) % 2;
     const above = Math.round(insect.y) - KEY_OFFSET - beat;
     const isHidden = above - this.key.height / 2 < this.scene.cameras.main.worldView.top;

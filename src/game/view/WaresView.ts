@@ -5,7 +5,9 @@ import { STAND_FRAME, wareIcon } from '../../content/tilesets/z4kids';
 import { isSameTile, type Place, type Point, type Ware } from '../../core/place';
 import { isAffordable, isSold, priceOf, wareAhead } from '../../core/shop';
 import type { GameState, SimulationConfig } from '../../core/state';
-import { snap, talkKeyFrame } from './sprites';
+import type { Device } from '../input/device';
+import { showKey } from './keys';
+import { snap } from './sprites';
 
 /** The piece lies on the cushion, the price floats above it and the key above the price. */
 const PIECE_OFFSET = -11;
@@ -49,7 +51,7 @@ export class WaresView {
     });
   }
 
-  render(state: GameState, config: SimulationConfig, isTouch: boolean): void {
+  render(state: GameState, config: SimulationConfig, device: Device): void {
     const ahead = state.talk || state.transition ? -1 : wareAhead(state, this.place, config);
     this.displays.forEach((display, index) => {
       const { ware, piece, price, key } = display;
@@ -62,7 +64,7 @@ export class WaresView {
       piece.setVisible(isHere);
       price.setVisible(isHere);
       // The key only shows where it does something.
-      key.setVisible(index === ahead && isAffordable(state, ware)).setFrame(talkKeyFrame(isTouch));
+      showKey(key, device, 'use').setVisible(index === ahead && isAffordable(state, ware));
     });
   }
 

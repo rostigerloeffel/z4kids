@@ -1,10 +1,12 @@
 import type Phaser from 'phaser';
 import { ALBUMS, caughtIn, habitatSymbol, type Album } from '../../content/collections';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { catchFrames, CHECK_FRAME, ITEM_FRAMES, MENU_FRAMES } from '../../content/tilesets/z4kids';
+import { catchFrames, CHECK_FRAME, MENU_FRAMES } from '../../content/tilesets/z4kids';
 import { contains, type Area, type Direction, type Point } from '../../core/place';
+import type { Device } from '../input/device';
 import { layoutCollection, type CollectionLayout } from './collection-layout';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
+import { keyPicture } from './keys';
 import { nextArea, widen } from './inventory-layout';
 import { addPanel, type PanelFrame } from './sprites';
 import { layoutText } from './text-layout';
@@ -78,12 +80,12 @@ export class CollectionView {
     return contains(done, at) || !isInside ? 'close' : undefined;
   }
 
-  render(catches: readonly string[], isTouch: boolean): void {
+  render(catches: readonly string[], device: Device): void {
     if (!this.isOpen) return;
-    const shown = [this.chosen, catches.length, isTouch].join(' ');
+    const shown = [this.chosen, catches.length, device].join(' ');
     if (shown === this.shown) return;
     this.shown = shown;
-    this.draw(catches, isTouch);
+    this.draw(catches, device);
   }
 
   private arrange(): void {
@@ -91,7 +93,7 @@ export class CollectionView {
     this.shown = undefined;
   }
 
-  private draw(catches: readonly string[], isTouch: boolean): void {
+  private draw(catches: readonly string[], device: Device): void {
     this.clear();
     const { width, height, zoom } = this.frame;
     const { detail, panel, cards, done } = this.layout;
@@ -112,11 +114,12 @@ export class CollectionView {
     this.drawDetail(detail, catches);
 
     const button = { x: done.x + (done.width - 24) / 2, y: done.y + (done.height - 24) / 2 };
-    if (isTouch) {
+    if (device === 'touch') {
       this.add(button.x, button.y, 'menu', MENU_FRAMES.key);
       this.add(button.x + 1, button.y, 'goods', CHECK_FRAME);
     } else {
-      this.add(button.x + 4, button.y + 4, 'items', ITEM_FRAMES.enterKey);
+      const { sheet, frame } = keyPicture(device, 'bag');
+      this.add(button.x + 4, button.y + 4, sheet, frame);
     }
   }
 

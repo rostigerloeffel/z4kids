@@ -38,14 +38,14 @@ export class ScreenView {
     window.addEventListener('resize', invalidate, { signal: this.listeners.signal });
   }
 
-  /** Returns the same object until something changes. */
-  render(isTouch: boolean): Frame {
-    return this.fit(`game ${String(isTouch)}`, isTouch ? undefined : fixedFrame);
+  /** `hasButtons`: the touch buttons cover a part. Returns the same object until something changes. */
+  render(isFull: boolean, hasButtons: boolean): Frame {
+    return this.fit(`game ${String(isFull)} ${String(hasButtons)}`, hasButtons, isFull ? undefined : fixedFrame);
   }
 
   /** The same without a world, for the main menu. */
-  renderMenu(isTouch: boolean): Frame {
-    return this.fit(`menu ${String(isTouch)}`, isTouch ? undefined : menuFrame);
+  renderMenu(isFull: boolean): Frame {
+    return this.fit(`menu ${String(isFull)}`, true, isFull ? undefined : menuFrame);
   }
 
   destroy(): void {
@@ -53,8 +53,8 @@ export class ScreenView {
     this.observer.disconnect();
   }
 
-  /** Without `divide` everything follows the touch buttons. */
-  private fit(key: string, divide?: (size: Size) => Frame): Frame {
+  /** Without `divide` the picture fills the screen and leaves room for the touch buttons. */
+  private fit(key: string, hasButtons: boolean, divide?: (size: Size) => Frame): Frame {
     if (key === this.shown) return this.frame;
     this.shown = key;
     const density = window.devicePixelRatio;
@@ -65,14 +65,14 @@ export class ScreenView {
     const size = { width: Math.round(width * density), height: Math.round(height * density) };
     // Hidden pages have no size.
     if (size.width === 0 || size.height === 0) return this.frame;
-    this.frame = divide?.(size) ?? this.full(size, density, pixel);
+    this.frame = divide?.(size) ?? this.full(size, density, pixel, hasButtons);
     this.scale.resize(this.frame.width, this.frame.height);
     this.scale.setZoom(1 / density);
     return this.frame;
   }
 
   /** On a touch screen the picture fills everything. */
-  private full(size: Size, density: number, zoom: number): Frame {
+  private full(size: Size, density: number, zoom: number, hasButtons: boolean): Frame {
     // The body ends where the browser starts, the area continues behind it.
     const body = document.body.getBoundingClientRect();
     const style = getComputedStyle(document.body);
@@ -83,8 +83,8 @@ export class ScreenView {
       ...size,
       zoom,
       coveredBottom: Math.max(0, size.height - Math.round(body.bottom * density)),
-      buttonsBottom: isPortrait ? BUTTON_ROW * zoom + insets.bottom : 0,
-      buttonsSide: isPortrait ? 0 : BUTTON_COLUMN,
+      buttonsBottom: hasButtons && isPortrait ? BUTTON_ROW * zoom + insets.bottom : 0,
+      buttonsSide: !hasButtons || isPortrait ? 0 : BUTTON_COLUMN,
       insets,
     };
   }

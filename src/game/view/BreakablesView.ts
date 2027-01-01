@@ -6,9 +6,11 @@ import { scatter } from '../../content/world/terrain';
 import { potAhead } from '../../core/breakables';
 import { isSameTile, sceneAt, type BreakableKind, type Place, type Point } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
+import type { Device } from '../input/device';
 import { figureDepth } from './depth';
 import { sinkInto, type FallPose } from './fall';
-import { showEffect, talkKeyFrame } from './sprites';
+import { showKey } from './keys';
+import { showEffect } from './sprites';
 import { sway } from './wind';
 
 /** Everything else vanishes completely. */
@@ -56,7 +58,7 @@ export class BreakablesView {
     this.hint = scene.add.image(0, 0, SHEETS.items.key).setVisible(false);
   }
 
-  render(state: GameState, config: SimulationConfig, visible: ReadonlySet<number>, isTouch: boolean): void {
+  render(state: GameState, config: SimulationConfig, visible: ReadonlySet<number>, device: Device): void {
     const broken = new Set(state.broken);
     // What remains of a hedge gets a clean end instead of a cut edge.
     const cut = new Set(state.broken.map((index) => this.map.breakables[index]?.part?.of));
@@ -85,7 +87,7 @@ export class BreakablesView {
         shown.setDepth(kind === 'grass' ? 0 : y + this.place.tileSize / 2);
       }
     });
-    this.renderHint(state, config, isTouch);
+    this.renderHint(state, config, device);
   }
 
   /** After the hero, whose drawn position it follows. */
@@ -136,13 +138,12 @@ export class BreakablesView {
     this.hint.destroy();
   }
 
-  private renderHint(state: GameState, config: SimulationConfig, isTouch: boolean): void {
+  private renderHint(state: GameState, config: SimulationConfig, device: Device): void {
     const target = this.place.breakables[potAhead(state, config, this.place)];
     this.hint.setVisible(target !== undefined && !state.talk && !state.transition);
     if (!target) return;
     const { x, y } = target.position;
-    this.hint
-      .setTexture(SHEETS.items.key, talkKeyFrame(isTouch))
+    showKey(this.hint, device, 'use')
       .setPosition(x, state.player.facing === 'down' ? y + HINT_OFFSET : y - HINT_OFFSET)
       .setDepth(y + 2 * this.place.tileSize);
   }

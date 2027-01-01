@@ -2,12 +2,14 @@ import Phaser from 'phaser';
 import { albumOf, isBook } from '../../content/collections';
 import type { Belonging } from '../../content/gear';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { BESTIARY_FRAMES, CHECK_FRAME, costumeIcon, GEAR_ICONS, ITEM_FRAMES, MAP_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
+import { BESTIARY_FRAMES, CHECK_FRAME, costumeIcon, GEAR_ICONS, MAP_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
 import { isShieldResting, isWorn } from '../../core/gear';
 import { contains, type Area, type CostumePiece, type Direction, type Point } from '../../core/place';
 import type { GameState, Gear } from '../../core/state';
 import { completeCostume, COSTUME_PIECES, isCostumePiece, isWearing, partsOf } from '../../core/wardrobe';
+import type { Device } from '../input/device';
 import { DEFAULT_FRAME, menuArea, type Frame } from './frame';
+import { keyPicture } from './keys';
 import { CostumeStage } from './CostumeStage';
 import { GearDemo } from './GearDemo';
 import { layoutInventory, nextSlot, SLOT_SIZE, widen, type Choice, type InventoryLayout, type MenuButton, type Side, type Slot } from './inventory-layout';
@@ -97,15 +99,15 @@ export class InventoryView {
     return contains(done, at) || !isInside ? 'close' : undefined;
   }
 
-  render(possessions: Possessions, isTouch: boolean, seconds: number): void {
+  render(possessions: Possessions, device: Device, seconds: number): void {
     if (!this.cursor) return;
     const { gear, wardrobe } = possessions;
     const { hat, top, trousers } = wardrobe.worn;
-    const shown = [this.side, this.cursor, gear.weapon, gear.shield, gear.item, gear.owned.length, hasBook(possessions), hat, top, trousers, isTouch].join(' ');
+    const shown = [this.side, this.cursor, gear.weapon, gear.shield, gear.item, gear.owned.length, hasBook(possessions), hat, top, trousers, device].join(' ');
     if (shown !== this.shown) {
       this.shown = shown;
       this.demoSeconds = 0;
-      this.draw(possessions, this.cursor, isTouch);
+      this.draw(possessions, this.cursor, device);
     }
     this.demoSeconds += seconds;
     this.demo?.render(this.demoSeconds);
@@ -127,7 +129,7 @@ export class InventoryView {
     this.shown = undefined;
   }
 
-  private draw(possessions: Possessions, cursor: Choice, isTouch: boolean): void {
+  private draw(possessions: Possessions, cursor: Choice, device: Device): void {
     const { gear, wardrobe } = possessions;
     this.clear();
     const { width, height, zoom } = this.frame;
@@ -148,14 +150,14 @@ export class InventoryView {
       const { kind } = slot;
       if (isCostumePiece(kind)) this.addPlace(slot, pictureOf(kind), wardrobe.owned.includes(kind), isWearing(wardrobe, kind));
       else this.addSlot(slot, possessions);
-      if (!isTouch && slot.kind === cursor) this.addMenu(slot, MENU_FRAMES.cursor);
+      if (device !== 'touch' && slot.kind === cursor) this.addMenu(slot, MENU_FRAMES.cursor);
     });
 
     if (flip) {
       const corner = cornerOf(flip);
       const [costume] = wardrobe.owned;
       this.addPlace(corner, pictureOf(this.side === 'gear' && costume ? costume : gear.weapon), true, false);
-      if (!isTouch && cursor === 'flip') this.addMenu(corner, MENU_FRAMES.cursor);
+      if (device !== 'touch' && cursor === 'flip') this.addMenu(corner, MENU_FRAMES.cursor);
     }
     for (const [area, icon] of [
       [home, { sheet: 'title', frame: TITLE_FRAMES.home }],
@@ -163,19 +165,20 @@ export class InventoryView {
     ] as const) {
       const corner = cornerOf(area);
       this.addPlace(corner, icon, true, false);
-      if (!isTouch && cursor === area.kind) this.addMenu(corner, MENU_FRAMES.cursor);
+      if (device !== 'touch' && cursor === area.kind) this.addMenu(corner, MENU_FRAMES.cursor);
     }
     const button = cornerOf(done);
-    if (isTouch) {
+    if (device === 'touch') {
       this.addMenu(button, MENU_FRAMES.key);
       this.add(button.x + 1, button.y, SHEETS.goods.key, CHECK_FRAME);
     } else {
-      this.add(button.x + 4, button.y + 4, SHEETS.items.key, ITEM_FRAMES.enterKey);
+      const [back, choose] = [keyPicture(device, 'bag'), keyPicture(device, 'use')];
+      this.add(button.x + 4, button.y + 4, SHEETS[back.sheet].key, back.frame);
       // The key that chooses is only shown where it does something.
       const isChoosable =
         isButton(cursor) ||
         (isCostumePiece(cursor) ? wardrobe.owned.includes(cursor) : isOwned(possessions, cursor) && !isChosen(gear, cursor));
-      if (isChoosable) this.add(button.x + 4, button.y + 22, SHEETS.items.key, ITEM_FRAMES.spaceKey);
+      if (isChoosable) this.add(button.x + 4, button.y + 22, SHEETS[choose.sheet].key, choose.frame);
     }
   }
 

@@ -1,4 +1,4 @@
-import type Phaser from 'phaser';
+import Phaser from 'phaser';
 import { SOUNDS, type AudioClip, type SoundName } from '../../content/audio';
 import type { GameEvent } from '../../core/state';
 import { soundsFor } from './event-sounds';
@@ -26,6 +26,19 @@ export class SoundPlayer {
   /** For menus, where nothing happens in the world. */
   play(name: SoundName): void {
     this.waiting.add(name);
+  }
+
+  /**
+   * Browsers keep the sound off until the page is used. Phaser only waits for fingers, mouse and keys. Whether a
+   * gamepad counts as well is up to the browser.
+   */
+  unlock(): void {
+    const { sound } = this;
+    if (!sound.locked || !(sound instanceof Phaser.Sound.WebAudioSoundManager)) return;
+    void sound.context.resume().then(() => {
+      // Phaser notices it from here on, its types do not know the field.
+      Object.assign(sound, { unlocked: true });
+    });
   }
 
   render(): void {

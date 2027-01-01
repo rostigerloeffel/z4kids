@@ -21,6 +21,8 @@ import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
+import type { Device } from '../input/device';
+import type { GamepadInput } from '../input/GamepadInput';
 import { ArmorView } from '../view/ArmorView';
 import { BestiaryView } from '../view/BestiaryView';
 import { ChartView } from '../view/ChartView';
@@ -61,6 +63,7 @@ export class GameScene extends Phaser.Scene {
   private current!: GameState;
   /** State in the last saved game. */
   private saved!: GameState;
+  private readonly gamepad: GamepadInput;
   private controls!: Controls;
   private worldView!: WorldView;
   private playerView!: PlayerView;
@@ -83,10 +86,11 @@ export class GameScene extends Phaser.Scene {
   private sounds!: SoundPlayer;
   private music!: MusicPlayer;
 
-  constructor(config: SimulationConfig, maps: Readonly<Partial<Record<string, PlaceMap>>>) {
+  constructor(config: SimulationConfig, maps: Readonly<Partial<Record<string, PlaceMap>>>, gamepad: GamepadInput) {
     super(SCENE_KEYS.game);
     this.config = config;
     this.maps = maps;
+    this.gamepad = gamepad;
   }
 
   // Phaser reuses the instance on every restart, so the state is created here.
@@ -98,7 +102,7 @@ export class GameScene extends Phaser.Scene {
     this.current = saved ? restoreGame(saved, this.config) : createInitialState(this.config);
     this.previous = this.current;
     this.saved = this.current;
-    this.controls = new Controls(this);
+    this.controls = new Controls(this, this.gamepad);
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, this.config);
     this.armorView = new ArmorView(this);
@@ -130,21 +134,24 @@ export class GameScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    const { isTouch } = this.controls;
+    this.controls.update();
+    if (this.controls.hasPadPress) this.sounds.unlock();
+    const { device } = this.controls;
     if (this.controls.takeMute()) this.sound.setMute(!this.sound.mute);
-    if (this.controls.takeMenu()) this.toggleInventory();
+    const isLeaving = this.controls.takeBack() && this.isMenuOpen;
+    if (this.controls.takeMenu() || isLeaving) this.toggleInventory();
     this.controls.showMuted(this.sound.mute);
     this.controls.showGear(this.current.gear);
     this.controls.showTalk(this.current.talk !== undefined);
     this.playerView.dress(this.current.wardrobe);
-    this.fitScreen(isTouch);
-    if (this.chartView.isOpen) this.useChart(isTouch, deltaMs / 1000);
-    else if (this.collectionView.isOpen) this.useCollection(isTouch);
-    else if (this.bestiaryView.isOpen) this.useBestiary(isTouch);
-    else if (this.inventoryView.isOpen) this.useInventory(isTouch, deltaMs / 1000);
-    else this.play(isTouch, deltaMs);
+    this.fitScreen(device);
+    if (this.chartView.isOpen) this.useChart(device, deltaMs / 1000);
+    else if (this.collectionView.isOpen) this.useCollection(device);
+    else if (this.bestiaryView.isOpen) this.useBestiary(device);
+    else if (this.inventoryView.isOpen) this.useInventory(device, deltaMs / 1000);
+    else this.play(device, deltaMs);
     this.saveProgress();
-    this.hudView.render(this.current, this.sound.mute, isTouch);
+    this.hudView.render(this.current, this.sound.mute, device);
     this.sounds.render();
     this.music.render(this.current, deltaMs / 1000);
   }
@@ -156,7 +163,7 @@ export class GameScene extends Phaser.Scene {
     this.saved = this.current;
   }
 
-  private play(isTouch: boolean, deltaMs: number): void {
+  private play(device: Device, deltaMs: number): void {
     const command = this.controls.readCommand();
     const view = this.cameraView.visibleArea();
     const alpha = this.clock.advance(deltaMs / 1000, (stepSeconds) => {
@@ -179,18 +186,18 @@ export class GameScene extends Phaser.Scene {
         this.sounds.present(event);
       });
     });
-    this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
+    this.worldView.render(this.previous, this.current, alpha, device, this.hiddenHeight());
     const fall = this.fallPose();
     this.playerView.render(this.previous.player, this.current, alpha, fall, this.dropProgress());
     this.armorView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.worldView.renderPot(this.current, this.playerView.sprite, fall);
     this.worldView.renderLight(this.current, this.playerView.sprite);
-    this.fishingView.render(this.current, this.playerView.sprite, isTouch);
-    this.netView.render(this.current, this.playerView.sprite, isTouch);
+    this.fishingView.render(this.current, this.playerView.sprite, device);
+    this.netView.render(this.current, this.playerView.sprite, device);
     this.catchView.render(this.current, this.playerView.sprite);
     this.guideView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.cameraView.render(this.current, this.playerView.sprite, deltaMs / 1000);
-    this.dialogView.render(this.current, this.config, isTouch, this.cameraView.isDialogLow);
+    this.dialogView.render(this.current, this.config, device, this.cameraView.isDialogLow);
   }
 
   /** On a narrow screen a press first shows the rest of a long text, only then the talk goes on. */
@@ -198,6 +205,10 @@ export class GameScene extends Phaser.Scene {
     if (!use || this.current.talk?.remaining !== 0 || !this.dialogView.turnPage()) return use;
     this.current = holdTalk(this.current, this.config);
     return undefined;
+  }
+
+  private get isMenuOpen(): boolean {
+    return [this.chartView, this.collectionView, this.bestiaryView, this.inventoryView].some(({ isOpen }) => isOpen);
   }
 
   /** While someone is talking or the picture is moving, the inventory stays closed. */
@@ -224,7 +235,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The world stands still, only the choice of the player counts. */
-  private useInventory(isTouch: boolean, seconds: number): void {
+  private useInventory(device: Device, seconds: number): void {
     const { step: direction, isConfirmed, tap } = this.controls.takeChoice();
     if (direction) this.inventoryView.move(direction);
     const tapped = tap && this.inventoryView.tap(tap);
@@ -260,7 +271,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     this.cameraView.render(this.current, this.playerView.sprite, 0);
-    this.inventoryView.render(this.current, isTouch, seconds);
+    this.inventoryView.render(this.current, device, seconds);
   }
 
   /** The books lie in the inventory with what belongs to them. Going back leads there again. */
@@ -278,11 +289,11 @@ export class GameScene extends Phaser.Scene {
     this.inventoryView.open(this.current, this.collectionView.album.book);
   }
 
-  private useCollection(isTouch: boolean): void {
+  private useCollection(device: Device): void {
     const { step: direction, tap } = this.controls.takeChoice();
     if (direction) this.collectionView.move(direction);
     if (tap && this.collectionView.tap(tap) === 'close') this.closeCollection();
-    else this.collectionView.render(this.current.catches, isTouch);
+    else this.collectionView.render(this.current.catches, device);
   }
 
   /** The map lies in the bag as well. */
@@ -298,11 +309,11 @@ export class GameScene extends Phaser.Scene {
     this.inventoryView.open(this.current, 'map');
   }
 
-  private useChart(isTouch: boolean, seconds: number): void {
+  private useChart(device: Device, seconds: number): void {
     const { step: direction, tap } = this.controls.takeChoice();
     if (direction) this.chartView.move(direction, this.current);
     if (tap && this.chartView.tap(tap, this.current) === 'close') this.closeChart();
-    else this.chartView.render(this.current, isTouch, seconds);
+    else this.chartView.render(this.current, device, seconds);
   }
 
   /** Empty until the first victory, so there is nothing to open. */
@@ -319,15 +330,15 @@ export class GameScene extends Phaser.Scene {
     this.inventoryView.open(this.current, 'monster-book');
   }
 
-  private useBestiary(isTouch: boolean): void {
+  private useBestiary(device: Device): void {
     const { step: direction, tap } = this.controls.takeChoice();
     if (direction) this.bestiaryView.move(direction);
     if (tap && this.bestiaryView.tap(tap) === 'close') this.closeBestiary();
-    else this.bestiaryView.render(this.current.kills, isTouch);
+    else this.bestiaryView.render(this.current.kills, device);
   }
 
-  private fitScreen(isTouch: boolean): void {
-    const frame = this.screenView.render(isTouch);
+  private fitScreen(device: Device): void {
+    const frame = this.screenView.render(this.controls.isFullScreen, device === 'touch');
     if (frame === this.frame) return;
     this.frame = frame;
     this.cameraView.setFrame(frame);

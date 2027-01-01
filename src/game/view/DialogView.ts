@@ -8,10 +8,12 @@ import { carriedGoods, collectionOf } from '../../core/collecting';
 import { isMet } from '../../core/deeds';
 import type { Place } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
+import type { Device } from '../input/device';
 import { DIALOG_PADDING, layoutDialog, NAME_HEIGHT, pagesIn, type DialogLayout } from './dialog-layout';
 import { DEFAULT_FRAME, type Frame } from './frame';
 import { addPaper } from './paper';
-import { addItem, talkKeyFrame } from './sprites';
+import { showKey } from './keys';
+import { addItem } from './sprites';
 import { layoutText, LINE_HEIGHT, textOf, type PlacedGlyph } from './text-layout';
 
 /** Lies above hearts and coins. */
@@ -85,7 +87,7 @@ export class DialogView {
   }
 
   /** `isLow` says whether the panel is at the bottom of the screen or at its top. */
-  render(state: GameState, config: SimulationConfig, isTouch: boolean, isLow: boolean): void {
+  render(state: GameState, config: SimulationConfig, device: Device, isLow: boolean): void {
     const { talk } = state;
     const speech = talk && speechOf(state, talk, config.places[state.place], config);
     const text = speech && `${speech.name} ${speech.text}`;
@@ -96,7 +98,7 @@ export class DialogView {
       this.shown = key;
       if (speech) this.open(speech, isLow ? this.layout.low : this.layout.high);
     }
-    this.next?.setFrame(talkKeyFrame(isTouch)).setVisible(talk?.remaining === 0);
+    if (this.next) showKey(this.next, device, 'use').setVisible(talk?.remaining === 0);
   }
 
   private open({ name, text, id, carried, coins }: Speech, top: number): void {

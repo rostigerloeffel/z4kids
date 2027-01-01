@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BALANCING, SCREEN } from './content/balancing';
 import { storyIn } from './content/story';
 import { MAPS, PLACES, spotInScene, START } from './content/world';
+import { GamepadInput } from './game/input/GamepadInput';
 import { BootScene } from './game/scenes/BootScene';
 import { GameScene } from './game/scenes/GameScene';
 import { OverlayScene } from './game/scenes/OverlayScene';
@@ -14,6 +15,8 @@ const options = new URLSearchParams(window.location.search);
 const requested = spotInScene(options.get('scene') ?? '');
 
 const config = { ...BALANCING, places: PLACES, start: requested ?? START, story: storyIn(PLACES) };
+
+const gamepad = new GamepadInput();
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -29,8 +32,8 @@ new Phaser.Game({
   },
   scene: [
     new BootScene(requested ? SCENE_KEYS.game : SCENE_KEYS.title),
-    new TitleScene(openSlots()),
-    new GameScene(config, MAPS),
+    new TitleScene(openSlots(), gamepad),
+    new GameScene(config, MAPS, gamepad),
     new OverlayScene(SCENE_KEYS.overlay),
     new OverlayScene(SCENE_KEYS.menu),
   ],

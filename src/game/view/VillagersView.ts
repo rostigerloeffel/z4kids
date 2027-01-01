@@ -9,9 +9,10 @@ import { isAsking, isStone, isThere } from '../../core/deeds';
 import type { Place, Villager } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
+import type { Device } from '../input/device';
 import { AnglerView } from './AnglerView';
 import { figureDepth } from './depth';
-import { talkKeyFrame } from './sprites';
+import { showKey } from './keys';
 
 /** The key is above the head, or below the feet when the hero stands above and would be covered. */
 const KEY_OFFSET = { above: -21, below: 13 };
@@ -52,7 +53,7 @@ export class VillagersView {
     }));
   }
 
-  render(previous: GameState, state: GameState, alpha: number, config: SimulationConfig, isTouch: boolean): void {
+  render(previous: GameState, state: GameState, alpha: number, config: SimulationConfig, device: Device): void {
     const ahead = villagerAhead(state, config);
     const before = previous.place === state.place ? previous.villagers : state.villagers;
     const step = Math.floor((this.scene.time.now / 1000) * STEPS_PER_SECOND) % VILLAGER_STEPS;
@@ -84,8 +85,7 @@ export class VillagersView {
       const wanted = isFrozen ? undefined : wantedBy(known, state, config);
       const isAhead = index === ahead;
       const depth = villager.y + 2 * this.place.tileSize;
-      talkKey
-        .setFrame(talkKeyFrame(isTouch))
+      showKey(talkKey, device, 'use')
         .setPosition(x, y + (state.player.facing === 'down' ? KEY_OFFSET.below : KEY_OFFSET.above))
         .setDepth(depth)
         .setVisible(!state.talk && !state.fishing && isAhead);

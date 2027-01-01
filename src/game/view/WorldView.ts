@@ -4,6 +4,7 @@ import { SHEETS, type SheetName } from '../../content/tilesets';
 import { sceneAt, type Area, type BreakableKind, type Place, type LooseKind, type Point, type Treasure } from '../../core/place';
 import { isRolling } from '../../core/rolling';
 import type { GameState, SimulationConfig } from '../../core/state';
+import type { Device } from '../input/device';
 import { BreakablesView } from './BreakablesView';
 import type { FallPose } from './fall';
 import { CoinsView } from './CoinsView';
@@ -63,7 +64,7 @@ export class WorldView {
   }
 
   /** `below` is the height of the strip under the scene that is visible behind the bar of the browser. */
-  render(previous: GameState, state: GameState, alpha: number, isTouch: boolean, below: number): void {
+  render(previous: GameState, state: GameState, alpha: number, device: Device, below: number): void {
     const place = this.config.places[state.place];
     const map = this.maps[state.place];
     if (!place || !map) return;
@@ -97,8 +98,8 @@ export class WorldView {
     this.goods?.render(state);
     this.hens?.render(previous, state, alpha);
     this.springs?.render(state);
-    this.villagers?.render(previous, state, alpha, this.config, isTouch);
-    this.wares?.render(state, this.config, isTouch);
+    this.villagers?.render(previous, state, alpha, this.config, device);
+    this.wares?.render(state, this.config, device);
     this.monsters.render(previous.monsters, state.monsters, alpha);
     this.insects.render(previous, state, alpha);
     this.items.render(previous, state, alpha);
@@ -118,7 +119,7 @@ export class WorldView {
         });
       }
     }
-    this.breakables?.render(state, this.config, visible, isTouch);
+    this.breakables?.render(state, this.config, visible, device);
     for (const [index, view] of this.sceneViews) {
       if (!visible.has(index)) {
         view.destroy();
