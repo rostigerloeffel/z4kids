@@ -30,6 +30,8 @@ export class PuzzleView {
   private readonly blocks: Phaser.GameObjects.Image[];
   /** One image per tile. */
   private readonly chests: Phaser.GameObjects.Image[][];
+  /** Far rim of a cold torch, one tile above the bowl, `undefined` for other switches. */
+  private readonly rims: (Phaser.GameObjects.Image | undefined)[];
   /** What burns in a torch or hearth, `undefined` for other switches. */
   private readonly fires: (readonly Phaser.GameObjects.Sprite[] | undefined)[];
 
@@ -50,6 +52,11 @@ export class PuzzleView {
           ? addVane(scene, position, place.tileSize)
           : object(position)
       ).setDepth(kind === 'plate' ? 0.1 : position.y + half),
+    );
+    this.rims = place.switches.map(({ kind, position: { x, y } }) =>
+      kind === 'torch'
+        ? scene.add.image(x, y - place.tileSize, SHEETS.magic.key, MAGIC_FRAMES.coldTorch.rim).setDepth(y + half)
+        : undefined,
     );
     this.fires = place.switches.map(({ kind, position: { x, y } }) => {
       if (kind !== 'torch' && kind !== 'hearth') return undefined;
@@ -94,7 +101,9 @@ export class PuzzleView {
       const isOn = isSwitchOn(place, state, index);
       const kind = place.switches[index]?.kind;
       if (kind === 'torch') {
-        image.setTexture(SHEETS.magic.key, MAGIC_FRAMES.coldBowl);
+        image.setTexture(SHEETS.magic.key, MAGIC_FRAMES.coldTorch.bowl);
+        // The flames cover the far rim, it would only show through their gaps.
+        this.rims[index]?.setVisible(!isOn);
         this.fires[index]?.forEach((fire) => fire.setVisible(isOn));
         return;
       }

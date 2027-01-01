@@ -515,8 +515,8 @@ export const MAGIC_FRAMES = {
   guide: [42, 43],
   /** The crystal in the castle as a goal. */
   crystal: 44,
-  /** Bowl of a torch that does not burn. The burning one is `PROPS.brazier`. */
-  coldBowl: 8,
+  /** Torch that does not burn: its far rim, one tile up, and the bowl. The burning one is `PROPS.brazier`. */
+  coldTorch: { rim: 9, bowl: 8 },
   spell: { fire: [16, 17], ice: [22, 23], earth: [27, 28] },
   burst: { fire: [18, 19, 20, 21], ice: [24, 25, 26], earth: [29, 30, 31] },
   floes: [32, 33, 34],

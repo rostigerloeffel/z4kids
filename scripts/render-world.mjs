@@ -165,7 +165,7 @@ const items = [
       kind === 'crystal'
         ? [tile, SHEETS.gear, CRYSTAL_FRAMES[0] + 16, 1]
         : kind === 'torch'
-        ? [tile, SHEETS.magic, MAGIC_FRAMES.coldBowl, 1]
+        ? [tile, SHEETS.magic, MAGIC_FRAMES.coldTorch.bowl, 1]
         : [tile, SHEETS.objects, OBJECT_FRAMES[kind][0], kind === 'plate' ? 0 : 1],
     ),
     ...map.chests.flatMap((chest) =>
@@ -192,6 +192,8 @@ const items = [
       [[column, row - 1], SHEETS.gear, CRYSTAL_FRAMES[1], 1],
       [[column, row], SHEETS.gear, CRYSTAL_FRAMES[1] + 16, 1],
     ]),
+    // Two tiles high: the rim is drawn from the tile above, sorted by the lower one.
+    ...map.switches.filter(({ kind }) => kind === 'torch').map(({ tile: [column, row] }) => [[column, row - 1], SHEETS.magic, MAGIC_FRAMES.coldTorch.rim, 1]),
     ...map.switches.filter(({ kind }) => kind === 'vane').map(({ tile: [column, row] }) => [[column, row - 1], SHEETS.vanes, VANE_FRAMES.tarnished[2], 1]),
     ...map.hens.map((tile, index) => [tile, SHEETS.village, henFrame(index, 'stand'), 1]),
     ...map.posts.flatMap(([column, row]) => [
