@@ -83,7 +83,7 @@ export const SHEETS = {
   castle: { key: 'castle', url: castleUrl, frameWidth: 16, frameHeight: 16 },
   sandstone: { key: 'sandstone', url: sandstoneUrl, frameWidth: 16, frameHeight: 16 },
   crystal: { key: 'crystal', url: crystalUrl, frameWidth: 16, frameHeight: 16 },
-  /** Wooden bridges with railings and beams on the banks, ramps for the stone bridge. 16 columns. */
+  /** Wooden bridges with railings and beams on the banks. 16 columns. */
   bridges: { key: 'bridges', url: bridgesUrl, frameWidth: 16, frameHeight: 16 },
   /** Decoration for dungeons. 16 columns. */
   cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },

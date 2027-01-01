@@ -152,18 +152,19 @@ export function plankBridgeDown(length: number): Prop {
   };
 }
 
-/** Like `plankBridgeDown`, but from west to east. */
-export function plankBridge(length: number): Prop {
+/** Like `plankBridgeDown`, but from west to east and as wide as the road. */
+export function plankBridge(length: number, width = 2): Prop {
   const planks = `.${'o'.repeat(length)}.`;
   const rail = `.${'#'.repeat(length)}.`;
   return {
     sheet: 'bridges',
-    frames: [8, 24, 40, 56].map((first) => [
+    // The posts stand in the last row of planks.
+    frames: [8, ...Array.from({ length: width - 1 }, () => 24), 40, 56].map((first) => [
       first,
       ...Array.from({ length }, () => first + 1),
       first + 2,
     ]),
-    footprint: [rail, planks, planks, rail],
+    footprint: [rail, ...Array.from({ length: width }, () => planks), rail],
     flat: true,
   };
 }
@@ -190,13 +191,6 @@ export const PROPS = {
     footprint: ['###', '###', '###', '...'],
     flat: true,
   },
-  /** From west to east. The roadway lies in rows 2 and 3. */
-  stoneBridge: {
-    ...block('overworld', 905, 5, 7),
-    footprint: ['.....', '#####', 'ooooo', 'ooooo', '#...#', '#...#', '.....'],
-    flat: true,
-  },
-
   tree: block('overworld', 645, 2, 2, 1),
   /** For dense forest: there is no way through between the crowns. */
   forestTree: block('overworld', 645, 2, 2, 0),
@@ -257,10 +251,6 @@ export const PROPS = {
   caveIdol: block('cave', 8, 1, 3, 1),
   caveWaterStone: block('cave', 368, 1, 1),
   candle: block('cave', 200, 1, 2),
-
-  /** Lead from the path onto the `stoneBridge`. They cover its side, so place them after it. */
-  stoneRampWest: { ...block('bridges', 12, 2, 3), flat: true },
-  stoneRampEast: { ...block('bridges', 14, 2, 3), flat: true },
 
   /** The following cave objects only exist in the sheets of the dungeon themes. */
   pillar: block('cave', 24, 1, 2, 1),

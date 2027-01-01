@@ -1,4 +1,4 @@
-import { castleWall, PROPS, soilBed, woodenBridge } from '../../tilesets/armm1998/props';
+import { castleWall, plankBridge, PROPS, soilBed, woodenBridge } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
 import { bushGroup, flowerField, flowerPatch, rockGroup } from '../groups';
 
@@ -75,9 +75,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
       // The secret passage ends in the spur on the left.
       ...at(PROPS.caveEntrance, [7, 20]),
       ...at(PROPS.stones, [10, 22]),
-      ...at(PROPS.stoneBridge, [29, 21]),
-      ...at(PROPS.stoneRampWest, [28, 22]),
-      ...at(PROPS.stoneRampEast, [33, 22]),
+      ...at(plankBridge(3, 3), [29, 21]),
       ...at(PROPS.waterStone, [14, 18]),
       ...at(PROPS.waterPebbles, [25, 19]),
       ...at(PROPS.lilies, [20, 18]),
