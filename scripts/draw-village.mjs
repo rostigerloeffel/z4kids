@@ -447,28 +447,74 @@ for (let y = 0; y < TILE; y++) {
   }
 }
 
-// Rowing boat seen from above, and reeds that stand in shallow water
+// Rowing boat seen from above and the front like everything else: into its inside, and onto the planks of its near side.
+// Tones, grain and foam are those of the benches and the rocks in the water.
 
-const BOAT = { left: 12 * TILE, top: 16 * TILE, width: 46, height: 20 };
-/** Half the height of the boat at this column: pointed at the bow, blunt at the stern. */
-const hull = (x) => (BOAT.height / 2) * Math.min(1, Math.sqrt(Math.max(0, (x + 1) / 16)), Math.sqrt(Math.max(0, (BOAT.width - x) / 5)));
-for (let y = 0; y < BOAT.height + 4; y++) {
-  for (let x = 0; x < BOAT.width; x++) {
-    const distance = Math.abs(y + 0.5 - BOAT.height / 2);
-    const isHull = distance <= hull(x);
-    const isSide = !isHull && y > BOAT.height / 2 && y + 0.5 - BOAT.height / 2 <= hull(x) + 3;
-    if (!isHull && !isSide) continue;
-    const inner = Math.min(hull(x - 3), hull(x + 3)) - 3;
-    const isInside = distance <= inner && x > 4 && x < BOAT.width - 4;
-    const isBench = isInside && ((x >= 15 && x < 20) || (x >= 29 && x < 34));
-    const isRim = distance > hull(x) - 1 || x === 0 || x === BOAT.width - 1;
-    const ink = isSide ? (y + 0.5 - BOAT.height / 2 > hull(x) + 2 ? 'd' : 'a')
-      : isBench ? (x === 19 || x === 33 ? 'a' : 'b')
-      : isInside ? (y % 5 === 0 ? 'd' : 'a')
-      : isRim ? 'a' : y < BOAT.height / 2 ? 'b' : 'c';
-    write(sheet, BOAT.left + 1 + x, BOAT.top + 3 + y, colorOf(INKS[ink]));
-  }
+const BOAT = { left: 12 * TILE + 1, top: 16 * TILE + 3, width: 46 };
+/** Height of an edge at every column, written as runs of [height, columns]. */
+const edge = (...runs) => runs.flatMap(([y, columns]) => Array(columns).fill(y));
+const FAR_RIM = edge([4, 2], [3, 4], [2, 8], [1, 29], [2, 2], [3, 1]);
+const NEAR_RIM = edge([5, 1], [6, 1], [7, 2], [8, 2], [9, 3], [10, 3], [11, 4], [12, 6], [13, 21], [12, 2], [11, 1]);
+const WATERLINE = edge([8, 1], [10, 1], [12, 1], [13, 1], [14, 2], [15, 2], [16, 3], [17, 5], [18, 27], [17, 2], [16, 1]);
+const WOOD = { dark: colorOf(INKS.d), edge: colorOf(INKS.a), shade: colorOf(INKS.c), plain: colorOf(INKS.b), light: colorOf('bc9a78') };
+const FOAM = colorOf('ffffff');
+const SPRAY = colorOf('52a8e0');
+const plot = (x, y, color) => {
+  write(sheet, BOAT.left + x, BOAT.top + y, color);
+};
+const strokes = (color, ...list) => {
+  list.forEach(([x, y, width]) => {
+    for (let i = 0; i < width; i++) plot(x + i, y, color);
+  });
+};
+
+for (let x = 0; x < BOAT.width; x++) {
+  const [back, front, water] = [FAR_RIM[x], NEAR_RIM[x], WATERLINE[x]];
+  // Inside: the far planks stand in shadow, the floor lies in the light
+  for (let y = back; y < front; y++) plot(x, y, y - back < 4 ? WOOD.edge : WOOD.shade);
+  // Near side, darker and wet towards the water
+  for (let y = front + 1; y <= water; y++) plot(x, y, water - y < 2 || x === 45 ? WOOD.edge : WOOD.shade);
 }
+strokes(WOOD.edge, [10, 8, 4], [22, 9, 7], [35, 9, 7], [23, 6, 2], [26, 11, 2], [37, 6, 3], [40, 11, 2]);
+strokes(WOOD.dark, [20, 4, 8], [34, 4, 8], [9, 5, 5]);
+// Seam between the two planks of the near side, and its grain
+strokes(WOOD.edge, [5, 11, 2], [8, 12, 2], [11, 13, 3], [15, 14, 6], [22, 15, 9], [33, 15, 10], [17, 16, 2], [29, 14, 2], [38, 14, 2]);
+strokes(WOOD.dark, [20, 18, 6], [30, 18, 14], [43, 17, 2], [12, 17, 3], [7, 15, 1]);
+
+[14, 28].forEach((left) => {
+  for (let y = 4; y < NEAR_RIM[left]; y++) {
+    strokes(WOOD.light, [left, y, 1]);
+    strokes(WOOD.plain, [left + 1, y, 4]);
+    strokes(WOOD.shade, [left + 5, y, 1]);
+    strokes(WOOD.dark, [left + 6, y, 1]);
+  }
+  strokes(WOOD.edge, [left, 3, 6]);
+  strokes(WOOD.shade, [left + 2, 5, 1], [left + 3, 7, 1], [left + 2, 10, 1]);
+});
+
+// The rim: a plank all around, its near edge catches the light
+for (let x = 0; x < BOAT.width; x++) {
+  plot(x, FAR_RIM[x], WOOD.edge);
+  plot(x, FAR_RIM[x] + 1, WOOD.plain);
+  plot(x, NEAR_RIM[x] - 1, WOOD.light);
+  plot(x, NEAR_RIM[x], WOOD.plain);
+}
+for (let y = 3; y < 12; y++) {
+  strokes(WOOD.plain, [42, y, 2]);
+  strokes(WOOD.shade, [44, y, 1]);
+  strokes(WOOD.edge, [45, y, 1]);
+}
+strokes(WOOD.plain, [42, 12, 2]);
+strokes(WOOD.shade, [20, 2, 1], [33, 2, 1], [24, 13, 1], [36, 13, 1], [43, 5, 1], [43, 9, 1]);
+strokes(WOOD.edge, [0, 5, 1], [0, 6, 1]);
+
+// Foam along the waterline, and the shadow on the water
+for (let x = 0; x < BOAT.width; x++) {
+  if (x > 1) plot(x, WATERLINE[x] + 1, FOAM);
+  if (x > 4) [2, 3].forEach((down) => plot(x, WATERLINE[x] + down, [0x20, 0x17, 0x29, 102]));
+}
+strokes(FOAM, [13, 19, 3], [27, 20, 5], [39, 20, 3], [46, 16, 1], [1, 12, 1]);
+strokes(SPRAY, [0, 11, 1], [1, 13, 1], [46, 15, 1], [46, 17, 1], [12, 19, 1], [26, 20, 1], [32, 20, 1], [38, 20, 1], [42, 20, 1]);
 stamp(sheet, [
   '...n............',
   '...n......n.....',
