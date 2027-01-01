@@ -30,7 +30,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Der Knopf zeigt, was er tut**: Auf ihm ist das gewählte Item abgebildet, am Telefon wie im Hinweis für die Tastatur.
 - **Knöpfe wachsen mit**: Was noch nichts bewirkt, ist nicht zu sehen. So lernt das Kind einen Knopf nach dem anderen.
 - **Das Spiel steht still**, solange das Inventar offen ist. Auswählen darf nie unter Druck geschehen.
-- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern.
+- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Einzige Ausnahme ist die zweite Seite mit den Kostümen, siehe unten.
 - **Große Flächen**: am Telefon mindestens 48 CSS-Pixel mit Abstand, gemessen bei 320 x 568 und 568 x 320.
 - **Zurück geht immer** und ändert nichts. Kein Bestätigen, kein Wegwerfen, kein Sortieren, kein Vergleichen von Zahlen.
 - **Fester Platz**: Jedes Item liegt immer an derselben Stelle. Kinder merken sich Orte, keine Listen.
@@ -41,7 +41,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 
 | Aktion | Tastatur | Touch | Erscheint |
 | --- | --- | --- | --- |
-| Waffe, reden, heben | Leertaste | großer Knopf unten | von Anfang an |
+| Waffe, reden, heben, kaufen | Leertaste | großer Knopf unten | von Anfang an |
 | Item benutzen | X | großer Knopf darüber | mit dem ersten Item |
 | Tauschen | V | kleiner Knopf | mit dem zweiten Item |
 | Inventar | Eingabe | Rucksack | mit dem ersten Fund |
@@ -51,6 +51,17 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Inventar**: 4 Waffen, 3 Schilde, 8 Items auf festen Plätzen. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
 - **Zustände**: getragen = eingedrückte Taste mit goldenem Rahmen und Häkchen, vorhanden = weiße Taste, fehlend = flache Mulde. Der ruhende Schild ist abgedunkelt. Ein Tipp darauf gibt ihn und die letzte einhändige Waffe zurück.
 - Am Telefon hat das Inventar den Maßstab der Knöpfe (`menuZoom`), nicht den des HUD.
+
+## Kostüme
+
+Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer, frei kombinierbar. Regeln in `core/wardrobe.ts` und `core/shop.ts`, Fundorte in [references/welt.md](references/welt.md).
+
+- **Nur Aussehen**: Ein Kostüm macht weder stärker noch schneller und öffnet nichts. So zieht das Kind an, was ihm gefällt, und verpasst nichts.
+- **Sofort an**: Ein neues Teil wird gleich getragen. Ein Tipp auf ein getragenes Teil zieht es aus, darunter sind die eigenen Kleider.
+- **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil.
+- **Jedes Teil gibt es genau einmal**: im Laden, in einer Truhe oder als Dank. Nichts geht verloren.
+- **Laden**: Preis in Ziffern und Münze über dem Ständer. Die Taste erscheint nur, wenn die Münzen reichen, sonst wackelt der Preis.
+- Ein neues Kostüm braucht eine Spalte in `scripts/draw-costumes.mjs`, einen Eintrag in `CostumeKind` und für jedes Teil einen Ort. Der Test "have every piece in exactly one place" prüft Letzteres.
 
 ## Neues Item
 

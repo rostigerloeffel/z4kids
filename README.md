@@ -1,6 +1,6 @@
 # z4kids
 
-2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Steinhexe hat beim großen Fest alle im Schloss versteinert, auch Lina, die Schwester des Helden. Drei Zutaten aus Wald, Wüste und Schnee brechen den Zauber. Die Welt hat 91 Szenen in vier Ländern, verbunden durch Höhlen und Dungeons mit Hebeln, Blöcken, Schlüsseln, Brücken und Fallgruben. 36 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen oder Herzen.
+2D-Abenteuer in Pixel-Optik nach Art von "A Link to the Past" für Kinder ab 6, gebaut mit TypeScript, Phaser 4 und Vite. Die Steinhexe hat beim großen Fest alle im Schloss versteinert, auch Lina, die Schwester des Helden. Drei Zutaten aus Wald, Wüste und Schnee brechen den Zauber. Die Welt hat 92 Szenen in vier Ländern, verbunden durch Höhlen und Dungeons mit Hebeln, Blöcken, Schlüsseln, Brücken und Fallgruben. 37 Bewohner haben Namen und kleine Texte, zehn von ihnen bitten um etwas und geben dafür Münzen, Herzen oder Kostüm-Teile. Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer lassen sich beliebig mischen. Es gibt sie in der Schneiderei im Dorf, in Truhen und als Belohnung.
 
 | Taste | Auf Telefon und Tablet | Wirkung |
 | --- | --- | --- |

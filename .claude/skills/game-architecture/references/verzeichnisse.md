@@ -13,6 +13,7 @@
   - `roaming.ts`: Spaziergänge der Bewohner
   - `fixtures.ts`: kleine Orte und Startwerte für Tests
   - `gear.ts`: Waffen und Items besitzen, ausrüsten, tauschen
+  - `wardrobe.ts`, `shop.ts`: Kostüm-Teile besitzen, tragen und kaufen
   - `save.ts`: Spielstand aus dem Zustand und zurück. Truhen, Tore und Münzen stehen darin als Kachel, nicht als Index, damit alte Stände neue Welten überstehen
   - `story.ts`, `guide.ts`: aktuelles Kapitel des Handlungsfadens und der Weg dorthin durch alle Orte
   - `deeds.ts`: Taten der Geschichte und was sie an Toren und Bewohnern ändern
@@ -29,14 +30,14 @@
 - `game/`: neben `main.ts` die einzige Schicht mit Phaser
   - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder und Klänge.
   - `input/`: übersetzt Geräte in `PlayerCommand`. `Controls` fasst Tastatur und Touch zusammen, die Touch-Knöpfe sind HTML neben dem Bild
-  - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`
+  - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`. `outfit.ts` zeichnet die getragenen Kostüm-Teile in die Bilder des Helden
   - `audio/`: Musik und Klänge, Regeln im Skill `game-audio`
 - `platform/`: Browser-Dienste, je Dienst ein Interface und eine Umsetzung
   - `saves.ts`: Spielstand im Browser. `?scene=` lädt und speichert nie, `?new` beginnt von vorn
 
 ## Außerhalb von `src/`
 
-- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder
+- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme
 - `.husky/`: Git-Hooks, eingerichtet durch `npm install`
 - `.github/workflows/`: Prüfung auf dem Server
 - `.claude/`: Skills und Hooks für Claude Code

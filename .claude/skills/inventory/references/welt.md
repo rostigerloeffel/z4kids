@@ -54,3 +54,12 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 Neue Items ergänzen diese Tabelle, bevor ihre Truhe gesetzt wird.
 
 Jede neue Sperre kommt in die Tabelle im Test "opens a new land" (`world.test.ts`). Er spielt die Welt einmal ohne das Item durch und verlangt, dass die Räume dahinter zu bleiben.
+
+## Kostüm-Teile
+
+| Kostüm | Hut | Oberteil | Hose |
+| --- | --- | --- | --- |
+| Pirat | Jonas, für den Ball | Schneiderei, 15 Münzen | Fischer Ole, für drei Muscheln |
+| Ritter | König Theo, für die Krone | Truhe in `castle-moat` | Schneiderei, 15 Münzen |
+| Waldläufer | Schneiderei, 10 Münzen | Truhe in `north-forest`, Axt | Oma Hilde, für drei Blumen |
+| Zauberer | Truhe in `crystal-cave` | Schneiderei, 20 Münzen | Truhe in `ice-peaks`, Feuerstab |
