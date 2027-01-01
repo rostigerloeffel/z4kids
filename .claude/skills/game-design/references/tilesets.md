@@ -45,6 +45,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `breakables.png`: hohes Gras (nahtlos), Stoppeln und fliegende Blätter je Land, dazu Scherben und Halme vor den Füßen
 - `nature.png`: Tanne und Kakteen
 - `goods.png`: Mitbringsel, zugleich Piktogramme in Texten, und das Häkchen
+- `title.png`: Schriftzug (`logo`) und Symbole des Titels (`TITLE_FRAMES`). Nicht von Hand ändern, sondern `scripts/draw-title.mjs` anpassen und ausführen
 - `letters.png`: weiße Schrift mit ä, ö, ü und ß zum Einfärben. Zeichen und Breiten stehen in `LETTERS` und `LETTER_WIDTHS`.
 
 `src/content/tilesets/index.ts` fasst beide Pakete zusammen.

@@ -41,6 +41,7 @@ import shotsUrl from './shots.png';
 import snowUrl from './snow.png';
 import weaponsUrl from './weapons.png';
 import stoneUrl from './stone.png';
+import titleUrl from './title.png';
 import touchBagUrl from './touch-bag.png';
 import touchBombsUrl from './touch-bombs.png';
 import touchBoomerangUrl from './touch-boomerang.png';
@@ -140,6 +141,10 @@ export const SHEETS = {
   angling: { key: 'angling', url: fishingUrl, frameWidth: 32, frameHeight: 32 },
   /** Places and panels of the inventory. */
   menu: { key: 'menu', url: menuUrl, frameWidth: 24, frameHeight: 24 },
+  /** The name of the game, drawn by `scripts/draw-title.mjs`. */
+  logo: { key: 'logo', url: titleUrl, frameWidth: 120, frameHeight: 38 },
+  /** The same file on a 16 pixel grid for the symbols of the title, see `TITLE_FRAMES`. */
+  title: { key: 'title', url: titleUrl, frameWidth: 16, frameHeight: 16 },
   /** White font with umlauts for tinting, left-aligned. 16 columns, see `LETTERS`. */
   letters: { key: 'letters', url: lettersUrl, frameWidth: 8, frameHeight: 16 },
 } as const satisfies Record<string, Sheet>;
@@ -507,6 +512,9 @@ export const HELD_SHIELDS: Readonly<Record<ShieldKind, HeldShield>> = {
 
 /** Frames from `menu`. */
 export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
+
+/** Frames from `title`. */
+export const TITLE_FRAMES = { play: 24, bin: 25, cross: 26, check: 27 } as const;
 
 /** Order of the costumes in all of their sheets. */
 const COSTUME_COLUMNS: Readonly<Record<CostumeKind, number>> = { pirate: 0, knight: 1, ranger: 2, wizard: 3 };

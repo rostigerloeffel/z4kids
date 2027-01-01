@@ -4,6 +4,7 @@
 
 - **`snow.png`, `desert.png`, `autumn.png`**: aus `armm1998/overworld.png` (ArMM1998, CC0) umgefärbt. Raster und Framenummern sind gleich. Die Frames 1390 bis 1395 (auch in `armm1998/overworld.png`) sind ergänzt: Wegkachel gespiegelt und mit Gras und Kieseln aus demselben Blatt. Ebenfalls in allen vier Blättern ergänzt: Findling (830) aus `armm1998/objects.png` und die Uferlinie ohne Land (832 bis 877). Der Strand in `armm1998/overworld.png` hat die Sandfarbe aus `desert.png`.
 - **`letters.png`**: aus `armm1998/font.png` (ArMM1998, CC0) umgesetzt, ä, ö, ü und ß ergänzt.
+- **`title.png`**: erzeugt von `scripts/draw-title.mjs`. Schriftzug und Symbole sind für dieses Projekt gezeichnet. Eine Lizenz ist noch nicht festgelegt.
 - **`touch-*.png`**: Knöpfe für den Touchscreen, zusammengesetzt aus den Tastensymbolen, Waffen und dem Lautsprecher aus `items.png`.
 - **`bubble.png`**: die Sprechblase 200 aus `armm1998/objects.png`, verbreitert, damit ein Gegenstand hineinpasst.
 - **`monsters.png`, `items.png`, `goods.png`**: für dieses Projekt gezeichnet, Umriss und Raster nach `armm1998`. Schilde und Glutling nehmen ihre Farben aus Fässern, Gitter und Fackel. Eine Lizenz ist noch nicht festgelegt.
