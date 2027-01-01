@@ -8,6 +8,9 @@ const STEP = 1 / 60;
 const idle = { moveX: 0, moveY: 0 };
 const right = { moveX: 1, moveY: 0 };
 const GATE = [{ x: 155, y: 55 }];
+/** The picture shows the whole room, or only the part of it without the gate. */
+const WHOLE = { x: 0, y: 0, width: 200, height: 100 };
+const HERE = { x: 50, y: 0, width: 80, height: 100 };
 
 /** A room with a wall in column 15. The gate fills the gap in row 5. */
 const walled = EMPTY_GRID.map((line, row) =>
@@ -64,7 +67,7 @@ describe('Puzzles', () => {
       switches: [{ kind: 'plate', position: { x: 125, y: 55 } }],
       gates: [{ tiles: GATE, opens: { by: 'switches', switches: [0] } }],
     });
-    const { state, events } = run(start, right, 0.5);
+    const { state, events } = run(start, { ...right, view: WHOLE }, 0.5);
     expect(state.blocks[0]).toEqual({ x: 125, y: 55 });
     expect(events).toEqual(['block-pushed', 'gate-opened']);
     expect(isGateOpen(field, { ...state, blocks: field.blocks }, 0)).toBe(true);
@@ -137,7 +140,7 @@ describe('Puzzles', () => {
       gates: [{ tiles: GATE, opens: { by: 'monsters' } }],
     });
     expect(isGateOpen(field, start, 0)).toBe(false);
-    const { state } = run(start, { ...idle, use: 'weapon' }, 0.3);
+    const { state } = run(start, { ...idle, use: 'weapon', view: WHOLE }, 0.3);
     expect(isGateOpen(field, state, 0)).toBe(true);
   });
 
@@ -147,7 +150,6 @@ describe('Puzzles', () => {
       gates: [{ tiles: GATE, opens: { by: 'switches', switches: [0] } }],
     } as const;
     const pull = { ...idle, use: 'weapon' } as const;
-    const HERE = { x: 50, y: 0, width: 80, height: 100 };
 
     it('opens only when the picture has arrived and lets the player go afterwards', () => {
       const { field, start, run } = setup(lever);
@@ -172,6 +174,44 @@ describe('Puzzles', () => {
       const view = { ...HERE, width: 110 };
       const { state, events } = run(start, { ...pull, view }, 0.3);
       expect(events).toEqual(['weapon-swung', 'lever-pulled', 'gate-opened']);
+      expect(state.transition).toBeUndefined();
+      expect(isGateOpen(field, state, 0)).toBe(true);
+    });
+
+    it('is shown when a block comes to rest on the plate', () => {
+      const { field, start, run } = setup({
+        blocks: [{ x: 115, y: 55 }],
+        switches: [{ kind: 'plate', position: { x: 125, y: 55 } }],
+        gates: lever.gates,
+      });
+      const pushed = run(start, { ...right, view: HERE }, 0.3);
+      expect(pushed.events).toEqual(['block-pushed']);
+      expect(pushed.state.transition).toMatchObject({ kind: 'reveal', phase: 'there', gate: 0 });
+      expect(isGateOpen(field, pushed.state, 0)).toBe(false);
+      const { state, events } = run(pushed.state, { ...idle, view: HERE }, 1.2);
+      expect(events).toEqual(['gate-opened']);
+      expect(state.transition).toBeUndefined();
+      expect(isGateOpen(field, state, 0)).toBe(true);
+    });
+
+    it('is not shown while only the player holds down the plate', () => {
+      const { start, run } = setup({
+        switches: [{ kind: 'plate', position: { x: 105, y: 55 } }],
+        gates: lever.gates,
+      });
+      expect(run(start, { ...idle, view: HERE }, 0.3).state.transition).toBeUndefined();
+    });
+
+    it('is shown as soon as the scene is cleared', () => {
+      const { field, start, run } = setup({
+        monsters: [{ kind: 'slime', position: { x: 100, y: 71 } }],
+        gates: [{ tiles: GATE, opens: { by: 'monsters' } }],
+      });
+      const beaten = run(start, { ...idle, use: 'weapon', view: HERE }, 0.3);
+      expect(beaten.state.transition).toMatchObject({ kind: 'reveal', gate: 0 });
+      expect(beaten.events).not.toContain('gate-opened');
+      const { state, events } = run(beaten.state, { ...idle, view: HERE }, 1.2);
+      expect(events).toEqual(['gate-opened']);
       expect(state.transition).toBeUndefined();
       expect(isGateOpen(field, state, 0)).toBe(true);
     });

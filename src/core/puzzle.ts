@@ -223,7 +223,23 @@ export function turnOn(
   };
 }
 
-/** Shows the gate of a switch that has been turned on since `before`, unless it is in the picture anyway. */
+/** Has the scene of the gate been cleared? */
+function isCleared(place: Place, state: GameState, { tiles }: Gate): boolean {
+  return sceneAt(place, middle(tiles)) === state.scene && state.monsters.length === 0;
+}
+
+/** Is the gate about to open for good? A gate that somebody on a plate already holds open is no news. */
+function isOpening(place: Place, before: GameState, state: GameState, gate: Gate, index: number): boolean {
+  if (state.unlocked[state.place]?.includes(index)) return false;
+  const { opens } = gate;
+  if (opens.by === 'monsters') return isCleared(place, state, gate);
+  return opens.by === 'switches' && isSolved(place, state, opens.switches) && !isGateOpen(place, before, index);
+}
+
+/**
+ * Shows a gate that opens because a puzzle is solved or the scene is cleared, unless it is in the picture
+ * anyway. A lever, torch or crystal shows its gate even if others are still missing.
+ */
 export function showGate(
   before: GameState,
   state: GameState,
@@ -233,20 +249,19 @@ export function showGate(
 ): GameState {
   const known = before.pulled[state.place] ?? [];
   const turned = (state.pulled[state.place] ?? []).filter((id) => !known.includes(id));
-  if (turned.length === 0) return state;
-  const gate = place.gates.findIndex(
-    ({ tiles, opens }) =>
-      opens.by === 'switches' &&
-      opens.switches.some((id) => turned.includes(id)) &&
-      !(view && tiles.some((tile) => isInside(view, tile, place.tileSize))),
+  const isTurned = ({ opens }: Gate): boolean => opens.by === 'switches' && opens.switches.some((id) => turned.includes(id));
+  const index = place.gates.findIndex(
+    (gate, id) =>
+      (isTurned(gate) || isOpening(place, before, state, gate, id)) &&
+      !(view && gate.tiles.some((tile) => isInside(view, tile, place.tileSize))),
   );
-  const tiles = place.gates[gate]?.tiles;
+  const tiles = place.gates[index]?.tiles;
   if (!tiles) return state;
   const at = middle(tiles);
   const [shortest, longest] = puzzle.panSeconds;
   const way = Math.hypot(at.x - state.player.x, at.y - state.player.y) / puzzle.panSpeed;
   const panSeconds = Math.min(Math.max(way, shortest), longest);
-  return { ...state, transition: { kind: 'reveal', phase: 'there', gate, at, panSeconds, remaining: panSeconds } };
+  return { ...state, transition: { kind: 'reveal', phase: 'there', gate: index, at, panSeconds, remaining: panSeconds } };
 }
 
 /** The picture has arrived at the gate, has seen enough of it or is back at the player. */
@@ -280,7 +295,8 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
     readonly at: Point;
     readonly by: Gate['opens']['by'];
   }
-  const opened = place.gates.flatMap(({ tiles, opens }, index): Opened[] => {
+  const opened = place.gates.flatMap((gate, index): Opened[] => {
+    const { tiles, opens } = gate;
     // The story opens and closes its gates itself.
     if (opens.by === 'deed' || state.unlocked[state.place]?.includes(index) || isAwaited(state, index)) return [];
     const at = middle(tiles);
@@ -288,8 +304,7 @@ export function unlockGates(state: GameState, config: SimulationConfig, place: P
       return isSolved(place, state, opens.switches) ? [{ index, at, by: opens.by }] : [];
     }
     if (opens.by === 'monsters') {
-      const isCleared = sceneAt(place, at) === state.scene && state.monsters.length === 0;
-      return isCleared ? [{ index, at, by: opens.by }] : [];
+      return isCleared(place, state, gate) ? [{ index, at, by: opens.by }] : [];
     }
     const isAtDoor = tiles.some((tile) => touches(ahead, config.playerSize, tile, place.tileSize));
     if (keys === 0 || !player.moving || !isAtDoor) return [];
