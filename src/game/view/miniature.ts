@@ -1,6 +1,6 @@
 import { sheetOf, type SheetName } from '../../content/tilesets';
 import { baseOf } from '../../content/tilesets/armm1998/props';
-import type { PlaceMap } from '../../content/world/assemble';
+import { sheetAt, type PlaceMap } from '../../content/world/assemble';
 import type { Tile, TileArea } from '../../content/world/terrain';
 
 /** Pixels of a tile on the map, in each direction. */
@@ -60,7 +60,7 @@ export function drawMiniature(
   const draw = ({ sheet, frame, tile: [column, row] }: PlacedTile): void => {
     const [left, top] = [column - area.column, row - area.row];
     if (frame < 0 || left < 0 || top < 0 || left >= area.columns || top >= area.rows) return;
-    const small = smallSheet(sheetOf(sheet, map.sheet));
+    const small = smallSheet(sheetOf(sheet, sheetAt(map, [column, row])));
     const perRow = Math.floor(small.width / TILE_PIXELS);
     for (let index = 0; index < TILE_PIXELS ** 2; index++) {
       const [dx, dy] = [index % TILE_PIXELS, Math.floor(index / TILE_PIXELS)];
@@ -76,7 +76,7 @@ export function drawMiniature(
   for (const layer of map.layers) {
     layer.forEach((line, row) => {
       line.forEach((frame, column) => {
-        draw({ sheet: map.sheet, frame, tile: [column, row] });
+        draw({ sheet: sheetAt(map, [column, row]), frame, tile: [column, row] });
       });
     });
   }

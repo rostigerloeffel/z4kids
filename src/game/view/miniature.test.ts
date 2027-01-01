@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { clearRock, shrink, sketchEdge, type Pixels } from './miniature';
+import { MAPS } from '../../content/world';
+import { clearRock, drawMiniature, shrink, sketchEdge, type Pixels } from './miniature';
 
 const filled = (width: number, height: number, color: readonly number[]): Pixels => ({
   width,
@@ -19,6 +20,18 @@ describe('Miniature', () => {
     const half = filled(8, 8, [200, 100, 0, 255]);
     half.data.fill(0, 0, half.data.length / 2);
     expect(at(shrink(half), 0, 0)).toEqual([200, 100, 0, 128]);
+  });
+
+  it('draws every room in its own colors', () => {
+    const map = MAPS.castle;
+    const colorOf = (id: string): number[] | undefined => {
+      const area = map?.scenes.find((scene) => scene.id === id)?.area;
+      if (!map || !area) return undefined;
+      // Right below the wall, which both rooms have at the same spot.
+      return at(drawMiniature(map, area, (name) => filled(80, 40, name === 'hall' ? [200, 180, 160, 255] : [90, 90, 110, 255])), 6, 7);
+    };
+    expect(colorOf('castle-hall')).toEqual([200, 180, 160, 255]);
+    expect(colorOf('castle-cellar')).toEqual([90, 90, 110, 255]);
   });
 
   it('takes rock away, but leaves a chasm', () => {
