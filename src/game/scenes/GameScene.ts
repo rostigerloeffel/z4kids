@@ -308,6 +308,13 @@ export class GameScene extends Phaser.Scene {
       case 'ware-refused':
         this.worldView.refuseWare(event.at);
         break;
+      case 'vane-turned':
+        this.worldView.spinVane(event.at);
+        break;
+      case 'hen-teased':
+      case 'hen-bumped':
+        this.worldView.ruffleFeathers(event.at);
+        break;
       case 'spell-ended':
         showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst[event.staff]);
         break;
@@ -374,6 +381,7 @@ export class GameScene extends Phaser.Scene {
       case 'basket-sold':
         this.worldView.showTreasure(event.at, { kind: 'coins', amount: event.coins });
         break;
+      case 'flock-called':
       case 'monster-crumbled':
       case 'boomerang-thrown':
       case 'scene-lit':

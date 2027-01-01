@@ -6,6 +6,7 @@ import { soundsFor } from './event-sounds';
 /** Several recordings of the same sound so that it does not tire when repeated. */
 const VARIANTS: Readonly<Partial<Record<SoundName, readonly SoundName[]>>> = {
   sword1: ['sword1', 'sword2', 'sword3'],
+  cluck1: ['cluck1', 'cluck2'],
 };
 
 /** Plays sounds for events. The same sound plays at most once per frame. */
