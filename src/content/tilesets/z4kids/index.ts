@@ -605,6 +605,12 @@ export const FEATHER_FRAMES = [202, 203, 204] as const;
 /** Paving in every cave sheet by row and column, and the edge above the abyss. */
 export const FOOTBRIDGE_FRAMES = [[263, 264], [303, 304]] as const;
 export const FOOTBRIDGE_EDGE = 18;
+/** First of four frames by row and column: the paving runs out on the bank that lies on this side of the bridge. */
+export const FOOTBRIDGE_BANKS = { north: 371, south: 375, west: 379, east: 383 } as const;
+/** Outline of the stones beside the abyss. */
+export const FOOTBRIDGE_OUTLINES = { west: 387, east: 388, north: 389 } as const;
+/** Half of the edge, where the bank on this side covers the rest. */
+export const FOOTBRIDGE_HALF_EDGES = { west: 390, east: 391 } as const;
 
 /** Frames from `obstacles` in the order of the tiles of an obstacle. */
 const OBSTACLE_FRAMES: Readonly<Record<ObstacleKind, readonly number[]>> = {

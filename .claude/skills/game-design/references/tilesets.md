@@ -31,7 +31,7 @@ Was wen verdeckt, entscheidet `baseOf` in `props.ts` nach der Unterkante des Geg
 Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 
 - `snow.png`, `desert.png`, `autumn.png`: `overworld.png` in anderen Farben, gleiche Framenummern. Wer `overworld.png` ändert, muss sie nachziehen. Felsen haben in jedem Land die Farbe der Klippen. Ergänzt sind Findling 830 und Uferlinie ohne Land 832 bis 837 und 872 bis 877, sie liegt dort über dem Boden, wo Wasser, Sand und Gras zusammentreffen. Ebenso der Wegrand: auf Sand ab 950, ohne Untergrund ab 1070.
-- `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`, `castle.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
+- `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`, `castle.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31. Enden und Kanten der Stege ab 371 schneidet `scripts/draw-footbridge.mjs` aus dem Pflaster
 - `hall.png`: bewohnte Räume der Burg (Fliesen, Mauer, glatte Podeste, brennende Kerzen) mit den Framenummern der Höhlen. Ein Raum bekommt es mit `sheet: 'hall'`, auch wenn der Rest des Dungeons anders aussieht. Nicht von Hand ändern, sondern `scripts/draw-hall.mjs` anpassen und ausführen. Dazu passt der Läufer `carpet(spalten, reihen)`
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit allen Waffen und Stäben, gezeichnet von `scripts/swings.mjs`

@@ -540,16 +540,16 @@ export const DUNGEONS = {
         plan: `
           ################
           #####wwwwww#####
-          ###wwwwwwwwww###
-          ###..........###
-          ###..........###
-          ###xxxxxxxxxxw##
-          ###xxxxxxxxxxw##
+          ###wwwwwwwww####
+          ###.........####
+          ###.........####
+          ###xxxxxxxxxww##
+          ###xxxxxxxxxww##
           ###xxxxxxxxx....
           ###xxxxxxxxx....
-          ###xxxxxxxxxx###
-          ###xxxxxxxxxx###
-          ###..........###
+          ###xxxxxxxxx####
+          ###xxxxxxxxx####
+          ###.........####
           #####......#####
           ################`,
         props: [
@@ -746,10 +746,10 @@ export const DUNGEONS = {
           ####ww....wwww##
           ##ww........ww##
           ##wwxx........##
-          ##.xxx........##
           ##..xx........##
           ##..xx........##
-          ##.xxx........##
+          ##..xx........##
+          ##..xx........##
           ###xxxx......###
           ####xxx.....####
           ######....######
