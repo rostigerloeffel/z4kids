@@ -134,7 +134,7 @@ export const AUTUMN: readonly SceneContent[] = [
       ...at(PROPS.caveEntrance, [10, 8]),
       ...at(PROPS.closedHouse, [27, 5]),
       ...at(PROPS.cabbageCrate, [25, 9]),
-      ...at(PROPS.flowerPot, [32, 10]),
+      ...at(PROPS.pot, [32, 10]),
       ...at(PROPS.pot, [33, 12], [33, 13]),
       // Pumpkins behind the house
       ...bushField(27, 14, 5, 1),

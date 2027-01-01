@@ -23,8 +23,6 @@ const BREAKABLE_PROPS = new Map<Prop, BreakableKind>([
   [PROPS.iceSpikes, 'icicle'],
   [PROPS.pot, 'pot'],
   [PROPS.urn, 'pot'],
-  [PROPS.flowerPot, 'pot'],
-  [PROPS.flowerVase, 'pot'],
   [PROPS.leafPot, 'pot'],
 ]);
 /** Share of the ground on which grass grows in clumps: on dark grass and in `grass`. */

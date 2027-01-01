@@ -37,7 +37,7 @@ export const CASTLE = dungeon({
         ...at(PROPS.candle, [3, 1], [12, 1]),
         ...laid(PROPS.laidTable, [2, 4], [[PROPS.meal, 0, 1], [PROPS.jugs, 1, 0], [PROPS.plate, 2, 1]]),
         ...laid(PROPS.laidTable, [10, 4], [[PROPS.plate, 0, 1], [PROPS.blueFlower, 1, 0], [PROPS.meal, 2, 1]]),
-        ...at(PROPS.flowerPot, [5, 3], [10, 3]),
+        ...at(PROPS.pot, [5, 3], [10, 3]),
       ],
       figures: [
         { person: 'lina', facing: 'right', column: 6, row: 7, stays: true },

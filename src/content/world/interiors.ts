@@ -328,7 +328,7 @@ export const INTERIORS = {
       ...at(PROPS.warmFireplace, [8, 2]),
       ...at(PROPS.shelfHerbs, [10, 2]),
       ...at(PROPS.leafPot, [3, 5], [12, 5], [12, 7], [11, 10]),
-      ...laid(PROPS.table, [4, 6], [[PROPS.flowerVase, 0, 0], [PROPS.blueFlower, 1, 0], [PROPS.fruitBowl, 2, 0], [PROPS.mortar, 0, 1], [PROPS.openBook, 2, 1]]),
+      ...laid(PROPS.table, [4, 6], [[PROPS.jugs, 0, 0], [PROPS.blueFlower, 1, 0], [PROPS.fruitBowl, 2, 0], [PROPS.mortar, 0, 1], [PROPS.openBook, 2, 1]]),
       ...at(PROPS.chairEast, [7, 6]),
       ...at(PROPS.cat, [5, 10]),
       ...at(PROPS.doormat, [7, 10]),

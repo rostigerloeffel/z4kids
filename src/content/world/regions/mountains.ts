@@ -67,7 +67,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
       ...at(PROPS.castleSteps, [19, 12]),
       ...at(PROPS.banner, [17, 8], [24, 8]),
       ...at(PROPS.statue, [13, 13], [27, 13]),
-      ...at(PROPS.flowerPot, [18, 13], [23, 13]),
+      ...at(PROPS.pot, [18, 13], [23, 13]),
       // Between tower and cliff the king keeps a treasure. Something has to grow on the plate.
       ...at(PROPS.boulder, [30, 6]),
       ...at(PROPS.stone, [32, 7]),
