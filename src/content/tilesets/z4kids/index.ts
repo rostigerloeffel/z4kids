@@ -20,6 +20,7 @@ import crystalUrl from './crystal.png';
 import desertUrl from './desert.png';
 import figuresUrl from './figures.png';
 import fishingUrl from './fishing.png';
+import furnitureUrl from './furniture.png';
 import gatesUrl from './gates.png';
 import gearUrl from './gear.png';
 import goodsUrl from './goods.png';
@@ -85,6 +86,8 @@ export const SHEETS = {
   bridges: { key: 'bridges', url: bridgesUrl, frameWidth: 16, frameHeight: 16 },
   /** Decoration for dungeons. 16 columns. */
   cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },
+  /** What fills the houses, drawn by `scripts/draw-furniture.mjs`. 16 columns. */
+  furniture: { key: 'furniture', url: furnitureUrl, frameWidth: 16, frameHeight: 16 },
   /** Grass to cut and what remains of bushes, grass and pots. 5 columns, see `BREAKABLE_ROWS`. The last row is for the feet. */
   breakables: { key: 'breakables', url: breakablesUrl, frameWidth: 16, frameHeight: 16 },
   /** One monster kind per row with two pictures. The shadow is part of them. */

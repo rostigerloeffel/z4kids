@@ -11,7 +11,7 @@ Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim S
   - Wasser 283 mit Ufer (242 bis 324), Wellen in acht Bildern (`WAVE_FRAMES`), Holzhaus 6 bis 170, Zaun 680 bis 762
   - Klippen 404 bis 606, Höhleneingang 487, Burg und Türme ab 840
 - `cave.png` (40 Spalten): Boden 0, 40, 127, Wand 121 bis 203, Abgrund 171 bis 253, Wasser 280 bis 362
-- `interior.png` (40 Spalten): Holzboden 40, Wände 121 bis 203, Betten 56 bis 141, Teppich 280 bis 362, Regale 480 bis 565
+- `interior.png` (40 Spalten): Holzboden 40, Wände 121 bis 203, Betten 56 bis 141, Teppich 280 bis 362. Regale und Theken darin sind leer, gefüllte stehen in `furniture.png`
 - `objects.png` (33 Spalten)
   - Herzen von voll bis leer 4 bis 8, Truhe zu 0 und offen 1, Topf 13, Münze 132 bis 135
   - Feuer 103 bis 109, Rauch 137 bis 181, Schalter 297 und 298, Hebel 299 und 300
@@ -35,6 +35,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit allen Waffen und Stäben, gezeichnet von `scripts/swings.mjs`
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern (24 x 24 mit Schatten), `bosses.png` und `shots.png`: Bosse (48 x 48) und was sie werfen
+- `furniture.png`: gefüllte Regale und Theken, bunte Teppiche, Wandschmuck, Brennholz, Katze und was auf Tischen liegt. Nicht von Hand ändern, sondern `scripts/draw-furniture.mjs` anpassen und ausführen
 - `costumes.png`: Symbole der Kostüm-Teile, Ständer und Ladenschild. `costume-hats.png`, `costume-tops.png`, `costume-trousers.png` und die Fassungen mit `-swing` liegen über dem Helden aus `character.png` und `weapons.png`. Nicht von Hand ändern, sondern `scripts/swings.mjs` oder `scripts/draw-costumes.mjs` anpassen und `node scripts/draw-costumes.mjs` ausführen, es schreibt beides
 - `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen

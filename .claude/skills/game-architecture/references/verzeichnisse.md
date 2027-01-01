@@ -41,7 +41,7 @@
 
 ## Außerhalb von `src/`
 
-- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`)
+- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`), `draw-furniture.mjs` für die Einrichtung der Häuser
 - `.husky/`: Git-Hooks, eingerichtet durch `npm install`
 - `.github/workflows/`: Prüfung auf dem Server
 - `.claude/`: Skills und Hooks für Claude Code
