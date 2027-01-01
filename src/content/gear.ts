@@ -1,4 +1,5 @@
-import type { GearKind } from '../core/place';
+import type { CostumePiece, GearKind } from '../core/place';
+import { COSTUMES, COSTUME_SLOTS, pieceOf } from '../core/wardrobe';
 
 /** Four places per row. An empty place waits for something that is not in the game yet. */
 type Row = readonly [GearKind?, GearKind?, GearKind?, GearKind?];
@@ -12,3 +13,8 @@ export const GEAR_PLACES = {
     ['fire', 'ice', 'earth', 'lantern'] satisfies Row,
   ],
 } as const;
+
+/** Every costume is a column: hat above top above trousers, as the hero wears them. */
+export const COSTUME_PLACES: readonly (readonly CostumePiece[])[] = COSTUME_SLOTS.map((slot) =>
+  COSTUMES.map((kind) => pieceOf(kind, slot)),
+);

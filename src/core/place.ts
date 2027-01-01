@@ -91,11 +91,18 @@ export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang' | 'lantern' | '
 export type ShieldKind = 'wood' | 'metal' | 'mirror';
 export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
+export type CostumeKind = 'pirate' | 'knight' | 'ranger' | 'wizard';
+/** One costume can be worn at each of them, in any combination. */
+export type CostumeSlot = 'hat' | 'top' | 'trousers';
+/** Only changes the looks of the hero. */
+export type CostumePiece = `${CostumeKind}-${CostumeSlot}`;
+
 export type Treasure =
   | { readonly kind: 'coins'; readonly amount: number }
   | { readonly kind: 'key' }
   /** Heals the player completely. */
   | { readonly kind: 'heart' }
+  | { readonly kind: 'costume'; readonly piece: CostumePiece }
   /** Lies in a big chest that is two tiles wide. */
   | { readonly kind: 'gear'; readonly gear: GearKind };
 

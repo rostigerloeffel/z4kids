@@ -25,6 +25,7 @@ describe('Saved game', () => {
       ...createInitialState(config),
       score: 7,
       gear: WITH_BOW,
+      wardrobe: { owned: ['pirate-hat', 'wizard-top'], worn: { top: 'wizard' } },
       bag: { apple: 1 },
       helped: ['emil'],
       coins: { field: [{ x: 25, y: 15 }] },
@@ -37,6 +38,27 @@ describe('Saved game', () => {
     };
     const saved = JSON.parse(JSON.stringify(toSavedGame(played, config))) as ReturnType<typeof toSavedGame>;
     expect(restoreGame(saved, config)).toEqual(played);
+  });
+
+  it('hands over costumes to whoever played before they existed', () => {
+    const config = configOf({
+      chests: [{ position: { x: 45, y: 25 }, content: { kind: 'costume', piece: 'knight-top' } }],
+      villagers: [
+        {
+          id: 'jonas',
+          position: { x: 105, y: 45 },
+          quest: { kind: 'ball', amount: 1, reward: { kind: 'costume', piece: 'pirate-hat' } },
+        },
+      ],
+    });
+    const played = { ...createInitialState(config), opened: { field: [0] }, helped: ['jonas'] };
+    const old = { ...toSavedGame(played, config), wardrobe: undefined };
+    const game = restoreGame(old, config);
+    expect(game.wardrobe).toEqual({ owned: ['pirate-hat'], worn: {} });
+    expect(game.opened).toEqual({ field: [] });
+    // Whoever owns the piece has emptied the chest.
+    const kept = { ...played, wardrobe: { owned: ['knight-top', 'pirate-hat'], worn: {} } as const };
+    expect(restoreGame(toSavedGame(kept, config), config)).toMatchObject({ opened: { field: [0] }, wardrobe: kept.wardrobe });
   });
 
   it('still opens the key door after a break', () => {

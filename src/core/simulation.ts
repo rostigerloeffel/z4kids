@@ -29,6 +29,7 @@ import { flyShots } from './shots';
 import { continueTale, tellStory } from './story';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
+import { PLAIN } from './wardrobe';
 import type {
   GameEvent,
   GameState,
@@ -64,6 +65,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     quiet: 0,
     lit: [],
     gear: { owned: ['sword'], weapon: 'sword' } as const,
+    wardrobe: PLAIN,
     shieldDue: config.combat.shieldAfter,
     nextId: 0,
     seed: FIRST_SEED,

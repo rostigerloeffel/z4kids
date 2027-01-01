@@ -8,6 +8,7 @@ const game: SavedGame = {
   spot: { place: 'field', position: { x: 1, y: 2 }, facing: 'up' },
   score: 3,
   gear: { owned: ['sword', 'bow'], weapon: 'sword', item: 'bow' },
+  wardrobe: { owned: ['pirate-hat', 'knight-top'], worn: { hat: 'pirate' } },
   bag: { apple: 1 },
   helped: ['emil'],
   deeds: ['dog'],
@@ -31,6 +32,13 @@ function createStorage(): Storage {
 }
 
 describe('Saves in the browser', () => {
+  it('still reads a game from before there were costumes', () => {
+    const old = { ...game, wardrobe: undefined };
+    const storage = createStorage();
+    storage.setItem('z4kids-save', JSON.stringify(old));
+    expect(new BrowserSaves(() => storage).load()).toEqual(old);
+  });
+
   it('returns what was saved until it is cleared', () => {
     const saves = new BrowserSaves(createStorage);
     expect(saves.load()).toBeUndefined();
@@ -47,6 +55,9 @@ describe('Saves in the browser', () => {
     ['another version', JSON.stringify({ ...game, version: 99 })],
     ['unknown gear', JSON.stringify({ ...game, gear: { owned: ['spoon'], weapon: 'spoon' } })],
     ['gear nobody owns', JSON.stringify({ ...game, gear: { owned: ['sword'], weapon: 'sword', item: 'bow' } })],
+    ['an unknown costume', JSON.stringify({ ...game, wardrobe: { owned: ['clown-hat'], worn: {} } })],
+    ['a costume nobody owns', JSON.stringify({ ...game, wardrobe: { owned: ['pirate-hat'], worn: { hat: 'wizard' } } })],
+    ['a costume at the wrong place', JSON.stringify({ ...game, wardrobe: { owned: ['pirate-hat'], worn: { shoes: 'pirate' } } })],
     ['a missing part', JSON.stringify({ ...game, places: { field: {} } })],
   ])('treats %s like a missing game', (_, text) => {
     const storage = createStorage();
