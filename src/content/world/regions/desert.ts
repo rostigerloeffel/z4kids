@@ -27,7 +27,7 @@ export function createDesert(): Terrain {
   terrain.raise({ column: 23, row: 8, columns: 3, rows: 8 });
   terrain.raise({ column: 28, row: 8, columns: 3, rows: 8 });
   // Cliff with the beach cave
-  terrain.raise({ column: 4, row: 31, columns: 13, rows: 6 });
+  terrain.raise({ column: 4, row: 30, columns: 13, rows: 7 });
   terrain.raise({ column: 82, row: 32, columns: 6, rows: 4 });
   terrain.each((column, row) => {
     if (terrain.height(column, row) > 0) return;

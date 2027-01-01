@@ -85,13 +85,17 @@ export const COAST: readonly SceneContent[] = [
       { column: 0, row: 0, columns: 14, rows: 4, density: 0.7 },
       { column: 20, row: 0, columns: 16, rows: 18, density: 0.6, plateau: true },
     ],
+    clearings: [{ column: 5, row: 0, columns: 4, rows: 5 }],
     props: [
       ...at(PROPS.caveEntrance, [28, 7]),
       ...rockGroup([3, 11]),
       ...at(PROPS.stones, [30, 10]),
       ...at(PROPS.pebbles, [28, 13], [12, 14]),
-      ...flowerField([6, 4]),
+      ...flowerField([0, 5]),
       ...bushGroup([11, 6]),
+      // The coins show between the trees, but the only way to it starts behind the orchard in the north.
+      ...at(PROPS.forestTree, [4, 0], [8, 0], [3, 2], [9, 2], [3, 4], [9, 4], [5, 5], [7, 5]),
+      ...at(PROPS.flowersSmall, [5, 2], [5, 4]),
       ...at(PROPS.trunk, [14, 13]),
       ...at(PROPS.waterRocks, [27, 19]),
       ...at(PROPS.waterStone, [30, 21], [8, 21]),
@@ -101,5 +105,6 @@ export const COAST: readonly SceneContent[] = [
     obstacles: [{ kind: 'notched-tree', at: [21, 11], across: 3 }],
     monsters: [{ kind: 'crab', tiles: [[16, 15], [19, 14], [17, 12]] }],
     goods: [{ kind: 'shell', tiles: [[10, 15]] }],
+    coins: [[7, 2], [6, 3], [7, 3], [8, 3], [7, 4]],
   },
 ];

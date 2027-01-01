@@ -4,7 +4,7 @@ import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
 import { PROPS, type PlacedProp, type Prop } from '../tilesets/armm1998/props';
 import type { TerrainRules } from '../tilesets/armm1998/terrain';
-import { closeGaps, plantRim, type Ground, type Rim } from './borders';
+import { closeGaps, closeLanes, plantRim, type Ground, type Rim } from './borders';
 import { noise2, scatter, type Terrain, type Tile, type TileArea } from './terrain';
 import { carveHills } from './hills';
 import { roughenShores } from './shores';
@@ -360,10 +360,12 @@ export function assemble(
   const ground: Ground = { terrain, scenes, solid, isOccupied: (tile) => occupied.has(key(...tile)) };
   if (rim) grow(plantRim(ground, rim));
   grow(scenes.flatMap((scene) => plant(scene, terrain, occupied)));
-  // Closing a gap can open another one around the corner.
-  for (let added = rim ? closeGaps(ground, rim) : []; rim && added.length > 0; added = closeGaps(ground, rim)) {
-    grow(added);
-  }
+  // Closing a gap can open another one around the corner, and a closed lane leaves gaps.
+  const close = (borders: Rim): PlacedProp[] => {
+    const gaps = closeGaps(ground, borders);
+    return gaps.length > 0 ? gaps : closeLanes(ground, borders);
+  };
+  for (let added = rim ? close(rim) : []; rim && added.length > 0; added = close(rim)) grow(added);
   if (rim) breakables.push(...growGrass(sheet, scenes, ground));
   // Whoever walks around or comes and goes blocks the tile only while standing on it, the core takes care of that.
   figures.forEach(({ person, column, row, stays }) => {
