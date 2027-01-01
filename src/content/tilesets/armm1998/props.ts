@@ -29,7 +29,7 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4, fishing: 16 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4, fishing: 16, furniture: 16 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Lower edge of what a row of the object belongs to, in rows of the map. Flat things lie at 0. */
@@ -309,10 +309,6 @@ export const PROPS = {
   /** Named after the side of the table they stand on. */
   chairWest: block('interior', 176, 1, 3, 1),
   chairEast: block('interior', 178, 1, 3, 1),
-  bookshelf: block('interior', 483, 3, 2, 0),
-  cupboard: block('interior', 366, 3, 3, 0),
-  shelf: block('interior', 480, 3, 3, 0),
-  counter: block('interior', 290, 3, 3, 0),
   fireplace: block('interior', 412, 2, 3, 0),
   /** The same with a fire in it. */
   warmFireplace: {
@@ -328,7 +324,54 @@ export const PROPS = {
   nightSky: block('interior', 14, 2, 1),
   portrait: block('interior', 402, 1, 2),
   seaChart: block('interior', 404, 1, 2),
+
+  /** Shelves and counters by what is in them. The empty ones of the tileset look deserted. */
+  shelfGoods: block('furniture', 0, 3, 3, 0),
+  shelfFood: block('furniture', 3, 3, 3, 0),
+  shelfCloth: block('furniture', 6, 3, 3, 0),
+  shelfCaravan: block('furniture', 9, 3, 3, 0),
+  shelfHerbs: block('furniture', 12, 3, 3, 0),
+  bookshelf: block('furniture', 148, 3, 2, 0),
+  counterFood: block('furniture', 48, 3, 3, 0),
+  counterGoods: block('furniture', 51, 3, 3, 0),
+  rugRed: block('furniture', 54, 3, 3),
+  rugBlue: block('furniture', 57, 3, 3),
+  rugPurple: block('furniture', 60, 3, 3),
+  /** Lies inside in front of the door. */
+  doormat: block('furniture', 144, 2, 1),
+  /** Sleeps and breathes slowly. */
+  cat: { ...block('furniture', 104, 1, 1, 0), animation: [0, 0, 0, 0, 0, 1, 1, 1, 1] },
+  appleBasket: block('furniture', 106, 1, 1, 0),
+  woolBasket: block('furniture', 107, 1, 1, 0),
+  breadBasket: block('furniture', 108, 1, 1, 0),
+  bucket: block('furniture', 109, 1, 1, 0),
+  stool: block('furniture', 110, 1, 1, 0),
+  /** Lean against a wall, their upper half covers it. Low ones fit below a window. */
+  firewood: block('furniture', 112, 2, 2, 1),
+  dresser: block('furniture', 114, 2, 2, 1),
+  dressForm: block('furniture', 116, 1, 2, 1),
+  clothRolls: block('furniture', 117, 1, 2, 1),
+  clock: block('furniture', 118, 1, 2, 1),
+  fishingRods: block('furniture', 119, 1, 2, 1),
+  broom: block('furniture', 120, 1, 2, 1),
+  skis: block('furniture', 121, 1, 2, 1),
+  spinningWheel: block('furniture', 146, 2, 2, 1),
+  /** Hang on a wall. */
+  hangingHerbs: block('furniture', 122, 2, 1),
+  hangingPans: block('furniture', 124, 2, 1),
+  coatHooks: block('furniture', 126, 2, 1),
+  wallShelf: block('furniture', 138, 2, 1),
+  mountedFish: block('furniture', 140, 2, 1),
+  saw: block('furniture', 142, 2, 1),
   // For tables and counters, see `lift`.
+  bread: block('furniture', 96, 1, 1),
+  cheese: block('furniture', 97, 1, 1),
+  fruitBowl: block('furniture', 98, 1, 1),
+  map: block('furniture', 99, 1, 1),
+  sewing: block('furniture', 100, 1, 1),
+  mortar: block('furniture', 101, 1, 1),
+  teapot: block('furniture', 102, 1, 1),
+  cake: block('furniture', 103, 1, 1),
   jugs: block('interior', 250, 1, 1),
   plate: block('interior', 252, 1, 1),
   meal: block('interior', 254, 1, 1),

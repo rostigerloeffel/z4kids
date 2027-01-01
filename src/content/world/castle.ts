@@ -70,8 +70,9 @@ export const CASTLE = dungeon({
         ################`,
       props: [
         ...at(PROPS.warmFireplace, [2, 1], [6, 1]),
-        ...at(PROPS.cupboard, [12, 4]),
-        ...laid(PROPS.table, [3, 6], [[PROPS.meal, 0, 0], [PROPS.jugs, 1, 1], [PROPS.plate, 2, 0]]),
+        ...at(PROPS.hangingPans, [4, 1]),
+        ...at(PROPS.shelfFood, [12, 4]),
+        ...laid(PROPS.table, [3, 6], [[PROPS.cake, 0, 0], [PROPS.bread, 1, 0], [PROPS.plate, 2, 0], [PROPS.cheese, 0, 1], [PROPS.jugs, 1, 1], [PROPS.fruitBowl, 2, 1]]),
         ...at(PROPS.barrels, [1, 10]),
         ...at(PROPS.sack, [4, 11], [1, 5]),
         ...at(PROPS.pot, [1, 3], [14, 9], [13, 9]),

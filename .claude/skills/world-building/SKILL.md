@@ -58,6 +58,7 @@ Ein **Platz** lebt von Menschen, nicht von brauner Fläche: Pflaster um den Brun
 
 - **Klein**: 8 bis 10 Kacheln breit, 8 bis 9 hoch, nur Läden breiter (`size` in `house`). Leerer Boden sieht aus, als wohne dort niemand.
 - **Bewohnt**: Auf jedem Tisch liegt etwas (`laid`), im Kamin brennt Feuer, an der Wand hängen Bilder. Was dort steht, erzählt, wer hier lebt und was die Leute gerade tun.
+- **Volle Regale**: Ein Regal zeigt, was hier gebraucht oder verkauft wird, eine Theke ebenso. Leere gibt es nicht. Fehlt ein passendes, bekommt `scripts/draw-furniture.mjs` eine weitere Füllung.
 - Frei bleiben der Weg von der Tür zu Truhe und Bewohner und die Kacheln vor der Tür.
 
 ### Darunter und darüber
