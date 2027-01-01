@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { ALBUMS, cardOf } from '../../content/collections';
 import { isPersonId, personOf, type PersonId } from '../../content/people';
-import { GUIDE_NAME, isStoryLine, STORY_LINES } from '../../content/story';
+import { isStoryLine, speakerOf, STORY_LINES } from '../../content/story';
 import { SHEETS } from '../../content/tilesets';
 import { PANEL } from '../../content/tilesets/armm1998';
 import { CHECK_FRAME } from '../../content/tilesets/z4kids';
@@ -46,7 +46,7 @@ function speechOf(
   if (talk.part === 'tale') {
     const [line = ''] = talk.lines;
     // The companion flies beside the hero.
-    return isStoryLine(line) ? { name: GUIDE_NAME, text: STORY_LINES[line], carried: 0, y: state.player.y } : undefined;
+    return isStoryLine(line) ? { name: speakerOf(line), text: STORY_LINES[line], carried: 0, y: state.player.y } : undefined;
   }
   if (talk.part === 'catch') {
     const card = cardOf(talk.species);

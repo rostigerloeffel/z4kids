@@ -569,6 +569,8 @@ export interface Chapter extends Destination {
   readonly who?: string;
   /** Names of the texts. The last one tells what to do. */
   readonly lines: readonly string[];
+  /** The hero wonders about it alone, because the companion has not turned up yet. */
+  readonly isThought?: boolean;
 }
 
 /** Something happens as soon as the player gets to this area. */

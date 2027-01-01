@@ -143,8 +143,10 @@ describe('Visit', () => {
     const { start, config } = setup({}, story);
     const down = { moveX: 0, moveY: 1 };
     expect(run(start, down, config, 0.5).state.deeds).toEqual([]);
-    const { state, events } = run({ ...start, deeds: ['hide'] }, down, config, 0.5);
+    const { state, events } = run({ ...start, deeds: ['hide'], quiet: 50 }, down, config, 0.5);
     expect(state.deeds).toEqual(['hide', 'curse']);
+    // Nobody talks right into it.
+    expect(state.quiet).toBeLessThan(0.5);
     expect(events.filter(({ type }) => type === 'deed-done')).toHaveLength(1);
   });
 });

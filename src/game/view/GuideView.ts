@@ -24,6 +24,8 @@ const WAY_SECONDS = 7;
 /** So long it flies ahead, for a new goal and after the hero has set off again. */
 const HINT_SECONDS = 3;
 const BUBBLE_OFFSET = 18;
+/** From the position of the hero to the head, where the bubble of a thought begins. */
+const HEAD = 7;
 /** Part of a person that fits into the bubble. */
 const FACE = { top: 5, height: 14, drop: 3 };
 /** Above everybody and also above the dark. */
@@ -61,19 +63,25 @@ export class GuideView {
     // Nobody has introduced the companion yet.
     const isMet = story !== undefined && state.told !== undefined;
     this.light.setVisible(isMet);
+    const chapter = story && currentChapter(state, story);
     if (!isMet) {
-      this.bubble.setVisible(false);
-      this.goal.setVisible(false);
+      this.think(state, hero, chapter?.isThought ? chapter : undefined, seconds);
       return;
     }
     this.seconds += seconds;
-    const chapter = currentChapter(state, story);
     this.measure(state, chapter);
 
     this.restSeconds = isAskingForHelp(state) ? this.restSeconds + seconds : 0;
     this.hint(state, chapter, seconds);
     this.fly(state, hero, seconds);
     this.showGoal(chapter, this.restSeconds >= GOAL_SECONDS);
+  }
+
+  /** Without the companion the hero has the goal in mind. */
+  private think(state: GameState, hero: Point, chapter: Chapter | undefined, seconds: number): void {
+    this.at = { x: hero.x, y: hero.y - HEAD };
+    this.restSeconds = chapter && isAskingForHelp(state) ? this.restSeconds + seconds : 0;
+    this.showGoal(chapter, state.talk?.part === 'tale' || this.restSeconds >= GOAL_SECONDS);
   }
 
   /** The way only changes with the goal and with what has been opened. */

@@ -56,7 +56,8 @@ export function noteDeeds(state: GameState, config: SimulationConfig, place: Pla
   for (const { deed, place: where, area, needs, isCurse } of config.story?.visits ?? []) {
     const isNew = where === next.place && !next.deeds.includes(deed) && contains(area, player);
     if (!isNew || !needs.every((need) => isMet(need, next))) continue;
-    next = addDeed(next, deed);
+    // Whatever has happened gets a moment before somebody talks about it.
+    next = { ...addDeed(next, deed), quiet: 0 };
     events.push({ type: 'deed-done', deed, at: { x: player.x, y: player.y }, how: isCurse ? 'curse' : 'visit' });
   }
   return { state: next, events };

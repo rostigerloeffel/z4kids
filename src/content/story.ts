@@ -4,12 +4,13 @@ import type { PersonId } from './people';
 import { areaOf } from './world';
 
 /** The little light that helps whoever gets stuck. */
-export const GUIDE_NAME = 'Funkel';
+const GUIDE_NAME = 'Funkel';
 
 /**
  * What the companion says. A text fills two lines at most, placeholders become pictures as in `people.ts`.
  */
 export const STORY_LINES = {
+  thunder: 'Was war das...? Ich schaue mal oben im Saal nach Lina.',
   hello: 'Psst! Ich bin Funkel, das Licht aus dem Schloss.',
   curse: 'Hexe Esmeralda war da! Alle sind aus Stein, auch deine Schwester Lina.',
   spared: 'Dich hat ihr Zauber im Keller nicht gefunden. Nur du kannst helfen!',
@@ -40,6 +41,14 @@ export const STORY_LINES = {
   wander: 'Ich bleibe bei dir. Es gibt noch viel zu entdecken!',
 } as const;
 
+/** What the hero thinks without the companion. */
+const THOUGHTS: readonly StoryLine[] = ['thunder'];
+const HERO_NAME = 'Du';
+
+export function speakerOf(line: StoryLine): string {
+  return THOUGHTS.includes(line) ? HERO_NAME : GUIDE_NAME;
+}
+
 export type StoryLine = keyof typeof STORY_LINES;
 
 export function isStoryLine(name: string): name is StoryLine {
@@ -57,6 +66,7 @@ type Aim =
 interface Step {
   readonly aim: Aim;
   readonly lines: readonly StoryLine[];
+  readonly isThought?: boolean;
 }
 
 /**
@@ -64,10 +74,10 @@ interface Step {
  * Every land follows the same chain: help somebody, get a tool, find gear in the dungeon, win an ingredient.
  */
 const STEPS: readonly Step[] = [
-  // The feast. Nobody explains anything, the companion only turns up afterwards.
+  // The feast. Nobody explains anything, the companion only turns up afterwards. After the lightning the hero wonders.
   { aim: { deed: 'hide', who: 'lina' }, lines: [] },
   { aim: { deed: 'curse' }, lines: [] },
-  { aim: { deed: 'funkel' }, lines: [] },
+  { aim: { deed: 'funkel', who: 'lina' }, lines: ['thunder'], isThought: true },
   { aim: { deed: 'mila', who: 'mila' }, lines: ['helper', 'follow'] },
   // Forest
   { aim: { gear: 'axe' }, lines: ['axe'] },
@@ -106,15 +116,16 @@ export function storyIn(places: Places): Story {
     { deed: 'curse', ...cellar, area: { x: cellar.area.x + 128, y: cellar.area.y + 112, width: 96, height: 96 }, needs: [{ by: 'deed', deed: 'hide' }], isCurse: true },
     { deed: 'funkel', ...hall, needs: [{ by: 'deed', deed: 'curse' }] },
   ];
-  const chapters = STEPS.map(({ aim, lines }): Chapter => {
+  const chapters = STEPS.map(({ aim, lines, isThought }): Chapter => {
+    const details = { lines, ...('who' in aim && { who: aim.who }), ...(isThought && { isThought }) };
     const visit = 'deed' in aim && visits.find(({ deed }) => deed === aim.deed);
     if (visit) {
       const { x, y, width, height } = visit.area;
-      return { id: visit.deed, goal: { by: 'deed', deed: visit.deed }, place: visit.place, position: { x: x + width / 2 + HALF_TILE, y: y + height / 2 + HALF_TILE }, lines };
+      return { id: visit.deed, goal: { by: 'deed', deed: visit.deed }, place: visit.place, position: { x: x + width / 2 + HALF_TILE, y: y + height / 2 + HALF_TILE }, ...details };
     }
     for (const [place, content] of Object.entries(places)) {
       const spot = content && find(aim, place, content);
-      if (spot) return { ...spot, place, lines, ...('who' in aim && { who: aim.who }) };
+      if (spot) return { ...spot, place, ...details };
     }
     throw new Error(`Nothing in the world belongs to ${JSON.stringify(aim)}.`);
   });

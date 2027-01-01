@@ -80,6 +80,18 @@ describe('Story', () => {
     expect(listen(wait(game, config, 1), config).lines).toEqual(['hello', 'light']);
   });
 
+  it('lets the hero wonder alone before the companion introduces itself', () => {
+    const wonder = { id: 'noise', goal: { by: 'deed', deed: 'noise' }, place: 'field', position: { x: 185, y: 55 }, lines: ['thunder'], isThought: true } as const;
+    const config = { ...setup(), story: { ...STORY, chapters: [wonder, ...STORY.chapters] } };
+    const { state, lines } = listen(wait(createInitialState(config), config, 1), config);
+    expect(lines).toEqual(['thunder']);
+    expect(state.told).toBeUndefined();
+    expect(wait(state, config, 3).talk).toBeUndefined();
+    // Once more after loading a game
+    expect(listen(wait(restoreGame(toSavedGame(state, config), config), config, 1), config).lines).toEqual(['thunder']);
+    expect(listen(wait({ ...state, deeds: ['noise'] }, config, 1), config).lines).toEqual(['hello', 'why', 'bow']);
+  });
+
   it('keeps quiet during a fight', () => {
     const config = setup({ monsters: [{ kind: 'slime', position: { x: 100, y: 90 } }] });
     const start = createInitialState(config);

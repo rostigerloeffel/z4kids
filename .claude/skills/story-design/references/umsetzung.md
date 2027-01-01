@@ -9,6 +9,7 @@
 | Begegnung (`encounters`) | `content/people.ts` | Tat durch ein Gespräch, mit Voraussetzungen (`needs`) |
 | Mehrere Seiten (`texts`) | `content/people.ts` | Begegnung mit höchstens zwei Texten nacheinander, erst der Anlass, dann die Aufgabe |
 | Gruß vorher (`earlier`) | `content/people.ts` | Figur redet über das Ereignis, bis eine Tat geschehen ist |
+| Gedanke (`isThought`) | `STEPS` in `content/story.ts` | Der Held wundert sich selbst, solange Funkel noch nicht da ist. Dazu eine Blase mit dem Gesicht aus `who` |
 | Besuch (`visits`) | `content/story.ts` | Tat durch Betreten eines Bereichs |
 | Wächter | `deed` am Monster | Tat durch einen Sieg |
 | Tor der Geschichte | `{ deed, until? }` als `lock` | öffnet nach einer Tat, schließt auf Wunsch nach einer anderen |
