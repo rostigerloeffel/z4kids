@@ -28,7 +28,7 @@ export function laid(
   return [
     { prop: table, column, row },
     ...things.map(([thing, right, down]) => ({
-      prop: { sheet: thing.sheet, frames: thing.frames, animation: thing.animation, lift: table.frames.length - 1 - down },
+      prop: { sheet: thing.sheet, frames: thing.frames, animation: thing.animation, light: thing.light, lift: table.frames.length - 1 - down },
       column: column + right,
       row: row + down,
     })),

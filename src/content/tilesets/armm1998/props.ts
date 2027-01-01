@@ -22,6 +22,14 @@ export interface Prop {
   readonly lift?: number;
   /** Frame distance between the pictures of an animation. */
   readonly animation?: readonly number[];
+  /** Fire that lights its surroundings: its middle from the top left corner and how far it shines, in pixels. */
+  readonly light?: Light;
+}
+
+export interface Light {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
 }
 
 /** Position on a map: the tile of the top left corner. */
@@ -316,7 +324,7 @@ export const PROPS = {
   caveIdol: block('cave', 8, 1, 3, 1),
   caveWaterStone: block('cave', 368, 1, 1),
   /** Torch on a wall. */
-  candle: { ...block('flames', 0, 1, 2), animation: [0, 1, 2, 3] },
+  candle: { ...block('flames', 0, 1, 2), animation: [0, 1, 2, 3], light: { x: 8, y: 12, radius: 30 } },
 
   /** The following cave objects only exist in the sheets of the dungeon themes. */
   pillar: block('cave', 24, 1, 2, 1),
@@ -350,7 +358,7 @@ export const PROPS = {
   seaweed: block('cavern', 71, 1, 1),
   coral: block('cavern', 72, 1, 1, 0),
   starfish: block('cavern', 73, 1, 1),
-  brazier: { ...block('cavern', 74, 1, 2, 1), animation: [0, 1, 2, 3] },
+  brazier: { ...block('cavern', 74, 1, 2, 1), animation: [0, 1, 2, 3], light: { x: 8, y: 11, radius: 46 } },
 
   fishBucket: block('fishing', 22, 1, 1, 0),
 
@@ -365,9 +373,9 @@ export const PROPS = {
   /** Waits for the fire staff wherever it stands. */
   fireplace: block('interior', 412, 2, 3, 0),
   /** The same with a fire in it. Whoever lights the cold one gets to see its last row. */
-  warmFireplace: { ...block('furniture', 176, 2, 3, 0), animation: [0, 2, 4, 6] },
+  warmFireplace: { ...block('furniture', 176, 2, 3, 0), animation: [0, 2, 4, 6], light: { x: 16, y: 40, radius: 46 } },
   /** Slabs on a wooden floor for an open fire. */
-  hearth: { ...block('furniture', 184, 3, 2), flat: true },
+  hearth: { ...block('furniture', 184, 3, 2), flat: true, light: { x: 24, y: 10, radius: 40 } },
   plant: block('interior', 488, 1, 2, 1),
   leafPot: block('interior', 451, 1, 1, 0),
   window: block('interior', 169, 2, 2),
@@ -430,7 +438,7 @@ export const PROPS = {
   cups: block('interior', 329, 1, 1),
   openBook: block('interior', 373, 1, 1),
   glasses: block('interior', 410, 1, 1),
-  candlestick: { ...block('flames', 8, 1, 1), animation: [0, 1, 2, 3] },
+  candlestick: { ...block('flames', 8, 1, 1), animation: [0, 1, 2, 3], light: { x: 8, y: 4, radius: 22 } },
   blueFlower: block('interior', 489, 1, 1),
 } as const satisfies Record<string, Prop>;
 

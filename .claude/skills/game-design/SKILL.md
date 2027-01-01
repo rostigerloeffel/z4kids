@@ -17,6 +17,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 - **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu. Neue Teile aus vorhandenen Kacheln zusammensetzen, selbst gefüllte Flächen wirken platt. Was sich nicht zusammensetzen lässt, entsteht als Entwurf und wird mit `npm run paint` gemalt.
 - **Kombinieren statt zeichnen**: Neue Grafik ist die Ausnahme. Erst prüfen, ob sich aus vorhandenen kleinen Teilen eine Kulisse bauen lässt (Skill `world-building`, Dekoration).
 - **Bewegung**: Die Welt steht nie still. Leute gehen umher, Blumen und Gras wiegen sich, Wasser schlägt Wellen. Bewegung aus Bildfolgen oder ganzen Pixeln, versetzt statt im Gleichtakt und ruhiger als alles, was wichtig ist.
+- **Feuer lebt**: Jede Fackel, Kerze, Feuerschale und jeder Kamin flackert und wirft einen Lichtschein, der leise atmet. Dafür braucht der Gegenstand in `props.ts` `animation` und `light`, den Schein zeichnet `view/GlowView.ts`. Wo man die Laterne braucht, brennt kein Feuer.
 - **Kontrast**: Figuren, Gegner und Gegenstände heben sich vom Boden ab. Dekoration bleibt ruhig und sieht nie wie ein Gegenstand aus.
 - **Fest oder begehbar** sieht man: Hindernisse haben dunklen Umriss und Schatten. Worüber man läuft, etwa hohes Gras, liegt flach in den Farben des Bodens und reicht der Figur höchstens über die Füße.
 - **Bedeutung** hängt nie nur an der Farbe, sondern auch an Form, Bewegung oder Ton.
