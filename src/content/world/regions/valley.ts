@@ -23,8 +23,8 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 25, row: 15, columns: 17, rows: 1 },
       { column: 18, row: 2, columns: 1, rows: 28 },
       // To shop and tailor
-      { column: 11, row: 7, columns: 1, rows: 9 },
-      { column: 3, row: 11, columns: 8, rows: 1 },
+      { column: 11, row: 12, columns: 1, rows: 4 },
+      { column: 3, row: 11, columns: 5, rows: 1 },
       // Hen lane and the way through to the forest road
       { column: 4, row: 23, columns: 15, rows: 1 },
       { column: 7, row: 15, columns: 1, rows: 9 },
@@ -40,7 +40,7 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 34, row: 17, columns: 5, rows: 8 },
     ],
     // Market and the forecourt of the shrine
-    squares: [{ column: 13, row: 8, columns: 3, rows: 3 }, { column: 26, row: 22, columns: 4, rows: 3 }],
+    squares: [{ column: 8, row: 7, columns: 7, rows: 5 }, { column: 26, row: 22, columns: 4, rows: 3 }],
     // Vegetables of the elder
     fields: [{ column: 36, row: 6, columns: 5, rows: 3 }],
     meadows: [{ center: [40, 27], radiusX: 4, radiusY: 4 }, { center: [9, 29], radiusX: 5, radiusY: 2 }],
@@ -53,13 +53,13 @@ export const VALLEY: readonly SceneContent[] = [
       { column: 38, row: 24, columns: 6, rows: 8, density: 0.8 },
       { column: 42, row: 17, columns: 2, rows: 8, density: 1 },
     ],
+    // No forest between the fenced tree and the goods
+    clearings: [{ column: 8, row: 25, columns: 3, rows: 3 }],
     props: [
       ...at(plankBridge(3, 3), [21, 13]),
       // Market
-      // The old tree in its fence and the fountain stand on both sides of the way to the shop.
-      ...at(fencedBed(4, 3, 0), [7, 7]),
-      ...at(PROPS.tree, [8, 7]),
-      ...at(PROPS.fountain, [13, 8]),
+      // The fountain is the middle: gate, fountain and the door of the shop lie on one line, with room all around.
+      ...at(PROPS.fountain, [10, 8]),
       ...at(PROPS.redHouse, [1, 6]),
       ...at(PROPS.tailorSign, [4, 9]),
       // The shop is the biggest house, it stores what the boats bring.
@@ -82,19 +82,19 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.shed, [9, 17]),
       ...at(fencedBed(5, 6), [12, 17]),
       ...at(PROPS.nest, [13, 18], [15, 19]),
-      // The hedge leads from the quay to the door of the hero.
-      ...at(longHedge(8), [2, 27]),
-      ...at(PROPS.bench, [3, 25]),
+      // A place to rest below the old tree
+      ...at(fencedBed(4, 3, 0), [4, 25]),
+      ...at(PROPS.tree, [5, 25]),
+      ...at(longHedge(2), [2, 27]),
+      ...at(PROPS.bench, [1, 25]),
       // Herb bank
       ...at(PROPS.greenHouse, [29, 5]),
       ...at(PROPS.herbSign, [32, 8]),
-      // Two gardens in hedges on both sides of her door: herbs for the kettle, flowers for the bees
+      // Two gardens in hedges on both sides of her door, full of bushes
       ...at(hedgedBed(4, 4, 2), [26, 10]),
       ...at(hedgedBed(4, 4, 2), [33, 10]),
-      ...at(PROPS.pinkFlowers, [27, 11], [28, 11]),
-      ...at(PROPS.yellowFlowers, [27, 12], [28, 12]),
-      ...at(PROPS.blueFlowers, [34, 11], [35, 11]),
-      ...at(PROPS.redFlowers, [34, 12], [35, 12]),
+      ...at(PROPS.bush, [27, 11], [28, 11], [27, 12], [28, 12], [27, 13], [28, 13]),
+      ...at(PROPS.bush, [34, 11], [35, 11], [34, 12], [35, 12], [34, 13], [35, 13]),
       ...at(longHedge(2), [40, 13]),
       // Elder
       ...at(PROPS.purpleCottage, [36, 2]),
