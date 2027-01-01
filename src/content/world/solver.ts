@@ -106,22 +106,27 @@ export function floodWithHook(place: Place, entries: readonly Tile[], isFree: (t
   }
 }
 
+/** Tiles of a scene one gets to, without those on ice that thaws. */
+export function groundOf(place: Place, scene: number, reached: ReadonlySet<string>): Tile[] {
+  return [...reached].flatMap((name): Tile[] => {
+    const [column = 0, row = 0] = name.split(',').map(Number);
+    return place.water[row]?.[column] || sceneAt(place, center(place, [column, row])) !== scene ? [] : [[column, row]];
+  });
+}
+
 /** Where one can stand in a scene with water right ahead, and the direction to look. */
 export function shoresOf(
   place: Place,
   scene: number,
   reached: ReadonlySet<string>,
 ): { readonly tile: Tile; readonly facing: Direction }[] {
-  return [...reached].flatMap((name) => {
-    const [column = 0, row = 0] = name.split(',').map(Number);
-    // Ice leads onto the water, but it thaws.
-    if (place.water[row]?.[column] || sceneAt(place, center(place, [column, row])) !== scene) return [];
-    return (['down', 'up', 'left', 'right'] as const).flatMap((facing) => {
+  return groundOf(place, scene, reached).flatMap(([column, row]) =>
+    (['down', 'up', 'left', 'right'] as const).flatMap((facing) => {
       const ahead: Tile = [column + DIRECTIONS[facing].x, row + DIRECTIONS[facing].y];
       const isShore = place.water[ahead[1]]?.[ahead[0]] === true && sceneAt(place, center(place, ahead)) === scene;
       return isShore ? [{ tile: [column, row] as const, facing }] : [];
-    });
-  });
+    }),
+  );
 }
 
 export function center({ tileSize }: Place, [column, row]: Tile): Point {
@@ -225,6 +230,9 @@ export interface Progress {
 
 const NOTHING: Progress = { deeds: new Set(), goods: new Set() };
 
+/** Most journeys enter a place in the same way, whatever gear is missing somewhere else. */
+const SOLVED = new WeakMap<Place, Map<string, Ending[]>>();
+
 /**
  * Plays a place from its entries in every order of the key doors.
  * Returns for every ending what stayed unreached. Whatever is `ignored` stays in its chest.
@@ -234,7 +242,28 @@ export function solve(
   entries: readonly Tile[],
   brought: Iterable<GearKind>,
   ignored: readonly GearKind[] = [],
-  { deeds }: Progress = NOTHING,
+  progress: Progress = NOTHING,
+): Ending[] {
+  const gear = [...brought];
+  // Only what makes a difference here: the chests and the gates of the story.
+  const closed = place.chests.flatMap(({ content }) => (content.kind === 'gear' && ignored.includes(content.gear) ? [content.gear] : []));
+  const deeds = place.gates.flatMap(({ opens }) =>
+    opens.by === 'deed' ? [opens.deed, opens.until].filter((deed) => deed !== undefined && progress.deeds.has(deed)) : [],
+  );
+  const id = JSON.stringify([entries.map(key), gear, closed, deeds]);
+  const known = SOLVED.get(place) ?? new Map<string, Ending[]>();
+  SOLVED.set(place, known);
+  const endings = known.get(id) ?? playPlace(place, entries, gear, ignored, progress);
+  known.set(id, endings);
+  return endings;
+}
+
+function playPlace(
+  place: Place,
+  entries: readonly Tile[],
+  brought: readonly GearKind[],
+  ignored: readonly GearKind[],
+  { deeds }: Progress,
 ): Ending[] {
   const { burnable, freezable } = magicGround(place);
   const gateTiles = place.gates.map(({ tiles }) => tiles.map((tile) => tileOf(place, tile)));
@@ -470,7 +499,7 @@ export function travel(
       }
     }
     for (const { deed, place: where, area, needs } of visits) {
-      if (where !== id || !needs.every(isMet)) continue;
+      if (where !== id || deeds.has(deed) || !needs.every(isMet)) continue;
       const isInside = [...tiles].some((tile) => {
         const [column = 0, row = 0] = tile.split(',').map(Number);
         return contains(area, center(place, [column, row]));

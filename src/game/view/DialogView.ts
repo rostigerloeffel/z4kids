@@ -1,11 +1,11 @@
 import type Phaser from 'phaser';
+import { ALBUMS, cardOf } from '../../content/collections';
 import { isPersonId, personOf, type PersonId } from '../../content/people';
-import { DISCOVERY_TEXT, speciesOf } from '../../content/species';
 import { GUIDE_NAME, isStoryLine, STORY_LINES } from '../../content/story';
 import { SHEETS } from '../../content/tilesets';
 import { PANEL } from '../../content/tilesets/armm1998';
 import { CHECK_FRAME } from '../../content/tilesets/z4kids';
-import { carriedGoods } from '../../core/collecting';
+import { carriedGoods, collectionOf } from '../../core/collecting';
 import { isMet } from '../../core/deeds';
 import type { Place } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
@@ -49,8 +49,9 @@ function speechOf(
     return isStoryLine(line) ? { name: GUIDE_NAME, text: STORY_LINES[line], carried: 0, y: state.player.y } : undefined;
   }
   if (talk.part === 'catch') {
-    const name = speciesOf(talk.species)?.name ?? '';
-    return { name, text: DISCOVERY_TEXT, carried: 0, coins: config.collecting.firstCatchCoins, y: state.player.y };
+    const card = cardOf(talk.species);
+    const { discovery } = ALBUMS[collectionOf(card ?? {})];
+    return { name: card?.name ?? '', text: discovery, carried: 0, coins: config.collecting.firstCatchCoins, y: state.player.y };
   }
   const { id, position } = place?.villagers[talk.villager] ?? {};
   if (id === undefined || !position || !isPersonId(id)) return undefined;

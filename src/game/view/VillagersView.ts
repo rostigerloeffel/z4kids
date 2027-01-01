@@ -1,12 +1,12 @@
 import type Phaser from 'phaser';
 import { personOf, type PersonId } from '../../content/people';
-import { SHEETS } from '../../content/tilesets';
+import { SHEETS, type SheetName } from '../../content/tilesets';
 import { VILLAGER_STEPS } from '../../content/tilesets/armm1998';
-import { GOODS_FRAMES, lookFrame, stoneFrame } from '../../content/tilesets/z4kids';
+import { GOODS_FRAMES, INSECT_SIGN, lookFrame, stoneFrame } from '../../content/tilesets/z4kids';
 import type { PlaceMap } from '../../content/world/assemble';
-import { isBuying } from '../../core/collecting';
+import { collectionOf, isBuying } from '../../core/collecting';
 import { isAsking, isStone, isThere } from '../../core/deeds';
-import type { GoodsKind, Place, Villager } from '../../core/place';
+import type { Place, Villager } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
 import { figureDepth } from './depth';
@@ -85,7 +85,7 @@ export class VillagersView {
         .setVisible(!state.talk && !state.fishing && isAhead);
       const isWishing = !state.talk && wanted !== undefined && !isAhead;
       wish?.bubble.setPosition(x, y - BUBBLE_OFFSET).setDepth(depth).setVisible(isWishing);
-      if (wanted) wish?.item.setFrame(GOODS_FRAMES[wanted]);
+      if (wanted) wish?.item.setTexture(SHEETS[wanted.sheet].key, wanted.frame);
       wish?.item.setPosition(x, y - WISH_OFFSET).setDepth(depth).setVisible(isWishing);
     });
   }
@@ -109,7 +109,10 @@ export class VillagersView {
 }
 
 /** Whoever can sell something sees that first, as in the talk itself. */
-function wantedBy(villager: Villager, state: GameState, config: SimulationConfig): GoodsKind | undefined {
-  if (villager.trade && isBuying(state, villager.trade, config)) return 'fish';
-  return isAsking(villager, state) ? villager.quest?.kind : undefined;
+function wantedBy(villager: Villager, state: GameState, config: SimulationConfig): { readonly sheet: SheetName; readonly frame: number } | undefined {
+  const { trade, quest } = villager;
+  if (trade && isBuying(state, trade, config)) {
+    return collectionOf(trade) === 'insects' ? { sheet: 'insects', frame: INSECT_SIGN } : { sheet: 'goods', frame: GOODS_FRAMES.fish };
+  }
+  return quest && isAsking(villager, state) ? { sheet: 'goods', frame: GOODS_FRAMES[quest.kind] } : undefined;
 }

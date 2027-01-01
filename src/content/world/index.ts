@@ -1,4 +1,5 @@
 import type { Area, Door, Place, Point, Spot } from '../../core/place';
+import { insectsIn } from '../insects';
 import { personOf } from '../people';
 import { catchesIn, pondsIn } from '../species';
 import { PROPS } from '../tilesets/armm1998/props';
@@ -7,6 +8,7 @@ import { assemble, TILE_SIZE, tileCenter, type PlaceMap } from './assemble';
 import { DUNGEONS } from './dungeons';
 import { INTERIORS } from './interiors';
 import { createOverworld } from './overworld';
+import { perchesOf } from './perches';
 import { AUTUMN, createAutumn } from './regions/autumn';
 import { COAST } from './regions/coast';
 import { createDesert, DESERT } from './regions/desert';
@@ -209,6 +211,8 @@ function createPlace(id: string, map: PlaceMap): Place {
         species,
       })),
     ),
+    insects: map.scenes.map(({ id: scene }) => insectsIn(scene)),
+    perches: perchesOf(map),
     villagers: map.figures.map(({ person, column, row, facing, stays }) => {
       const { quest, trade, stone, stays: stay, encounters } = personOf(person);
       return {

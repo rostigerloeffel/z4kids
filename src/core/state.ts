@@ -9,6 +9,7 @@ import type {
   GearKind,
   Gate,
   GoodsKind,
+  InsectSpecies,
   ItemKind,
   LooseKind,
   MonsterKind,
@@ -27,7 +28,7 @@ import type {
 } from './place';
 
 /** What the hero is doing with the hands. */
-export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang' | 'lantern' | 'hook' | 'rod';
+export type Tool = WeaponKind | 'bow' | 'staff' | 'bombs' | 'boomerang' | 'lantern' | 'hook' | 'rod' | 'net';
 
 /** What can hurt a monster. A `shot` is its own, thrown back by the mirror. */
 export type Blade = WeaponKind | 'arrow' | 'fire' | 'shot' | 'hook' | 'bomb' | 'pot';
@@ -232,6 +233,43 @@ export interface FishingConfig {
   readonly handSeconds: number;
 }
 
+/** Insects in the world and the net for them. Times in seconds, distances in pixels. */
+export interface InsectsConfig {
+  /** Fewest and most insects of a scene. In between its open ground decides. */
+  readonly count: readonly [number, number];
+  readonly tilesPerInsect: number;
+  /** After a catch until the next one turns up. */
+  readonly arrivalSeconds: number;
+  /** Newcomers keep this distance from the player where there is room. */
+  readonly arrivalDistance: number;
+  readonly restSeconds: readonly [number, number];
+  /** Shortest and longest flight. */
+  readonly flight: readonly [number, number];
+  /** Units per second. */
+  readonly speed: number;
+  readonly fleeSpeed: number;
+  /** How far a flight swings to the side, as a share of its length. */
+  readonly bend: readonly [number, number];
+  /** Probability from 0 to 1 that it heads for a flower or bush instead of the bare ground. */
+  readonly perchChance: number;
+  /** Probability from 0 to 1 that it comes closer to a player who stands still. */
+  readonly curiosity: number;
+  /** A player who moves this close startles it. It hesitates first and stays if the player stops. */
+  readonly shyness: Readonly<Record<Rarity, { readonly distance: number; readonly hesitateSeconds: number }>>;
+  /** Hit area of an insect, larger than its picture. */
+  readonly size: number;
+  /** Swing of the net, the area lies in front of the player. */
+  readonly net: {
+    readonly seconds: number;
+    /** It is raised that long first, so that a child sees the swing even if it catches something. */
+    readonly liftSeconds: number;
+    readonly reach: number;
+    readonly width: number;
+    /** How long the player holds up a catch that is already known. */
+    readonly showSeconds: number;
+  };
+}
+
 export interface PuzzleConfig {
   /** How long the player pushes until a block slides. */
   readonly pushSeconds: number;
@@ -287,6 +325,7 @@ export interface SimulationConfig {
   readonly items: ItemsConfig;
   readonly collecting: CollectingConfig;
   readonly fishing: FishingConfig;
+  readonly insects: InsectsConfig;
   readonly puzzle: PuzzleConfig;
   readonly talk: TalkConfig;
   readonly roaming: RoamingConfig;
@@ -338,6 +377,8 @@ export interface PlayerState extends Point {
     readonly remaining: number;
     /** The `id` of a catch that is already known. It is held up for a moment. */
     readonly species?: string;
+    /** The `id` of the insect that was in front of the net when it was swung. */
+    readonly aim?: number | undefined;
   };
   /** Knockback after a hit. */
   readonly knock?: { readonly direction: Point; readonly remaining: number };
@@ -458,6 +499,37 @@ export type Fishing = Point & {
     | { readonly phase: 'wait' | 'nibble' | 'bite' | 'escape'; readonly species: Species }
   );
 
+/** Harmless and unharmed by weapons. Every phase lasts for `remaining`. */
+export type Insect = Point & {
+  readonly id: number;
+  readonly species: InsectSpecies;
+  readonly scene: number;
+  readonly facing: 'left' | 'right';
+  readonly remaining: number;
+} & (
+    /** When startled it twitches its wings. It flies off unless the player stops. */
+    | { readonly phase: 'rest' | 'startled' }
+    | {
+        readonly phase: 'fly';
+        readonly from: Point;
+        readonly to: Point;
+        /** Furthest distance from the straight line, to one side or the other. */
+        readonly bend: number;
+        /** Length of the whole flight. */
+        readonly seconds: number;
+      }
+  );
+
+/** The insects of a scene. While the picture pans, those of the scene before are still among them. */
+export interface Swarm {
+  readonly scene: number;
+  /** That many live here. */
+  readonly size: number;
+  readonly insects: readonly Insect[];
+  /** Time left until the next one turns up, if somebody is missing. */
+  readonly arrival: number;
+}
+
 /** While a transition runs, input has no effect. */
 export type Transition =
   | {
@@ -539,7 +611,7 @@ export interface Discovery {
  * Current talk with a villager, the world stands still meanwhile. `greet` is a greeting, `ask` the request,
  * `thanks` the handover and `after` a greeting once the quest is solved. `deed` is a step of the story and
  * `stone` the silence of somebody turned to stone. In a `sale` the basket has just been paid, and `present` is
- * the thanks for the complete collection.
+ * the thanks for a complete collection.
  */
 export interface Talk {
   /** Index in `Place.villagers`. */
@@ -592,7 +664,7 @@ export interface GameState {
   readonly bag: Readonly<Partial<Record<GoodsKind, number>>>;
   /** Indices of the goods picked up. */
   readonly taken: PerPlace<number>;
-  /** The collection: every species that has ever been caught, in the order of the first catch. */
+  /** The collections: every species that has ever been caught, in the order of the first catch. */
   readonly catches: readonly string[];
   /** Catches by species that are not sold yet. */
   readonly basket: Readonly<Partial<Record<string, number>>>;
@@ -629,6 +701,8 @@ export interface GameState {
   readonly boomerang?: Boomerang | undefined;
   readonly hook?: Hook | undefined;
   readonly fishing?: Fishing | undefined;
+  /** Missing where no insects live. Starts anew in every scene and is never saved. */
+  readonly swarm?: Swarm | undefined;
   /** Indices of the dark scenes that have been lit. After a door to another place they are dark again. */
   readonly lit: readonly number[];
   /** Lies on the ground until its fuse has burnt down. */
@@ -706,6 +780,7 @@ export type GameEvent =
   | { readonly type: 'fish-bit'; readonly at: Point }
   | { readonly type: 'fish-escaped'; readonly at: Point }
   | { readonly type: 'line-pulled-in'; readonly at: Point }
+  | { readonly type: 'net-swung' }
   | { readonly type: 'species-caught'; readonly at: Point; readonly species: string; readonly isNew: boolean }
   | { readonly type: 'basket-sold'; readonly at: Point; readonly coins: number }
   | { readonly type: 'collection-rewarded'; readonly at: Point; readonly reward: Reward }

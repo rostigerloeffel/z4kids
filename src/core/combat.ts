@@ -342,7 +342,7 @@ export function collectLoot(
   };
 }
 
-function inFront({ x, y }: Point, facing: Direction, reach: number, width: number): Area {
+export function inFront({ x, y }: Point, facing: Direction, reach: number, width: number): Area {
   const { x: dx, y: dy } = DIRECTIONS[facing];
   const size = dx === 0 ? { width, height: reach } : { width: reach, height: width };
   return {
@@ -356,7 +356,7 @@ function square({ x, y }: Point, size: number): Area {
   return { x: x - size / 2, y: y - size / 2, width: size, height: size };
 }
 
-function overlapsSquare(area: Area, point: Point, size: number): boolean {
+export function overlapsSquare(area: Area, point: Point, size: number): boolean {
   const half = size / 2;
   return (
     area.x < point.x + half &&

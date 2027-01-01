@@ -15,8 +15,8 @@ const GAP_MAX = 2;
 const PADDING = 4;
 const GAP = 3;
 const DETAIL_HEIGHT = { min: 48, max: 64 };
-/** More than the picture, so that a thumb hits it. */
-const DONE = { width: 32, height: 30 };
+/** More than the picture, so that a thumb hits it. Not wider, the longest name needs the room beside it. */
+const DONE = { width: 30, height: 30 };
 
 /** One page for `count` species, all in pixels of the menu. Nobody has to turn pages. */
 export function layoutCollection(area: Area, count: number): CollectionLayout {

@@ -3,7 +3,7 @@ import type { Belonging } from '../../content/gear';
 import type { SheetName } from '../../content/tilesets';
 import { HERO_CARRY_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_RODS, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
+import { breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_NETS, HELD_RODS, HELD_SHIELDS, insectFrames, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
 import type { Area, Direction } from '../../core/place';
 import { dressedKey } from './outfit';
 import { addRay, drawLine, showRay } from './sprites';
@@ -29,7 +29,12 @@ const FLIGHT_SECONDS = 0.35;
 const BURST_SECONDS = 0.35;
 const FUSE_SECONDS = 1;
 /** Casting, bite and catch, on a longer loop than the rest so that the float floats for a while. */
-const ANGLING = { cycle: 4, flight: 0.35, biteAt: 1.8, catchAt: 2.5, rise: 24, sag: 4, floatTop: 5 };
+const ANGLING = { cycle: 4, flight: 0.35, biteAt: 1.8, catchAt: 2.5, sag: 4, floatTop: 5 };
+
+/** A catch above the raised hands, or beside the hero on a stage too low for that. */
+const HOLD = { rise: 24, half: 12, aside: 20, low: 5 };
+/** An insect flutters about, the net comes down, the hero shows the catch. `reach` is from the feet to the middle of the net. */
+const NETTING = { cycle: 4, swingAt: 1.4, swing: 0.35, catchAt: 1.9, reach: 28, flap: 0.09, height: 6 };
 
 /** Walking on the spot, seen from all sides. */
 const PARADE: readonly Direction[] = ['down', 'right', 'up', 'left'];
@@ -60,6 +65,8 @@ interface Demo {
   readonly fuse?: Picture;
   /** Hangs on the line in the end. */
   readonly prey?: Picture;
+  /** Flutters in front of the net, and how it looks up close. */
+  readonly insect?: { readonly wings: readonly Picture[]; readonly caught: Picture };
 }
 
 const pictures = (sheet: SheetName, frames: readonly number[]): Picture[] => frames.map((frame) => [sheet, frame]);
@@ -150,12 +157,23 @@ const DEMOS: Readonly<Record<Belonging, Demo>> = {
     prey: ['catches', catchFrames('perch').picture],
     ground: 'river',
   },
+  net: {
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    insect: { wings: pictures('insects', insectFrames('brimstone').wings), caught: ['catches', catchFrames('brimstone').picture] },
+  },
   book: {
     before: ['gear', GEAR_FRAMES.book],
     after: ['gear', GEAR_FRAMES.book],
     burst: pictures('objects', OBJECT_FRAMES.sparkle),
     held: ['catches', catchFrames('perch').picture],
     flying: ['catches', catchFrames('perch').picture],
+  },
+  'insect-book': {
+    before: ['gear', GEAR_FRAMES.insectBook],
+    after: ['gear', GEAR_FRAMES.insectBook],
+    burst: pictures('objects', OBJECT_FRAMES.sparkle),
+    held: ['catches', catchFrames('brimstone').picture],
+    flying: ['catches', catchFrames('brimstone').picture],
   },
   fire: {
     before: ['magic', PROPS.thicket.frames[0]?.[0] ?? 0],
@@ -215,7 +233,7 @@ export class GearDemo {
     this.addGround(inner, columns, column);
 
     this.targetX = columnX(column);
-    const isFar = this.demo?.flying ?? this.demo?.fuse ?? this.demo?.shines ?? this.demo?.prey;
+    const isFar = this.demo?.flying ?? this.demo?.fuse ?? this.demo?.shines ?? this.demo?.prey ?? this.demo?.insect;
     this.startX = this.isParade ? Math.round(inner.x + inner.width / 2) : columnX(column - (this.demo?.pulls ? 4 : isFar ? 3 : 1)) - (isFar ? 0 : 4);
     const tileY = inner.bottom - TILE / 2;
     this.feetY = tileY + 3;
@@ -239,6 +257,11 @@ export class GearDemo {
     if (demo?.prey) {
       this.night.setVisible(false);
       this.renderAngling(demo, demo.prey, seconds % ANGLING.cycle);
+      return;
+    }
+    if (demo?.insect) {
+      this.night.setVisible(false);
+      this.renderNetting(demo, demo.insect, seconds % NETTING.cycle);
       return;
     }
     const time = seconds % CYCLE;
@@ -297,7 +320,7 @@ export class GearDemo {
 
   /** Cast, wait, bite, catch. The same pictures as outside. */
   private renderAngling({ burst }: Demo, prey: Picture, time: number): void {
-    const { flight, biteAt, catchAt, rise, sag, floatTop } = ANGLING;
+    const { flight, biteAt, catchAt, sag, floatTop } = ANGLING;
     const isCaught = time >= catchAt;
     const isBiting = time >= biteAt && !isCaught;
     const flown = Math.min(1, Math.max(0, (time - ACT_AT) / flight));
@@ -318,9 +341,39 @@ export class GearDemo {
 
     // It jumps over to the hero, above the raised hands.
     this.show(this.target, isCaught ? prey : isBiting ? ['objects', OBJECT_FRAMES.exclamation] : undefined);
-    this.target.setPosition(isCaught ? this.startX : this.targetX, this.feetY - (isCaught ? rise : TILE + 3));
+    if (isCaught) this.holdUp(this.target);
+    else this.target.setPosition(this.targetX, this.feetY - TILE - 3);
     const splashing = [ACT_AT + flight, biteAt, catchAt].map((start) => (time - start) / BURST_SECONDS).find((share) => share >= 0 && share < 1);
     this.show(this.burst, splashing === undefined ? undefined : at(burst, splashing));
+  }
+
+  private holdUp(image: Phaser.GameObjects.Image): void {
+    const { rise, half, aside, low } = HOLD;
+    const isLow = this.feetY - rise - half < this.stageTop;
+    image.setPosition(this.startX + (isLow ? aside : 0), this.feetY - (isLow ? low : rise));
+  }
+
+  /** The same pictures as outside. */
+  private renderNetting({ burst }: Demo, { wings, caught }: NonNullable<Demo['insect']>, time: number): void {
+    const { swingAt, swing, catchAt, reach, flap, height } = NETTING;
+    const isCaught = time >= catchAt;
+    const held = at(HELD_NETS.right, Math.max(0, (time - swingAt) / swing));
+    this.show(this.hero, ['hero', (isCaught ? HERO_CARRY_FRAMES.down : HERO_WALK_FRAMES.right)[0]]);
+    this.show(this.held, time >= swingAt && !isCaught ? ['netting', held.frame] : undefined);
+    this.held.setPosition(this.startX + held.x, this.feetY + held.y);
+    // It sways from side to side and comes down right where the net goes.
+    const away = Math.max(0, 1 - time / swingAt);
+    const beat = Math.floor(time / flap);
+    this.show(this.target, isCaught ? caught : wings[beat % wings.length]);
+    if (isCaught) this.holdUp(this.target);
+    else {
+      const x = this.startX + reach + 14 * away + 5 * Math.sin(away * 3 * Math.PI);
+      this.target.setPosition(Math.round(x), this.feetY - Math.round(height + 12 * away));
+    }
+    this.show(this.flying, undefined);
+    const bursting = (time - catchAt) / BURST_SECONDS;
+    this.show(this.burst, bursting >= 0 && bursting < 1 ? at(burst, bursting) : undefined);
+    this.burst.setPosition(this.startX + reach, this.feetY - height);
   }
 
   private renderFuse(demo: Demo, bomb: Picture, burning: number): void {

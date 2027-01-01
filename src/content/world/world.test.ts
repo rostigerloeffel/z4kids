@@ -93,6 +93,15 @@ describe('Gear', () => {
     expect(promises.filter(({ place, scene }) => (home?.id === OVERWORLD ? scene !== home.scene : place !== home?.id)).length).toBeGreaterThan(0);
   });
 
+  // The rod has the same test in `fishing.test.ts`. This one is here because the journey without the net is known already.
+  it('net opens nothing, so nobody needs it to go on', () => {
+    const without = explore({ ignored: ['net'] });
+    expect([...without.gear].sort()).toEqual([...everything.gear].filter((kind) => kind !== 'net').sort());
+    expect(without.deeds).toEqual(everything.deeds);
+    expect(without.goods).toEqual(everything.goods);
+    expect(without.reached).toEqual(everything.reached);
+  });
+
   it('nobody squeezes past an obstacle to a door', () => {
     for (const { id, place } of places) {
       const config = { places: PLACES, start: START, ...BALANCING };

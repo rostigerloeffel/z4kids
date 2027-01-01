@@ -123,6 +123,29 @@ const pink = material('pink', ['#a85a68', '#cc7674', '#ee9a90', '#fabeaa', '#ffe
 /** Everything in `goods`. Ribs of the shell and veins of the leaf keep the color of the draft. */
 export const GOODS = { ink: INK, materials: [red, green, blue, gold, cream, brown, pink] };
 
+/** The insects of the book and their small likenesses. Eyes, wing veins, spots and shine keep the color of the draft. */
+export const INSECTS = {
+  ink: INK,
+  materials: [
+    red,
+    blue,
+    gold,
+    brown,
+    material('leaf green', ['#1f5238', '#2f7c40', '#4ca648', '#7ccc58', '#c0ee84'], ['#4cb048'], { texture: 'smooth' }),
+    material('lime', ['#4c7030', '#78983a', '#a4c244', '#cade64', '#eef6a4'], ['#a8c840'], { texture: 'smooth' }),
+    material('orange', ['#8e3a28', '#c05a28', '#e8802c', '#faa848', '#ffd484'], ['#d8742c'], { texture: 'smooth' }),
+    material('shine', ['#8a4a20', '#c07820', '#eaa828', '#fcd450', '#fff2a4'], ['#e8a820'], { texture: 'smooth', contrast: 1.25 }),
+    material('chitin', ['#201729', '#2f2c44', '#454260', '#646286', '#9a9ab8'], ['#3c3a50'], { texture: 'smooth' }),
+    material('night', ['#24264a', '#363a68', '#50548c', '#7478b4', '#aab0e0'], ['#50548c'], { texture: 'smooth', contrast: 1.2 }),
+    material('mahogany', ['#40202c', '#642c30', '#8a3e38', '#b4604a', '#e09870'], ['#8a3a34', '#7a4a48'], { texture: 'smooth', contrast: 1.15 }),
+    material('wing', ['#6a90b8', '#98bcd8', '#c0dcee', '#dceefa', '#ffffff'], ['#bfe2f4'], { texture: 'smooth', lift: 0.08 }),
+    material('underside', ['#4c5880', '#64749c', '#8294b8', '#a4b6d4', '#ccd8ec'], ['#7c8cb0'], { texture: 'smooth' }),
+    material('dust', ['#6c5040', '#8c6c50', '#b08e66', '#d0b084', '#ecd4ac'], ['#b89468']),
+    material('fluff', ['#4c405c', '#6a5c78', '#8a7c94', '#aea0b4', '#d4c8d8'], ['#8a7a90']),
+    cream,
+  ],
+};
+
 const fur = ['#a06e46', '#744a34'];
 export const DOG = { ink: INK, materials: [material('fur', ['#563a3f', '#744a34', '#a06e46', '#bc8858', '#d8ac78'], fur)] };
 export const STONE_DOG = {

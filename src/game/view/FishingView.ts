@@ -1,12 +1,12 @@
 import type Phaser from 'phaser';
-import { speciesOf } from '../../content/species';
+import { ALBUMS, caughtIn } from '../../content/collections';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { catchFrames, FISHING_FRAMES, FLOAT_BODY, ITEM_FRAMES, HELD_RODS, SHADOW_FRAMES } from '../../content/tilesets/z4kids';
+import { FISHING_FRAMES, FLOAT_BODY, ITEM_FRAMES, HELD_RODS, SHADOW_FRAMES } from '../../content/tilesets/z4kids';
 import { DIRECTIONS, type Direction, type Place, type Point, type Rarity } from '../../core/place';
 import type { Fishing, GameState, SimulationConfig } from '../../core/state';
-import { figureDepth } from './depth';
-import { drawLine, showEffect } from './sprites';
+import { figureDepth, TOP_DEPTH } from './depth';
+import { drawLine } from './sprites';
 
 /** Share of the cast in which the rod swings back before the float flies. */
 const SWING_SHARE = 0.35;
@@ -24,19 +24,13 @@ const TAIL_BEATS = 5;
 const NUDGES_PER_SECOND = 6;
 /** In the water: above the ground, below the lilies. */
 const SHADOW_DEPTH = -0.5;
-/** Above everybody and also above the dark. */
-const TOP_DEPTH = 100_002;
 const MARK_OFFSET = 17;
 /** From the exclamation mark to the key beside it. */
 const KEY_DISTANCE = 14;
-/** The catch above the raised hands. */
-const CATCH_OFFSET = 24;
 /** Further down than the tile ahead. */
 const IN_FRONT = 20;
-const GLINT_MS = 120;
-const GLINT_RADIUS = 20;
 
-/** Rod, line, float, whoever swims below, and the catch in the raised hands. */
+/** Rod, line, float and whoever swims below. */
 export class FishingView {
   private readonly scene: Phaser.Scene;
   private readonly config: SimulationConfig;
@@ -47,8 +41,6 @@ export class FishingView {
   private readonly mark: Phaser.GameObjects.Image;
   /** Shows what to press, until the first catch. */
   private readonly key: Phaser.GameObjects.Image;
-  private readonly caught: Phaser.GameObjects.Image;
-  private glints = 0;
 
   constructor(scene: Phaser.Scene, config: SimulationConfig) {
     this.scene = scene;
@@ -59,24 +51,21 @@ export class FishingView {
     this.shadow = scene.add.image(0, 0, SHEETS.angling.key).setDepth(SHADOW_DEPTH);
     this.mark = scene.add.image(0, 0, SHEETS.objects.key, OBJECT_FRAMES.exclamation).setDepth(TOP_DEPTH);
     this.key = scene.add.image(0, 0, SHEETS.items.key).setDepth(TOP_DEPTH);
-    this.caught = scene.add.image(0, 0, SHEETS.catches.key).setDepth(TOP_DEPTH);
   }
 
   /** `hero` is the drawn position of the player. */
   render(state: GameState, hero: Point, isTouch: boolean): void {
-    const { fishing, player, talk, catches } = state;
+    const { fishing, player, catches } = state;
     this.renderRod(state, hero);
     this.renderFloat(fishing, player.facing, hero);
     this.renderShadow(state);
     this.mark.setVisible(fishing?.phase === 'bite');
     if (fishing) this.mark.setPosition(fishing.x, fishing.y - MARK_OFFSET - (this.beat(4) % 2));
     this.key
-      .setVisible(this.mark.visible && catches.length === 0)
+      .setVisible(this.mark.visible && caughtIn(ALBUMS.fish, catches).length === 0)
       .setPosition(this.mark.x + KEY_DISTANCE, this.mark.y);
     if (isTouch) this.key.setTexture(SHEETS.fishing.key, FISHING_FRAMES.rodKey);
     else this.key.setTexture(SHEETS.items.key, ITEM_FRAMES.xKey);
-    const discovery = talk?.part === 'catch' ? talk.species : undefined;
-    this.renderCatch(discovery ?? player.action?.species, hero, discovery !== undefined);
   }
 
   private renderRod({ fishing, player }: GameState, hero: Point): void {
@@ -150,22 +139,6 @@ export class FishingView {
       .setFlip(isSideways && ahead * gaze < 0, !isSideways && below * gaze < 0)
       .setPosition(Math.round(fishing.x + ahead * distance), Math.round(fishing.y + 3 + below * distance))
       .setAlpha(Math.min(1, Math.max(0, 1.6 * (1 - share))));
-  }
-
-  /** Something new glitters all around. */
-  private renderCatch(id: string | undefined, hero: Point, isNew: boolean): void {
-    const species = id === undefined ? undefined : speciesOf(id);
-    this.caught.setVisible(species !== undefined);
-    if (!species) return;
-    const at = { x: hero.x, y: hero.y - CATCH_OFFSET };
-    this.caught.setFrame(catchFrames(species.id).picture).setPosition(at.x, at.y);
-    const glints = Math.floor(this.scene.time.now / GLINT_MS);
-    if (!isNew || glints === this.glints) return;
-    this.glints = glints;
-    // Steps of 5 eighths, so that the glints do not run in a circle.
-    const angle = (glints * 5 * Math.PI) / 4;
-    const glint = { x: Math.round(at.x + Math.cos(angle) * GLINT_RADIUS), y: Math.round(at.y + Math.sin(angle) * GLINT_RADIUS * 0.7) };
-    showEffect(this.scene, glint, 'objects', OBJECT_FRAMES.sparkle);
   }
 
   private castShare({ phase, remaining }: Fishing): number {

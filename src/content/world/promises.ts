@@ -1,11 +1,11 @@
 import { chestTiles, sceneAt, type GearKind, type Place, type Point } from '../../core/place';
-import { center, isCollected, key, near, shoresOf, tileOf, type Journey, type Limits } from './solver';
+import { center, groundOf, isCollected, key, near, shoresOf, tileOf, type Journey, type Limits } from './solver';
 
 /** Something the player sees but only gets to with a certain gear. */
 export interface Promised {
   readonly place: string;
   readonly scene: string;
-  readonly what: 'chest' | 'door' | 'coins' | 'water';
+  readonly what: 'chest' | 'door' | 'coins' | 'water' | 'insects';
 }
 
 /** A single coin is no promise. */
@@ -16,8 +16,8 @@ type Places = Readonly<Partial<Record<string, Place>>>;
 /**
  * Chests and doors in scenes that can be entered without the gear, while they themselves stay out of
  * reach until it is found. What lies on an island counts for bow, boomerang and hook, although the
- * ice that comes later leads there as well. The rod opens nothing, its promise is the water where fish
- * live. Only the tests use it.
+ * ice that comes later leads there as well. The rod and the net open nothing, their promise is the water
+ * where fish live and the insects themselves. Only the tests use it.
  */
 export function promisesOf(
   places: Places,
@@ -33,6 +33,14 @@ export function promisesOf(
       (place?.catches ?? []).flatMap((table, scene): Promised[] => {
         const isSeen = place && table.length > 0 && shoresOf(place, scene, without.reached.get(id) ?? new Set()).length > 0;
         return isSeen ? [{ place: id, scene: names[id]?.[scene] ?? '', what: 'water' }] : [];
+      }),
+    );
+  }
+  if (gear === 'net') {
+    return Object.entries(places).flatMap(([id, place]) =>
+      (place?.insects ?? []).flatMap((table, scene): Promised[] => {
+        const isSeen = place && table.length > 0 && groundOf(place, scene, without.reached.get(id) ?? new Set()).length > 0;
+        return isSeen ? [{ place: id, scene: names[id]?.[scene] ?? '', what: 'insects' }] : [];
       }),
     );
   }

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { decodePng, encodePng } from '../png.mjs';
 import { addShadow, createImage, crop, getPixel, paste, setPixel, shade } from './shade.mjs';
-import { BOSSES, COLD_ENGINE, DOG, GOODS, ITEMS, KETTLE, MONSTERS, STONE_DOG } from './recipes.mjs';
+import { BOSSES, COLD_ENGINE, DOG, GOODS, INSECTS, ITEMS, KETTLE, MONSTERS, STONE_DOG } from './recipes.mjs';
 import { plantCrown } from './treant.mjs';
 
 const draftOf = (name) => decodePng(readFileSync(new URL(`drafts/${name}.png`, import.meta.url)));
@@ -26,6 +26,20 @@ function repaint(name, pictures) {
 /** `count` pictures side by side. */
 function row(count, { width, x = 0, ...rest }) {
   return Array.from({ length: count }, (_, index) => ({ ...rest, width, x: x + index * width }));
+}
+
+/** Only the shape, a bit darker at its edge. A glow does not belong to it. */
+function outlineOf(picture) {
+  const outline = createImage(picture.width, picture.height);
+  const isSolid = (x, y) => getPixel(picture, x, y)[3] === 255;
+  for (let y = 0; y < picture.height; y++) {
+    for (let x = 0; x < picture.width; x++) {
+      if (!isSolid(x, y)) continue;
+      const isInner = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => isSolid(x + dx, y + dy));
+      setPixel(outline, x, y, isInner ? [92, 82, 104, 255] : [64, 54, 78, 255]);
+    }
+  }
+  return outline;
 }
 
 const SHEETS = {
@@ -73,6 +87,26 @@ const SHEETS = {
       paste(sheet, x === 160 ? flat : shade(flat, GOODS), x, 0);
     }
     addShadow(sheet, draft.width + 8.5, 8, 6, 2.2);
+    return sheet;
+  },
+  /** The insects below the fish, and below them the dark outlines for what is still missing. */
+  catches() {
+    const old = decodePng(readFileSync(sheetUrl('catches')));
+    const draft = draftOf('catches');
+    const [size, top] = [24, 48];
+    const sheet = createImage(old.width, top + 2 * size);
+    paste(sheet, crop(old, 0, 0, old.width, top), 0, 0);
+    for (let x = 0; x < draft.width; x += size) {
+      const picture = shade(crop(draft, x, 0, size, size), INSECTS);
+      paste(sheet, picture, x, top);
+      paste(sheet, outlineOf(picture), x, top + size);
+    }
+    return sheet;
+  },
+  /** So small that the draft already has the final tones, only the shadow for the flight comes on top. */
+  insects() {
+    const sheet = draftOf('insects');
+    addShadow(sheet, 248.5, 8, 4, 1.6);
     return sheet;
   },
   items() {

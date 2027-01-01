@@ -7,6 +7,7 @@ import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
 import { CracksView } from './CracksView';
 import { CrossingsView } from './CrossingsView';
+import { InsectsView } from './InsectsView';
 import { LightView } from './LightView';
 import { DarknessView } from './DarknessView';
 import { GoodsView } from './GoodsView';
@@ -41,6 +42,7 @@ export class WorldView {
   private wares?: WaresView;
   private spells?: SpellsView;
   private readonly monsters: MonstersView;
+  private readonly insects: InsectsView;
   private readonly items: ItemsView;
   private readonly darkness: DarknessView;
 
@@ -49,6 +51,7 @@ export class WorldView {
     this.config = config;
     this.maps = maps;
     this.monsters = new MonstersView(scene);
+    this.insects = new InsectsView(scene);
     this.items = new ItemsView(scene);
     this.darkness = new DarknessView(scene);
   }
@@ -85,6 +88,7 @@ export class WorldView {
     this.villagers?.render(previous, state, alpha, this.config, isTouch);
     this.wares?.render(state, this.config, isTouch);
     this.monsters.render(previous.monsters, state.monsters, alpha);
+    this.insects.render(previous, state, alpha);
     this.items.render(previous, state, alpha);
     this.spells?.render(previous, state, alpha);
 

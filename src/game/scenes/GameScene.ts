@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { FISHING_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { albumOf, isBook } from '../../content/collections';
+import type { Book } from '../../content/gear';
 import type { PlaceMap } from '../../content/world/assemble';
 import { FixedStepClock } from '../../core/fixed-step';
 import {
@@ -17,6 +19,7 @@ import type { Saves } from '../../platform/saves';
 import { MusicPlayer } from '../audio/MusicPlayer';
 import { SoundPlayer } from '../audio/SoundPlayer';
 import { Controls } from '../input/Controls';
+import { CatchView } from '../view/CatchView';
 import { CollectionView } from '../view/CollectionView';
 import { DialogView } from '../view/DialogView';
 import { FishingView } from '../view/FishingView';
@@ -24,6 +27,7 @@ import { GuideView } from '../view/GuideView';
 import { HudView } from '../view/HudView';
 import { InventoryView } from '../view/InventoryView';
 import { CameraView } from '../view/CameraView';
+import { NetView } from '../view/NetView';
 import { PlayerView } from '../view/PlayerView';
 import { showEffect } from '../view/sprites';
 import { WorldView } from '../view/WorldView';
@@ -60,6 +64,8 @@ export class GameScene extends Phaser.Scene {
   private inventoryView!: InventoryView;
   private collectionView!: CollectionView;
   private fishingView!: FishingView;
+  private netView!: NetView;
+  private catchView!: CatchView;
   private dialogView!: DialogView;
   private guideView!: GuideView;
   private sounds!: SoundPlayer;
@@ -84,6 +90,8 @@ export class GameScene extends Phaser.Scene {
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, this.config);
     this.fishingView = new FishingView(this, this.config);
+    this.netView = new NetView(this, this.config);
+    this.catchView = new CatchView(this);
     this.guideView = new GuideView(this, this.config);
     this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
     this.frame = undefined;
@@ -158,6 +166,8 @@ export class GameScene extends Phaser.Scene {
     this.worldView.renderPot(this.current, this.playerView.sprite);
     this.worldView.renderLight(this.current, this.playerView.sprite);
     this.fishingView.render(this.current, this.playerView.sprite, isTouch);
+    this.netView.render(this.current, this.playerView.sprite, isTouch);
+    this.catchView.render(this.current, this.playerView.sprite);
     this.guideView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.cameraView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.dialogView.render(this.current, this.config, isTouch, (y) => this.cameraView.toOverlayY(y));
@@ -201,8 +211,8 @@ export class GameScene extends Phaser.Scene {
       this.scene.start(SCENE_KEYS.title);
       return;
     }
-    if (chosen === 'book') {
-      if (this.current.gear.owned.includes('rod')) this.openCollection();
+    if (chosen && isBook(chosen)) {
+      if (this.current.gear.owned.includes(albumOf(chosen).tool)) this.openCollection(chosen);
     } else if (chosen) {
       const { state, events } = isCostumePiece(chosen)
         ? changeCostume(this.current, chosen)
@@ -216,17 +226,19 @@ export class GameScene extends Phaser.Scene {
     this.inventoryView.render(this.current, isTouch, seconds);
   }
 
-  /** The book lies in the inventory. Going back leads there again. */
-  private openCollection(): void {
+  /** The books lie in the inventory with what belongs to them. Going back leads there again. */
+  private openCollection(book: Book): void {
+    const album = albumOf(book);
+    if (!this.current.gear.owned.includes(album.tool)) return;
     this.controls.forget();
     this.inventoryView.close();
-    this.collectionView.open(this.current.catches);
+    this.collectionView.open(album, this.current.catches);
   }
 
   private closeCollection(): void {
     this.controls.forget();
     this.collectionView.close();
-    this.inventoryView.open(this.current, 'book');
+    this.inventoryView.open(this.current, this.collectionView.album.book);
   }
 
   private useCollection(isTouch: boolean): void {
@@ -382,6 +394,7 @@ export class GameScene extends Phaser.Scene {
       case 'weapon-swung':
       case 'rod-swung':
       case 'rod-cast':
+      case 'net-swung':
       case 'float-nudged':
       case 'arrow-shot':
       case 'monster-alerted':

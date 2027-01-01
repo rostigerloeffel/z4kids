@@ -8,6 +8,7 @@ import { breakFloor, isOverHole, landing } from './falling';
 import { castRod, tendLine } from './fishing';
 import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
+import { inhabit, moveInsects, swingNet, tendNet } from './insects';
 import { flyHook, isPulled, throwHook } from './hook';
 import { shineOnCrystals } from './light';
 import { flashLantern, lightScene } from './lantern';
@@ -87,6 +88,16 @@ export function step(
   config: SimulationConfig,
   stepSeconds: number,
 ): StepResult {
+  const { state: next, events } = proceed(state, command, config, stepSeconds);
+  return { state: inhabit(next, config, findPlace(config, next.place)), events };
+}
+
+function proceed(
+  state: GameState,
+  command: PlayerCommand,
+  config: SimulationConfig,
+  stepSeconds: number,
+): StepResult {
   if (state.transition) {
     return continueTransition(state, state.transition, config, stepSeconds);
   }
@@ -107,7 +118,8 @@ function act(
   place: Place,
   stepSeconds: number,
 ): StepResult {
-  const line = tendLine(tickPlayer(state, stepSeconds), wish, config, place, stepSeconds);
+  const fished = tendLine(tickPlayer(state, stepSeconds), wish, config, place, stepSeconds);
+  const line = after(fished, tendNet(fished.state, config));
   const rested = line.state;
   if (rested.talk) return line;
   // Whoever holds the rod stands still, and the key has already done its work.
@@ -161,6 +173,7 @@ function act(
   }
   next = moveVillagers(next, config, place, stepSeconds);
   next = apply(moveMonsters(next, config, place, stepSeconds));
+  next = moveInsects(next, config, place, stepSeconds);
   next = apply(swingWeapon(next, config, place, stepSeconds));
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(flySpells(next, config, place, stepSeconds));
@@ -287,6 +300,7 @@ function movePlayer(
     if (tool === 'lantern') return flashLantern(turned, config);
     if (tool === 'bombs') return placeBomb(turned, config, place);
     if (tool === 'rod') return castRod(turned, command, config, place);
+    if (tool === 'net') return swingNet(turned, config);
     if (tool) return startAttack(turned, tool, config);
   }
 
@@ -428,7 +442,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'hook' | 'fishing' | 'bomb'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'hook' | 'fishing' | 'swarm' | 'bomb'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -462,6 +476,7 @@ function appearAt(
     boomerang: undefined,
     hook: undefined,
     fishing: undefined,
+    swarm: undefined,
     bomb: undefined,
   };
 }

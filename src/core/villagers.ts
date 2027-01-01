@@ -45,7 +45,7 @@ export function startTalk(
   }
   if (person?.trade) {
     const looking = facePlayer(state, villager);
-    const traded = sellBasket(looking, villager, config) ?? givePresent(looking, villager, person.trade, config);
+    const traded = sellBasket(looking, villager, person.trade, config) ?? givePresent(looking, villager, person.trade, config);
     if (traded) return traded;
   }
   const isHelped = id !== undefined && state.helped.includes(id);

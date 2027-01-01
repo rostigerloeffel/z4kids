@@ -90,7 +90,7 @@ export interface Chest {
 
 export type WeaponKind = 'sword' | 'longsword' | 'hammer' | 'axe';
 /** What the item key can use. */
-export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang' | 'lantern' | 'hook' | 'rod';
+export type ItemKind = StaffKind | 'bow' | 'bombs' | 'boomerang' | 'lantern' | 'hook' | 'rod' | 'net';
 export type ShieldKind = 'wood' | 'metal' | 'mirror';
 export type GearKind = WeaponKind | ShieldKind | ItemKind;
 
@@ -147,7 +147,7 @@ export interface Obstacle {
 /** What villagers ask for. */
 export type GoodsKind =
   | 'fish' | 'apple' | 'flower' | 'mushroom' | 'shell'
-  | 'egg' | 'date' | 'herb' | 'ball' | 'crown' | 'float'
+  | 'egg' | 'date' | 'herb' | 'ball' | 'crown' | 'float' | 'pencil'
   /** For the potion. They stay in the bag. */
   | 'heartleaf' | 'fireflower' | 'springdrop';
 
@@ -175,13 +175,21 @@ export type Reward = Exclude<Treasure, { readonly kind: 'key' }>;
 /** Decides how often it comes, what it is worth and how big its shadow is. */
 export type Rarity = 'common' | 'uncommon' | 'rare';
 
-/** An animal for the collection. */
+/** Each has its own book, its own buyer and its own present. */
+export type Collection = 'fish' | 'insects';
+
+/** An animal for a collection. */
 export interface Species {
   readonly id: string;
   readonly rarity: Rarity;
+  /** Where it belongs, `fish` without it. */
+  readonly collection?: Collection;
   /** Counts as this for whoever asks for it. */
   readonly goods?: GoodsKind;
 }
+
+/** Has to say that it is one, otherwise the wrong buyer would ask for it. */
+export type InsectSpecies = Species & { readonly collection: 'insects' };
 
 /** Part of a scene with inhabitants of its own, for example a pond beside a river. */
 export interface Pond {
@@ -189,8 +197,10 @@ export interface Pond {
   readonly species: readonly Species[];
 }
 
-/** Buys every catch. */
+/** Buys every catch of one collection. */
 export interface Trade {
+  /** `fish` without it. */
+  readonly collection?: Collection;
   /** For the complete collection, once. */
   readonly present: Reward;
   /** The present is remembered under this name. */
@@ -279,6 +289,10 @@ export interface Place {
   readonly catches: readonly (readonly Species[])[];
   /** Inside of them `catches` does not count. */
   readonly ponds: readonly Pond[];
+  /** Who flutters about, in the order of `scenes`. */
+  readonly insects: readonly (readonly InsectSpecies[])[];
+  /** Where insects like to sit, for example on flowers. Points on open ground. Bushes and grass count by themselves. */
+  readonly perches: readonly Point[];
 }
 
 export const DIRECTIONS: Readonly<Record<Direction, Point>> = {

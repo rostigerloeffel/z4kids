@@ -1,4 +1,5 @@
 import type { CostumeKind, CostumePiece, CostumeSlot, Direction, GearKind, GoodsKind, ItemKind, MonsterKind, ObstacleKind, Point, Rarity, ShieldKind, Ware, WeaponKind } from '../../../core/place';
+import type { InsectId, Landscape } from '../../insects';
 import type { Habitat, SpeciesId } from '../../species';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
@@ -27,6 +28,7 @@ import goodsUrl from './goods.png';
 import grottoUrl from './grotto.png';
 import iceUrl from './ice.png';
 import iceTempleUrl from './icetemple.png';
+import insectsUrl from './insects.png';
 import itemsUrl from './items.png';
 import lettersUrl from './letters.png';
 import magicUrl from './magic.png';
@@ -57,6 +59,7 @@ import swapHookUrl from './touch-swap-hook.png';
 import swapLanternUrl from './touch-swap-lantern.png';
 import touchBowUrl from './touch-bow.png';
 import touchMutedUrl from './touch-muted.png';
+import touchNetUrl from './touch-net.png';
 import touchPadUrl from './touch-pad.png';
 import touchRodUrl from './touch-rod.png';
 import touchSoundUrl from './touch-sound.png';
@@ -69,6 +72,7 @@ import swapBowUrl from './touch-swap-bow.png';
 import swapEarthUrl from './touch-swap-earth.png';
 import swapFireUrl from './touch-swap-fire.png';
 import swapIceUrl from './touch-swap-ice.png';
+import swapNetUrl from './touch-swap-net.png';
 import swapRodUrl from './touch-swap-rod.png';
 import touchSwordUrl from './touch-sword.png';
 import touchLongswordUrl from './touch-longsword.png';
@@ -139,12 +143,19 @@ export const SHEETS = {
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
   /** Empty speech bubble with room for one of the goods. */
   bubble: { key: 'bubble', url: bubbleUrl, frameWidth: 24, frameHeight: 24 },
-  /** Everything that can be caught, looking to the left. 16 columns, the row below has the dark outlines, see `catchFrames`. */
+  /**
+   * Everything that can be caught, looking to the left. 16 columns: fish, their dark outlines, insects, their outlines,
+   * see `catchFrames`.
+   */
   catches: { key: 'catches', url: catchesUrl, frameWidth: 24, frameHeight: 24 },
   /** Float, rings, jumping fish and the symbols of the waters. 16 columns, see `FISHING_FRAMES`. */
   fishing: { key: 'fishing', url: fishingUrl, frameWidth: 16, frameHeight: 16 },
   /** The same file on a 32 pixel grid: shadows under water and the rod in the hand, see `SHADOW_FRAMES` and `HELD_RODS`. */
   angling: { key: 'angling', url: fishingUrl, frameWidth: 32, frameHeight: 32 },
+  /** Insects in the world, symbols of the landscapes and the shadow in flight. 16 columns, see `insectFrames`. */
+  insects: { key: 'insects', url: insectsUrl, frameWidth: 16, frameHeight: 16 },
+  /** The same file on a 32 pixel grid: the net in the hand, see `HELD_NETS`. */
+  netting: { key: 'netting', url: insectsUrl, frameWidth: 32, frameHeight: 32 },
   /** Places and panels of the inventory. */
   menu: { key: 'menu', url: menuUrl, frameWidth: 24, frameHeight: 24 },
   /** The name of the game, drawn by `scripts/draw-title.mjs`. */
@@ -204,6 +215,7 @@ export const GOODS_FRAMES: Readonly<Record<GoodsKind, number>> = {
   ball: 8,
   crown: 9,
   float: 14,
+  pencil: 15,
   heartleaf: 11,
   fireflower: 12,
   springdrop: 13,
@@ -215,9 +227,46 @@ const CATCH_COLUMNS: Readonly<Record<SpeciesId, number>> = {
 };
 
 /** Frames from `catches`: the picture and the outline for what is still missing. */
-export function catchFrames(id: SpeciesId): { readonly picture: number; readonly outline: number } {
-  return { picture: CATCH_COLUMNS[id], outline: 16 + CATCH_COLUMNS[id] };
+export function catchFrames(id: SpeciesId | InsectId): { readonly picture: number; readonly outline: number } {
+  const picture = isInsectId(id) ? 32 + INSECT_COLUMNS[id] : CATCH_COLUMNS[id];
+  return { picture, outline: picture + 16 };
 }
+
+/** The same in `catches` and `insects`. */
+const INSECT_COLUMNS: Readonly<Record<InsectId, number>> = {
+  brimstone: 0, ladybird: 1, grasshopper: 2, bumblebee: 3, swallowtail: 4, blue: 5, dragonfly: 6, 'dung-beetle': 7,
+  'stag-beetle': 8, firefly: 9, cricket: 10, moth: 11, 'painted-lady': 12, 'gold-beetle': 13, 'leaf-insect': 14,
+};
+
+function isInsectId(id: SpeciesId | InsectId): id is InsectId {
+  return Object.hasOwn(INSECT_COLUMNS, id);
+}
+
+/**
+ * Frames from `insects`, looking to the left, mirrored for the other direction. Two wing beats for the flight,
+ * the first of them is also the twitch of a startled one.
+ */
+export function insectFrames(id: InsectId): { readonly rest: number; readonly wings: readonly [number, number] } {
+  const column = INSECT_COLUMNS[id];
+  return { rest: column, wings: [16 + column, 32 + column] };
+}
+
+/** The feet of a resting insect, in pixels from the top of its frame. Flying ones are centered. */
+export const INSECT_FEET = 13;
+
+/** Frames from `insects`. */
+export const NET_FRAMES = {
+  /** On the ground below whatever flies. */
+  shadow: 15,
+  /** The item key on the touch screen with the net on it. */
+  netKey: 54,
+} as const;
+
+/** Symbols of the landscapes, from `insects`. */
+export const LANDSCAPE_FRAMES: Readonly<Record<Landscape, number>> = { meadow: 48, forest: 49, shore: 50, autumn: 51, desert: 52, cavern: 53 };
+
+/** What stands for insects in speech bubbles and texts, from `insects`. */
+export const INSECT_SIGN = 55;
 
 /** Frames from `fishing`. */
 export const FISHING_FRAMES = {
@@ -272,11 +321,29 @@ export const HELD_RODS: Readonly<Record<Direction | 'raised', HeldRod>> = {
   raised: { frame: 27, x: 5, y: -10, tip: { x: -1, y: -23 } },
 };
 
+interface HeldNet {
+  /** From `netting`. */
+  readonly frame: number;
+  readonly isFlipped?: boolean;
+  /** Center of the picture, counted from the position of the hero. */
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The swing of the net in three pictures: lifted, halfway and out in front, where it catches. */
+export const HELD_NETS: Readonly<Record<Direction, readonly [HeldNet, HeldNet, HeldNet]>> = {
+  right: [{ frame: 16, x: 10, y: -14 }, { frame: 17, x: 17, y: -13 }, { frame: 18, x: 19, y: -2 }],
+  left: [{ frame: 16, isFlipped: true, x: -10, y: -14 }, { frame: 17, isFlipped: true, x: -17, y: -13 }, { frame: 18, isFlipped: true, x: -19, y: -2 }],
+  // From one side to the other
+  up: [{ frame: 19, x: 12, y: -15 }, { frame: 20, x: 4, y: -16 }, { frame: 19, isFlipped: true, x: -12, y: -15 }],
+  down: [{ frame: 21, isFlipped: true, x: -11, y: 14 }, { frame: 22, x: -3, y: 15 }, { frame: 21, x: 5, y: 14 }],
+};
+
 /** Check mark for what is already in the bag, from `goods`. */
 export const CHECK_FRAME = 10;
 
 /** Shadow on the ground below goods, from `goods`. */
-export const GOODS_SHADOW_FRAME = 15;
+export const GOODS_SHADOW_FRAME = 16;
 
 /** Characters in frame order and their widths in pixels. */
 export const LETTERS =
@@ -378,6 +445,7 @@ export const TOUCH_IMAGES = {
     ice: touchIceUrl,
     earth: touchEarthUrl,
     rod: touchRodUrl,
+    net: touchNetUrl,
   } satisfies Record<ItemKind, string>,
   swaps: {
     bow: swapBowUrl,
@@ -389,6 +457,7 @@ export const TOUCH_IMAGES = {
     ice: swapIceUrl,
     earth: swapEarthUrl,
     rod: swapRodUrl,
+    net: swapNetUrl,
   } satisfies Record<ItemKind, string>,
   sound: touchSoundUrl,
   muted: touchMutedUrl,
@@ -464,6 +533,9 @@ export const GEAR_FRAMES = {
   rod: 10,
   /** The collection of everything caught with the rod. */
   book: 11,
+  net: 32,
+  /** The collection of everything caught with the net, a pad to draw in. */
+  insectBook: 33,
   /** Small enough for the hand. */
   heldLantern: 25,
   /** Pointing right, and one link of its chain. */
@@ -579,6 +651,7 @@ export const GEAR_ICONS: Readonly<Record<GearKind, { readonly sheet: 'items' | '
   lantern: { sheet: 'gear', frame: GEAR_FRAMES.lantern },
   hook: { sheet: 'gear', frame: GEAR_FRAMES.hook },
   rod: { sheet: 'gear', frame: GEAR_FRAMES.rod },
+  net: { sheet: 'gear', frame: GEAR_FRAMES.net },
   fire: { sheet: 'magic', frame: MAGIC_FRAMES.staff.fire },
   ice: { sheet: 'magic', frame: MAGIC_FRAMES.staff.ice },
   earth: { sheet: 'magic', frame: MAGIC_FRAMES.staff.earth },

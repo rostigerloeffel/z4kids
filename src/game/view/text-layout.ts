@@ -1,6 +1,6 @@
 import { personOf, type PersonId } from '../../content/people';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
-import { costumeIcon, GEAR_FRAMES, GEAR_ICONS, GOODS_FRAMES, LETTERS, LETTER_WIDTHS, wareIcon } from '../../content/tilesets/z4kids';
+import { costumeIcon, GEAR_FRAMES, GEAR_ICONS, GOODS_FRAMES, INSECT_SIGN, LETTERS, LETTER_WIDTHS, wareIcon } from '../../content/tilesets/z4kids';
 import { isGear } from '../../core/gear';
 import type { Condition, CostumePiece, GoodsKind, Reward } from '../../core/place';
 import type { Talk } from '../../core/state';
@@ -16,7 +16,7 @@ const DIGIT_WIDTH = 11;
 const SPACE_WIDTH = 4;
 
 export interface Glyph {
-  readonly sheet: 'letters' | 'goods' | 'objects' | 'items' | 'magic' | 'gear' | 'costumes';
+  readonly sheet: 'letters' | 'goods' | 'objects' | 'items' | 'magic' | 'gear' | 'costumes' | 'insects';
   readonly frame: number;
   readonly width: number;
   /** Position among the wanted items, so that carried ones get a check mark. */
@@ -90,6 +90,8 @@ function pictures(name: string, id: PersonId | undefined, coins: number): Glyph[
   if (trade && name === 'present') return rewardPictures(trade.present);
   if (name === 'coins') return rewardPictures({ kind: 'coins', amount: coins });
   if (name === 'book') return [{ sheet: 'gear', frame: GEAR_FRAMES.book, width: ICON_WIDTH }];
+  if (name === 'insect-book') return [{ sheet: 'gear', frame: GEAR_FRAMES.insectBook, width: ICON_WIDTH }];
+  if (name === 'insect') return [{ sheet: 'insects', frame: INSECT_SIGN, width: ICON_WIDTH }];
   if (isGoods(name)) return [goods(name)];
   if (isGear(name)) return [{ ...GEAR_ICONS[name], width: ICON_WIDTH }];
   if (isCostumePiece(name)) return [costume(name)];

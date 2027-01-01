@@ -67,7 +67,8 @@ export const FARMLAND: readonly SceneContent[] = [
       { person: 'lotte', facing: 'left', column: 27, row: 14 },
     ],
     monsters: [{ kind: 'slime', tiles: [[6, 22], [9, 23], [7, 25]] }],
-    goods: [{ kind: 'egg', tiles: [[3, 7], [13, 6], [32, 20]] }],
+    // Lotte has drawn the butterflies on the flowers by the path. It can be seen from where she stands.
+    goods: [{ kind: 'egg', tiles: [[3, 7], [13, 6], [32, 20]] }, { kind: 'pencil', tiles: [[22, 18]] }],
   },
   {
     // Orchard by the path, behind it the ground rises to the mine. Landmark: the tunnel in the hill.

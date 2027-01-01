@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { speciesAt } from '../core/collecting';
+import { collectionOf, speciesAt } from '../core/collecting';
 import type { Direction, GearKind, Place } from '../core/place';
 import { createInitialState, step } from '../core/simulation';
 import type { GameState, PlayerCommand } from '../core/state';
@@ -102,7 +102,7 @@ describe('Collection', () => {
 describe('Rod', () => {
   const people = Object.entries(PLACES).flatMap(([id, place]) => (place?.villagers ?? []).map((villager) => ({ id, place, villager })));
   const givers = people.filter(({ villager: { quest } }) => quest?.reward.kind === 'gear' && quest.reward.gear === 'rod');
-  const buyers = people.filter(({ villager }) => villager.trade);
+  const buyers = people.filter(({ villager: { trade } }) => trade && collectionOf(trade) === 'fish');
 
   const talkTo = (who: (typeof people)[number], prepare: (state: GameState) => GameState) => {
     const { x, y } = who.villager.position;

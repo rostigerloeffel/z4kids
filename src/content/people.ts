@@ -3,8 +3,8 @@ import type { Condition, CostumePiece, Encounter, GoodsKind, Quest, Trade, Villa
 /**
  * Villagers with a name, a quirk and short texts. A text fills two lines at most.
  * Placeholders become pictures: `{fish}` is a fish, `{bombs}` a bomb, `{goal}` the wanted item as often as requested,
- * `{reward}` the reward, `{pirate-hat}` a piece of a costume, `{coins}` what the basket was worth and `{present}` the
- * thanks for the whole collection.
+ * `{reward}` the reward, `{pirate-hat}` a piece of a costume, `{insect}` any insect, `{coins}` what the basket was worth
+ * and `{present}` the thanks for the whole collection.
  */
 export interface Person {
   readonly name: string;
@@ -22,7 +22,7 @@ export interface Person {
     /** Contains `{reward}`. */
     readonly thanks: string;
   };
-  /** Buys every catch. */
+  /** Buys every catch of one collection. */
   readonly trade?: Trade & {
     /** Contains `{coins}`. */
     readonly sale: string;
@@ -272,7 +272,17 @@ export const PEOPLE = {
   lotte: {
     name: 'Lotte',
     look: 0,
-    greeting: 'Die Beeren sind reif! Ernte sie mit dem Schwert.',
+    greeting: 'Bring mir {insect}! Ich male sie und lasse sie wieder frei.',
+    quest: {
+      kind: 'pencil', amount: 1, reward: { kind: 'gear', gear: 'net' },
+      ask: 'Oje, mein {goal} ist weg! Ich habe bei den Blumen gemalt.',
+      thanks: 'Danke! Mit dem Insektenköcher fängst du mir Tiere: {reward}',
+    },
+    trade: {
+      collection: 'insects', deed: 'insect-friend', present: coins(50),
+      sale: 'Stillhalten, fertig! Und jetzt fliegt ihr wieder frei: {coins}',
+      praise: 'Mein Malbuch ist voll! Ohne dich wäre es leer: {present}',
+    },
   },
   bruno: {
     name: 'Bruno',
@@ -321,7 +331,7 @@ export const PEOPLE = {
     },
     trade: {
       deed: 'angler', present: coins(50),
-      sale: 'Potzblitz, was für ein Fang! Ich nehme alles: {coins}',
+      sale: 'Potzblitz, was für ein Fang! Ich nehme alle Fische: {coins}',
       praise: 'Du hast alle gefangen! Nicht mal ich schaffte das: {present}',
     },
   },

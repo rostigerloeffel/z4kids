@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { INSECTS } from '../../content/insects';
 import { SPECIES } from '../../content/species';
 import type { Area } from '../../core/place';
 import { layoutCollection } from './collection-layout';
@@ -54,7 +55,7 @@ describe.each(areas)('Collection on $width x $height', (area) => {
     expect(reached.size).toBe(cards.length);
   });
 
-  it.each(SPECIES)('has room for the name of $id', ({ name }) => {
+  it.each([...SPECIES, ...INSECTS])('has room for the name of $id', ({ name }) => {
     const width = Math.max(...layoutText(name).map((glyph) => glyph.x + glyph.width));
     expect(width).toBeLessThanOrEqual(detail.width - 8);
   });

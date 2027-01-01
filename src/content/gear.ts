@@ -1,8 +1,9 @@
 import type { CostumePiece, GearKind } from '../core/place';
 import { COSTUMES, COSTUME_SLOTS, pieceOf } from '../core/wardrobe';
 
-/** The book with everything caught lies beside the gear, but nobody wears it. */
-export type Belonging = GearKind | 'book';
+/** The books with everything caught lie beside the gear, but nobody wears them. */
+export type Book = 'book' | 'insect-book';
+export type Belonging = GearKind | Book;
 
 /** Four places per row. An empty place waits for something that is not in the game yet. */
 type Row = readonly [Belonging?, Belonging?, Belonging?, Belonging?];
@@ -16,7 +17,7 @@ export const GEAR_PLACES = {
     ['fire', 'ice', 'earth', 'lantern'] satisfies Row,
   ],
   /** For collecting. They lie on the other side with the costumes. */
-  tools: ['rod', 'book'] satisfies Row,
+  tools: ['rod', 'book', 'net', 'insect-book'] satisfies Row,
 } as const;
 
 /** Every costume is a column: hat above top above trousers, as the hero wears them. */

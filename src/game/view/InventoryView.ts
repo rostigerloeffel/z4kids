@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
+import { albumOf, isBook } from '../../content/collections';
 import { GEAR_PLACES, type Belonging } from '../../content/gear';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { CHECK_FRAME, costumeIcon, GEAR_FRAMES, GEAR_ICONS, ITEM_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
+import { CHECK_FRAME, costumeIcon, GEAR_ICONS, ITEM_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
 import { isShieldResting, isWorn } from '../../core/gear';
 import { contains, type Area, type CostumePiece, type Direction, type Point } from '../../core/place';
 import type { GameState, Gear } from '../../core/state';
@@ -54,7 +55,7 @@ export class InventoryView {
 
   /** Starts with what is in the hands or, coming back from there, with `from`. */
   open({ gear, wardrobe }: Possessions, from?: Belonging): void {
-    const tool = gear.owned.find(isTool);
+    const tool = isTool(gear.item) ? gear.item : gear.owned.find(isTool);
     this.hasFlip = wardrobe.owned.length > 0 || tool !== undefined;
     // Whoever has nothing but the sword comes for the other side.
     const isForExtras = isTool(from) || gear.owned.filter((kind) => !isTool(kind)).length === 1;
@@ -216,7 +217,7 @@ interface Picture {
 }
 
 function pictureOf(kind: Belonging | CostumePiece): Picture {
-  if (kind === 'book') return { sheet: 'gear', frame: GEAR_FRAMES.book };
+  if (isBook(kind)) return { sheet: 'gear', frame: albumOf(kind).icon };
   return isCostumePiece(kind) ? { sheet: 'costumes', frame: costumeIcon(kind) } : GEAR_ICONS[kind];
 }
 
@@ -239,10 +240,10 @@ function isTool(kind: Belonging | undefined): boolean {
 
 /** Whoever has something to collect with also has the book for it. */
 function isOwned({ owned }: Gear, kind: Belonging): boolean {
-  return owned.includes(kind === 'book' ? 'rod' : kind);
+  return owned.includes(isBook(kind) ? albumOf(kind).tool : kind);
 }
 
-/** The book is opened, not worn. */
+/** A book is opened, not worn. */
 function isChosen(gear: Gear, kind: Belonging): boolean {
-  return kind !== 'book' && isWorn(gear, kind);
+  return !isBook(kind) && isWorn(gear, kind);
 }

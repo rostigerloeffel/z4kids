@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { INSECT_DISCOVERY_TEXT, INSECTS } from '../../content/insects';
 import { PEOPLE, personOf, type PersonId } from '../../content/people';
 import { DISCOVERY_TEXT, SPECIES } from '../../content/species';
 import { STORY_LINES } from '../../content/story';
@@ -56,12 +57,12 @@ describe('Villager texts', () => {
     expect(layoutText(textOf(id, { part: 'present' }, always), id).some(({ sheet }) => sheet === 'objects')).toBe(true);
   });
 
-  it.each(SPECIES)('$id: the font has every letter of its name', ({ name }) => {
+  it.each([...SPECIES, ...INSECTS])('$id: the font has every letter of its name', ({ name }) => {
     expect(Math.max(...layoutText(name).map(({ line }) => line))).toBe(0);
   });
 
-  it('tells about a new catch within the panel', () => {
-    const glyphs = layoutText(DISCOVERY_TEXT, undefined, FULL_BASKET);
+  it.each([DISCOVERY_TEXT, INSECT_DISCOVERY_TEXT])('tells about a new catch within the panel: %s', (text) => {
+    const glyphs = layoutText(text, undefined, FULL_BASKET);
     expect(Math.max(...glyphs.map(({ line }) => line))).toBeLessThan(MAX_LINES);
     expect(glyphs.some(({ sheet }) => sheet === 'gear')).toBe(true);
   });

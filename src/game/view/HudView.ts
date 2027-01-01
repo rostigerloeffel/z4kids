@@ -1,10 +1,11 @@
 import type Phaser from 'phaser';
+import { ALBUMS } from '../../content/collections';
 import { SHEETS } from '../../content/tilesets';
 import { DIGIT_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
 import { isShieldResting, isWeapon } from '../../core/gear';
 import type { GearKind } from '../../core/place';
-import type { GameState } from '../../core/state';
+import type { GameState, Tool } from '../../core/state';
 import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
 import { addItem } from './sprites';
 
@@ -103,9 +104,9 @@ export class HudView {
   private renderGear({ gear, player, talk }: GameState, isTouch: boolean): void {
     const { action } = player;
     if (action && isWeapon(action.tool)) this.learned.add('weapon');
-    // The rod needs the key twice, so only a catch proves that the child knows it.
+    // The rod needs the key twice and the net somebody in front of it, so only a catch proves that the child knows it.
     const isCatch = action?.species !== undefined || talk?.part === 'catch';
-    if (isCatch || (action && !isWeapon(action.tool) && action.tool !== 'rod')) this.learned.add('item');
+    if (isCatch || (action && !isWeapon(action.tool) && !isForCatching(action.tool))) this.learned.add('item');
     // Something found is at hand at once, that was no swap.
     const before = this.lastGear;
     if (before && before.item !== gear.item && before.owned.length === gear.owned.length) this.learned.add('swap');
@@ -137,6 +138,10 @@ export class HudView {
   private object(frame: number): Phaser.GameObjects.Image {
     return this.scene.add.image(0, 0, SHEETS.objects.key, frame);
   }
+}
+
+function isForCatching(tool: Tool): boolean {
+  return Object.values(ALBUMS).some((album) => album.tool === tool);
 }
 
 /** Centers of the outermost symbols, in pixels of the overlay. */

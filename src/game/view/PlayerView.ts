@@ -123,7 +123,7 @@ export class PlayerView {
       return;
     }
     if (talk?.part === 'catch' || action?.species !== undefined) {
-      // Both hands hold up the catch, FishingView draws it.
+      // Both hands hold up the catch, CatchView draws it.
       this.sprite.anims.stop();
       this.sprite.setTexture(dressedKey('hero'), HERO_CARRY_FRAMES.down[0]);
       return;

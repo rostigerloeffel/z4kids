@@ -1,15 +1,22 @@
 import { addDeed } from './deeds';
-import { contains, type GoodsKind, type Place, type Point, type Species, type Trade } from './place';
+import { contains, type Collection, type GoodsKind, type Place, type Point, type Species, type Trade } from './place';
 import { receive } from './puzzle';
 import { nextRandom } from './random';
 import type { Discovery, GameState, PlayerCommand, SimulationConfig, StepResult } from './state';
 
 type Places = SimulationConfig['places'];
 
+export function collectionOf({ collection = 'fish' }: Pick<Species, 'collection'>): Collection {
+  return collection;
+}
+
 /** Everything that can be caught anywhere, each species once. */
 export function allSpecies(places: Places): Species[] {
   const known = new Map<string, Species>();
-  for (const species of Object.values(places).flatMap((place) => [...(place?.catches.flat() ?? []), ...(place?.ponds.flatMap(({ species }) => species) ?? [])])) {
+  const living = Object.values(places).flatMap((place) =>
+    place ? [...place.catches.flat(), ...place.ponds.flatMap(({ species }) => species), ...place.insects.flat()] : [],
+  );
+  for (const species of living) {
     if (!known.has(species.id)) known.set(species.id, species);
   }
   return [...known.values()];
@@ -21,11 +28,11 @@ export function speciesAt({ catches, ponds }: Pick<Place, 'catches' | 'ponds'>, 
 }
 
 /** Picks who comes. What is still missing in the collection comes more often, so that it does not get tedious. */
-export function pickSpecies(
+export function pickSpecies<T extends Species>(
   state: Pick<GameState, 'seed' | 'catches'>,
-  table: readonly Species[],
+  table: readonly T[],
   { weights, missingFactor }: SimulationConfig['collecting'],
-): { readonly species: Species | undefined; readonly seed: number } {
+): { readonly species: T | undefined; readonly seed: number } {
   const shares = table.map(({ id, rarity }) => weights[rarity] * (state.catches.includes(id) ? 1 : missingFactor));
   const { value, seed } = nextRandom(state.seed);
   let rest = value * shares.reduce((sum, share) => sum + share, 0);
@@ -64,36 +71,37 @@ export function continueDiscovery(
   return { state: { ...state, talk: { ...discovery, remaining } }, events: [] };
 }
 
-/** Whether a buyer has something for the player: money for the basket or the present. */
-export function isBuying(state: GameState, { deed }: Trade, { places }: Pick<SimulationConfig, 'places'>): boolean {
-  return soldOf(state).length > 0 || (!state.deeds.includes(deed) && isComplete(state, places));
+/** Whether a buyer has something for the player: money for catches of their kind or the present. */
+export function isBuying(state: GameState, trade: Trade, { places }: Pick<SimulationConfig, 'places'>): boolean {
+  return soldOf(state, trade, places).length > 0 || (!state.deeds.includes(trade.deed) && isComplete(state, trade, places));
 }
 
-function soldOf({ basket }: GameState): [string, number][] {
-  return Object.entries(basket).flatMap(([id, amount = 0]) => (amount > 0 ? [[id, amount]] : []));
+/** What of the basket this buyer takes. Species the world no longer knows still go to the one for the fish. */
+function soldOf({ basket }: GameState, trade: Trade, places: Places): [Pick<Species, 'id' | 'rarity'>, number][] {
+  const known = allSpecies(places);
+  return Object.entries(basket).flatMap(([id, amount = 0]) => {
+    const species: Species = known.find((other) => other.id === id) ?? { id, rarity: 'common' };
+    return amount > 0 && collectionOf(species) === collectionOf(trade) ? [[species, amount]] : [];
+  });
 }
 
-function isComplete({ catches }: GameState, places: Places): boolean {
-  const species = allSpecies(places);
+function isComplete({ catches }: GameState, trade: Trade, places: Places): boolean {
+  const species = allSpecies(places).filter((other) => collectionOf(other) === collectionOf(trade));
   return species.length > 0 && species.every(({ id }) => catches.includes(id));
 }
 
-/** The villager buys the whole basket at once. The collection stays. Without a catch nothing comes back. */
-export function sellBasket(state: GameState, villager: number, config: SimulationConfig): StepResult | undefined {
-  const sold = soldOf(state);
+/** The villager buys everything of their kind at once. The collection stays. Without a catch nothing comes back. */
+export function sellBasket(state: GameState, villager: number, trade: Trade, config: SimulationConfig): StepResult | undefined {
+  const sold = soldOf(state, trade, config.places);
   if (sold.length === 0) return undefined;
-  const species = allSpecies(config.places);
   const { prices } = config.collecting;
-  const coins = sold.reduce((sum, [id, amount]) => {
-    // A species the world no longer knows still pays a little.
-    const rarity = species.find((other) => other.id === id)?.rarity ?? 'common';
-    return sum + amount * prices[rarity];
-  }, 0);
+  const coins = sold.reduce((sum, [{ rarity }, amount]) => sum + amount * prices[rarity], 0);
+  const kept = Object.entries(state.basket).filter(([id]) => !sold.some(([species]) => species.id === id));
   const { x, y } = state.villagers[villager] ?? state.player;
   return {
     state: {
       ...state,
-      basket: {},
+      basket: Object.fromEntries(kept),
       score: state.score + coins,
       talk: { villager, part: 'sale', coins, remaining: config.talk.holdSeconds },
     },
@@ -104,14 +112,15 @@ export function sellBasket(state: GameState, villager: number, config: Simulatio
   };
 }
 
-/** Once in the game, for whoever has caught every species. */
+/** Once for each collection, for whoever has caught every species of it. */
 export function givePresent(
   state: GameState,
   villager: number,
-  { deed, present }: Trade,
+  trade: Trade,
   config: SimulationConfig,
 ): StepResult | undefined {
-  if (!isComplete(state, config.places) || state.deeds.includes(deed)) return undefined;
+  const { deed, present } = trade;
+  if (!isComplete(state, trade, config.places) || state.deeds.includes(deed)) return undefined;
   const { x, y } = state.villagers[villager] ?? state.player;
   const talk = { villager, part: 'present', remaining: config.talk.holdSeconds } as const;
   return {

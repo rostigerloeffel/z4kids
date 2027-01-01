@@ -131,6 +131,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['reward'];
     case 'rod-cast':
     case 'rod-swung':
+    case 'net-swung':
       return ['sword1'];
     case 'float-landed':
       return ['goods'];

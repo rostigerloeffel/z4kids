@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allSpecies, isBuying, pickSpecies, speciesAt } from './collecting';
 import { createConfig, createPlace } from './fixtures';
-import type { Species, Villager } from './place';
+import type { InsectSpecies, Species, Villager } from './place';
 import { createInitialState, step, type GameEvent, type GameState } from './simulation';
 
 const STEP = 1 / 60;
@@ -157,5 +157,56 @@ describe('Catches as goods', () => {
 
   it('do not help when they are something else', () => {
     expect(ask({ basket: { carp: 3 } })).toMatchObject({ score: 0, basket: { carp: 3 }, helped: [] });
+  });
+});
+
+describe('Two collections', () => {
+  const beetle: InsectSpecies = { id: 'beetle', rarity: 'uncommon', collection: 'insects' };
+  const moth: InsectSpecies = { id: 'moth', rarity: 'common', collection: 'insects' };
+  const ida: Villager = {
+    id: 'ida', position: buyer.position, trade: { collection: 'insects', deed: 'all-netted', present: { kind: 'coins', amount: 40 } },
+  };
+  const visit = (villager: Villager, has: Partial<GameState>) => {
+    const config = createConfig({ field: createPlace({ catches: [[carp, pike]], insects: [[beetle, moth]], villagers: [villager] }) });
+    const parts: string[] = [];
+    let state: GameState = { ...createInitialState(config), ...has };
+    for (let i = 0; i < 200; i++) {
+      const result = step(state, { moveX: 0, moveY: 0, ...(i % 40 === 0 && { use: 'weapon' as const }) }, config, STEP);
+      state = result.state;
+      parts.push(...result.events.flatMap((event) => (event.type === 'talk-started' ? [event.part] : [])));
+    }
+    return { state, parts, config };
+  };
+  const mixed = { carp: 2, pike: 1, beetle: 1, moth: 3 };
+
+  it('have a buyer each, who leaves the rest in the basket', () => {
+    expect(visit(buyer, { basket: mixed }).state).toMatchObject({ score: 7, basket: { beetle: 1, moth: 3 } });
+    expect(visit(ida, { basket: mixed }).state).toMatchObject({ score: 5, basket: { carp: 2, pike: 1 } });
+    expect(visit(buyer, { basket: { moth: 1 } }).parts).not.toContain('sale');
+    expect(visit(ida, { basket: { carp: 1 } }).parts).not.toContain('sale');
+  });
+
+  it('are complete without each other, and each is thanked for once', () => {
+    const fish = visit(buyer, { catches: ['carp', 'pike'] });
+    expect(fish.parts.filter((part) => part === 'present')).toHaveLength(1);
+    expect(fish.state).toMatchObject({ score: 30, deeds: ['all-caught'] });
+    expect(visit(ida, { catches: ['carp', 'pike'] }).parts).not.toContain('present');
+    const insects = visit(ida, { catches: ['moth', 'beetle'] });
+    expect(insects.parts.filter((part) => part === 'present')).toHaveLength(1);
+    expect(insects.state).toMatchObject({ score: 40, deeds: ['all-netted'] });
+    expect(visit(buyer, { catches: ['moth', 'beetle'] }).parts).not.toContain('present');
+  });
+
+  it('are announced by the right buyer only', () => {
+    const { state, config } = visit(buyer, {});
+    const isOffering = ({ trade }: Villager, has: Partial<GameState>): boolean => trade !== undefined && isBuying({ ...state, ...has }, trade, config);
+    expect(isOffering(buyer, { basket: { moth: 1 } })).toBe(false);
+    expect(isOffering(ida, { basket: { moth: 1 } })).toBe(true);
+    expect(isOffering(ida, { catches: ['carp', 'pike'] })).toBe(false);
+  });
+
+  it('leave species the world has forgotten to the buyer of the fish', () => {
+    expect(visit(ida, { basket: { eel: 1 } }).state.basket).toEqual({ eel: 1 });
+    expect(visit(buyer, { basket: { eel: 1 } }).state).toMatchObject({ score: 1, basket: {} });
   });
 });
