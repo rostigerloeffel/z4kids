@@ -49,6 +49,7 @@ Was das Kind vor dem Fund schon sieht. Orte in der Heimat zuerst, dort beginnt d
 | Enterhaken | Burggraben in `castle-moat`, Insel in `waterfall` | Insel mit der Statue in `sand-hall` |
 | Eisstab | keins | Inseltruhen in `oasis` und `frozen-lake` |
 | Erdstab | Tor am Turm mit Platte im Beet, `castle-moat` | Beet in `lookout` |
+| Angel | Finn und Ole haben eine Angel am Steg, Wasser in `village`, `fishing-bay` und `mountain-lake` | jede Szene mit Ufer |
 | Spiegelschild | Strahl und Tor in `castle-hall` schon im Auftakt, Strahl in `crystal-cave` | `castle-throne` |
 
 Neue Items ergänzen diese Tabelle, bevor ihre Truhe gesetzt wird.

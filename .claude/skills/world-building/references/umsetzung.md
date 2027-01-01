@@ -26,6 +26,8 @@ npm run render -- <scratchpad>/bild.png mine --solid               # Hindernisse
 
 Bilder ins Scratchpad legen, nicht ins Projekt. Im Spiel öffnet `http://localhost:5173/?scene=village` eine Szene direkt.
 
+Hat eine Szene ein Ufer, braucht sie eine Gewässerart in `content/species.ts` (`SCENE_WATERS`), sonst beißt dort nichts. Der Test meldet fehlende. Ein Teich neben einem Fluss steht mit seinem Ausschnitt in `SCENE_PONDS`. An einem Steg muss neben dem Geländer offenes Wasser liegen, sonst erreicht die Angel es von dort nicht.
+
 ## Was von selbst passiert
 
 - Übergänge zwischen Gras, Weg, Wasser, Sand und dunklem Gras. Stellen ohne passende Kachel werden aufgefüllt.

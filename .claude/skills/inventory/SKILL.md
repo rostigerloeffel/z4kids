@@ -7,7 +7,7 @@ description: Verbindliche Regeln für Items, Waffen, Schilde, Ausrüstung, Inven
 
 Ein Item ist ein Versprechen: Wer es findet, denkt sofort an die Stelle, an der es bisher nicht weiterging. Das Inventar darf diesen Gedanken nicht unterbrechen. Ein Kind, das nicht liest, soll in fünf Sekunden sehen, was es hat, was es trägt und wie es wechselt.
 
-Stand: Inventar, Schnellwahl, alle vier Waffen, alle drei Schilde, Bogen, Bomben, Bumerang, Enterhaken, Laterne und drei Zauberstäbe sind im Spiel, gespeichert wird automatisch.
+Stand: Inventar, Schnellwahl, alle vier Waffen, alle drei Schilde, Bogen, Bomben, Bumerang, Enterhaken, Laterne, drei Zauberstäbe und die Angel sind im Spiel, gespeichert wird automatisch.
 
 Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `content/gear.ts`, Bildschirm in `InventoryView.ts`, Vorführung in `GearDemo.ts`. Ein neues Item braucht dort je einen Eintrag, dazu Symbol (`GEAR_ICONS`) und Knöpfe (`TOUCH_IMAGES`). Fehlt etwas davon, scheitert die Typprüfung, außer beim Platz.
 
@@ -30,7 +30,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Der Knopf zeigt, was er tut**: Auf ihm ist das gewählte Item abgebildet, am Telefon wie im Hinweis für die Tastatur.
 - **Knöpfe wachsen mit**: Was noch nichts bewirkt, ist nicht zu sehen. So lernt das Kind einen Knopf nach dem anderen.
 - **Das Spiel steht still**, solange das Inventar offen ist. Auswählen darf nie unter Druck geschehen.
-- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Einzige Ausnahme ist die zweite Seite mit den Kostümen, siehe unten.
+- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Ausnahmen sind nur die zweite Seite mit Kostümen und Sammelwerkzeug und das Buch dahinter, siehe unten.
 - **Große Flächen**: am Telefon mindestens 48 CSS-Pixel mit Abstand, gemessen bei 320 x 568 und 568 x 320.
 - **Zurück geht immer** und ändert nichts. Kein Bestätigen, kein Wegwerfen, kein Sortieren, kein Vergleichen von Zahlen.
 - **Fester Platz**: Jedes Item liegt immer an derselben Stelle. Kinder merken sich Orte, keine Listen.
@@ -48,7 +48,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 
 - **Tauschen** wechselt zwischen den zwei zuletzt benutzten Items. Der Knopf zeigt, was man bekommt. Reihum blättern gibt es nicht.
 - **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.
-- **Inventar**: 4 Waffen, 3 Schilde, 8 Items auf festen Plätzen. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
+- **Inventar**: 4 Waffen, 3 Schilde, 8 Items auf festen Plätzen. Auf der zweiten Seite liegt, was nur Spaß macht: Kostüme und Sammelwerkzeug. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
 - **Zustände**: getragen = eingedrückte Taste mit goldenem Rahmen und Häkchen, vorhanden = weiße Taste, fehlend = flache Mulde. Der ruhende Schild ist abgedunkelt. Ein Tipp darauf gibt ihn und die letzte einhändige Waffe zurück.
 - Am Telefon hat das Inventar den Maßstab der Knöpfe (`menuZoom`), nicht den des HUD.
 
@@ -58,20 +58,36 @@ Hut, Oberteil und Hose von Pirat, Ritter, Waldläufer und Zauberer, frei kombini
 
 - **Nur Aussehen**: Ein Kostüm macht weder stärker noch schneller und öffnet nichts. So zieht das Kind an, was ihm gefällt, und verpasst nichts.
 - **Sofort an**: Ein neues Teil wird gleich getragen. Ein Tipp auf ein getragenes Teil zieht es aus, darunter sind die eigenen Kleider.
-- **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil.
+- **Zweite Seite im Inventar**: eine Spalte je Kostüm, darüber geht der Held in dem, was er trägt. Darunter liegt das Sammelwerkzeug (`tools` in `GEAR_PLACES`). Ein Knopf führt hin und zurück, er erscheint mit dem ersten Teil oder Werkzeug.
 - **Jedes Teil gibt es genau einmal**: im Laden, in einer Truhe oder als Dank. Nichts geht verloren.
 - **Laden**: Preis in Ziffern und Münze über dem Ständer. Die Taste erscheint nur, wenn die Münzen reichen, sonst wackelt der Preis.
 - Ein neues Kostüm braucht eine Spalte in `scripts/draw-costumes.mjs`, einen Eintrag in `CostumeKind` und für jedes Teil einen Ort. Der Test "have every piece in exactly one place" prüft Letzteres.
 
 ## Neues Item
 
-1. **Zwei Wirkungen**: eine auf die Welt, eine auf Monster. Fehlt eine, ist es kein Item, sondern ein Schlüssel.
+1. **Zwei Wirkungen**: eine auf die Welt, eine auf Monster. Fehlt eine, ist es kein Item, sondern ein Schlüssel. Ausnahme sind Sammelwerkzeuge, siehe unten.
 2. **Eigene Aufgabe**: Mit der Tabelle in [references/items.md](references/items.md) vergleichen. Kann ein anderes Item dasselbe, braucht es eine andere Wirkung.
 3. **Erkennbares Gegenstück**: Was ein Item öffnet, sieht überall gleich aus.
 4. **Vorgeschmack**: Lange vor dem Fund sieht das Kind Truhen, Schätze und Wege, an die es nur mit diesem Item kommt, siehe unten.
 5. **Fundort**: große Truhe, gleich daneben die erste gefahrlose Gelegenheit zum Ausprobieren, danach Übung, danach Kombination.
 6. **Keine Sackgasse**: Aufgebrauchtes kommt in der Nähe nach. Der Weg zu einem Item verlangt nie das Item selbst. Der Löser in `content/world/solver.ts` lernt es, bevor das erste Rätsel entsteht.
 7. **Klang** nach Skill `game-audio`, Grafik nach `game-design`.
+
+## Sammelwerkzeug
+
+Eine eigene Gruppe für Dinge, mit denen das Kind Tiere für ein Kompendium sammelt. Bisher ist das die Angel.
+
+- **Wirkt nicht auf Monster** und öffnet nichts. Zum Weiterkommen ist es nie nötig, `content/fishing.test.ts` prüft das.
+- **Bedienung wie jedes Item**: gewählt, dann mit dem Knopf der Items benutzt.
+- **Kommt von einer Person**, früh und ohne anderes Item, als Dank für eine kleine Bitte.
+- **Vorgeschmack** ist der Ort selbst: Jemand angelt schon, im Wasser regt sich etwas.
+- **Arten, Lebensräume und Szenen** stehen in `content/species.ts`. Jeder Lebensraum hat 3 bis 5 Arten, eine davon nur dort, keiner hat alle. Jede Art ist immer fangbar.
+- **Fangen**: auswerfen, auf das Ausrufezeichen warten, ein Druck. Zu früh oder verpasst kostet nichts, Loslaufen bricht ab. Regeln in `core/fishing.ts` und `core/collecting.ts`, Bild in `FishingView.ts`.
+- **Neue Art**: Der Held hält sie hoch, die Welt wartet, dazu Name und Münzen. Bekannte Arten zeigt er nur kurz.
+- **Buch** (`CollectionView.ts`): eine Seite mit festem Platz je Art. Fehlendes ist ein dunkler Umriss, auch dort zeigen Symbole, in welchem Gewässer es lebt. Zurück führt ins Inventar. Das Buch liegt auf der zweiten Seite, sobald das Werkzeug da ist.
+- **Verkauft** wird der ganze Korb auf einmal durch Ansprechen (`trade` in `content/people.ts`). Die Karte im Kompendium bleibt. Solange der Korb nicht leer ist, zeigt der Käufer einen Fisch in der Sprechblase.
+- **Gefangenes zählt auch als Ware**: Wer um einen Fisch bittet, nimmt einen aus dem Korb (`goods` an der Art).
+- **Taste lernen**: Bis zum ersten Fang steht sie beim Biss neben dem Ausrufezeichen.
 
 ## Vorgeschmack und Rückkehr
 

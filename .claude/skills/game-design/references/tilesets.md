@@ -38,6 +38,8 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `costumes.png`: Symbole der Kostüm-Teile, Ständer und Ladenschild. `costume-hats.png`, `costume-tops.png`, `costume-trousers.png` und die Fassungen mit `-swing` liegen über dem Helden aus `character.png` und `weapons.png`. Nicht von Hand ändern, sondern `node scripts/draw-costumes.mjs` anpassen
 - `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
+- `catches.png`: was man fangen kann, 24 x 24, darunter der Umriss für Fehlendes (`catchFrames`)
+- `fishing.png`: Schwimmer, Ringe, springender Fisch, Gewässersymbole (`FISHING_FRAMES`, `WATER_FRAMES`), im Raster 32 x 32 als `angling` Schatten und Angel in der Hand (`SHADOW_FRAMES`, `HELD_RODS`)
 - `magic.png`: Stäbe, Zauber, Schollen, Dürrgestrüpp, kalte Feuerschale, Beet (`MAGIC_FRAMES`, `soilBed`)
 - `breakables.png`: hohes Gras (nahtlos), Stoppeln und fliegende Blätter je Land, dazu Scherben und Halme vor den Füßen
 - `nature.png`: Tanne und Kakteen

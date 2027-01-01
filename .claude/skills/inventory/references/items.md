@@ -32,6 +32,12 @@
 | Bumerang | holt über Lücken heran, was lose liegt, auch Schlüssel. Bewegt keine Hebel | betäubt kurz | im Spiel, in `pearl-room` |
 | Laterne | erhellt dunkle Räume und zeigt verborgene Stege | lichtscheue (Fledermaus) fliehen beim Aufleuchten | im Spiel, in `snow-lodge` |
 
+## Sammelwerkzeuge
+
+| Werkzeug | Wirkung | Stand |
+| --- | --- | --- |
+| Angel | wirft bis zu drei Kacheln weit, fängt an jedem Ufer Fische für das Buch, tut Monstern nichts | Finn in `river-meadows` gibt sie für seinen Schwimmer, Ole in `fishing-bay` kauft die Fische |
+
 ## Abgrenzung
 
 Diese Paare kommen sich nahe. Jedes Hindernis gehört genau einem Item, sonst wird das andere überflüssig:

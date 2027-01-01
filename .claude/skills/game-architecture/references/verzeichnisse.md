@@ -14,6 +14,8 @@
   - `fixtures.ts`: kleine Orte und Startwerte für Tests
   - `gear.ts`: Waffen und Items besitzen, ausrüsten, tauschen
   - `wardrobe.ts`, `shop.ts`: Kostüm-Teile besitzen, tragen und kaufen
+  - `fishing.ts`: Auswerfen, Biss, Einholen
+  - `collecting.ts`: was gefangen wird, Sammlung, Korb und Verkauf, unabhängig vom Werkzeug
   - `save.ts`: Spielstand aus dem Zustand und zurück. Truhen, Tore und Münzen stehen darin als Kachel, nicht als Index, damit alte Stände neue Welten überstehen
   - `story.ts`, `guide.ts`: aktuelles Kapitel des Handlungsfadens und der Weg dorthin durch alle Orte
   - `deeds.ts`: Taten der Geschichte und was sie an Toren und Bewohnern ändern
@@ -24,13 +26,15 @@
   - `balancing.ts`: Geschwindigkeiten, Größen, Dauern
   - `people.ts`: Bewohner mit Namen, Texten und Aufgaben
   - `story.ts`: Handlungsfaden mit Zielen und Texten
+  - `species.ts`: fangbare Arten, ihre Gewässer und welche Szene welches Gewässer hat
+  - `gear.ts`: feste Plätze im Inventar
   - `world/`: Außenwelt, Regionen, Innenräume und ihre Prüfung (`solver.ts` spielt sie durch), Aufbau in den Skills `world-building` und `dungeon-design`
   - `audio/`: Tondateien, `QUELLE.md` mit Lizenz, `index.ts` mit Zuordnung und Lautstärke
   - `tilesets/<paket>/`: Bilder, `QUELLE.md` mit Lizenz, `index.ts` mit Rastermaßen, `terrain.ts` mit Bodenübergängen, `props.ts` mit Gegenständen
 - `game/`: neben `main.ts` die einzige Schicht mit Phaser
   - `scenes/`: Lebenszyklus und Verdrahtung, Schlüssel in `scene-keys.ts`. `BootScene` lädt alle Bilder und Klänge.
   - `input/`: übersetzt Geräte in `PlayerCommand`. `Controls` fasst Tastatur und Touch zusammen, die Touch-Knöpfe sind HTML neben dem Bild
-  - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`. `outfit.ts` zeichnet die getragenen Kostüm-Teile in die Bilder des Helden
+  - `view/`: zeichnet den Zustand, je Spielobjekt eine Klasse mit `render(...)`. Aufteilungen von Menüs liegen ohne Phaser in `*-layout.ts` und sind für Telefongrößen getestet. `outfit.ts` zeichnet die getragenen Kostüm-Teile in die Bilder des Helden
   - `audio/`: Musik und Klänge, Regeln im Skill `game-audio`
 - `platform/`: Browser-Dienste, je Dienst ein Interface und eine Umsetzung
   - `saves.ts`: Spielstand im Browser. `?scene=` lädt und speichert nie, `?new` beginnt von vorn
