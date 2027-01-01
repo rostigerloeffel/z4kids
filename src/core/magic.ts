@@ -61,7 +61,7 @@ const ACT: Readonly<Record<StaffKind, Act>> = { fire: burn, ice: freeze, earth: 
 function burn(state: GameState, spell: Spell, config: SimulationConfig, place: Place): StepResult {
   const { spellSize, blastRadius, fireDamage } = config.magic;
   const area = square(spell, spellSize);
-  const torches = lightTorches(state, area, config, place);
+  const torches = lightTorches(state, area, place);
   // Grass burns down on the way without stopping the fireball.
   const grass = burnPlants(torches.state, area, 'grass', config, place);
   const events = [...torches.events, ...grass.events];

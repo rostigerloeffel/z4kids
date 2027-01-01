@@ -234,8 +234,11 @@ export interface FishingConfig {
 export interface PuzzleConfig {
   /** How long the player pushes until a block slides. */
   readonly pushSeconds: number;
-  /** How long the picture shows the gate after a lever. */
-  readonly revealSeconds: number;
+  /** How fast the picture moves to a gate that is out of sight, and the shortest and longest way in seconds. */
+  readonly panSpeed: number;
+  readonly panSeconds: readonly [number, number];
+  /** How long the picture rests at the gate. */
+  readonly holdSeconds: number;
 }
 
 export interface BreakingConfig {
@@ -318,6 +321,8 @@ export interface PlayerCommand {
   readonly use?: 'weapon' | 'item';
   /** Brings back the previous item. Valid for exactly one step. */
   readonly swap?: boolean;
+  /** Section of the world in the picture. Only a gate outside of it has to be shown. */
+  readonly view?: Area;
 }
 
 export interface PlayerState extends Point {
@@ -465,8 +470,17 @@ export type Transition =
   | { readonly kind: 'fall'; readonly into: 'hole' | 'water'; readonly remaining: number }
   /** And arrives from above in the room below. */
   | { readonly kind: 'drop'; readonly remaining: number }
-  /** The picture briefly shows what a lever has done. */
-  | { readonly kind: 'reveal'; readonly at: Point; readonly remaining: number };
+  /** The picture moves to a gate out of sight, shows what a lever has done and comes back. */
+  | {
+      readonly kind: 'reveal';
+      readonly phase: 'there' | 'hold' | 'back';
+      readonly gate: number;
+      readonly at: Point;
+      /** Length of the way there, and of the way back. */
+      readonly panSeconds: number;
+      /** Until the phase is over. */
+      readonly remaining: number;
+    };
 
 /** Where the story leads. */
 export interface Destination {

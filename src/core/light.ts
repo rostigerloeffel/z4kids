@@ -1,7 +1,7 @@
 import { contains, DIRECTIONS, sceneAt, type Direction, type Place, type Point } from './place';
 import { currentSolid, turnOn } from './puzzle';
 import { isShieldUp } from './shield';
-import type { GameState, SimulationConfig, StepResult } from './state';
+import type { GameState, StepResult } from './state';
 
 /** Straight piece of a light beam. */
 export interface Ray {
@@ -59,10 +59,10 @@ export function traceLight(state: GameState, place: Place): Light {
 }
 
 /** A crystal that catches the light keeps shining. */
-export function shineOnCrystals(state: GameState, config: SimulationConfig, place: Place): StepResult {
+export function shineOnCrystals(state: GameState, place: Place): StepResult {
   let next: StepResult = { state, events: [] };
   for (const { x, y } of traceLight(state, place).hits) {
-    const lit = turnOn('crystal', next.state, { x: x - 1, y: y - 1, width: 2, height: 2 }, config, place);
+    const lit = turnOn('crystal', next.state, { x: x - 1, y: y - 1, width: 2, height: 2 }, place);
     next = { state: lit.state, events: [...next.events, ...lit.events] };
   }
   return next;

@@ -134,7 +134,7 @@ export function createConfig(
     fall: { fallSeconds: 0.5, dropSeconds: 0.2, crackSeconds: 0.3 },
     roaming: { speed: 20, radius: 2, restSeconds: 0.5 },
     talk: { reach: 16, width: 10, holdSeconds: 0.2 },
-    puzzle: { pushSeconds: 0.2, revealSeconds: 0.5 },
+    puzzle: { pushSeconds: 0.2, panSpeed: 100, panSeconds: [0.2, 0.4], holdSeconds: 0.3 },
   };
 }
 

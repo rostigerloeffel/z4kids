@@ -132,12 +132,13 @@ export class GameScene extends Phaser.Scene {
 
   private play(isTouch: boolean, deltaMs: number): void {
     const command = this.controls.readCommand();
+    const view = this.cameraView.visibleArea();
     const alpha = this.clock.advance(deltaMs / 1000, (stepSeconds) => {
       const use = this.controls.takeUse(this.current.talk !== undefined);
       const swap = this.controls.takeSwap();
       const { state, events } = step(
         this.current,
-        { ...command, swap, ...(use && { use }) },
+        { ...command, swap, view, ...(use && { use }) },
         this.config,
         stepSeconds,
       );

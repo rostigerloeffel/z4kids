@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { PlaceMap } from '../../content/world/assemble';
 import { SHEETS } from '../../content/tilesets';
-import { sceneAt, type BreakableKind, type Place, type LooseKind, type Point, type Treasure } from '../../core/place';
+import { sceneAt, type Area, type BreakableKind, type Place, type LooseKind, type Point, type Treasure } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { BreakablesView } from './BreakablesView';
 import { CoinsView } from './CoinsView';
@@ -90,7 +90,7 @@ export class WorldView {
 
     const visible = new Set([state.scene]);
     if (state.transition?.kind === 'scroll') visible.add(state.transition.fromScene);
-    if (state.transition?.kind === 'reveal') visible.add(sceneAt(place, state.transition.at));
+    if (state.transition?.kind === 'reveal') addScenesBetween(visible, place.scenes, state.scene, sceneAt(place, state.transition.at));
     if (below > 0) {
       for (const index of [...visible]) {
         const area = place.scenes[index];
@@ -198,4 +198,18 @@ export class WorldView {
     tilemap.createLayer(0, tileset).setDepth(-1);
     return tilemap;
   }
+}
+
+/** On its way from one scene to another the picture passes everything in between. */
+function addScenesBetween(visible: Set<number>, scenes: readonly Area[], from: number, to: number): void {
+  const [start, end] = [scenes[from], scenes[to]];
+  if (!start || !end) return;
+  const left = Math.min(start.x, end.x);
+  const top = Math.min(start.y, end.y);
+  const right = Math.max(start.x + start.width, end.x + end.width);
+  const bottom = Math.max(start.y + start.height, end.y + end.height);
+  scenes.forEach((scene, index) => {
+    const isBeside = scene.x >= right || scene.x + scene.width <= left;
+    if (!isBeside && scene.y < bottom && scene.y + scene.height > top) visible.add(index);
+  });
 }

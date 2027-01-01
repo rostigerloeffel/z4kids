@@ -24,7 +24,7 @@ import {
   type Point,
   type Spot,
 } from './place';
-import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGates, walkSolid } from './puzzle';
+import { continueReveal, currentSolid, moveInScene, openChests, pushBlock, resetBlocks, showGate, unlockGates, walkSolid } from './puzzle';
 import { moveVillagers, spawnVillagers } from './roaming';
 import { isWithin } from './reach';
 import { flyShots } from './shots';
@@ -172,7 +172,8 @@ function act(
   next = apply(collectGoods(next, config, place));
   next = apply(collectLoot(next, config, stepSeconds));
   next = apply(openChests(next, config, place));
-  next = apply(shineOnCrystals(next, config, place));
+  next = apply(shineOnCrystals(next, place));
+  next = showGate(rested, next, wish.view, config, place);
   next = apply(unlockGates(next, config, place));
   next = apply(noteDeeds(next, config, place));
 
@@ -379,6 +380,9 @@ function continueTransition(
     return { state: { ...state, player, transition: { ...transition, remaining } }, events: [] };
   }
 
+  if (transition.kind === 'reveal') {
+    return continueReveal({ ...state, player }, transition, config, findPlace(config, state.place));
+  }
   const rest = { ...state, transition: undefined };
   if (transition.kind === 'fall') return transition.into === 'water' ? climbAshore(rest, config) : land(rest, config);
   if (transition.kind !== 'scroll') return { state: { ...rest, player }, events: [] };

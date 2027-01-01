@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { contains, type Area, type Place, type Point } from '../../core/place';
-import type { GameState } from '../../core/state';
+import type { GameState, Transition } from '../../core/state';
 import { DEFAULT_FRAME, type Frame } from './frame';
 
 const FADE_MS = 300;
@@ -10,7 +10,7 @@ const LEAN_SHARE = 0.5;
 /** Share of the way that is left after a second. */
 const LEAN_LAG = 0.01;
 
-/** Follows the player within the scene and pans to the next one on a transition. */
+/** Follows the player within the scene. On a transition it pans to the next one, or to a gate and back. */
 export class CameraView {
   private readonly camera: Phaser.Cameras.Scene2D.Camera;
   private readonly places: Readonly<Partial<Record<string, Place>>>;
@@ -39,6 +39,12 @@ export class CameraView {
     return ((y - this.camera.scrollY) * this.frame.worldZoom) / this.frame.overlayZoom;
   }
 
+  /** Section of the world in the picture, without the strip that the browser covers. */
+  visibleArea(): Area {
+    const { scrollX: x, scrollY: y } = this.camera;
+    return { x, y, ...this.visibleSize() };
+  }
+
   /** `hero` is the drawn position of the player so that picture and player do not jitter. */
   render({ place, scene, transition, fishing }: GameState, hero: Point, seconds: number): void {
     const wanted = fishing ? { x: (fishing.x - hero.x) * LEAN_SHARE, y: (fishing.y - hero.y) * LEAN_SHARE } : { x: 0, y: 0 };
@@ -52,14 +58,20 @@ export class CameraView {
     const target = scenes?.[scene];
     if (!target) return;
 
-    const shown = transition?.kind === 'reveal' ? transition.at : focus;
-    let { x, y } = this.scrollFor(sceneOf(scenes, shown) ?? target, shown);
+    let { x, y } = this.scrollFor(target, focus);
     const from = transition?.kind === 'scroll' ? scenes[transition.fromScene] : undefined;
     if (from && transition) {
       const progress = 1 - transition.remaining / this.scrollSeconds;
       const start = this.scrollFor(from, focus);
       x = Phaser.Math.Linear(start.x, x, progress);
       y = Phaser.Math.Linear(start.y, y, progress);
+    }
+    if (transition?.kind === 'reveal') {
+      const gate = this.scrollFor(sceneOf(scenes, transition.at) ?? target, transition.at);
+      // Starts and ends gently, so that the eye can follow.
+      const share = Phaser.Math.SmoothStep(closeness(transition), 0, 1);
+      x = Phaser.Math.Linear(x, gate.x, share);
+      y = Phaser.Math.Linear(y, gate.y, share);
     }
     this.camera.setScroll(Math.round(x), Math.round(y));
   }
@@ -73,11 +85,15 @@ export class CameraView {
     this.camera.flash(FLASH_MS, 190, 170, 220);
   }
 
+  private visibleSize(): { readonly width: number; readonly height: number } {
+    const { width, height, coveredBottom, worldZoom } = this.frame;
+    return { width: width / worldZoom, height: (height - coveredBottom) / worldZoom };
+  }
+
   private scrollFor(area: Area, focus: Point): Point {
     const { frame } = this;
-    const width = frame.width / frame.worldZoom;
     // Below that the browser covers the picture. It may scroll further so that nothing stays hidden.
-    const height = (frame.height - frame.coveredBottom) / frame.worldZoom;
+    const { width, height } = this.visibleSize();
     // The player walks in the middle of the part above the buttons.
     const middle = (height - frame.buttonsBottom / frame.worldZoom) / 2;
     return {
@@ -85,6 +101,13 @@ export class CameraView {
       y: within(focus.y - middle, area.y, area.y + area.height - height),
     };
   }
+}
+
+/** From 0 at the player to 1 at the gate. */
+function closeness({ phase, remaining, panSeconds }: Extract<Transition, { kind: 'reveal' }>): number {
+  if (phase === 'hold') return 1;
+  const left = remaining / panSeconds;
+  return phase === 'there' ? 1 - left : left;
 }
 
 function sceneOf(scenes: readonly Area[], point: Point): Area | undefined {

@@ -89,7 +89,7 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
     overlapsSquare(area, monster, monsters[monster.kind].size),
   );
   const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
-  const levers = pullLevers(hit.state, area, config, place);
+  const levers = pullLevers(hit.state, area, place);
   // A swing that bounces off only says so once.
   const isFirst = striking < stepSeconds - TOLERANCE;
   const felt = hit.events.filter(({ type }) => isFirst || type !== 'blow-blocked');
@@ -129,7 +129,7 @@ export function flyArrows(
       events.push(...hit.events);
       continue;
     }
-    const levers = pullLevers(next, square(moved, arrowSize), config, place);
+    const levers = pullLevers(next, square(moved, arrowSize), place);
     next = levers.state;
     events.push(...levers.events);
 

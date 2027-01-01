@@ -49,7 +49,7 @@ export function flyPot(
   }
   const half = throwSize / 2;
   const area = { x: moved.x - half, y: moved.y - half, width: throwSize, height: throwSize };
-  const levers = pullLevers(next, area, config, place);
+  const levers = pullLevers(next, area, place);
   next = levers.state;
   events.push(...levers.events);
 

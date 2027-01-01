@@ -195,5 +195,5 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
   fall: { fallSeconds: 0.6, dropSeconds: 0.35, crackSeconds: 0.45 },
   roaming: { speed: 26, radius: 2, restSeconds: 1.8 },
   talk: { reach: 26, width: 18, holdSeconds: 0.4 },
-  puzzle: { pushSeconds: 0.25, revealSeconds: 1.2 },
+  puzzle: { pushSeconds: 0.25, panSpeed: 400, panSeconds: [0.5, 1.2], holdSeconds: 0.9 },
 };
