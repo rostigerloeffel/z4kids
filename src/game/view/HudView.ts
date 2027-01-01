@@ -5,7 +5,6 @@ import { GEAR_ICONS, ITEM_FRAMES, MAGIC_FRAMES } from '../../content/tilesets/z4
 import { isShieldResting, isWeapon } from '../../core/gear';
 import type { GearKind } from '../../core/place';
 import type { GameState } from '../../core/state';
-import { hasChoice } from '../../core/wardrobe';
 import { DEFAULT_FRAME, type Frame, type Insets } from './frame';
 import { addItem } from './sprites';
 
@@ -101,7 +100,7 @@ export class HudView {
   }
 
   /** The touch buttons show the gear themselves, except for the shield. */
-  private renderGear({ gear, player, talk, wardrobe }: GameState, isTouch: boolean): void {
+  private renderGear({ gear, player, talk }: GameState, isTouch: boolean): void {
     const { action } = player;
     if (action && isWeapon(action.tool)) this.learned.add('weapon');
     // The rod needs the key twice, so only a catch proves that the child knows it.
@@ -124,7 +123,7 @@ export class HudView {
     for (const action of ACTIONS) {
       const [picture, key] = this.actions[action];
       const kind = icons[action];
-      const isBag = action === 'bag' && hasChoice({ gear, wardrobe }) && !this.learned.has('bag');
+      const isBag = action === 'bag' && !this.learned.has('bag');
       const isVisible = (!isTouch || action === 'shield') && (kind !== undefined || isBag);
       const hasKey = isVisible && !this.learned.has(action);
       picture.setVisible(isVisible).setPosition(x, y);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createConfig, createPlace } from './fixtures';
 import { receive } from './puzzle';
 import { createInitialState } from './simulation';
-import { changeCostume, hasChoice, COSTUME_PIECES, isCostumePiece, isWearing, partsOf, PLAIN } from './wardrobe';
+import { changeCostume, COSTUME_PIECES, isCostumePiece, isWearing, partsOf, PLAIN } from './wardrobe';
 
 const start = createInitialState(createConfig({ field: createPlace() }));
 const hat = receive(start, { kind: 'costume', piece: 'pirate-hat' });
@@ -47,10 +47,6 @@ describe('Wardrobe', () => {
 
   it('ignores a piece that is still missing', () => {
     expect(changeCostume(hat, 'knight-hat')).toEqual({ state: hat, events: [] });
-  });
-
-  it('gives something to choose from', () => {
-    expect([start, hat].map(hasChoice)).toEqual([false, true]);
   });
 
   it('tells pieces from anything else', () => {

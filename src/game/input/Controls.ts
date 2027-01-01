@@ -64,8 +64,8 @@ export class Controls {
     return keys.moveX === 0 && keys.moveY === 0 ? this.touch.readCommand() : keys;
   }
 
-  showGear(gear: Gear, hasBag: boolean): void {
-    this.touch.showGear(gear, hasBag);
+  showGear(gear: Gear): void {
+    this.touch.showGear(gear);
   }
 
   showMenu(isOpen: boolean): void {

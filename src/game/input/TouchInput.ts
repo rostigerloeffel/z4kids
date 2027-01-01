@@ -134,9 +134,8 @@ export class TouchInput {
     return this.movement;
   }
 
-  /** Every button appears as soon as it does something, and shows what that is. */
-  showGear(gear: Gear, hasBag: boolean): void {
-    this.bag.hidden = !hasBag;
+  /** The buttons for items appear as soon as they do something, and shows what that is. */
+  showGear(gear: Gear): void {
     if (gear === this.shownGear) return;
     this.shownGear = gear;
     const { weapon, item, previousItem } = gear;

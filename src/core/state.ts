@@ -471,7 +471,7 @@ export type Transition =
   | { readonly kind: 'fall'; readonly into: 'hole' | 'water'; readonly remaining: number }
   /** And arrives from above in the room below. */
   | { readonly kind: 'drop'; readonly remaining: number }
-  /** The picture moves to a gate out of sight, shows what a lever has done and comes back. */
+  /** The picture moves to a gate out of sight, shows how it opens and comes back. */
   | {
       readonly kind: 'reveal';
       readonly phase: 'there' | 'hold' | 'back';
