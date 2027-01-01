@@ -43,6 +43,7 @@ import sandstoneUrl from './sandstone.png';
 import shotsUrl from './shots.png';
 import snowUrl from './snow.png';
 import weaponsUrl from './weapons.png';
+import villageUrl from './village.png';
 import stoneUrl from './stone.png';
 import titleUrl from './title.png';
 import titleCardsUrl from './title-cards.png';
@@ -100,6 +101,10 @@ export const SHEETS = {
   cavern: { key: 'cavern', url: cavernUrl, frameWidth: 16, frameHeight: 16 },
   /** What fills the houses, drawn by `scripts/draw-furniture.mjs`. 16 columns. */
   furniture: { key: 'furniture', url: furnitureUrl, frameWidth: 16, frameHeight: 16 },
+  /** Houses with colored roofs, shed, hens, flowers, drawn by `scripts/draw-village.mjs`. 16 columns. */
+  village: { key: 'village', url: villageUrl, frameWidth: 16, frameHeight: 16 },
+  /** The same file for the weathercock, which is two tiles high, see `VANE_FRAMES`. */
+  vanes: { key: 'vanes', url: villageUrl, frameWidth: 16, frameHeight: 32 },
   /** Grass to cut and what remains of bushes, grass, pots and crates. 5 columns, see `BREAKABLE_ROWS`. The sixth row is for the feet. */
   breakables: { key: 'breakables', url: breakablesUrl, frameWidth: 16, frameHeight: 16 },
   /** One monster kind per row with two pictures. The shadow is part of them. */
@@ -557,6 +562,18 @@ export const POST_FRAME = 12;
 /** Crystal without and with light in it. */
 export const CRYSTAL_FRAMES = [13, 14] as const;
 
+/** Turns of the weathercock from `vanes`: right, to the front, left and to the back. */
+export const VANE_FRAMES = { tarnished: [80, 81, 82, 83], polished: [84, 85, 86, 87] } as const;
+
+const HEN_POSES = { stand: 0, peck: 1, step: 2, flap: 3 } as const;
+
+/** Frame from `village`, looking to the left. There are two kinds, and `beat` 0 or 1 only matters in the air. */
+export function henFrame(kind: number, pose: keyof typeof HEN_POSES, beat = 0): number {
+  return 192 + 5 * (kind % 2) + HEN_POSES[pose] + beat;
+}
+/** What a frightened hen loses, from `village`. */
+export const FEATHER_FRAMES = [202, 203, 204] as const;
+
 /** Paving in every cave sheet by row and column, and the edge above the abyss. */
 export const FOOTBRIDGE_FRAMES = [[263, 264], [303, 304]] as const;
 export const FOOTBRIDGE_EDGE = 18;
@@ -566,6 +583,7 @@ const OBSTACLE_FRAMES: Readonly<Record<ObstacleKind, readonly number[]>> = {
   boulder: [0, 1, 16, 17],
   peg: [3],
   'notched-tree': [32, 33, 48, 49],
+  boards: [8, 24, 40],
 };
 
 /** The crown of a notched tree looks like the forest around it. */
@@ -583,6 +601,7 @@ export const TREE_FRAME = 8;
 export const REMAINS_FRAMES = {
   peg: 19,
   chips: 4,
+  splinters: 41,
   /** Felled trunk from the left end to the right one. */
   trunk: [5, 6, 7],
 } as const;

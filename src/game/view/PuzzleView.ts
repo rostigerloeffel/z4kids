@@ -2,11 +2,11 @@ import type Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
-import { CRYSTAL_FRAMES, ITEM_FRAMES, MAGIC_FRAMES, wareIcon } from '../../content/tilesets/z4kids';
+import { CRYSTAL_FRAMES, ITEM_FRAMES, MAGIC_FRAMES, VANE_FRAMES, wareIcon } from '../../content/tilesets/z4kids';
 import { chestTiles, type Place, type Point, type Treasure } from '../../core/place';
 import { isGateOpen, isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
-import { addCrystal, addGate, addItem, play } from './sprites';
+import { addCrystal, addGate, addItem, addVane, play } from './sprites';
 
 const LAMP_SPACING = 12;
 const LAMP_OFFSET = 14;
@@ -14,6 +14,8 @@ const BLOCK_SLIDE = 0.25;
 const FLAME_FPS = 8;
 /** A fire in a house is calmer, as everywhere on the map. */
 const HEARTH_FPS = 6;
+/** A hit sends the weathercock around until the picture is back from the gate, slower towards the end. */
+const SPIN = { ms: 3800, turns: 9 };
 const TREASURE_RISE = 18;
 const TREASURE_MS = 900;
 
@@ -31,6 +33,9 @@ export class PuzzleView {
   /** What burns in a torch or hearth, `undefined` for other switches. */
   private readonly fires: (readonly Phaser.GameObjects.Sprite[] | undefined)[];
 
+  /** When each weathercock was last hit. */
+  private readonly spins = new Map<number, number>();
+
   constructor(scene: Phaser.Scene, place: Place) {
     this.scene = scene;
     this.place = place;
@@ -39,7 +44,12 @@ export class PuzzleView {
       scene.add.image(x, y, SHEETS.objects.key);
 
     this.switches = place.switches.map(({ kind, position }) =>
-      (kind === 'crystal' ? addCrystal(scene, position, place.tileSize) : object(position)).setDepth(kind === 'plate' ? 0.1 : position.y + half),
+      (kind === 'crystal'
+        ? addCrystal(scene, position, place.tileSize)
+        : kind === 'vane'
+          ? addVane(scene, position, place.tileSize)
+          : object(position)
+      ).setDepth(kind === 'plate' ? 0.1 : position.y + half),
     );
     this.fires = place.switches.map(({ kind, position: { x, y } }) => {
       if (kind !== 'torch' && kind !== 'hearth') return undefined;
@@ -98,6 +108,10 @@ export class PuzzleView {
         image.setFrame(CRYSTAL_FRAMES[isOn ? 1 : 0]);
         return;
       }
+      if (kind === 'vane') {
+        image.setFrame(this.vaneFrame(index, isOn));
+        return;
+      }
       const frames =
         kind === 'plate' ? OBJECT_FRAMES.plate : OBJECT_FRAMES.lever;
       image.setFrame(frames[isOn ? 1 : 0]);
@@ -126,6 +140,20 @@ export class PuzzleView {
         image.setFrame(frame ?? OBJECT_FRAMES.chest[lid]);
       });
     });
+  }
+
+  spinVane(at: Point): void {
+    this.place.switches.forEach(({ kind, position }, index) => {
+      if (kind === 'vane' && position.x === at.x && position.y === at.y) this.spins.set(index, this.scene.time.now);
+    });
+  }
+
+  /** At first it is stuck and looks to the left. Turned, it shines and looks to where its gate is. */
+  private vaneFrame(index: number, isOn: boolean): number {
+    if (!isOn) return VANE_FRAMES.tarnished[2];
+    const share = Math.min(1, (this.scene.time.now - (this.spins.get(index) ?? -Infinity)) / SPIN.ms);
+    const quarters = Math.round(4 * SPIN.turns * (1 - (1 - share) ** 2));
+    return VANE_FRAMES.polished[quarters % 4] ?? VANE_FRAMES.polished[0];
   }
 
   /** The content visibly rises from the chest. */

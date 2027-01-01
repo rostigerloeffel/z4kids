@@ -1,103 +1,150 @@
-import { fence, fencedBed, jetty, paving, plankBridge, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
+import { fencedBed, frontGarden, jetty, paving, plankBridge, PROPS, woodenBridge } from '../../tilesets/armm1998/props';
 import { at, type SceneContent } from '../assemble';
-import { bushGroup, flowerField, flowerPatch, flowerRow, rockGroup } from '../groups';
+import { bushGroup, flowerField, flowerPatch, rockGroup } from '../groups';
 
 /** River valley in the middle: the village at the crossroads, open meadows below. */
 export const VALLEY: readonly SceneContent[] = [
   {
-    // Village for about 20 people: five houses around a square, shop by the main road, tailor next
-    // to the hero, vegetable garden.
-    // The herbalist lives by the river.
-    // Landmark: fountain on the crossroads.
+    // Village for about 20 people, the place to come back to. Five houses around a square, everybody
+    // knows theirs by the color of the roof and the flowers in the front garden: the hero lives under
+    // the blue one, the tailor under the red one, the shop is yellow, the elder purple and the herbalist
+    // by the river green. Landmark: fountain on the crossroads, the weathercock beside it.
+    // To find out: the cock opens the garden across the river, bombs open the shed, and the hens strike back.
     id: 'village',
     area: { column: 32, row: 28, columns: 44, rows: 32 },
     paths: [
+      // Square
       { column: 12, row: 11, columns: 13, rows: 8 },
-      // Northern lane with branches to the doors
-      { column: 4, row: 9, columns: 22, rows: 2 },
-      { column: 4, row: 8, columns: 3, rows: 1 },
-      { column: 11, row: 7, columns: 3, rows: 2 },
-      { column: 23, row: 8, columns: 3, rows: 1 },
+      // From the doors through the gardens to the road
+      { column: 5, row: 8, columns: 1, rows: 3 },
+      { column: 4, row: 11, columns: 3, rows: 3 },
+      { column: 12, row: 7, columns: 1, rows: 4 },
+      { column: 23, row: 8, columns: 1, rows: 3 },
+      { column: 27, row: 24, columns: 1, rows: 3 },
+      // Yard of the shed
+      { column: 11, row: 23, columns: 5, rows: 2 },
       // Southern lane
-      { column: 5, row: 25, columns: 24, rows: 2 },
-      { column: 5, row: 24, columns: 3, rows: 1 },
-      { column: 26, row: 24, columns: 3, rows: 1 },
+      { column: 5, row: 27, columns: 24, rows: 2 },
+      // To the garden across the river
+      { column: 39, row: 11, columns: 3, rows: 3 },
     ],
-    // Vegetable garden
-    fields: [{ column: 11, row: 21, columns: 4, rows: 2 }],
+    // Vegetables of the elder
+    fields: [{ column: 4, row: 24, columns: 5, rows: 2 }],
     meadows: [
-      { center: [40, 7], radiusX: 4, radiusY: 4 },
       { center: [40, 25], radiusX: 4, radiusY: 4 },
-      { center: [24, 29.5], radiusX: 5, radiusY: 2 },
+      { center: [11, 30], radiusX: 4, radiusY: 2 },
     ],
     woods: [
       { column: 0, row: 0, columns: 3, rows: 13, density: 1 },
       { column: 0, row: 19, columns: 3, rows: 13, density: 1 },
-      { column: 3, row: 28, columns: 13, rows: 4, density: 0.7 },
-      { column: 38, row: 0, columns: 6, rows: 12, density: 0.7 },
+      { column: 3, row: 29, columns: 7, rows: 3, density: 0.7 },
+      { column: 36, row: 0, columns: 8, rows: 13, density: 0.8 },
       { column: 38, row: 19, columns: 6, rows: 13, density: 0.7 },
     ],
-    clearings: [{ column: 38, row: 5, columns: 4, rows: 5 }],
+    clearings: [{ column: 36, row: 3, columns: 8, rows: 10 }, { column: 36, row: 22, columns: 5, rows: 5 }],
     props: [
       ...at(paving(9, 7), [14, 12]),
       ...at(PROPS.fountain, [17, 14]),
       ...at(plankBridge(3, 3), [31, 13]),
-      ...at(PROPS.house, [3, 3], [10, 2], [22, 3], [4, 19], [25, 19]),
-      // House of the hero
-      ...flowerRow([7, 8]),
-      ...at(PROPS.barrels, [8, 6]),
-      ...at(PROPS.bush, [2, 7]),
-      // Tailor, the sign tells what there is to buy
+      // House of the hero, blue
+      ...at(PROPS.blueHouse, [3, 3]),
+      ...at(frontGarden(7, 3), [2, 8]),
+      ...at(PROPS.blueFlowers, [3, 9], [7, 8]),
+      ...at(PROPS.blueFlowersPair, [4, 8], [6, 9]),
+      ...at(PROPS.bush, [3, 8], [7, 9]),
+      ...at(PROPS.barrel, [8, 6]),
+      // Tailor, red, the sign tells what there is to buy
+      ...at(PROPS.redHouse, [10, 2]),
+      ...at(frontGarden(7, 3), [9, 7]),
       ...at(PROPS.tailorSign, [13, 5]),
-      ...at(PROPS.pot, [10, 7], [14, 7]),
-      // Shop with goods in front of the door
-      ...at(PROPS.shopSign, [25, 6]),
-      ...at(PROPS.cornCrate, [27, 6]),
-      ...at(PROPS.tomatoCrate, [28, 6]),
-      ...at(PROPS.crate, [20, 7], [21, 7], [21, 6]),
-      ...at(PROPS.sack, [27, 9]),
-      // Square
-      ...at(PROPS.bench, [13, 11], [21, 11]),
-      ...at(PROPS.pot, [14, 18], [22, 17], [24, 11], [12, 11]),
-      // Beds around the square, tended by the whole village
-      ...at(fencedBed(6, 3), [4, 11]),
-      ...at(PROPS.bush, [5, 12], [6, 12], [8, 12]),
-      ...at(PROPS.flowersDense, [7, 12]),
-      ...at(fencedBed(5, 4), [25, 10]),
-      ...at(PROPS.bush, [26, 11], [28, 11], [26, 12], [28, 12]),
-      ...at(PROPS.flower, [27, 11]),
-      ...at(fencedBed(5, 4), [20, 18]),
-      ...at(PROPS.bush, [21, 19], [22, 19], [23, 19], [21, 20]),
-      ...at(PROPS.flowersPair, [22, 20]),
-      // House of the herbalist
+      ...at(PROPS.redFlowers, [11, 8], [13, 7]),
+      ...at(PROPS.redFlowersPair, [10, 7], [14, 8]),
+      ...at(PROPS.leafPot, [10, 8], [14, 7]),
+      // Shop, yellow, with goods in front of the door
+      ...at(PROPS.yellowHouse, [21, 3]),
+      ...at(frontGarden(7, 3), [20, 8]),
+      ...at(PROPS.shopSign, [24, 6]),
+      ...at(PROPS.yellowFlowers, [22, 9], [24, 8]),
+      ...at(PROPS.yellowFlowersPair, [21, 8], [25, 9]),
+      ...at(PROPS.pot, [21, 9], [25, 8]),
+      ...at(PROPS.cornCrate, [26, 6]),
+      ...at(PROPS.tomatoCrate, [27, 6]),
+      ...at(PROPS.crate, [28, 7], [29, 7], [29, 6]),
+      // Elder, purple, with a bed of vegetables
+      ...at(PROPS.purpleHouse, [4, 19]),
+      ...at(frontGarden(7, 3), [3, 24]),
+      ...at(PROPS.cabbages, [4, 24], [5, 24]),
+      ...at(PROPS.tomatoes, [7, 24], [8, 24]),
+      ...at(PROPS.corn, [4, 25], [5, 25], [7, 25], [8, 25]),
+      ...at(PROPS.pinkFlowers, [3, 18], [8, 18]),
+      ...at(PROPS.pinkFlowersPair, [9, 20]),
+      // Herbalist, green
+      ...at(PROPS.greenHouse, [25, 19]),
+      ...at(frontGarden(7, 3), [24, 24]),
       ...at(PROPS.herbSign, [28, 22]),
-      ...at(PROPS.leafPot, [25, 24]),
-      // South side with garden
-      ...at(PROPS.cabbages, [11, 21], [12, 21]),
-      ...at(PROPS.tomatoes, [13, 21], [14, 21]),
-      ...at(PROPS.corn, [11, 22], [12, 22], [13, 22], [14, 22]),
-      ...at(fence(4), [11, 20]),
-      ...at(PROPS.sack, [10, 22]),
-      ...flowerRow([8, 24], [22, 24]),
-      ...at(PROPS.barrels, [30, 22]),
-      ...at(PROPS.tree, [28, 29], [21, 0], [15, 0]),
-      ...flowerPatch([28, 1], [30, 28]),
-      // River bank and east side
+      ...at(PROPS.leafPot, [25, 24], [29, 25]),
+      ...at(PROPS.pinkFlowers, [26, 25], [29, 24]),
+      ...at(PROPS.yellowFlowersPair, [25, 25], [28, 24]),
+      ...at(PROPS.barrel, [30, 21]),
+      // Square
+      ...at(PROPS.bench, [13, 11], [23, 11]),
+      ...at(PROPS.pot, [14, 18], [22, 17], [12, 11]),
+      // Shed that nobody gets open
+      ...at(PROPS.shed, [11, 18]),
+      ...at(PROPS.crate, [10, 21], [10, 22]),
+      ...at(PROPS.sack, [14, 22]),
+      // Hen yard
+      ...at(fencedBed(5, 5), [20, 19]),
+      ...at(PROPS.nest, [21, 20], [23, 21]),
+      ...at(PROPS.appleBasket, [23, 20]),
+      // Berries for everybody
+      ...at(fencedBed(5, 4), [27, 9]),
+      ...at(PROPS.bush, [28, 10], [30, 10], [28, 11], [30, 11]),
+      ...at(PROPS.flower, [29, 10]),
+      // Secret garden behind a gate
+      ...at(fencedBed(7, 7, 3), [37, 4]),
+      ...at(PROPS.redFlowers, [38, 5]),
+      ...at(PROPS.yellowFlowers, [42, 5]),
+      ...at(PROPS.blueFlowers, [38, 9]),
+      ...at(PROPS.pinkFlowers, [42, 9]),
+      ...at(PROPS.pinkFlowersPair, [36, 8], [43, 11]),
+      ...at(PROPS.yellowFlowersPair, [37, 12]),
+      // Resting place by the river
+      ...at(PROPS.trunk, [37, 24]),
+      ...at(PROPS.stump, [37, 21]),
+      ...at(PROPS.blueFlowersPair, [39, 23]),
+      ...bushGroup([36, 17]),
+      // Edges
+      ...at(PROPS.bush, [2, 6], [13, 26], [14, 25]),
+      ...at(PROPS.tree, [22, 29], [27, 29], [25, 0], [14, 0]),
+      ...flowerPatch([28, 1], [30, 28], [25, 30]),
       ...at(PROPS.waterStone, [33, 8]),
       ...at(PROPS.lily, [33, 24], [34, 26]),
-      ...rockGroup([36, 10]),
-      ...flowerField([39, 6]),
-      ...bushGroup([36, 20]),
+      ...rockGroup([40, 18]),
     ],
     figures: [
-      { person: 'jonas', facing: 'down', column: 22, row: 14 },
-      { person: 'rosa', facing: 'right', column: 15, row: 23 },
-      { person: 'hilde', facing: 'left', column: 26, row: 15 },
-      { person: 'ben', facing: 'down', column: 8, row: 10 },
-      { person: 'greta', facing: 'right', column: 15, row: 13 },
-      { person: 'otto', facing: 'down', column: 20, row: 13 },
-      { person: 'jule', facing: 'up', column: 16, row: 19 },
-      { person: 'paul', facing: 'up', column: 23, row: 22 },
+      { person: 'jonas', facing: 'down', column: 23, row: 15 },
+      { person: 'rosa', facing: 'left', column: 11, row: 27 },
+      { person: 'hilde', facing: 'left', column: 27, row: 15 },
+      { person: 'ben', facing: 'down', column: 8, row: 14 },
+      { person: 'greta', facing: 'right', column: 15, row: 14 },
+      { person: 'otto', facing: 'down', column: 20, row: 12 },
+      { person: 'jule', facing: 'up', column: 18, row: 20 },
+      { person: 'paul', facing: 'right', column: 12, row: 16 },
+      { person: 'trude', facing: 'up', column: 23, row: 25 },
+      { person: 'fiete', facing: 'left', column: 15, row: 24 },
+    ],
+    hens: [[21, 22], [22, 21], [23, 22], [22, 22], [8, 12], [18, 27], [26, 17]],
+    vanes: { weathercock: [15, 17] },
+    gates: [{ tiles: [[39, 10], [40, 10], [41, 10]], lock: ['weathercock'] }],
+    obstacles: [{ kind: 'boards', at: [12, 21] }],
+    // A heart
+    coins: [
+      [39, 5], [41, 5],
+      [38, 6], [39, 6], [40, 6], [41, 6], [42, 6],
+      [38, 7], [39, 7], [40, 7], [41, 7], [42, 7],
+      [39, 8], [40, 8], [41, 8],
+      [40, 9],
     ],
   },
   {

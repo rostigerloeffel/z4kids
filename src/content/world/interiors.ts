@@ -82,7 +82,7 @@ export const INTERIORS = {
     ],
     wares: [
       { at: [6, 7], content: { kind: 'gear', gear: 'wood' }, price: 15 },
-      { at: [9, 7], content: { kind: 'container' }, price: 40, restock: { raise: 20, limit: 6 } },
+      { at: [9, 7], content: { kind: 'container' }, price: 40, restock: { raise: 20, limit: 5 } },
       { at: [12, 7], content: { kind: 'gear', gear: 'longsword' }, price: 100 },
     ],
     figures: [{ person: 'frieda', facing: 'right', column: 4, row: 9 }],
@@ -135,6 +135,24 @@ export const INTERIORS = {
       ...at(PROPS.pot, [11, 10]),
     ],
     figures: [{ person: 'alwin', facing: 'down', column: 8, row: 5 }],
+  }),
+  // Shed behind the boards: old tools, full of jugs and crates, and hens that nobody has missed.
+  shed: house({
+    id: 'shed',
+    size: [8, 8],
+    props: [
+      ...at(PROPS.saw, [4, 2]),
+      ...at(PROPS.firewood, [4, 3]),
+      ...at(PROPS.broom, [6, 3]),
+      ...at(PROPS.fishingRods, [9, 3]),
+      ...at(PROPS.barrels, [10, 3]),
+      ...at(PROPS.nest, [4, 6], [11, 6], [11, 8]),
+      ...at(PROPS.sack, [4, 7], [10, 9]),
+      ...at(PROPS.crate, [5, 9], [4, 9], [4, 8]),
+      ...at(PROPS.pot, [11, 9], [5, 5]),
+    ],
+    hens: [[6, 6], [9, 7]],
+    chests: [{ at: [7, 4], content: { kind: 'container' } }],
   }),
   // Farmhouse: large table with a cake, the harvest in the shelf, two beds.
   farmhouse: house({

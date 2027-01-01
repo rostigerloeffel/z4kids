@@ -217,6 +217,23 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
   breaking: { throwSpeed: 170, throwRange: 72, throwSize: 10, lootChance: { bush: 0.3, grass: 0.12, pot: 0.5, crate: 0.5, withered: 0.1, icicle: 0.1 } },
   fall: { fallSeconds: 0.6, dropSeconds: 0.35, crackSeconds: 0.45 },
   roaming: { speed: 26, radius: 2, restSeconds: 1.8 },
+  hens: {
+    size: 12,
+    restSeconds: [1.2, 3.5],
+    walkSeconds: [0.5, 1.2],
+    speed: 20,
+    hurrySpeed: 60,
+    // Slower than the player, so that a child catches up with them.
+    fleeSpeed: 72,
+    radius: 40,
+    shyness: 20,
+    fleeSeconds: 1.1,
+    graceSeconds: 0.5,
+    patience: 6,
+    flock: { seconds: 7, delaySeconds: 0.8, everySeconds: 0.14, speed: 135, distance: 170, spread: 60, restSeconds: 1 },
+  },
+  // One tile beside the basin.
+  spring: { reach: 56, seconds: 0.5 },
   talk: { reach: 26, width: 18, holdSeconds: 0.4 },
   puzzle: { pushSeconds: 0.25, panSpeed: 400, panSeconds: [0.5, 1.2], holdSeconds: 0.9 },
 };

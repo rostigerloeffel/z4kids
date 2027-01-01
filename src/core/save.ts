@@ -11,7 +11,7 @@ export const SAVE_VERSION = 3;
  * Raise it whenever a new barrier closes a way that used to be open, or rooms move. Whoever saved
  * behind it continues at the entrance instead of being locked in.
  */
-export const WORLD_VERSION = 7;
+export const WORLD_VERSION = 8;
 
 /**
  * What is done in a place, as tiles like `12,7`. The state counts chests and gates by index,

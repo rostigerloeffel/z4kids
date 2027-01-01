@@ -45,7 +45,7 @@
 
 ## Außerhalb von `src/`
 
-- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`), `draw-furniture.mjs` für die Einrichtung der Häuser, `draw-title.mjs` für Schriftzug und Symbole des Hauptmenüs, `draw-panorama.mjs` für das Bild dahinter, `draw-map.mjs` für die Zeichen der Karte
+- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`), `draw-furniture.mjs` für die Einrichtung der Häuser, `draw-village.mjs` für Häuser und Hühner des Dorfs, `draw-hen-sounds.py` für deren Klänge, `draw-title.mjs` für Schriftzug und Symbole des Hauptmenüs, `draw-panorama.mjs` für das Bild dahinter, `draw-map.mjs` für die Zeichen der Karte
 - `.husky/`: Git-Hooks, eingerichtet durch `npm install`
 - `.github/workflows/`: Prüfung auf dem Server
 - `.claude/`: Skills und Hooks für Claude Code

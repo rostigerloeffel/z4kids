@@ -9,6 +9,7 @@ import { breakFloor, isOverHole, landing } from './falling';
 import { castRod, tendLine } from './fishing';
 import { climbAshore, meltFloes, rememberShore } from './floes';
 import { isStaff, swapItem } from './gear';
+import { moveHens, spawnHens } from './hens';
 import { inhabit, moveInsects, swingNet, tendNet } from './insects';
 import { flyHook, isPulled, throwHook } from './hook';
 import { shineOnCrystals } from './light';
@@ -31,6 +32,7 @@ import { moveVillagers, spawnVillagers } from './roaming';
 import { isWithin } from './reach';
 import { flyShots } from './shots';
 import { buyWare, wareAhead } from './shop';
+import { restAtSpring } from './springs';
 import { continueTale, tellStory } from './story';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
@@ -78,6 +80,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     containers: 0,
     shieldDue: config.combat.shieldAfter,
     nextId: 0,
+    rested: 0,
     seed: FIRST_SEED,
   };
   return breakOut(state, findPlace(config, state.place));
@@ -177,6 +180,7 @@ function act(
   next = moveVillagers(next, config, place, stepSeconds);
   next = apply(moveMonsters(next, config, place, stepSeconds));
   next = moveInsects(next, config, place, stepSeconds);
+  next = apply(moveHens(next, config, place, stepSeconds));
   next = apply(swingWeapon(next, config, place, stepSeconds));
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(flySpells(next, config, place, stepSeconds));
@@ -185,6 +189,7 @@ function act(
   next = apply(burnFuse(next, config, place, stepSeconds));
   next = apply(flyShots(next, config, place, stepSeconds));
   if (!isFlying) next = apply(hurtPlayer(next, config));
+  next = apply(restAtSpring(next, config, place, stepSeconds));
   next = apply(collectCoins(next, config));
   next = apply(collectGoods(next, config, place));
   next = apply(collectLoot(next, config, stepSeconds));
@@ -364,6 +369,8 @@ function enterScene(state: GameState, place: Place, config: SimulationConfig): G
     fishing: undefined,
     bomb: undefined,
     breaking: [],
+    flock: undefined,
+    teased: 0,
     transition: {
       kind: 'scroll',
       fromScene: state.scene,
@@ -445,7 +452,7 @@ function appearAt(
   config: SimulationConfig,
 ): Pick<
   GameState,
-  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'hook' | 'fishing' | 'swarm' | 'bomb'
+  'place' | 'scene' | 'entry' | 'player' | 'blocks' | 'villagers' | 'hens' | 'teased' | 'flock' | 'monsters' | 'defeated' | 'arrows' | 'shots' | 'spells' | 'frozen' | 'shore' | 'grown' | 'loot' | 'breaking' | 'broken' | 'thrown' | 'boomerang' | 'hook' | 'fishing' | 'swarm' | 'bomb'
 > {
   const place = findPlace(config, spot.place);
   const scene = sceneAt(place, spot.position);
@@ -464,6 +471,9 @@ function appearAt(
     },
     blocks: place.blocks,
     villagers: spawnVillagers(place, config),
+    hens: spawnHens(place, config),
+    teased: 0,
+    flock: undefined,
     monsters: spawnMonsters(place, scene, [...defeated, ...goneMonsters(place, deeds)], config),
     defeated,
     arrows: [],

@@ -5,15 +5,16 @@ import { tuftFrames } from '../../content/tilesets/z4kids';
 
 /** Upper rows of a tile that bend in the wind. The roots stay in place. */
 const BENDING_ROWS = 10;
-const FLOWER_SHEETS: readonly SheetName[] = ['overworld', 'snow', 'desert', 'autumn'];
+/** Every land has its own colors for the flowers of `overworld`. */
+const FLOWER_SHEETS: readonly SheetName[] = ['overworld', 'snow', 'desert', 'autumn', 'village'];
 
 const swayKey = (key: string): string => `${key}-sway`;
 
 /** Second picture of all flowers and tufts, bent by one pixel. Has the same frame numbers. */
 export function createSwayTextures(scene: Phaser.Scene): void {
-  const flowers = SWAYING_PROPS.flatMap(({ frames }) => frames.flat());
   FLOWER_SHEETS.forEach((name) => {
-    bend(scene, name, flowers);
+    const flowers = SWAYING_PROPS.filter(({ sheet }) => sheet === (name === 'village' ? name : 'overworld'));
+    bend(scene, name, flowers.flatMap(({ frames }) => frames.flat()));
   });
   bend(scene, 'breakables', tuftFrames());
 }

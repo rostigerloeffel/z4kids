@@ -39,8 +39,9 @@ interface Passage {
 const PASSAGES: readonly Passage[] = [
   { scene: 'village', column: 5, row: 7, columns: 1, interior: 'home', exit: 0 },
   { scene: 'village', column: 12, row: 6, columns: 1, interior: 'tailor', exit: 0 },
-  { scene: 'village', column: 24, row: 7, columns: 1, interior: 'shop', exit: 0 },
+  { scene: 'village', column: 23, row: 7, columns: 1, interior: 'shop', exit: 0 },
   { scene: 'village', column: 6, row: 23, columns: 1, interior: 'elder', exit: 0 },
+  { scene: 'village', column: 12, row: 22, columns: 1, interior: 'shed', exit: 0 },
   { scene: 'farm', column: 23, row: 10, columns: 1, interior: 'farmhouse', exit: 0 },
   { scene: 'fishing-bay', column: 14, row: 5, columns: 1, interior: 'hut', exit: 0 },
   { scene: 'castle-moat', column: 20, row: 11, columns: 2, interior: 'castle', exit: 0 },
@@ -217,7 +218,8 @@ function createPlace(id: string, map: PlaceMap): Place {
     obstacles: map.obstacles.map(({ kind, tiles, trunk }) => ({
       kind,
       tiles: tiles.map(center),
-      opens: [...tiles, ...trunk].map(center),
+      // Behind the boards is the wall of the shed, only the rubble in front of the door gives way.
+      opens: [...(kind === 'boards' ? tiles.slice(-1) : tiles), ...trunk].map(center),
       trunk: trunk.map(center),
     })),
     catches: map.scenes.map(({ id: scene }) => catchesIn(scene)),
@@ -229,6 +231,8 @@ function createPlace(id: string, map: PlaceMap): Place {
     ),
     insects: map.scenes.map(({ id: scene }) => insectsIn(scene)),
     perches: perchesOf(map),
+    hens: map.hens.map(center),
+    springs: map.springs.map(center),
     villagers: map.figures.map(({ person, column, row, facing, stays }) => {
       const { quest, trade, stone, stays: stay, encounters } = personOf(person);
       return {

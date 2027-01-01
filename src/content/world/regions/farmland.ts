@@ -66,6 +66,7 @@ export const FARMLAND: readonly SceneContent[] = [
       { person: 'karl', facing: 'down', column: 8, row: 13 },
       { person: 'lotte', facing: 'left', column: 27, row: 14 },
     ],
+    hens: [[14, 14], [17, 15], [16, 18]],
     monsters: [{ kind: 'slime', tiles: [[6, 22], [9, 23], [7, 25]] }],
     // Lotte has drawn the butterflies on the flowers by the path. It can be seen from where she stands.
     goods: [{ kind: 'egg', tiles: [[3, 7], [13, 6], [32, 20]] }, { kind: 'pencil', tiles: [[22, 18]] }],

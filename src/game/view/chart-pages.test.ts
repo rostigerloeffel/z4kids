@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCING } from '../../content/balancing';
 import { MAPS, PLACES, spotInScene, START, storeysOf } from '../../content/world';
+import { TILE_SIZE } from '../../content/world/assemble';
 import { createInitialState, step, type GameState } from '../../core/simulation';
 import { heroOn, marksOn, pagesOf } from './chart-pages';
 
@@ -35,9 +36,9 @@ describe('Pages of the map', () => {
     const state = arriveIn('shop');
     expect(names(state)).toEqual(['overworld']);
     const hero = heroOn(state, 'overworld', PLACES);
-    const village = MAPS.overworld?.scenes.find(({ id }) => id === 'village')?.area;
-    expect(hero?.x).toBeCloseTo((village?.column ?? 0) + 24.5);
-    expect(hero?.y).toBeCloseTo((village?.row ?? 0) + 8.5);
+    const door = PLACES.shop?.doors[0]?.target.position;
+    expect(door).toBeDefined();
+    expect(hero).toEqual({ x: (door?.x ?? 0) / TILE_SIZE, y: (door?.y ?? 0) / TILE_SIZE });
   });
 
   it('show only floors where the player has been', () => {

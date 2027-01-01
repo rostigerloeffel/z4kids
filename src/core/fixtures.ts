@@ -32,6 +32,8 @@ export function createPlace(place: Partial<Place> = {}): Place {
     posts: [],
     beams: [],
     villagers: [],
+    hens: [],
+    springs: [],
     wares: [],
     catches: [],
     ponds: [],
@@ -146,6 +148,12 @@ export function createConfig(
     breaking: { throwSpeed: 100, throwRange: 40, throwSize: 6, lootChance: { bush: 0, grass: 0, pot: 0, crate: 0, withered: 0, icicle: 0 } },
     fall: { fallSeconds: 0.5, dropSeconds: 0.2, crackSeconds: 0.3 },
     roaming: { speed: 20, radius: 2, restSeconds: 0.5 },
+    hens: {
+      size: 8, restSeconds: [1, 2], walkSeconds: [0.3, 0.6], speed: 10, hurrySpeed: 30, fleeSpeed: 50, radius: 30, shyness: 12,
+      fleeSeconds: 1, graceSeconds: 0.3, patience: 3,
+      flock: { seconds: 2, delaySeconds: 0.2, everySeconds: 0.1, speed: 100, distance: 60, spread: 10, restSeconds: 0.5 },
+    },
+    spring: { reach: 20, seconds: 0.5 },
     talk: { reach: 16, width: 10, holdSeconds: 0.2 },
     puzzle: { pushSeconds: 0.2, panSpeed: 100, panSeconds: [0.2, 0.4], holdSeconds: 0.3 },
   };
