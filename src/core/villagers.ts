@@ -1,21 +1,16 @@
 import { addDeed, isAsking, isMet, isStone, isThere } from './deeds';
-import { DIRECTIONS, touches, type Place, type Quest } from './place';
+import { touches, type Place, type Quest } from './place';
 import { receive } from './puzzle';
-import { collectors } from './reach';
+import { collectors, isAhead } from './reach';
 import { headingTo } from './roaming';
 import type { GameState, PlayerCommand, SimulationConfig, StepResult, Talk } from './state';
 
 /** Index of the villager in front of the player, otherwise -1. */
 export function villagerAhead(state: GameState, { talk, places }: Pick<SimulationConfig, 'talk' | 'places'>): number {
   const { player, villagers } = state;
-  const { x: dx, y: dy } = DIRECTIONS[player.facing];
   return villagers.findIndex((position, index) => {
     const villager = places[state.place]?.villagers[index];
-    if (!villager || !isThere(villager, state)) return false;
-    const [x, y] = [position.x - player.x, position.y - player.y];
-    const ahead = x * dx + y * dy;
-    const aside = Math.abs(x * dy) + Math.abs(y * dx);
-    return ahead > 0 && ahead <= talk.reach && aside <= talk.width / 2;
+    return villager !== undefined && isThere(villager, state) && isAhead(player, position, talk);
   });
 }
 

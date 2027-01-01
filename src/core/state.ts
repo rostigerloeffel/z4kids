@@ -591,6 +591,9 @@ export type GameEvent =
   | { readonly type: 'gear-equipped'; readonly kind: GearKind }
   /** Put on or taken off. */
   | { readonly type: 'costume-changed'; readonly piece: CostumePiece; readonly isWorn: boolean }
+  | { readonly type: 'ware-bought'; readonly at: Point; readonly piece: CostumePiece }
+  /** Not enough coins. */
+  | { readonly type: 'ware-refused'; readonly at: Point; readonly piece: CostumePiece }
   | { readonly type: 'spell-cast'; readonly staff: StaffKind }
   | { readonly type: 'spell-ended'; readonly staff: StaffKind; readonly at: Point }
   | { readonly type: 'monster-bound'; readonly at: Point; readonly by: BondKind }

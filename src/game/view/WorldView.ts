@@ -17,6 +17,7 @@ import { PuzzleView } from './PuzzleView';
 import { SceneView } from './SceneView';
 import { SpellsView } from './SpellsView';
 import { VillagersView } from './VillagersView';
+import { WaresView } from './WaresView';
 
 type Maps = Readonly<Partial<Record<string, PlaceMap>>>;
 
@@ -37,6 +38,7 @@ export class WorldView {
   private obstacles?: ObstaclesView;
   private goods?: GoodsView;
   private villagers?: VillagersView;
+  private wares?: WaresView;
   private spells?: SpellsView;
   private readonly monsters: MonstersView;
   private readonly items: ItemsView;
@@ -70,6 +72,7 @@ export class WorldView {
       this.obstacles = new ObstaclesView(this.scene, place, map.sheet);
       this.goods = new GoodsView(this.scene, place);
       this.villagers = new VillagersView(this.scene, place, map);
+      this.wares = new WaresView(this.scene, place);
       this.spells = new SpellsView(this.scene, map);
     }
     this.coins?.render(state.coins[state.place] ?? []);
@@ -80,6 +83,7 @@ export class WorldView {
     this.obstacles?.render(state);
     this.goods?.render(state);
     this.villagers?.render(previous, state, alpha, this.config, isTouch);
+    this.wares?.render(state, this.config, isTouch);
     this.monsters.render(previous.monsters, state.monsters, alpha);
     this.items.render(previous, state, alpha);
     this.spells?.render(previous, state, alpha);
@@ -144,6 +148,10 @@ export class WorldView {
     this.puzzle?.showTreasure(at, content);
   }
 
+  refuseWare(at: Point): void {
+    this.wares?.refuse(at);
+  }
+
   showGoods(at: Point, kind: LooseKind): void {
     this.goods?.showFound(at, kind);
   }
@@ -165,6 +173,7 @@ export class WorldView {
     this.obstacles?.destroy();
     this.goods?.destroy();
     this.villagers?.destroy();
+    this.wares?.destroy();
     this.spells?.destroy();
     this.monsters.destroy();
     this.items.destroy();
