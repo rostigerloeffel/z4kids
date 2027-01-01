@@ -5,6 +5,7 @@ import { HERO_CARRY_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../conten
 import { PROPS } from '../../content/tilesets/armm1998/props';
 import { BESTIARY_FRAMES, breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_NETS, HELD_RODS, HELD_SHIELDS, insectFrames, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
 import type { Area, Point } from '../../core/place';
+import { ChainedHook } from './HookView';
 import { dressedKey } from './outfit';
 import { addRay, drawLine, showRay } from './sprites';
 
@@ -69,7 +70,7 @@ interface Demo {
   readonly isNight?: boolean;
   /** Light from above that the shield turns to the target. */
   readonly shines?: boolean;
-  /** What flies takes the hero along to the target. */
+  /** The chained hook takes the hero along to the target. */
   readonly pulls?: boolean;
   /** Lies beside the target from the first moment on until everything bursts. */
   readonly fuse?: Picture;
@@ -157,8 +158,6 @@ const DEMOS: Readonly<Record<Belonging, Demo>> = {
     before: ['posts', POST_FRAME],
     after: ['posts', POST_FRAME],
     burst: pictures('objects', OBJECT_FRAMES.sparkle),
-    flying: ['gear', GEAR_FRAMES.hookHead],
-    held: ['gear', GEAR_FRAMES.link],
     pulls: true,
     ground: 'river',
   },
@@ -224,6 +223,7 @@ export class GearDemo {
   private readonly flying: Phaser.GameObjects.Image;
   private readonly burst: Phaser.GameObjects.Image;
   private readonly line: Phaser.GameObjects.Graphics;
+  private readonly chained: ChainedHook;
   private readonly stageTop: number;
   private readonly rays: readonly Phaser.GameObjects.Rectangle[][];
   private readonly night: Phaser.GameObjects.Rectangle;
@@ -260,6 +260,7 @@ export class GearDemo {
     this.hero = this.add(this.startX, this.feetY, ['hero', HERO_WALK_FRAMES.right[0]]).setOrigin(0.5, FEET_ORIGIN_Y);
     this.flying = this.add(0, tileY, ['objects', 0]);
     this.burst = this.add(this.targetX, tileY, ['objects', 0]);
+    this.chained = new ChainedHook(scene);
     this.line = scene.add.graphics();
     this.stageTop = inner.top;
     this.rays = [addRay(scene), addRay(scene)];
@@ -301,8 +302,10 @@ export class GearDemo {
       this.renderFuse(demo, demo.fuse, time - ACT_AT);
       return;
     }
-    const pulled = demo?.pulls ? Math.min(1, Math.max(0, (time - hitAt) / FLIGHT_SECONDS)) : 0;
-    this.hero.x = Math.round(this.startX + (this.targetX - TILE - this.startX) * pulled);
+    if (demo?.pulls) {
+      this.renderPull(demo, flight);
+      return;
+    }
     const swing = demo?.swing;
     if (isActing && swing) this.show(this.hero, ['weapons', at(swingFrames(swing, 'right'), acting)]);
     else this.show(this.hero, ['hero', HERO_WALK_FRAMES.right[0]]);
@@ -312,6 +315,23 @@ export class GearDemo {
     this.show(this.flying, flight >= 0 && flight < 1 ? demo?.flying : undefined);
     this.flying.x = Math.round(this.startX + 10 + (this.targetX - this.startX - 10) * Math.max(0, flight));
     this.show(this.burst, demo && bursting >= 0 && bursting < 1 ? at(demo.burst, bursting) : undefined);
+  }
+
+  /** The hook flies to the post, then the chain pulls the hero across. The same picture as outside. */
+  private renderPull({ before, burst }: Demo, flight: number): void {
+    const pulled = Math.min(1, Math.max(0, flight - 1));
+    this.hero.x = Math.round(this.startX + (this.targetX - TILE - this.startX) * pulled);
+    this.show(this.hero, ['hero', HERO_WALK_FRAMES.right[0]]);
+    this.show(this.target, before);
+    this.show(this.held, undefined);
+    this.show(this.flying, undefined);
+    if (flight >= 0 && pulled < 1) {
+      const { y } = this.target;
+      const hook = { x: this.startX + (this.targetX - this.startX) * Math.min(1, flight), y };
+      this.chained.show({ hand: { x: this.hero.x, y }, hook, direction: 'right' });
+    } else this.chained.hide();
+    const bursting = ((flight - 1) * FLIGHT_SECONDS) / BURST_SECONDS;
+    this.show(this.burst, bursting >= 0 && bursting < 1 ? at(burst, bursting) : undefined);
   }
 
   /** Light falls from above. As soon as the shield is up, it goes on to the target. */
@@ -410,6 +430,7 @@ export class GearDemo {
   }
 
   destroy(): void {
+    this.chained.destroy();
     [...this.images, ...this.rays.flat(), this.night, this.line].forEach((image) => {
       image.destroy();
     });
