@@ -73,6 +73,28 @@ export const INTERIORS = {
     ],
     figures: [{ person: 'frieda', facing: 'down', column: 9, row: 7 }],
   }),
+  // Tailor: one piece of every costume on a stand, cloth and thread around them.
+  tailor: house({
+    id: 'tailor',
+    size: [12, 9],
+    props: [
+      ...at(PROPS.cupboard, [2, 2]),
+      ...at(PROPS.window, [6, 2], [9, 2]),
+      ...at(PROPS.picture, [8, 2]),
+      ...at(PROPS.shelf, [11, 2]),
+      ...at(PROPS.rug, [7, 8]),
+      ...laid(PROPS.table, [2, 8], [[PROPS.openBook, 1, 1], [PROPS.candlestick, 0, 0]]),
+      ...at(PROPS.crates, [12, 8]),
+      ...at(PROPS.leafPot, [13, 10]),
+    ],
+    wares: [
+      { at: [3, 6], piece: 'ranger-hat', price: 10 },
+      { at: [6, 6], piece: 'pirate-top', price: 15 },
+      { at: [9, 6], piece: 'knight-trousers', price: 15 },
+      { at: [12, 6], piece: 'wizard-top', price: 20 },
+    ],
+    figures: [{ person: 'nadja', facing: 'right', column: 5, row: 9 }],
+  }),
   // House of the elder: books, plants and pictures.
   elder: house({
     id: 'elder',
@@ -199,7 +221,7 @@ export const INTERIORS = {
         obstacles: [{ kind: 'boulder', at: [29, 24] }],
         chests: [
           { at: [30, 16], content: { kind: 'gear', gear: 'boomerang' } },
-          { at: [8, 3], content: { kind: 'coins', amount: 10 } },
+          { at: [8, 3], content: { kind: 'costume', piece: 'wizard-hat' } },
           { at: [10, 3], content: { kind: 'heart' } },
           { at: [15, 5], content: { kind: 'coins', amount: 50 } },
           { at: [29, 26], content: { kind: 'coins', amount: 20 } },

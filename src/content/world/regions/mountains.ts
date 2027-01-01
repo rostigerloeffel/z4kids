@@ -93,7 +93,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
     plates: { 'castle-bed': [31, 13] },
     gates: [{ tiles: [[30, 9], [31, 9], [32, 9]], lock: ['castle-bed'] }],
     posts: [[15, 15], [15, 21]],
-    chests: [{ at: [31, 8], content: { kind: 'coins', amount: 20 } }],
+    chests: [{ at: [31, 8], content: { kind: 'costume', piece: 'knight-top' } }],
   },
   {
     // The river drops into the valley. Landmark: waterfall with basin.

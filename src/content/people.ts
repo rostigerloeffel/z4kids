@@ -1,9 +1,9 @@
-import type { Condition, Encounter, GoodsKind, Quest, Villager } from '../core/place';
+import type { Condition, CostumePiece, Encounter, GoodsKind, Quest, Villager } from '../core/place';
 
 /**
  * Villagers with a name, a quirk and short texts. A text fills two lines at most.
  * Placeholders become pictures: `{fish}` is a fish, `{bombs}` a bomb, `{goal}` the wanted item as often as requested,
- * `{reward}` the reward.
+ * `{reward}` the reward, `{pirate-hat}` a piece of a costume.
  */
 export interface Person {
   readonly name: string;
@@ -26,6 +26,7 @@ export interface Person {
 }
 
 const coins = (amount: number): Quest['reward'] => ({ kind: 'coins', amount });
+const costume = (piece: CostumePiece): Quest['reward'] => ({ kind: 'costume', piece });
 const deed = (name: string): Condition => ({ by: 'deed', deed: name });
 const has = (kind: GoodsKind): Condition => ({ by: 'goods', kind });
 
@@ -102,9 +103,9 @@ export const PEOPLE = {
     stone: VILLAGE_STONE,
     greeting: 'Schau, wie hoch mein {ball} fliegt!',
     quest: {
-      kind: 'ball', amount: 1, reward: coins(5),
+      kind: 'ball', amount: 1, reward: costume('pirate-hat'),
       ask: 'Oje, mein {goal} ist weg! Er liegt drüben am Fluss.',
-      thanks: 'Juhu, da ist er ja! Für dich: {reward}',
+      thanks: 'Juhu, da ist er ja! Nimm meinen Piratenhut: {reward}',
     },
   },
   hilde: {
@@ -113,9 +114,9 @@ export const PEOPLE = {
     stone: VILLAGE_STONE,
     greeting: 'Wie das duftet! Du bist ein Schatz.',
     quest: {
-      kind: 'flower', amount: 3, reward: coins(8),
+      kind: 'flower', amount: 3, reward: costume('ranger-trousers'),
       ask: 'Bring mir {goal} von der Wiese am Fluss.',
-      thanks: 'Ach, wie schön! Nimm das: {reward}',
+      thanks: 'Ach, wie schön! Die habe ich für dich genäht: {reward}',
     },
   },
   ben: {
@@ -164,6 +165,12 @@ export const PEOPLE = {
       ask: 'Ich backe Kuchen! Hol mir {goal} aus dem Obstgarten.',
       thanks: 'Lecker! Das ist für dich: {reward}',
     },
+  },
+  nadja: {
+    name: 'Schneiderin Nadja',
+    look: 2,
+    stone: VILLAGE_STONE,
+    greeting: 'Misch ruhig alles: {pirate-hat} {knight-top} {wizard-trousers} Schick!',
   },
   alwin: {
     name: 'Opa Alwin',
@@ -258,9 +265,9 @@ export const PEOPLE = {
     stone: CASTLE_STONE,
     greeting: 'Sitzt sie gerade? Ein König muss gut aussehen!',
     quest: {
-      kind: 'crown', amount: 1, reward: coins(20), since: deed('witch'),
+      kind: 'crown', amount: 1, reward: costume('knight-hat'), since: deed('witch'),
       ask: 'Meine {goal} ist weg! Eine Fledermaus trug sie zum Bergsee.',
-      thanks: 'Endlich! Du bist ein Held: {reward}',
+      thanks: 'Endlich! Ein Held wie du braucht einen Helm: {reward}',
     },
   },
 
@@ -270,9 +277,9 @@ export const PEOPLE = {
     look: 3,
     greeting: 'Hörst du das Meer in der {shell} rauschen?',
     quest: {
-      kind: 'shell', amount: 3, reward: coins(8),
+      kind: 'shell', amount: 3, reward: costume('pirate-trousers'),
       ask: 'Ahoi! Am Strand liegen {goal}. Holst du sie mir?',
-      thanks: 'Wie sie glänzen! Für dich: {reward}',
+      thanks: 'Wie sie glänzen! Damit war ich früher auf See: {reward}',
     },
   },
 

@@ -34,6 +34,7 @@ interface Passage {
 
 const PASSAGES: readonly Passage[] = [
   { scene: 'village', column: 5, row: 7, columns: 1, interior: 'home', exit: 0 },
+  { scene: 'village', column: 12, row: 6, columns: 1, interior: 'tailor', exit: 0 },
   { scene: 'village', column: 24, row: 7, columns: 1, interior: 'shop', exit: 0 },
   { scene: 'village', column: 6, row: 23, columns: 1, interior: 'elder', exit: 0 },
   { scene: 'farm', column: 23, row: 10, columns: 1, interior: 'farmhouse', exit: 0 },
@@ -165,6 +166,7 @@ function createPlace(id: string, map: PlaceMap): Place {
     })),
     blocks: map.blocks.map(center),
     chests: map.chests.map(({ tile, content }) => ({ position: center(tile), content })),
+    wares: map.wares.map(({ tile, ...ware }) => ({ ...ware, position: center(tile) })),
     pits: map.pits.map(center),
     cracks: map.cracks.map(center),
     dark: map.dark,

@@ -30,7 +30,7 @@ describe('Villager texts', () => {
     const { quest } = personOf(id);
     const wishes = layoutText(textOf(id, 'ask'), id).filter(({ wish }) => wish !== undefined);
     expect(wishes).toHaveLength(quest?.amount ?? 0);
-    expect(layoutText(textOf(id, 'thanks'), id).some(({ sheet }) => sheet === 'objects')).toBe(true);
+    expect(layoutText(textOf(id, 'thanks'), id).some(({ sheet }) => sheet === (quest?.reward.kind === 'costume' ? 'costumes' : 'objects'))).toBe(true);
   });
 
   it('reports characters missing from the font', () => {
