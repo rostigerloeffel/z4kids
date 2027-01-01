@@ -1,4 +1,5 @@
 import { isBoss, isClosed, isUnder, open, opensTo, wound } from './bosses';
+import { countKill, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
   contains,
@@ -176,6 +177,7 @@ export function hitMonsters(
   const events: GameEvent[] = [...tricks];
   const loot = [...state.loot];
   const defeated = [...state.defeated];
+  let { kills } = state;
 
   const monsters = state.monsters.flatMap((monster) => {
     if (!hit.includes(monster)) return [monster];
@@ -189,7 +191,9 @@ export function hitMonsters(
       events.push(hasChanged ? { type: 'boss-changed', at, kind: monster.kind } : { type: 'monster-hit', at });
       return [{ ...wounded, hurt: { direction: { x: 0, y: 0 }, remaining: monsterHurtSeconds } }];
     }
-    if (monster.health > loss) {
+    // Whoever knows this kind well has done it with the blow before the last one.
+    const reach = isMastered(state, monster.kind, config) ? 2 * loss : loss;
+    if (monster.health > reach) {
       events.push({ type: crumbleSeconds ? 'monster-crumbled' : 'monster-hit', at });
       return [
         {
@@ -201,7 +205,11 @@ export function hitMonsters(
         },
       ];
     }
-    events.push({ type: 'monster-defeated', at });
+    kills = countKill(kills, monster.kind);
+    events.push({ type: 'monster-defeated', at, kind: monster.kind, kills: kills[monster.kind] ?? 0 });
+    if (!isMastered(state, monster.kind, config) && isMastered({ kills }, monster.kind, config)) {
+      events.push({ type: 'monster-mastered', at, kind: monster.kind });
+    }
     defeated.push(monster.id);
     if (!config.combat.monsters[monster.kind].isHot) {
       const drop = dropsShield({ gear: state.gear, shieldDue }, luck, config);
@@ -218,7 +226,7 @@ export function hitMonsters(
     }
     return [];
   });
-  return { state: { ...state, monsters, loot, defeated, seed, nextId, shieldDue }, events };
+  return { state: { ...state, monsters, loot, defeated, kills, seed, nextId, shieldDue }, events };
 }
 
 /** A boss in its armor: the right thing opens it, everything else bounces off. Whoever is below the ground notices nothing. */

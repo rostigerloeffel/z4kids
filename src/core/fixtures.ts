@@ -99,6 +99,7 @@ export function createConfig(
       shieldChance: 0,
       shieldAfter: 3,
       shieldAfterFire: 2,
+      masteryAfter: 3,
       monsters: {
         slime: TRAITS,
         log: { ...TRAITS, health: 2, sleeps: true },

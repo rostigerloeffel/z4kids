@@ -72,6 +72,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     charted: {},
     catches: [],
     basket: {},
+    kills: {},
     isReminded: false,
     quiet: 0,
     lit: [],

@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import type { PlaceMap } from '../../content/world/assemble';
-import { SHEETS } from '../../content/tilesets';
+import { SHEETS, type SheetName } from '../../content/tilesets';
 import { sceneAt, type Area, type BreakableKind, type Place, type LooseKind, type Point, type Treasure } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { BreakablesView } from './BreakablesView';
@@ -167,6 +167,11 @@ export class WorldView {
 
   ruffleFeathers(at: Point): void {
     this.hens?.ruffle(at);
+  }
+
+  /** Something great that is not in a chest rises above its place. */
+  showSign(at: Point, sheet: SheetName, frame: number): void {
+    this.puzzle?.showSign(at, sheet, frame);
   }
 
   refuseWare(at: Point): void {

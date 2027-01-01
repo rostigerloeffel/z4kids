@@ -47,6 +47,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     shieldChance: 1 / 3,
     shieldAfter: 3,
     shieldAfterFire: 2,
+    masteryAfter: 10,
     monsters: {
       // Hops along slowly, the first monster on the meadows near the village.
       slime: {

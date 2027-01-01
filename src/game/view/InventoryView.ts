@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { albumOf, isBook } from '../../content/collections';
 import { GEAR_PLACES, type Belonging } from '../../content/gear';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { CHECK_FRAME, costumeIcon, GEAR_ICONS, ITEM_FRAMES, MAP_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
+import { BESTIARY_FRAMES, CHECK_FRAME, costumeIcon, GEAR_ICONS, ITEM_FRAMES, MAP_FRAMES, MENU_FRAMES, TITLE_FRAMES } from '../../content/tilesets/z4kids';
 import { isShieldResting, isWorn } from '../../core/gear';
 import { contains, type Area, type CostumePiece, type Direction, type Point } from '../../core/place';
 import type { GameState, Gear } from '../../core/state';
@@ -18,7 +18,7 @@ const HOLLOW_COLOR = 0xa89a96;
 const RESTING_ALPHA = 0.6;
 const TOOLS: readonly Belonging[] = GEAR_PLACES.tools;
 
-type Possessions = Pick<GameState, 'gear' | 'wardrobe'>;
+type Possessions = Pick<GameState, 'gear' | 'wardrobe' | 'kills'>;
 
 /**
  * Everything the hero owns, at fixed places: gear on one side, on the other costumes and what collects. The game
@@ -101,7 +101,7 @@ export class InventoryView {
     if (!this.cursor) return;
     const { gear, wardrobe } = possessions;
     const { hat, top, trousers } = wardrobe.worn;
-    const shown = [this.side, this.cursor, gear.weapon, gear.shield, gear.item, gear.owned.length, hat, top, trousers, isTouch].join(' ');
+    const shown = [this.side, this.cursor, gear.weapon, gear.shield, gear.item, gear.owned.length, hasBook(possessions), hat, top, trousers, isTouch].join(' ');
     if (shown !== this.shown) {
       this.shown = shown;
       this.demoSeconds = 0;
@@ -127,7 +127,8 @@ export class InventoryView {
     this.shown = undefined;
   }
 
-  private draw({ gear, wardrobe }: Possessions, cursor: Choice, isTouch: boolean): void {
+  private draw(possessions: Possessions, cursor: Choice, isTouch: boolean): void {
+    const { gear, wardrobe } = possessions;
     this.clear();
     const { width, height, menuZoom } = this.frame;
     const { stage, panels, slots, done, flip, home, map } = this.layout;
@@ -137,12 +138,12 @@ export class InventoryView {
     [stage, ...panels].forEach((area) => {
       this.addPanel(area);
     });
-    const shown = !isButton(cursor) && !isCostumePiece(cursor) && isOwned(gear, cursor) ? cursor : undefined;
+    const shown = !isButton(cursor) && !isCostumePiece(cursor) && isOwned(possessions, cursor) ? cursor : undefined;
     this.demo = new GearDemo(this.scene, stage, shown ?? (this.side === 'extras' ? 'parade' : undefined));
     slots.forEach((slot) => {
       const { kind } = slot;
       if (isCostumePiece(kind)) this.addPlace(slot, pictureOf(kind), wardrobe.owned.includes(kind), isWearing(wardrobe, kind));
-      else this.addSlot(slot, gear);
+      else this.addSlot(slot, possessions);
       if (!isTouch && slot.kind === cursor) this.addMenu(slot, MENU_FRAMES.cursor);
     });
 
@@ -169,14 +170,15 @@ export class InventoryView {
       // The key that chooses is only shown where it does something.
       const isChoosable =
         isButton(cursor) ||
-        (isCostumePiece(cursor) ? wardrobe.owned.includes(cursor) : isOwned(gear, cursor) && !isChosen(gear, cursor));
+        (isCostumePiece(cursor) ? wardrobe.owned.includes(cursor) : isOwned(possessions, cursor) && !isChosen(gear, cursor));
       if (isChoosable) this.add(button.x + 4, button.y + 22, SHEETS.items.key, ITEM_FRAMES.spaceKey);
     }
   }
 
-  private addSlot(slot: Slot, gear: Gear): void {
+  private addSlot(slot: Slot, possessions: Possessions): void {
+    const { gear } = possessions;
     const kind = gearIn(slot);
-    const isThere = kind !== undefined && isOwned(gear, kind);
+    const isThere = kind !== undefined && isOwned(possessions, kind);
     // Both hands hold the weapon: the shield keeps its place and waits.
     const isResting = kind !== undefined && kind === gear.shield && isShieldResting(gear);
     this.addPlace(slot, kind && pictureOf(kind), isThere, isThere && isChosen(gear, kind), isResting);
@@ -222,6 +224,7 @@ interface Picture {
 }
 
 function pictureOf(kind: Belonging | CostumePiece): Picture {
+  if (kind === 'monster-book') return { sheet: 'haunts', frame: BESTIARY_FRAMES.book };
   if (isBook(kind)) return { sheet: 'gear', frame: albumOf(kind).icon };
   return isCostumePiece(kind) ? { sheet: 'costumes', frame: costumeIcon(kind) } : GEAR_ICONS[kind];
 }
@@ -243,12 +246,18 @@ function isTool(kind: Belonging | undefined): boolean {
   return TOOLS.some((tool) => tool === kind);
 }
 
+/** The monster book begins with the first victory. */
+function hasBook({ kills }: Pick<GameState, 'kills'>): boolean {
+  return Object.keys(kills).length > 0;
+}
+
 /** Whoever has something to collect with also has the book for it. */
-function isOwned({ owned }: Gear, kind: Belonging): boolean {
-  return owned.includes(isBook(kind) ? albumOf(kind).tool : kind);
+function isOwned(possessions: Possessions, kind: Belonging): boolean {
+  if (kind === 'monster-book') return hasBook(possessions);
+  return possessions.gear.owned.includes(isBook(kind) ? albumOf(kind).tool : kind);
 }
 
 /** A book is opened, not worn. */
 function isChosen(gear: Gear, kind: Belonging): boolean {
-  return !isBook(kind) && isWorn(gear, kind);
+  return kind !== 'monster-book' && !isBook(kind) && isWorn(gear, kind);
 }
