@@ -152,7 +152,7 @@ const items = [
     draw: () => {
       if (kind === 'log') draw(SHEETS.log, LOG_SLEEP_FRAMES[0], column * TILE - 8, row * TILE - 16);
       else if (hasBossLook(kind)) draw(SHEETS.bosses, bossFrame(kind, 0, 'step'), column * TILE - 16, row * TILE - 26);
-      else draw(SHEETS.monsters, MONSTER_FRAMES[kind][0], column * TILE, row * TILE);
+      else draw(SHEETS.monsters, MONSTER_FRAMES[kind][0], column * TILE - 4, row * TILE - 6);
     },
   })),
   ...[

@@ -19,7 +19,7 @@ const BREATH_MS = 450;
 const MAX_STEP = 12;
 const SLEEP_MS = 500;
 /** The position in the core is the center of the hit area, i.e. slightly above the feet. */
-const SMALL_ORIGIN_Y = 0.6;
+const SMALL_ORIGIN_Y = 13.6 / 24;
 const LOG_ORIGIN_Y = 0.75;
 const BOSS_ORIGIN_Y = 0.7;
 const ALERT_OFFSET = 18;

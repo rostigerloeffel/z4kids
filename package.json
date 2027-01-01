@@ -12,6 +12,7 @@
     "arch": "depcruise src --config .dependency-cruiser.cjs",
     "test": "vitest run",
     "render": "node scripts/render-world.mjs",
+    "paint": "node scripts/art/paint.mjs",
     "check": "npm run typecheck && npm run lint && npm run arch && npm run test",
     "prepare": "husky"
   },
