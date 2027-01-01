@@ -312,6 +312,8 @@ export interface SimulationConfig {
   readonly playerSize: number;
   /** Units per second. */
   readonly playerSpeed: number;
+  /** So much of a scene is seen at once and drawn into the map. */
+  readonly sight: Pick<Area, 'width' | 'height'>;
   /** Distance at which coins and hearts are collected. */
   readonly coinReach: number;
   /** Duration in which the picture moves on to the neighbouring scene. */
@@ -672,6 +674,8 @@ export interface GameState {
   readonly helped: readonly string[];
   /** Names of the steps of the story that have happened. */
   readonly deeds: readonly string[];
+  /** What the player has seen of every place, one character per square of the map. See `chart.ts`. */
+  readonly charted: PerPlace<string>;
   /** Blocks in the current place. After a door they are back at the start, so there is no dead end. */
   readonly blocks: readonly Point[];
   /** In the order of `Place.villagers`. After a door they are back home. */

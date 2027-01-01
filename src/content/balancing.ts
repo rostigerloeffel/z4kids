@@ -12,6 +12,7 @@ const BOSS = {
 export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
   playerSize: 12,
   playerSpeed: 88,
+  sight: SCREEN,
   coinReach: 12,
   scrollSeconds: 0.6,
   scrollDistance: 14,

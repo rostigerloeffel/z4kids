@@ -4,6 +4,7 @@ import { liftPot, potAhead } from './breakables';
 import { continueDiscovery } from './collecting';
 import { collectLoot, flyArrows, hurtPlayer, startAttack, swingWeapon } from './combat';
 import { goneMonsters, noteDeeds } from './deeds';
+import { drawChart } from './chart';
 import { breakFloor, isOverHole, landing } from './falling';
 import { castRod, tendLine } from './fishing';
 import { climbAshore, meltFloes, rememberShore } from './floes';
@@ -66,6 +67,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     taken: {},
     helped: [],
     deeds: [],
+    charted: {},
     catches: [],
     basket: {},
     isReminded: false,
@@ -89,7 +91,8 @@ export function step(
   stepSeconds: number,
 ): StepResult {
   const { state: next, events } = proceed(state, command, config, stepSeconds);
-  return { state: inhabit(next, config, findPlace(config, next.place)), events };
+  const place = findPlace(config, next.place);
+  return { state: drawChart(inhabit(next, config, place), place, config), events };
 }
 
 function proceed(

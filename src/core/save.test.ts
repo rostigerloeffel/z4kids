@@ -32,6 +32,7 @@ describe('Saved game', () => {
       helped: ['emil'],
       catches: ['carp', 'pike'],
       basket: { carp: 2 },
+      charted: { field: ['.##', '', '###'] },
       coins: { field: [{ x: 25, y: 15 }] },
       keys: { field: 1 },
       opened: { field: [0] },
@@ -126,8 +127,9 @@ describe('Saved game', () => {
   });
 
   it('is only due when something lasting has changed', () => {
-    const config = configOf({ coins: [{ x: 75, y: 45 }] });
-    const start = createInitialState(config);
+    // One sees all of it at once, so after the first look around the map does not grow.
+    const config = { ...configOf({ coins: [{ x: 75, y: 45 }] }), sight: { width: 200, height: 100 } };
+    const start = step(createInitialState(config), { moveX: 0, moveY: 0 }, config, 1 / 60).state;
     const walk = (state: GameState, steps: number): GameState =>
       Array.from({ length: steps }).reduce<GameState>((now) => step(now, { moveX: 1, moveY: 0 }, config, 1 / 60).state, state);
     expect(hasProgressed(start, walk(start, 5))).toBe(false);
