@@ -4,6 +4,7 @@ import type { Habitat, SpeciesId } from '../../species';
 import type { Sheet } from '../armm1998';
 import autumnUrl from './autumn.png';
 import breakablesUrl from './breakables.png';
+import bestiaryUrl from './bestiary.png';
 import bossesUrl from './bosses.png';
 import bridgesUrl from './bridges.png';
 import bubbleUrl from './bubble.png';
@@ -110,6 +111,10 @@ export const SHEETS = {
   monsters: { key: 'monsters', url: monstersUrl, frameWidth: 24, frameHeight: 24 },
   /** One boss per row. Four pictures per phase: two steps, winding up, helpless. */
   bosses: { key: 'bosses', url: bossesUrl, frameWidth: 48, frameHeight: 48 },
+  /** Portraits for the monster book and below them their dark outlines, drawn by `scripts/draw-bestiary.mjs`. 16 columns. */
+  bestiary: { key: 'bestiary', url: bestiaryUrl, frameWidth: 24, frameHeight: 24 },
+  /** The same file on a 16 pixel grid for the symbols in its last row, see `BESTIARY_FRAMES` and `HAUNT_FRAMES`. */
+  haunts: { key: 'haunts', url: bestiaryUrl, frameWidth: 16, frameHeight: 16 },
   /** What the bosses throw. */
   shots: { key: 'shots', url: shotsUrl, frameWidth: 16, frameHeight: 16 },
   /** More people, in the layout of `villagers`: Lina, witch, knight, dog, kettle. */
@@ -403,6 +408,23 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log' | BossKi
   ember: [12, 13],
   rattler: [14, 15],
 };
+
+const PORTRAIT_COLUMNS: Readonly<Record<MonsterKind, number>> = {
+  slime: 0, log: 1, crab: 2, stoneling: 3, bat: 4, frostling: 5, scorpion: 6, ember: 7, rattler: 8,
+  treant: 9, hermit: 10, golem: 11, yeti: 12, engine: 13, witch: 14,
+};
+
+/** Frames from `bestiary`: the picture and the outline for whoever has never been defeated. */
+export function portraitFrames(kind: MonsterKind): { readonly picture: number; readonly outline: number } {
+  const picture = PORTRAIT_COLUMNS[kind];
+  return { picture, outline: picture + 16 };
+}
+
+/** Frames from `haunts`. */
+export const BESTIARY_FRAMES = { book: 72, star: 73, smallStar: 80 } as const;
+
+/** Symbols of the places that no other book knows, from `haunts`. */
+export const HAUNT_FRAMES = { mountains: 74, snow: 75, mine: 76, 'sand-temple': 77, 'ice-temple': 78, castle: 79 } as const;
 
 /** What is left of a rattler until it gets up again, from `monsters`. */
 export const HEAP_FRAME = 16;
