@@ -151,15 +151,17 @@ function withThanks(wardrobe: Wardrobe, helped: readonly string[], { places }: S
 }
 
 /**
- * In front of the entrance of a cave or house, outdoors in front of the first one there. The start is
- * only right for its own place: later in the story nobody gets out of there any more.
+ * In front of the entrance of a cave or house, outdoors in front of the first one there. Into a cellar one
+ * falls through a shaft, there it goes on where its stairs come out. The start is only right for its own
+ * place: later in the story nobody gets out of there any more.
  */
 function entranceOf(id: string, { places, start }: SimulationConfig): Spot {
   const place = places[id];
   if (!place || id === start.place) return start;
   const [first] = place.doors;
   const exit = place.doors.find(({ direction, stairs }) => direction === 'down' && !stairs)
-    ?? (first && places[first.target.place]?.doors.find(({ target }) => target.place === id));
+    ?? (first && places[first.target.place]?.doors.find(({ target }) => target.place === id))
+    ?? place.doors.find(({ target }) => target.place !== id);
   return exit?.target ?? start;
 }
 

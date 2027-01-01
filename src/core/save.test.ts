@@ -127,6 +127,17 @@ describe('Saved game', () => {
     expect(restoreGame({ ...saved, world: 0 }, config)).toMatchObject({ place: 'field', player: outside.position });
   });
 
+  it('goes on where the stairs of a cellar come out if one only falls into it', () => {
+    const outside = { place: 'field', position: { x: 15, y: 75 }, facing: 'down' } as const;
+    const cellar = createPlace({
+      doors: [{ trigger: { x: 40, y: 20, width: 20, height: 10 }, direction: 'up', target: outside }],
+    });
+    const config = createConfig({ field: createPlace({}), cellar, castle: createPlace({}) }, START);
+    const late = { ...config, start: { ...config.start, place: 'castle' } };
+    const saved = toSavedGame({ ...createInitialState(late), place: 'cellar', entry: { place: 'cellar', position: START, facing: 'up' } }, late);
+    expect(restoreGame({ ...saved, world: 0 }, late)).toMatchObject({ place: 'field', player: outside.position });
+  });
+
   it('is only due when something lasting has changed', () => {
     // One sees all of it at once, so after the first look around the map does not grow.
     const config = { ...configOf({ coins: [{ x: 75, y: 45 }] }), sight: { width: 200, height: 100 } };
