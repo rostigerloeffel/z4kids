@@ -126,7 +126,7 @@ function bodyOf(side, pose) {
 /**
  * Shape of a weapon. `u` runs from the hand to the tip, `v` to the side that leads the stroke. `light`
  * tells how much a surface that faces this way turns to the sun: it stands in the upper left. What is
- * also seen along its stroke has a `half` thickness there, an `edge` with the color of its narrow sides and a `twist`.
+ * also seen along its stroke has a `half` thickness there and an `edge` with the color of its narrow sides.
  */
 const WOOD = ['c88850', '9c6038', '6c4028'];
 const STEEL = ['f0f4fc', 'c0c8dc', '8890a8', '585c78'];
@@ -160,8 +160,6 @@ const SHAPES = {
       return handle(u, v, -2.5, 10, sun);
     },
     // Held straight, it hits with its face and not with its flank. So it is deeper than wide.
-    twist: 0,
-    inward: 0,
     half: (u) => (u >= 9.5 ? 3 : 0.8),
     edge: (u, v, light, isFace, side) => {
       if (u < 9.5) return shade(WOOD, light);
@@ -182,12 +180,14 @@ const SHAPES = {
       if (v < -0.9 && v >= -2.6 && Math.abs(u - 12) <= 1.6) return STEEL[3];
       return handle(u, v, -2.5, 15.5, sun);
     },
-    twist: 65,
-    inward: 10,
-    half: (u, v) => (v > 0.9 ? 1.4 - v * 0.15 : 0.8),
-    edge: (u, v, light) => {
-      if (v > 4.6) return STEEL[0];
-      return Math.abs(v) > 1 ? shade(STEEL.slice(1), light) : shade(WOOD, light);
+    // The edge leads. From the front the head is a wedge: thick at the handle, thin and bright at the edge.
+    half: (u, v) => (Math.abs(u - 12) > 4.5 || (Math.abs(v) <= 1 && Math.abs(u - 12) > 2) ? 0.8 : Math.min(2.6, 3.1 - v * 0.36)),
+    edge: (u, v, light, isFace, side) => {
+      // A bright line between two flanks.
+      if (v > 0.9) return v > 3 && Math.abs(side) < 1 ? STEEL[0] : STEEL[side < 0 ? 1 : 2];
+      // The poll behind the handle is dull, its rim dark.
+      if (Math.abs(u - 12) <= 2) return Math.abs(u - 12) > 1.2 ? STEEL[3] : STEEL[2];
+      return shade(WOOD, light);
     },
   },
 };
@@ -235,22 +235,15 @@ function turned(shape, hand, angle, lead) {
 /**
  * Directions of a weapon in a stroke over the shoulder: along `u`, along `v` and across both, each to the right,
  * down and towards the viewer, who looks down at the hero from halfway up. 0 points to the sky, 90 ahead.
- * `twist` turns the weapon in the hand, otherwise an axe would be a narrow line. `inward` tells how far the
- * stroke runs towards the middle of the hero.
  */
-function overShoulder(side, angle, { twist, inward }) {
+function overShoulder(side, angle) {
   const [cos, sin] = [Math.cos(radians(angle)), Math.sin(radians(angle))];
   const way = side === 'down' ? Math.SQRT1_2 : -Math.SQRT1_2;
-  const ahead = [-Math.sin(radians(inward)), way * Math.cos(radians(inward)), way * Math.cos(radians(inward))];
+  const ahead = [0, way, way];
   const sky = [0, -Math.SQRT1_2, Math.SQRT1_2];
   const u = sky.map((value, axis) => value * cos + ahead[axis] * sin);
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const edge = ahead.map((value, axis) => value * cos - sky[axis] * sin);
-  const flat = cross(u, edge);
-  // Always towards the middle of the hero.
-  const inwards = (flat[0] > 0 ? -1 : 1) * Math.sin(radians(twist));
-  const v = edge.map((value, axis) => value * Math.cos(radians(twist)) + flat[axis] * inwards);
-  return { u, v, across: cross(u, v) };
+  const v = ahead.map((value, axis) => value * cos - sky[axis] * sin);
+  return { u, v, across: [1, 0, 0] };
 }
 
 /** Seen along its stroke: looks for the first point of the weapon behind every pixel. */
@@ -295,7 +288,7 @@ function streak(picture, before, now, shape, side, thin) {
   const mix = (a, b, t) => a + (b - a) * t;
   for (let step = 40; step <= 160; step++) {
     const t = step / 160;
-    const { u } = overShoulder(side, mix(before.angle, now.angle, t), shape);
+    const { u } = overShoulder(side, mix(before.angle, now.angle, t));
     const [x, y] = [0, 1].map((axis) => mix(before.hand[axis], now.hand[axis], t) + u[axis] * shape.reach * 0.8 + (axis === 0 ? 3 : 0));
     const half = (thin ? 1 : 2) * t;
     for (let off = -half; off <= half; off += 0.4) {
@@ -368,19 +361,18 @@ const SWORD_STROKES = {
   right: [['raised', -125], ['high', -70], ['open', -15], ['open', 30], ['low', 45], ['low', 55]],
 };
 const CHOP_STROKES = {
-  down: [['raised', -40], ['raised', 5], ['open', 50], ['low', 115], ['low', 122], ['low', 108]],
-  up: [['raised', -75], ['raised', -20], ['raised', 10], ['raised', 50], ['raised', 60], ['low', 45]],
-  right: [['raised', -140], ['raised', -105], ['high', -45], ['open', 15], ['open', 20], ['low', 40]],
-};
-/** The hammer lands flatter than the axe, so that one sees how deep its head is. */
-const HAMMER_STROKES = {
-  ...CHOP_STROKES,
   down: [['raised', -40], ['raised', 5], ['open', 50], ['low', 96], ['low', 100], ['low', 92]],
   up: [['raised', -75], ['raised', -20], ['raised', 10], ['raised', 70], ['raised', 76], ['low', 60]],
+  right: [['raised', -140], ['raised', -105], ['high', -45], ['open', 15], ['open', 20], ['low', 40]],
+};
+/** From behind the axe stays steeper, otherwise its blade would disappear below its back. */
+const AXE_STROKES = {
+  ...CHOP_STROKES,
+  up: [['raised', -75], ['raised', -35], ['raised', -5], ['raised', 24], ['raised', 30], ['low', 15]],
 };
 const isChop = (weapon) => weapon === 'axe' || weapon === 'hammer';
 const strokesOf = (weapon, side) => {
-  const strokes = { axe: CHOP_STROKES, hammer: HAMMER_STROKES }[weapon] ?? SWORD_STROKES;
+  const strokes = { axe: AXE_STROKES, hammer: CHOP_STROKES }[weapon] ?? SWORD_STROKES;
   if (side !== 'left') return strokes[side];
   return strokes.right.map(([pose, angle]) => [pose, 180 - angle]);
 };
@@ -417,7 +409,7 @@ function swingPicture(weapon, side, step) {
   };
   const now = at(step);
   const isOverShoulder = isChop(weapon) && (side === 'down' || side === 'up');
-  const pose = isOverShoulder ? overShoulder(side, now.angle, shape) : undefined;
+  const pose = isOverShoulder ? overShoulder(side, now.angle) : undefined;
   // Clockwise or not, that is where the edge of the axe looks.
   const lead = Math.sign(strokes[3][1] - strokes[0][1]);
   const layer = pose ? foreshortened(shape, now.hand, pose) : turned(shape, now.hand, now.angle, lead);
@@ -457,8 +449,8 @@ function swingPicture(weapon, side, step) {
   if (isBehind) [swoosh, layer].forEach((part) => stamp(part, 0, 0, false));
   stamp(body, left, top, false);
   if (!isBehind) [swoosh, layer].forEach((part) => stamp(part, 0, 0, true));
-  // The fist closes around the handle. Behind the head of a hammer that points at the viewer one cannot see it.
-  const isHidden = weapon === 'hammer' && pose?.u[2] > 0.85;
+  // The fist closes around the handle. Behind a head that points at the viewer one cannot see it.
+  const isHidden = pose?.u[2] > 0.85;
   const fist = blank(CELL);
   const [x, y] = now.hand.map(Math.round);
   [[-1, -1, 's'], [0, -1, 's'], [-1, 0, 's'], [0, 0, 'S']].forEach(([dx, dy, ink]) => put(fist, x + dx, y + dy, bytes(INKS[ink])));
