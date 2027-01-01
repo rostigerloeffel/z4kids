@@ -350,6 +350,8 @@ for (const [side, row] of Object.entries(SIDES)) {
     pictures.push({ source: hero, side, width: 16, from: corner, to: corner, sheet: 'hero' });
   }
 }
+/** The fright lies between two columns, `HERO_FRIGHT_CORNER` in the tileset. */
+pictures.push({ source: hero, side: 'down', width: 16, from: [216, 0], to: [216, 0], sheet: 'hero' });
 const swings = drawSwings();
 /** Free space around the hero with a weapon, for hats while he jumps. `SWING_MARGIN` in `outfit.ts` fits to it. */
 const ROOM = 8;

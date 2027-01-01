@@ -55,6 +55,10 @@ export const HERO_CARRY_FRAMES = {
   left: [60, 61, 62, 63],
 } as const;
 
+/** Hands at the cheeks. The picture lies between two columns of `hero`, so it has a name instead of a number. */
+export const HERO_FRIGHT_FRAME = 'fright';
+export const HERO_FRIGHT_CORNER = { x: 216, y: 0 } as const;
+
 export const VILLAGER_COLUMNS = { down: 0, right: 4, up: 8, left: 12 } as const;
 /** Pictures of a walk per direction, the first one stands. */
 export const VILLAGER_STEPS = 4;

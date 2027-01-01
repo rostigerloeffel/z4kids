@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
+import { HERO_FRIGHT_CORNER, HERO_FRIGHT_FRAME } from '../../content/tilesets/armm1998';
 import { costumeColumn, COSTUME_LAYERS, UNDER_HAT } from '../../content/tilesets/z4kids';
 import type { CostumeSlot } from '../../core/place';
 import type { Wardrobe } from '../../core/state';
@@ -30,6 +31,7 @@ export function createOutfit(scene: Phaser.Scene): void {
     for (let frame = 0; frame < columns * Math.floor(height / frameHeight); frame++) {
       texture?.add(frame, 0, (frame % columns) * frameWidth, Math.floor(frame / columns) * frameHeight, frameWidth, frameHeight);
     }
+    if (name === 'hero') texture?.add(HERO_FRIGHT_FRAME, 0, HERO_FRIGHT_CORNER.x, HERO_FRIGHT_CORNER.y, frameWidth, frameHeight);
   }
   dress(scene, {});
 }
