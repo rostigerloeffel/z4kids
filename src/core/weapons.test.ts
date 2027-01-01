@@ -71,6 +71,21 @@ describe('Weapons', () => {
     expect(of('longsword', 'bush')).toEqual(['object-broken']);
   });
 
+  it('a weapon that is drawn back hits nothing, then everything once', () => {
+    const { state, config } = setup('hammer', { breakables: [{ kind: 'pot', position: ahead }] });
+    const { hammer } = config.combat.weapons;
+    const weapons = { ...config.combat.weapons, hammer: { ...hammer, windup: 0.1 } };
+    const slow = { ...config, combat: { ...config.combat, weapons } };
+    const hits: number[] = [];
+    let current = state;
+    for (let index = 0; index < 30; index++) {
+      const result = step(current, index === 0 ? swing : idle, slow, STEP);
+      current = result.state;
+      if (result.events.some(({ type }) => type === 'object-broken')) hits.push(index);
+    }
+    expect(hits).toEqual([6]);
+  });
+
   it.each(['sword', 'longsword', 'hammer', 'axe'] as const)('the %s pulls levers', (weapon) => {
     const { state, run } = setup(weapon, { switches: [{ kind: 'lever', position: ahead }] });
     expect(run(state, swing, 0.1).events).toContain('lever-pulled');

@@ -53,6 +53,8 @@ export interface Wardrobe {
 /** A swing of a weapon. */
 export interface WeaponTraits {
   readonly seconds: number;
+  /** How long it is drawn back. Only then it hits. */
+  readonly windup?: number;
   /** Hit area in front of the player. */
   readonly reach: number;
   readonly width: number;

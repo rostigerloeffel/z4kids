@@ -24,9 +24,9 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     knockSpeed: 170,
     weapons: {
       sword: { seconds: 0.28, reach: 24, width: 28, damage: 1, knock: 1 },
-      longsword: { seconds: 0.4, reach: 34, width: 36, damage: 2, knock: 1 },
-      hammer: { seconds: 0.5, reach: 20, width: 20, damage: 1, knock: 2 },
-      axe: { seconds: 0.35, reach: 24, width: 18, damage: 1, knock: 1 },
+      longsword: { seconds: 0.4, windup: 0.05, reach: 34, width: 36, damage: 2, knock: 1 },
+      hammer: { seconds: 0.5, windup: 0.15, reach: 20, width: 20, damage: 1, knock: 2 },
+      axe: { seconds: 0.35, windup: 0.1, reach: 24, width: 18, damage: 1, knock: 1 },
     },
     bowSeconds: 0.35,
     arrowSpeed: 210,

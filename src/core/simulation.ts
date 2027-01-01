@@ -160,7 +160,7 @@ function act(
   }
   next = moveVillagers(next, config, place, stepSeconds);
   next = apply(moveMonsters(next, config, place, stepSeconds));
-  next = apply(swingWeapon(next, config, place));
+  next = apply(swingWeapon(next, config, place, stepSeconds));
   next = apply(flyArrows(next, config, place, stepSeconds));
   next = apply(flySpells(next, config, place, stepSeconds));
   next = apply(flyPot(next, config, place, stepSeconds));

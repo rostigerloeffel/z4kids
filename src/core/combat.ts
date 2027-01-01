@@ -34,8 +34,8 @@ const CLEARS: Readonly<Partial<Record<WeaponKind, readonly ObstacleKind[]>>> = {
   axe: ['notched-tree'],
 };
 
-/** Within this time a swing has just begun. */
-const FIRST_SECONDS = 0.01;
+/** Sums of steps are never exact. */
+const TOLERANCE = 1e-6;
 
 interface Blow {
   readonly damage: number;
@@ -75,13 +75,15 @@ export function startAttack(
   };
 }
 
-/** While the swing lasts, it hits everything in front of the player. */
-export function swingWeapon(state: GameState, config: SimulationConfig, place: Place): StepResult {
+/** From the moment the weapon comes down until the end of the swing, it hits everything in front of the player. */
+export function swingWeapon(state: GameState, config: SimulationConfig, place: Place, stepSeconds: number): StepResult {
   const { player } = state;
   const weapon = player.action?.tool;
-  if (!isWeapon(weapon)) return { state, events: [] };
+  if (!player.action || !isWeapon(weapon)) return { state, events: [] };
   const { weapons, monsters } = config.combat;
-  const { reach, width, damage, knock } = weapons[weapon];
+  const { seconds, windup = 0, reach, width, damage, knock } = weapons[weapon];
+  const striking = seconds - player.action.remaining - windup;
+  if (striking < -TOLERANCE) return { state, events: [] };
   const area = inFront(player, player.facing, reach, width);
   const struck = state.monsters.filter((monster) =>
     overlapsSquare(area, monster, monsters[monster.kind].size),
@@ -89,7 +91,7 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
   const hit = hitMonsters(state, struck, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
   const levers = pullLevers(hit.state, area, config, place);
   // A swing that bounces off only says so once.
-  const isFirst = (player.action?.remaining ?? 0) > weapons[weapon].seconds - FIRST_SECONDS;
+  const isFirst = striking < stepSeconds - TOLERANCE;
   const felt = hit.events.filter(({ type }) => isFirst || type !== 'blow-blocked');
   const cut = weapon === 'hammer' ? smashPots : cutPlants;
   const plants = cut(levers.state, area, config, place);
