@@ -1,9 +1,12 @@
 import type Phaser from 'phaser';
 import { SHEETS, type SheetName } from '../../content/tilesets';
-import { FOOTBRIDGE_EDGE, FOOTBRIDGE_FRAMES, POST_FRAME } from '../../content/tilesets/z4kids';
-import { isSameTile, type Place, type Point } from '../../core/place';
+import { POST_FRAME } from '../../content/tilesets/z4kids';
+import { footbridgePieces } from '../../content/tilesets/z4kids/footbridge';
+import { type Place, type Point } from '../../core/place';
 import { shownTiles } from '../../core/lantern';
 import type { GameState } from '../../core/state';
+
+type Tile = readonly [column: number, row: number];
 
 /** Posts for the hook, and the footbridges that only the lantern shows. */
 export class CrossingsView {
@@ -17,16 +20,19 @@ export class CrossingsView {
     this.posts = place.posts.map(({ x, y }) =>
       scene.add.image(x, y - tileSize / 2, SHEETS.posts.key, POST_FRAME).setDepth(y + tileSize / 2),
     );
-    this.bridges = hidden.map((tile) => {
-      const { x, y } = tile;
-      const [column, row] = [Math.floor(x / tileSize), Math.floor(y / tileSize)];
-      const below = { x, y: y + tileSize };
-      const isTile = (other: Point): boolean => isSameTile(other, below, tileSize);
-      const stone = scene.add.image(x, y, SHEETS[sheet].key, FOOTBRIDGE_FRAMES[row % 2]?.[column % 2]);
-      // Its lower edge hangs over the abyss.
-      const isEdge = pits.some(isTile) && !hidden.some(isTile);
-      return { tile, images: [stone, ...(isEdge ? [scene.add.image(x, below.y, SHEETS[sheet].key, FOOTBRIDGE_EDGE)] : [])] };
-    });
+    const tileOf = ({ x, y }: Point): Tile => [Math.floor(x / tileSize), Math.floor(y / tileSize)];
+    const isOneOf = (points: readonly Point[]) => {
+      const keys = new Set(points.map((point) => tileOf(point).join()));
+      return (tile: Tile): boolean => keys.has(tile.join());
+    };
+    const isSolid = ([column, row]: Tile): boolean => place.solid[row]?.[column] ?? true;
+    const [isBridge, isPit] = [isOneOf(hidden), isOneOf(pits)];
+    this.bridges = hidden.map((tile) => ({
+      tile,
+      images: footbridgePieces(tileOf(tile), isBridge, isPit, isSolid).map(({ tile: [column, row], frame }) =>
+        scene.add.image((column + 0.5) * tileSize, (row + 0.5) * tileSize, SHEETS[sheet].key, frame),
+      ),
+    }));
   }
 
   render(state: GameState): void {

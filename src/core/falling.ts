@@ -5,11 +5,12 @@ import type { GameState, SimulationConfig, StepResult } from './state';
 /** The middle of the player decides, so nobody falls just by brushing an edge. */
 export function isOverHole(state: GameState, place: Place): boolean {
   const { player, breaking } = state;
-  const { pits, cracks, tileSize } = place;
+  const { pits, cracks, shafts, tileSize } = place;
   // Knockback must not feel like a push into the abyss.
   if (player.knock) return false;
   const holes = breaking.flatMap(({ index, remaining }) => (remaining <= 0 ? (cracks[index] ?? []) : []));
   const isOver = (tile: Point): boolean => isSameTile(player, tile, tileSize);
+  if (shafts.some(({ position }) => isOver(position))) return true;
   return [...pits, ...holes].some(isOver) && !shownTiles(place, state).some(isOver);
 }
 
@@ -45,9 +46,11 @@ export function below(hole: Point, { offset }: Drop, tileSize: number): Point {
 /** Where the fall ends. The last half heart is never lost. */
 export function landing(
   { place: id, scene, entry, player }: GameState,
-  { drops, tileSize }: Place,
+  { drops, shafts, tileSize }: Place,
 ): { readonly spot: Spot; readonly health: number; readonly isDrop: boolean } {
   const { health, facing } = player;
+  const shaft = shafts.find(({ position }) => isSameTile(player, position, tileSize));
+  if (shaft) return { spot: shaft.target, health, isDrop: true };
   const drop = drops.find((other) => other.scene === scene);
   return drop
     ? { spot: { place: id, position: below(player, drop, tileSize), facing }, health, isDrop: true }

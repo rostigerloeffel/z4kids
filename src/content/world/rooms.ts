@@ -117,6 +117,10 @@ function protect(exits: readonly Exit[], scenes: readonly SceneContent[]): (tile
     scene.props.forEach(({ prop, column: c, row: r }) => {
       keep(column + c, row + r, prop.frames[0]?.length ?? 1, prop.frames.length, 0);
     });
+    // Two tiles of bank, otherwise the rock narrows the path right behind the bridge.
+    (scene.footbridges ?? []).forEach((area) => {
+      keep(column + area.column, row + area.row, area.columns, area.rows, 2);
+    });
     (scene.landings ?? []).forEach(([c, r]) => {
       keep(column + c, row + r);
     });

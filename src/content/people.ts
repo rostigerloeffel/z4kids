@@ -137,7 +137,7 @@ export const PEOPLE = {
     name: 'Oma Hilde',
     look: 3,
     stone: VILLAGE_STONE,
-    greeting: 'Wie das duftet! Du bist ein Schatz.',
+    greeting: 'Wie das duftet! Nur unter einem Busch zieht es komisch.',
     quest: {
       kind: 'flower', amount: 3, reward: costume('ranger-trousers'),
       ask: 'Bring mir {goal} von der Wiese am Fluss.',

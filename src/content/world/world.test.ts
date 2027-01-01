@@ -4,7 +4,7 @@ import { COSTUME_PIECES } from '../../core/wardrobe';
 import { PEOPLE } from '../people';
 import { storyIn } from '../story';
 import { isShield } from '../../core/gear';
-import { contains, sceneAt, type Place, type Point } from '../../core/place';
+import { contains, isSameTile, sceneAt, type Place, type Point } from '../../core/place';
 import { createInitialState, step } from '../../core/simulation';
 import { isCave } from '../tilesets';
 import { PROPS, type Prop } from '../tilesets/armm1998/props';
@@ -378,7 +378,7 @@ describe('Scenes', () => {
 describe('Doors', () => {
   const config = { ...BALANCING, places: PLACES, start: START };
   const doors = places.flatMap(({ id, place }) =>
-    place.doors.filter(({ stairs }) => !stairs).map((door) => ({ from: id, to: door.target.place, door })),
+    place.doors.filter(({ stairs, isWayOut }) => !stairs && !isWayOut).map((door) => ({ from: id, to: door.target.place, door })),
   );
 
   it.each(doors)('$from to $to: leads there and back on the same way', ({ from, door }) => {
@@ -406,6 +406,52 @@ describe('Doors', () => {
     });
     expect(back.place).toBe(from);
     expect(Math.hypot(back.player.x - trigger.x, back.player.y - trigger.y)).toBeLessThan(48);
+  });
+});
+
+describe('Shafts', () => {
+  const config = { ...BALANCING, places: PLACES, start: START };
+  const shafts = places.flatMap(({ id, place }) => place.shafts.map((shaft) => ({ id, place, ...shaft, to: shaft.target.place })));
+  const isFree = (place: Place, position: Point): boolean => {
+    const [column, row] = tileAt(place, position);
+    const isTaken = [...place.breakables, ...place.chests].some((thing) => isSameTile(thing.position, position, place.tileSize));
+    return place.solid[row]?.[column] === false && !isTaken;
+  };
+
+  it.each(shafts)('to $to lies below something, leads down and back to its side', ({ id, place, position, target }) => {
+    expect(place.breakables.filter((thing) => isSameTile(thing.position, position, place.tileSize))).toHaveLength(1);
+    const cave = PLACES[target.place];
+    if (!cave) throw new Error('The shaft leads nowhere.');
+    expect(isFree(cave, target.position)).toBe(true);
+
+    let state = createInitialState({ ...config, start: { place: id, position, facing: 'down' } });
+    for (let i = 0; i < 120 && (state.place === id || state.transition); i++) state = step(state, { moveX: 0, moveY: 0 }, config, 1 / 60).state;
+    expect(state.place).toBe(target.place);
+
+    const ways = cave.doors.filter(({ isWayOut }) => isWayOut).map((door) => door.target);
+    const nearest = ways.find((way) => Math.hypot(way.position.x - position.x, way.position.y - position.y) < 1.5 * place.tileSize);
+    expect(nearest && isFree(place, nearest.position)).toBe(true);
+  });
+
+  it('of one cave lie above each other like outside', () => {
+    const offsets = new Map<string, Set<string>>();
+    shafts.forEach(({ position, target }) => {
+      const offset = `${String(position.x - target.position.x)},${String(position.y - target.position.y)}`;
+      offsets.set(target.place, (offsets.get(target.place) ?? new Set()).add(offset));
+    });
+    expect([...offsets.values()].every(({ size }) => size === 1)).toBe(true);
+  });
+
+  it('can be entered without any gear, and the treasure lies within reach', () => {
+    const { reached } = explore({ ignored: [...everything.gear] });
+    shafts.forEach(({ to }) => {
+      const cave = PLACES[to];
+      const found = (cave?.chests ?? []).filter(({ position }) => {
+        const [column, row] = cave ? tileAt(cave, position) : [0, 0];
+        return ([[0, 1], [0, -1], [1, 0], [-1, 0]] as const).some(([dx, dy]) => reached.get(to)?.has(name([column + dx, row + dy])));
+      });
+      expect(found.length).toBeGreaterThan(0);
+    });
   });
 });
 

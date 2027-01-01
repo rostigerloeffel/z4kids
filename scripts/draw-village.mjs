@@ -438,6 +438,15 @@ for (let y = 0; y < PILLAR.height; y++) {
 }
 shadow(15 * TILE + 9, 16 * TILE - 2, 7, 2);
 
+// Hole in the ground: the one of the mine without the floor around it
+
+const mine = decodePng(readFileSync(`${TILESETS}/z4kids/mine.png`));
+for (let y = 0; y < TILE; y++) {
+  for (let x = 0; x < TILE; x++) {
+    if (((x - 7.5) / 7.5) ** 2 + ((y - 8) / 6.5) ** 2 <= 1) write(sheet, 9 * TILE + x, 15 * TILE + y, read(mine, 17 * TILE + x, y));
+  }
+}
+
 // Rowing boat seen from above, and reeds that stand in shallow water
 
 const BOAT = { left: 12 * TILE, top: 16 * TILE, width: 46, height: 20 };

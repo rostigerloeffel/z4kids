@@ -34,7 +34,8 @@ const { chestTilesOf, sheetAt } = await server.ssrLoadModule('/src/content/world
 const { MAPS } = await server.ssrLoadModule('/src/content/world/index.ts');
 const { SHEETS, sheetOf } = await server.ssrLoadModule('/src/content/tilesets/index.ts');
 const { LOG_SLEEP_FRAMES, OBJECT_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/armm1998/index.ts');
-const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, STAND_FRAME, wareIcon, obstacleFrames, CRYSTAL_FRAMES, FOOTBRIDGE_FRAMES, POST_FRAME, gateFrame, henFrame, VANE_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { MONSTER_FRAMES, bossFrame, hasBossLook, lookFrame, ITEM_FRAMES, GOODS_FRAMES, MAGIC_FRAMES, STAND_FRAME, wareIcon, obstacleFrames, CRYSTAL_FRAMES, POST_FRAME, gateFrame, henFrame, VANE_FRAMES } = await server.ssrLoadModule('/src/content/tilesets/z4kids/index.ts');
+const { footbridgePieces } = await server.ssrLoadModule('/src/content/tilesets/z4kids/footbridge.ts');
 const { baseOf } = await server.ssrLoadModule('/src/content/tilesets/armm1998/props.ts');
 const { figureDepth, monsterDepth } = await server.ssrLoadModule('/src/game/view/depth.ts');
 const { PEOPLE } = await server.ssrLoadModule('/src/content/people.ts');
@@ -93,6 +94,8 @@ for (const layer of map.layers) {
     });
   });
 }
+
+const isOneOf = (tiles) => ([column, row]) => tiles.some(([c, r]) => c === column && r === row);
 
 const items = [
   ...map.props.flatMap((item) =>
@@ -174,7 +177,14 @@ const items = [
       ]),
     ),
     // Drawn as in the light.
-    ...map.hidden.map(([column, row]) => [[column, row], SHEETS[map.sheet], FOOTBRIDGE_FRAMES[row % 2][column % 2], 0]),
+    ...map.hidden.flatMap((tile) =>
+      footbridgePieces(tile, isOneOf(map.hidden), isOneOf(map.pits), ([column, row]) => map.solid[row][column]).map((piece) => [
+        piece.tile,
+        SHEETS[map.sheet],
+        piece.frame,
+        0,
+      ]),
+    ),
     ...map.switches
       .filter(({ kind }) => kind === 'crystal')
       .map(({ tile: [column, row] }) => [[column, row - 1], SHEETS.gear, CRYSTAL_FRAMES[0], 1]),
