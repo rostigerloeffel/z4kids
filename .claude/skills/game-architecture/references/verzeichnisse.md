@@ -6,6 +6,7 @@
   - `state.ts`: Typen für Zustand, Befehl, Ereignisse und Startwerte
   - `simulation.ts`: `step()`, ruft die Mechaniken der Reihe nach auf
   - `combat.ts`, `monsters.ts`: Waffen, Treffer, Verhalten der Monster
+  - `bosses.ts`: Kniff, hilfloser Zustand und zweite Phase der Bosse
   - `puzzle.ts`: Schalter, Tore, Blöcke, Schlüssel, Truhen
   - `magic.ts`: Zauberstäbe, was sie an Monstern und Gelände bewirken
   - `villagers.ts`: Gespräche, Aufgaben, Mitbringsel

@@ -34,7 +34,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`, `castle.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit Langschwert, Hammer, Axt
-- `monsters.png`: je Zeile eine Monsterart mit zwei Bildern, `guardians.png`: große Wächter und die Hexe
+- `monsters.png`: je Zeile eine Monsterart mit zwei Bildern, `bosses.png` und `shots.png`: Bosse (48 x 48) und was sie werfen
 - `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
 - `magic.png`: Stäbe, Zauber, Schollen, Dürrgestrüpp, kalte Feuerschale, Beet (`MAGIC_FRAMES`, `soilBed`)

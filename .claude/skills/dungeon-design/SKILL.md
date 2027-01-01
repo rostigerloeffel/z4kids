@@ -36,6 +36,10 @@ Jeder Dungeon hat mindestens einen Raum mit Höhe oder Tiefe, ab sechs Räumen m
 - **Rissiger Boden** kündigt sich an und ist umgehbar. Nichts Nötiges hängt davon ab, ihn zu überqueren oder durchzubrechen: Wer rennt, fällt nicht. Soll man fallen, gehört dort ein offenes Loch hin.
 - **Fallen ist ein Abenteuer, keine Strafe**: Am schönsten liegt unter dem Loch eine Kammer mit Belohnung und einem Weg zurück nach oben, der ohne Schlüssel aufgeht. Ohne Kammer kostet der Sturz ein halbes Herz und führt zum Eingang des Raums.
 
+## Boss
+
+Am Ende eines Dungeons darf ein Boss warten. Er ist kein großes Monster, sondern ein Rätsel mit Gesicht. Vor dem Bauen [references/bosse.md](references/bosse.md) lesen.
+
 ## Verzierung
 
 - Sie erzählt, wozu der Raum da ist: Lore am Ende der Gleise, Krüge im Lager, Pilze am Wasser. Gruppen statt Streuung.
