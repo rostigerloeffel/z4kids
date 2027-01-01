@@ -34,7 +34,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`, `castle.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
 - `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit Langschwert, Hammer, Axt
-- `monsters.png`: je Zeile eine Monsterart mit zwei Bildern, `bosses.png` und `shots.png`: Bosse (48 x 48) und was sie werfen
+- `monsters.png`: je Zeile eine Monsterart mit zwei Bildern (16 x 16 in 24 x 24, der Rest ist für den Schatten), `bosses.png` und `shots.png`: Bosse (48 x 48) und was sie werfen
 - `costumes.png`: Symbole der Kostüm-Teile, Ständer und Ladenschild. `costume-hats.png`, `costume-tops.png`, `costume-trousers.png` und die Fassungen mit `-swing` liegen über dem Helden aus `character.png` und `weapons.png`. Nicht von Hand ändern, sondern `node scripts/draw-costumes.mjs` anpassen
 - `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
@@ -57,6 +57,8 @@ Was sich im Wind wiegt, steht in `SWAYING_PROPS`. Das zweite Bild erzeugt `game/
 Aufbau und Werkzeuge stehen im Skill `world-building`. Der freie Streifen eines Weges ist mindestens zwei Kacheln breit, auch wo der sichtbare Pfad schmaler ist, damit Kinder nicht an Ecken hängen bleiben. Was begehbar aussieht, ist begehbar.
 
 ## Neue Grafik aufnehmen
+
+Selbst Gezeichnetes: [grafik-erzeugen.md](grafik-erzeugen.md). Fremdes:
 
 1. Lizenz an der Originalquelle prüfen. Das Repository ist öffentlich, die Lizenz muss Weitergabe und kommerzielle Nutzung erlauben. CC0 bevorzugen, "free" allein reicht nicht.
 2. Raster 16 x 16, Umriss und Palette neben `armm1998` vergleichen.

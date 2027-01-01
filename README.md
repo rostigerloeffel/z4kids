@@ -34,6 +34,7 @@ npm run dev
 | `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
 | `npm run preview` | Produktions-Build lokal ansehen |
 | `npm run render -- bild.png village` | Karte oder Szene als Bild ausgeben |
+| `npm run paint` | Monster, Bosse und Waren aus den Entwürfen in `scripts/art/` malen |
 | `npm run check` | alle Prüfungen: Typen, ESLint, Architektur, Tests |
 
 Einzeln laufen die Prüfungen mit `npm run typecheck`, `lint`, `arch` und `test`.

@@ -13,7 +13,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 
 - **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird nur ganzzahlig, gerechnet in Bildschirmpixeln. Mit Touch füllt die Welt den ganzen Bildschirm, dann ist der Ausschnitt schmaler oder flacher und Räume scrollen (`game/view/frame.ts`). Außenwelt und Dungeon sind immer gleich nah.
 - **Sprites** werden nicht skaliert oder frei gedreht und stehen auf ganzen Pixeln. Sonst mischen sich Pixelgrößen.
-- **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu. Neue Teile aus vorhandenen Kacheln zusammensetzen, selbst gefüllte Flächen wirken platt.
+- **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu. Neue Teile aus vorhandenen Kacheln zusammensetzen, selbst gefüllte Flächen wirken platt. Was sich nicht zusammensetzen lässt, entsteht als Entwurf und wird mit `npm run paint` gemalt.
 - **Bewegung**: Die Welt steht nie still. Leute gehen umher, Blumen und Gras wiegen sich, Wasser schlägt Wellen. Bewegung aus Bildfolgen oder ganzen Pixeln, versetzt statt im Gleichtakt und ruhiger als alles, was wichtig ist.
 - **Kontrast**: Figuren, Gegner und Gegenstände heben sich vom Boden ab. Dekoration bleibt ruhig und sieht nie wie ein Gegenstand aus.
 - **Fest oder begehbar** sieht man: Hindernisse haben dunklen Umriss und Schatten. Worüber man läuft, etwa hohes Gras, liegt flach in den Farben des Bodens und reicht der Figur höchstens über die Füße.
@@ -61,3 +61,5 @@ Widerspricht ein Auftrag einer Richtlinie, benenne das und schlage eine passende
 ## Bei Bedarf lesen
 
 Kacheln auswählen, Karten bauen, Grafik oder Schrift ergänzen: [references/tilesets.md](references/tilesets.md)
+
+Figur, Monster, Boss oder Gegenstand zeichnen, Grafik wirkt flach oder verdeckt falsch: [references/grafik-erzeugen.md](references/grafik-erzeugen.md)
