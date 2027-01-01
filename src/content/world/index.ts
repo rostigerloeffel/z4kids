@@ -222,7 +222,7 @@ export const PLACES: Readonly<Partial<Record<string, Place>>> = Object.fromEntri
 );
 
 /** The game starts at the feast in the great hall, in front of the sister. */
-export const START: Spot = { place: 'castle', position: tileCenter(23, 35), facing: 'left' };
+export const START: Spot = { place: 'castle', position: tileCenter(23, 21), facing: 'left' };
 
 /** Where a scene lies, in pixels. */
 export function areaOf(id: string): { readonly place: string; readonly area: Area } {

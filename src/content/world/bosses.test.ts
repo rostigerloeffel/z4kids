@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { spotsOf, traitsOf } from '../../core/bosses';
-import { DIRECTIONS, type Direction, type GearKind, type Place, type Point } from '../../core/place';
+import { contains, DIRECTIONS, type Direction, type GearKind, type Place, type Point } from '../../core/place';
 import { currentSolid } from '../../core/puzzle';
 import { isGuarded } from '../../core/shield';
 import { createInitialState, step, type GameState, type PlayerCommand, type SimulationConfig } from '../../core/simulation';
@@ -92,6 +92,8 @@ describe('Bosses', () => {
     for (let y = scene.y + 8; y < scene.y + scene.height; y += 8) {
       for (let x = scene.x + 8; x < scene.x + scene.width; x += 8) {
         if (place.solid[Math.floor(y / place.tileSize)]?.[Math.floor(x / place.tileSize)] !== false) continue;
+        // Nobody stands in a stairwell, it leads away at once.
+        if (place.doors.some(({ trigger }) => contains(trigger, { x, y }))) continue;
         for (const facing of ['up', 'down', 'left', 'right'] as const) {
           const state: GameState = { ...initial, player: { ...initial.player, x, y, facing }, gear: { owned: ['mirror'], weapon: 'sword', shield: 'mirror' } };
           if (spots.every((spot) => isGuarded(state, { x: spot.x - x, y: spot.y - y }))) safe.push(`${String(x - scene.x)} ${String(y - scene.y)} ${facing}`);

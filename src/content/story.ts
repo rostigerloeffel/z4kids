@@ -99,8 +99,8 @@ export function storyIn(places: Places): Story {
   const cellar = areaOf('castle-cellar');
   const hall = areaOf('castle-hall');
   const visits: Story['visits'] = [
-    // Right down in the cellar between the barrels, so that one has really hidden.
-    { deed: 'curse', ...cellar, area: { ...cellar.area, y: cellar.area.y + 96, height: 64 }, needs: [{ by: 'deed', deed: 'hide' }], isCurse: true },
+    // Deep in the cellar between the barrels, so that one has really hidden.
+    { deed: 'curse', ...cellar, area: { x: cellar.area.x + 128, y: cellar.area.y + 112, width: 96, height: 96 }, needs: [{ by: 'deed', deed: 'hide' }], isCurse: true },
     { deed: 'funkel', ...hall, needs: [{ by: 'deed', deed: 'curse' }] },
   ];
   const chapters = STEPS.map(({ aim, lines }): Chapter => {

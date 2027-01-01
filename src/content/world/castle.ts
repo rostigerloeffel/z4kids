@@ -9,13 +9,14 @@ const coins = (amount: number) => ({ kind: 'coins', amount }) as const;
  * The castle is the first place of the game and the last one. At the feast only hall, kitchen and cellar
  * are open. Later one comes back through the gatehouse, wakes the knight, gets the mirror shield and
  * climbs to the witch. The idea of this dungeon: the mirror turns light and throws spells back.
+ * The cellar lies right below the great hall, its store below the kitchen, the room of the witch on top of the throne room.
  */
 export const CASTLE = dungeon({
   sheet: 'castle',
   rooms: {
     // The great hall with its blue carpet, laid for the feast.
     'castle-hall': {
-      cell: [1, 2],
+      cell: [1, 1],
       plan: `
         ################
         ##wwwwwwwwwwww##
@@ -49,9 +50,9 @@ export const CASTLE = dungeon({
       beams: [{ at: [2, 10], direction: 'right' }],
       crystals: { 'hall-light': [13, 3] },
     },
-    // Long stove wall, in front of it everything for the feast.
+    // Long stove wall, in front of it everything for the feast. Stairs lead down to the store.
     'castle-kitchen': {
-      cell: [0, 2],
+      cell: [0, 1],
       plan: `
         ################
         #wwwwwwwww######
@@ -73,13 +74,14 @@ export const CASTLE = dungeon({
         ...laid(PROPS.table, [3, 6], [[PROPS.meal, 0, 0], [PROPS.jugs, 1, 1], [PROPS.plate, 2, 0]]),
         ...at(PROPS.barrels, [1, 10]),
         ...at(PROPS.sack, [4, 11], [1, 5]),
-        ...at(PROPS.pot, [9, 3], [14, 9], [13, 9]),
+        ...at(PROPS.pot, [1, 3], [14, 9], [13, 9]),
       ],
-      figures: [{ person: 'pelle', facing: 'down', column: 8, row: 5 }],
+      figures: [{ person: 'pelle', facing: 'down', column: 7, row: 5 }],
     },
-    // The cellar between barrels: the best hiding place. At its end an old passage leads outside.
-    'castle-cellar': {
-      cell: [0, 3],
+    // The store right below the kitchen. At its end an old passage leads outside.
+    'castle-store': {
+      cell: [0, 1],
+      storey: -1,
       plan: `
         ################
         #####wwwwww#####
@@ -104,9 +106,37 @@ export const CASTLE = dungeon({
       ],
       gates: [{ tiles: [[7, 10], [8, 10]], lock: { deed: 'funkel', until: 'mila' } }],
     },
+    // Right below the tables of the feast: thick pillars carry the hall. Between the barrels is the best hiding place.
+    'castle-cellar': {
+      cell: [1, 1],
+      storey: -1,
+      plan: `
+        ################
+        ##wwwwwwwwwwww##
+        ##wwwwwwwwwwww##
+        ##............##
+        ##............##
+        #w..##....##..w#
+        #w..##....##..w#
+        #...ww....ww...#
+        #...ww....ww...#
+        #..............#
+        #..............#
+        ##..##....##..##
+        ##..##....##..##
+        ################`,
+      props: [
+        ...at(PROPS.candle, [5, 7], [10, 7]),
+        ...at(PROPS.barrels, [6, 3], [8, 3], [12, 3]),
+        ...at(PROPS.crates, [2, 3], [13, 9]),
+        ...at(PROPS.sack, [4, 3], [9, 12]),
+        ...at(PROPS.pot, [6, 12], [13, 12]),
+      ],
+      chests: [{ at: [2, 12], content: coins(5) }],
+    },
     // Two guardrooms beside the way in.
     'castle-gatehouse': {
-      cell: [1, 3],
+      cell: [1, 2],
       plan: `
         ################
         #wwww##ww##wwww#
@@ -131,9 +161,9 @@ export const CASTLE = dungeon({
       ],
       chests: [{ at: [3, 3], content: { kind: 'heart' } }],
     },
-    // The mirror shield on show, high above the guardroom.
+    // The mirror shield on show on a stage.
     'castle-armory': {
-      cell: [2, 2],
+      cell: [2, 1],
       plan: `
         ################
         ###wwwwwwwwwwww#
@@ -160,7 +190,7 @@ export const CASTLE = dungeon({
     },
     // Nobody sits here any more. Two stone kings watch the way to the tower, below them walk the stones of the witch.
     'castle-throne': {
-      cell: [1, 1],
+      cell: [1, 0],
       plan: `
         ################
         #wwwwwwwwwwwwww#
@@ -187,7 +217,7 @@ export const CASTLE = dungeon({
     },
     // Round chamber with the treasure of the king.
     'castle-treasury': {
-      cell: [2, 1],
+      cell: [2, 0],
       plan: `
         ################
         ######wwww######
@@ -213,9 +243,10 @@ export const CASTLE = dungeon({
         { at: [8, 3], content: coins(50) },
       ],
     },
-    // The round room on top of the tower, night all around. Here the witch waits.
+    // The round room on top of the throne room, night all around. Here the witch waits, far from the stairs.
     'castle-tower': {
       cell: [1, 0],
+      storey: 1,
       plan: `
         ################
         #####wwwwww#####
@@ -235,18 +266,19 @@ export const CASTLE = dungeon({
         ...at(PROPS.candle, [6, 1], [9, 1]),
         ...at(PROPS.crystalPinkSmall, [3, 5], [12, 5], [2, 7], [2, 8], [2, 9], [13, 7], [13, 8], [13, 9]),
       ],
-      monsters: [{ kind: 'witch', tiles: [[7, 5]], deed: 'witch' }],
-      figures: [{ person: 'statue', facing: 'down', column: 7, row: 5, stays: true }],
+      monsters: [{ kind: 'witch', tiles: [[7, 8]], deed: 'witch' }],
+      figures: [{ person: 'statue', facing: 'up', column: 7, row: 8, stays: true }],
     },
   },
   links: [
     { from: 'castle-gatehouse', to: 'castle-hall', lock: { deed: 'mila' } },
     { from: 'castle-hall', to: 'castle-kitchen' },
-    { from: 'castle-kitchen', to: 'castle-cellar', lock: { deed: 'hide' } },
+    { from: 'castle-kitchen', to: 'castle-store', stairs: [8, 2], lock: { deed: 'hide' } },
+    { from: 'castle-store', to: 'castle-cellar' },
     { from: 'castle-hall', to: 'castle-armory', lock: { deed: 'knight' } },
     { from: 'castle-hall', to: 'castle-throne', lock: ['hall-light'] },
     { from: 'castle-throne', to: 'castle-treasury', lock: ['throne-light'] },
-    { from: 'castle-throne', to: 'castle-tower', lock: 'monsters' },
+    { from: 'castle-throne', to: 'castle-tower', stairs: [7, 2], lock: 'monsters' },
   ],
-  exits: ['castle-gatehouse', 'castle-cellar'],
+  exits: ['castle-gatehouse', 'castle-store'],
 });
