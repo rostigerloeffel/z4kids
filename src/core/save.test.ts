@@ -138,6 +138,15 @@ describe('Saved game', () => {
     expect(restoreGame({ ...saved, world: 0 }, late)).toMatchObject({ place: 'field', player: outside.position });
   });
 
+  it('pushes away what blocks the entrance since the last visit', () => {
+    const boulder = { kind: 'boulder', tiles: [START], opens: [START] } as const;
+    const solid = EMPTY_GRID.map((line, row) => line.map((_, column) => row === 4 && column === 4));
+    const config = configOf({ solid, obstacles: [boulder] });
+    const saved = toSavedGame({ ...createInitialState(config), cleared: {} }, config);
+    expect(saved.places).toEqual({});
+    expect(restoreGame({ ...saved, world: 0 }, config)).toMatchObject({ player: START, cleared: { field: [0] } });
+  });
+
   it('is only due when something lasting has changed', () => {
     // One sees all of it at once, so after the first look around the map does not grow.
     const config = { ...configOf({ coins: [{ x: 75, y: 45 }] }), sight: { width: 200, height: 100 } };

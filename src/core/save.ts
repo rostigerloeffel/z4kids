@@ -1,5 +1,6 @@
 import { withBosses } from './bestiary';
 import { goneMonsters } from './deeds';
+import { breakOut } from './obstacles';
 import { isSameTile, sceneAt, type Place, type Point, type Spot } from './place';
 import { createInitialState } from './simulation';
 import type { GameState, Gear, SimulationConfig, Wardrobe } from './state';
@@ -105,7 +106,7 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
   const taken = indices('taken');
   const fresh = startAt(config, start, deeds);
   const maxHealth = fresh.player.maxHealth + 2 * containers;
-  return {
+  const game: GameState = {
     ...fresh,
     player: { ...fresh.player, maxHealth, health: maxHealth },
     score,
@@ -137,6 +138,9 @@ export function restoreGame(saved: SavedGame, config: SimulationConfig): GameSta
       return Math.max(0, found + picked - used);
     }),
   };
+  const place = config.places[game.place];
+  // In front of the entrance there may be something that has only blocked it since.
+  return place ? breakOut(game, place) : game;
 }
 
 /** Nobody asks twice. Whoever helped before there were costumes finds the piece in the wardrobe. */
