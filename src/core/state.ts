@@ -82,6 +82,8 @@ export interface MonsterTraits {
   readonly walkSeconds: number;
   /** `straight` only walks straight, `sideways` almost only sideways, `roll` bounces off the walls. */
   readonly movement: 'any' | 'straight' | 'sideways' | 'roll';
+  /** How far it throws, if not as far as the others. */
+  readonly shotRange?: number;
   /** Makes it a boss. It stands alone and never comes back. */
   readonly phases?: readonly [BossPhase, BossPhase];
   /** Sleeps until the player comes into sight and is harmless meanwhile. */

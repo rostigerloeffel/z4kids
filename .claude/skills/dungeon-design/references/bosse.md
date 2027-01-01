@@ -14,7 +14,7 @@ Ein Kind soll hinterher erzählen: "Da war eine Sandburg, und die habe ich zu Gl
 | `golem` Sandburg | `sand-vault` | Feuer macht Glas aus ihr | taucht durch den Sand |
 | `yeti` Schneemann | `ice-floes` | Haken reißt die mittlere Kugel heraus | rollt, bis ihm schwindlig ist |
 | `engine` Glutlok | `mine-hall` | Bombe, solange sie abkühlt | überhitzt, wirft Glut |
-| `witch` Steinhexe | `castle-tower` | eigener Zauber im Spiegelschild | springt zwischen Trugbildern |
+| `witch` Steinhexe | `castle-tower` | eigener Zauber im Spiegelschild | springt zwischen Trugbildern, immer dorthin, wo man nicht hinschaut |
 
 ## Fair
 

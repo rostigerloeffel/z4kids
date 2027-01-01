@@ -146,4 +146,11 @@ describe('Boss', () => {
     const { state } = run({ ...late, player: { ...late.player, invulnerable: 99 } }, idle, 0.8);
     expect([60, 140]).toContain(state.monsters[0]?.x);
   });
+
+  it('jumps where the player does not look', () => {
+    const blinks = [{ x: 0, y: 0 }, { x: 0, y: -60 }, { x: 0, y: 10 }];
+    const { start, run } = setup([{}, { blinks, throws: true }], { onlyBy: 'shot' });
+    const late = { ...start, player: { ...start.player, invulnerable: 99 }, monsters: start.monsters.map((monster) => ({ ...monster, phase: 1 as const })) };
+    for (const seed of [1, 2, 3, 4, 5]) expect(run({ ...late, seed }, idle, 0.8).state.monsters[0]?.y).toBe(15);
+  });
 });

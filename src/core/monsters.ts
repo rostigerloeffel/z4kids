@@ -2,6 +2,7 @@ import { isBoss, open, spotsOf, traitsOf } from './bosses';
 import { sceneAt, type Place, type Point } from './place';
 import { monsterSolid, moveInScene, towards } from './puzzle';
 import { nextRandom } from './random';
+import { isInFront } from './shield';
 import { aimShot } from './shots';
 import type {
   GameEvent,
@@ -110,7 +111,10 @@ export function moveMonsters(
       const next = changeMood(monster, traits, state.player, leash, random);
       if (next.mood === 'open') events.push({ type: 'boss-opened', at: { x: next.x, y: next.y } });
       if (next.mood !== 'windup') return next;
-      const spots = spotsOf(next, config).filter((spot) => Math.hypot(spot.x - next.x, spot.y - next.y) > 1);
+      const others = spotsOf(next, config).filter((spot) => Math.hypot(spot.x - next.x, spot.y - next.y) > 1);
+      // Rather to the side or behind the player, who has to turn around for every attack.
+      const hidden = others.filter(({ x, y }) => !isInFront(state.player.facing, { x: x - state.player.x, y: y - state.player.y }));
+      const spots = hidden.length > 0 ? hidden : others;
       const moved = { ...next, ...spots[Math.floor(random() * spots.length)] };
       events.push({ type: 'monster-alerted', at: { x: moved.x, y: moved.y }, kind: moved.kind });
       return moved;

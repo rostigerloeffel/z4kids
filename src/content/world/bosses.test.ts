@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { spotsOf, traitsOf } from '../../core/bosses';
 import { DIRECTIONS, type Direction, type GearKind, type Place, type Point } from '../../core/place';
 import { currentSolid } from '../../core/puzzle';
+import { isGuarded } from '../../core/shield';
 import { createInitialState, step, type GameState, type PlayerCommand, type SimulationConfig } from '../../core/simulation';
 import type { MonsterState } from '../../core/state';
 import { BALANCING } from '../balancing';
@@ -74,6 +75,30 @@ describe('Bosses', () => {
   it.each(fights)('$kind is bigger than any other monster', ({ kind }) => {
     const others = Object.values(BALANCING.combat.monsters).filter(({ phases }) => !phases);
     expect(BALANCING.combat.monsters[kind].size).toBeGreaterThan(Math.max(...others.map(({ size }) => size)));
+  });
+
+  it('leave no place where the mirror shield covers every spot of the witch', () => {
+    const fight = fights.find(({ kind }) => kind === 'witch');
+    const home = fight?.place.monsters[fight.index]?.position;
+    if (!fight || !home) throw new Error('There is no witch.');
+    const { place, id, index } = fight;
+    const config = { ...BALANCING, places: PLACES, start: { place: id, position: { x: home.x, y: home.y + 40 }, facing: 'up' as const } };
+    const initial = createInitialState(config);
+    const witch = initial.monsters.find((monster) => monster.id === index);
+    const scene = place.scenes[initial.scene];
+    if (!witch || !scene) throw new Error('The witch is not in the room.');
+    const spots = spotsOf({ ...witch, phase: 1 }, config);
+    const safe: string[] = [];
+    for (let y = scene.y + 8; y < scene.y + scene.height; y += 8) {
+      for (let x = scene.x + 8; x < scene.x + scene.width; x += 8) {
+        if (place.solid[Math.floor(y / place.tileSize)]?.[Math.floor(x / place.tileSize)] !== false) continue;
+        for (const facing of ['up', 'down', 'left', 'right'] as const) {
+          const state: GameState = { ...initial, player: { ...initial.player, x, y, facing }, gear: { owned: ['mirror'], weapon: 'sword', shield: 'mirror' } };
+          if (spots.every((spot) => isGuarded(state, { x: spot.x - x, y: spot.y - y }))) safe.push(`${String(x - scene.x)} ${String(y - scene.y)} ${facing}`);
+        }
+      }
+    }
+    expect(safe).toEqual([]);
   });
 
   it('only jump to free ground', () => {

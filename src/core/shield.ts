@@ -1,5 +1,5 @@
 import { isShield, isShieldResting, loseShield } from './gear';
-import { DIRECTIONS, type Point } from './place';
+import { DIRECTIONS, type Direction, type Point } from './place';
 import type { GameState, SimulationConfig, StepResult } from './state';
 
 /** Cosine of the angle to both sides that still counts as the front. Diagonal hits are held off as well. */
@@ -11,12 +11,15 @@ export function isShieldUp({ player, gear }: GameState): boolean {
   return gear.shield !== undefined && !isShieldResting(gear) && !isBusy;
 }
 
+/** Whether something lies in front of somebody who looks in this direction, seen from there. */
+export function isInFront(facing: Direction, from: Point): boolean {
+  const ahead = DIRECTIONS[facing];
+  return from.x * ahead.x + from.y * ahead.y >= FRONT * Math.hypot(from.x, from.y);
+}
+
 /** It works on its own against everything from the front. */
 export function isGuarded(state: GameState, from: Point): boolean {
-  const { player } = state;
-  const ahead = DIRECTIONS[player.facing];
-  const isFront = from.x * ahead.x + from.y * ahead.y >= FRONT * Math.hypot(from.x, from.y);
-  return isShieldUp(state) && isFront;
+  return isShieldUp(state) && isInFront(state.player.facing, from);
 }
 
 /** The shield holds off a hit. Fire still does no harm, but wood burns afterwards. */

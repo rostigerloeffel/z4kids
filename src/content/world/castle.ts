@@ -233,7 +233,7 @@ export const CASTLE = dungeon({
         ################`,
       props: [
         ...at(PROPS.candle, [6, 1], [9, 1]),
-        ...at(PROPS.crystalPinkSmall, [5, 4], [10, 4], [3, 9], [12, 9]),
+        ...at(PROPS.crystalPinkSmall, [3, 5], [12, 5], [2, 7], [2, 8], [2, 9], [13, 7], [13, 8], [13, 9]),
       ],
       monsters: [{ kind: 'witch', tiles: [[7, 5]], deed: 'witch' }],
       figures: [{ person: 'statue', facing: 'down', column: 7, row: 5, stays: true }],

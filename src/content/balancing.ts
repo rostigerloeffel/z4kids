@@ -136,8 +136,9 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       // Keeps her place. Only her own spell, thrown back by the mirror, does anything to her. Later one has to find
       // her among her mirror images first and turn towards her.
       witch: {
-        ...BOSS, size: 18, health: 4, speed: 0, chaseSpeed: 0, restSeconds: 1.2, throws: true, onlyBy: 'shot',
-        phases: [{}, { blinks: [{ x: 0, y: 0 }, { x: -48, y: 64 }, { x: 64, y: 64 }] }],
+        ...BOSS, size: 18, health: 4, speed: 0, chaseSpeed: 0, restSeconds: 1.2, throws: true, shotRange: 200, onlyBy: 'shot',
+        // In the second phase she rests until her spell could have come back.
+        phases: [{}, { restSeconds: 1.4, walkSeconds: 0.1, blinks: [{ x: -32, y: -32 }, { x: 48, y: -32 }, { x: -48, y: 96 }, { x: 64, y: 96 }] }],
       },
     },
   },
