@@ -24,7 +24,7 @@ Was die Vorbilder gemeinsam haben: Man sieht das Ziel, bevor man hinkommt. Etwas
 | Dürrhecke | Büsche, die nur Feuer entfernt | Ring um eine Truhe (`thicketRing`, im Schnee `icicleRing`) | steht: `deep-forest`, `ice-peaks` |
 | Beet vor der Felsnische | Tor ohne Hebel | Busch auf der Platte im Beet öffnet das Tor | steht: `lookout` |
 | Lücke im Wald | Durchgänge am Bildrand | Münzen zwischen Bäumen sichtbar, hinein geht es nur aus der Nachbarszene | steht: `cliff-beach`, `leaf-pond` |
-| Spalt im Fels | Nischen am Todesberg | Truhe zwischen zwei Klippen, Eiszapfen vorn und hinten | steht: `ice-peaks`, kleinere mit Münzen in `snow-village`, `autumn-hamlet`, `canyon`, `castle-moat` und `hills` |
+| Spalt im Fels | Nischen am Todesberg | Eiszapfen versperren den Spalt zwischen zwei Klippen, die Truhe steht in der Ecke dahinter | steht: `ice-peaks`, kleinere mit Münzen in `snow-village`, `autumn-hamlet`, `canyon`, `castle-moat` und `hills` |
 | Felsen mit Aussicht | Brillenfels | Münze oben auf der Stufe sichtbar, Aufgang auf der Rückseite | offen |
 | Statuenallee | Vorhof des Ostpalasts | Zwei Reihen Statuen, eine steht schief: Dahinter liegt etwas | offen |
 | Buschlabyrinth | Heckengarten | Wege aus Hecken, das Schwert schafft Abkürzungen | offen |
