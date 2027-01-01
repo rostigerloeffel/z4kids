@@ -26,6 +26,7 @@ Jeder Raum hat einen Namen in einem Wort und einen Grund. Ein Lager oder Weiler 
 - **Ein Ort, ein Gedanke.** Was nicht dazu passt, zieht um oder entfällt.
 - **Rand und Schwelle**: Man spürt, wo ein Raum beginnt. Das leisten Hauswand, Ufer, Böschung, Baumreihe, Bodenwechsel oder Engstelle. Nimm, was die Leitidee hergibt, und wechsle ab. Derselbe Zaun um jedes Haus ist kein Rand, sondern ein Muster. Alle Haustüren zeigen nach Süden, ein Haus schließt seinen Raum also nach Norden ab. Die anderen Seiten müssen Ufer, Böschung, Bäume oder Boden übernehmen.
 - **Häuser erzählen, wer darin lebt**: Form und Größe folgen dem Bewohner, der Laden ist eine breite Halle, der Großvater wohnt niedrig. Nachbarn haben nie dieselbe Silhouette, eine andere Dachfarbe allein reicht nicht. Ein Vorgarten gehört nur zu jemandem, der gärtnert, höchstens zu jedem dritten Haus.
+- **Ränder führen den Blick**: Eine lange Kante entlang der Straße leitet, ihre Lücke zeigt den Eingang. Das Material sagt, wem der Raum gehört: Mauer (`lowWall`) für Gemeinsames, Hecke (`longHedge`) für Gärten, Zaun für Tiere und Gemüse, Pfeiler (`gatePillar`) für Tore und Ortseingänge. Lieber wenige lange Kanten als viele kurze, und nie rundum: Zwei Seiten genügen meist.
 - **Rhythmus**: Nachbarn unterscheiden sich in Größe, Dichte und Stimmung. Auf eng folgt weit, auf belebt still. Häuser stehen unregelmäßig, aber zum selben Raum hin.
 - **Mitte**: Ein Raum ist das Ziel. Er hat einen Blickfang und drei Gründe zu bleiben, etwa reden, kaufen, sich erholen. Führt der Hauptweg mittendurch, wird er zur Durchfahrt. Der Hauptweg führt zu ihm hin und an seinem Rand entlang.
 
@@ -33,6 +34,7 @@ Jeder Raum hat einen Namen in einem Wort und einen Grund. Ein Lager oder Weiler 
 
 - **Grenze**: Zwei bis vier Eingänge, sonst ist der Ort geschlossen. Jeder Eingang zeigt beim Betreten etwas, das lockt.
 - **Ein Hauptweg** verbindet die Eingänge mit der Mitte und hebt sich ab, breiter oder mit anderem Boden. Alles andere ist schmaler.
+- **Boden**: Im Dorf liegen schmale gepflasterte Straßen (`pavement` der Szene), erst am Rand beginnt der Trampelpfad. Asphalt gibt es in dieser Welt nicht. Braune Erde bleibt für Beete und Äcker. Zwischen den Straßen wächst Grün, am dichtesten dort, wo jemand wohnt oder Pause macht.
 - **Runden**: Jeder Raum hat zwei Zugänge, sodass man nie denselben Weg zurückmuss. Ausnahme ist die Sackgasse mit Belohnung.
 
 ### 4. Geheimnisse

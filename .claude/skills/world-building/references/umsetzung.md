@@ -14,7 +14,7 @@ Alles liegt in `src/content/world/`. Beispiele stehen in den vorhandenen Dateien
 | Dungeons | `dungeons.ts` | Räume im Raster mit Verbindungen und Stockwerken, Regeln im Skill `dungeon-design` |
 | Türen | `index.ts`, `PASSAGES` | Türkachel außen und Ausgang innen |
 
-Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen. In variabler Größe gibt es `fence`, `fencedBed` (Beet mit Zaun und Tor im Süden, Büsche und Blumen kommen als eigene Props hinein), `frontGarden` (Vorgarten, den oben die Hauswand abschließt, eine Reihe unter der Tür ansetzen) und `paving` (Kopfsteinpflaster). Häuser in drei Formen (Giebelhaus mit und ohne Schornstein, niedrige `purpleCottage`, breite `yellowHall`), Schuppen und bunte Blumen kommen aus `village.png`.
+Gegenstände stehen in `src/content/tilesets/armm1998/props.ts`. Fehlt einer, dort mit `block(...)` benennen. In variabler Größe gibt es `fence`, `fencedBed` (Beet mit Zaun und Tor im Süden, Büsche und Blumen kommen als eigene Props hinein) und `frontGarden` (Vorgarten, den oben die Hauswand abschließt, eine Reihe unter der Tür ansetzen). Straßen und Plätze aus Kopfsteinpflaster legt das Feld `pavement` der Szene an, mit Kanten und Ecken von selbst. Zwischen zwei Straßen bleiben mindestens zwei Kacheln frei, sonst wächst das Pflaster zusammen. Häuser in drei Formen (Giebelhaus mit und ohne Schornstein, niedrige `purpleCottage`, breite `yellowHall`), Schuppen und bunte Blumen kommen aus `village.png`.
 
 ## Ansehen
 
