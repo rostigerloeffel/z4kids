@@ -27,8 +27,6 @@ export const SHEETS = {
   objects: { key: 'objects', url: objectsUrl, frameWidth: 16, frameHeight: 16 },
   /** Hero: walk, lift, carry. 17 columns. */
   hero: { key: 'hero', url: characterUrl, frameWidth: 16, frameHeight: 32 },
-  /** The same file on a 32 pixel grid for the sword swing. 8 columns. */
-  heroSword: { key: 'hero-sword', url: characterUrl, frameWidth: 32, frameHeight: 32 },
   /** Blank for further characters: walk. 4 columns. */
   npc: { key: 'npc', url: npcUrl, frameWidth: 16, frameHeight: 32 },
   /** Villagers: walk. One person per row, 4 pictures per direction from `VILLAGER_COLUMNS` on. */
@@ -55,14 +53,6 @@ export const HERO_CARRY_FRAMES = {
   right: [26, 27, 28, 29],
   up: [43, 44, 45, 46],
   left: [60, 61, 62, 63],
-} as const;
-
-/** Frames from `heroSword`. */
-export const HERO_SWORD_FRAMES = {
-  down: [32, 33, 34, 35],
-  up: [40, 41, 42, 43],
-  right: [48, 49, 50, 51],
-  left: [56, 57, 58, 59],
 } as const;
 
 export const VILLAGER_COLUMNS = { down: 0, right: 4, up: 8, left: 12 } as const;

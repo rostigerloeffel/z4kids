@@ -1,8 +1,9 @@
-// Draws the costumes of the hero as layers over his pictures, plus their icons and the furniture of the shop.
+// Draws the hero with every weapon, his costumes as layers over his pictures, their icons and the furniture of the shop.
 //   node scripts/draw-costumes.mjs
 // A new costume needs a palette per piece, a hat from three sides and a place in `COSTUMES`.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePng, encodePng } from './png.mjs';
+import { drawSwings } from './swings.mjs';
 
 const TILESETS = 'src/content/tilesets';
 /** The order is that of `COSTUME_ROWS` in the tileset. */
@@ -301,7 +302,6 @@ const WOOD = { o: '43281c', W: 'b47c48', w: '845430', R: 'c43c3c', r: '882e2e', 
 
 const load = (name) => decodePng(readFileSync(`${TILESETS}/${name}.png`));
 const hero = load('armm1998/character');
-const weapons = load('z4kids/weapons');
 
 const KNOWN = new Map(
   Object.entries({ '171717': '#', '432e27': 'h', '6a4834': 'H', e8d4b2: 's', bfa787: 'S', c43c3c: 'R', '882e2e': 'r', '681c1c': 'q', '65659b': 'b', '5586b9': 'B', f8f8f8: 'w', '2a2b35': ',' }),
@@ -327,22 +327,12 @@ for (const [side, row] of Object.entries(SIDES)) {
     pictures.push({ source: hero, side, width: 16, from: corner, to: corner, sheet: 'hero' });
   }
 }
-['down', 'up', 'right', 'left'].forEach((side, group) => {
-  for (let step = 0; step < 4; step++) {
-    // The hilt of the sword has the red of the shirt.
-    const hilt = { down: [undefined, undefined, [21, 99], [21, 99]], up: [], right: [[19, 99], [20, 99]], left: [[0, 12], [0, 9], [0, 9], [0, 10]] }[side][step];
-    // With the first swing the head turns away a little.
-    const nudge = step === 0 ? ({ right: 1, left: -1 }[side] ?? 0) : 0;
-    const corner = [step * 32, 128 + group * 32];
-    pictures.push({ source: hero, side, width: 32, from: corner, to: corner, sheet: 'hero', hilt, nudge });
-    for (let kind = 0; kind < 6; kind++) {
-      const column = group * 4 + step;
-      pictures.push({ source: weapons, side, width: 32, from: [column * 64 + 16, kind * 64 + 16], to: [column * 32, kind * 32], sheet: 'swing', hilt: kind < 3 ? hilt : undefined, nudge: kind < 3 ? nudge : 0 });
-    }
-  }
-});
+const swings = drawSwings();
+for (const { side, column, row, body, nudge, isCovered } of swings.pictures) {
+  pictures.push({ source: body, side, width: 32, from: [0, 0], to: [column * 32, row * 32], sheet: 'swing', nudge, isCovered });
+}
 
-const SHEETS = { hero: [hero.width, hero.height], swing: [512, 192] };
+const SHEETS = { hero: [hero.width, hero.height], swing: [swings.sheet.width / 2, swings.sheet.height / 2] };
 const layersOf = (rows) => Object.fromEntries(Object.entries(SHEETS).map(([name, [width, height]]) => [name, blank(width, height * rows)]));
 const layers = { hats: layersOf(COSTUMES.length + 1), tops: layersOf(COSTUMES.length), trousers: layersOf(COSTUMES.length) };
 
@@ -376,19 +366,19 @@ function topColor(costume, tone, x, y, side) {
   return plain;
 }
 
-for (const { source, side, width, from, to, sheet, hilt, nudge = 0 } of pictures) {
+for (const { source, side, width, from, to, sheet, nudge = 0, isCovered = () => false } of pictures) {
   const pixel = (x, y) => (x < 0 || y < 0 || x >= width || y >= 32 ? '.' : charAt(source, from[0] + x, from[1] + y));
   const head = headOf(pixel, side, width);
   const [dx, dy] = [head.dx + nudge, head.dy];
   const height = SHEETS[sheet][1];
   const draw = (layer, row, x, y, hex) => {
-    if (x < 0 || y < 0 || x >= width || y >= 32) return;
+    // A weapon in front of the hero stays visible.
+    if (x < 0 || y < 0 || x >= width || y >= 32 || isCovered(x, y)) return;
     put(layer[sheet], to[0] + x, to[1] + y + row * height, hex);
   };
   // From behind everything sits one row higher.
   const rise = side === 'up' ? 1 : 0;
   const waist = dy + 19 - rise;
-  const isHilt = (x, y) => hilt !== undefined && x >= hilt[0] && x <= hilt[1] && y >= (hilt[2] ?? 0) && 'Rrq'.includes(pixel(x, y));
   /** Brown below the shirt is the belt or the boots, never hair. */
   const isBrown = (x, y) => y >= waist && 'hH'.includes(pixel(x, y));
   /** Two white pixels between other things. The blade is longer or ends in the air. */
@@ -413,7 +403,7 @@ for (const { source, side, width, from, to, sheet, hilt, nudge = 0 } of pictures
         const char = pixel(x, y);
         const beltRow = beltAt(x);
         const tone = 'Rrq'.indexOf(char);
-        if (tone >= 0 && !isHilt(x, y)) {
+        if (tone >= 0) {
           draw(layers.tops, row, x, y, topColor(costume, tone, x - dx, y - dy + rise, side));
           if (y > beltRow) draw(layers.trousers, row, x, y, legs[Math.min(tone, 1)]);
         } else if ('bB'.includes(char)) draw(layers.trousers, row, x, y, legs[char === 'B' ? 0 : 1]);
@@ -430,7 +420,7 @@ for (const { source, side, width, from, to, sheet, hilt, nudge = 0 } of pictures
     HATS[costume][view].forEach((line, hatRow) => {
       [...(side === 'left' ? [...line].reverse() : line)].forEach((ink, column) => {
         const [x, y] = [column + dx, hatRow + dy];
-        // A weapon in front of the head stays visible.
+        // So does a staff.
         if (ink === '.' || '?w'.includes(pixel(x, y))) return;
         draw(layers.hats, row, x, y, INKS[costume][ink]);
       });
@@ -480,6 +470,7 @@ stamp(SMALL_SHIRT, 20, 55, (ink) => WOOD[ink]);
 const save = (name, image) => {
   writeFileSync(`${TILESETS}/z4kids/${name}.png`, encodePng(image));
 };
+save('weapons', swings.sheet);
 for (const [slot, { hero: body, swing }] of Object.entries(layers)) {
   save(`costume-${slot}`, body);
   save(`costume-${slot}-swing`, swing);

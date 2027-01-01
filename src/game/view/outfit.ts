@@ -7,7 +7,7 @@ import type { Wardrobe } from '../../core/state';
 /** What is over the other: trousers reach over the hem of the shirt. */
 const ORDER: readonly CostumeSlot[] = ['top', 'trousers', 'hat'];
 /** Pictures of the hero, and which of the layers fits them. */
-const BODIES = { hero: 'body', heroSword: 'body', weapons: 'swing' } as const;
+const BODIES = { hero: 'body', weapons: 'swing' } as const;
 type Body = keyof typeof BODIES;
 /** A costume covers only the middle of the large pictures with a weapon. */
 const SWING_MARGIN = 16;

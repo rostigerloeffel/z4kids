@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { Belonging } from '../../content/gear';
 import type { SheetName } from '../../content/tilesets';
-import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
+import { HERO_CARRY_FRAMES, HERO_WALK_FRAMES, OBJECT_FRAMES } from '../../content/tilesets/armm1998';
 import { PROPS } from '../../content/tilesets/armm1998/props';
 import { breakableFrames, catchFrames, CRACKED_STONE, CRYSTAL_FRAMES, FISHING_FRAMES, FLOAT_BODY, GEAR_FRAMES, HELD_RODS, HELD_SHIELDS, ITEM_FRAMES, MAGIC_FRAMES, MONSTER_FRAMES, obstacleFrames, POST_FRAME, REMAINS_FRAMES, swingFrames, TREE_FRAME, type SwingKind } from '../../content/tilesets/z4kids';
 import type { Area, Direction } from '../../core/place';
@@ -71,7 +71,7 @@ const { spell, burst, floes } = MAGIC_FRAMES;
 
 /** Everything explains itself with the thing it was made for. */
 const DEMOS: Readonly<Record<Belonging, Demo>> = {
-  sword: { before: BUSH, after: ['breakables', stubble], burst: pictures('breakables', pieces) },
+  sword: { before: BUSH, after: ['breakables', stubble], burst: pictures('breakables', pieces), swing: 'sword' },
   longsword: {
     before: SLIME,
     burst: pictures('items', ITEM_FRAMES.poof),
@@ -271,7 +271,6 @@ export class GearDemo {
     this.hero.x = Math.round(this.startX + (this.targetX - TILE - this.startX) * pulled);
     const swing = demo?.swing;
     if (isActing && swing) this.show(this.hero, ['weapons', at(swingFrames(swing, 'right'), acting)]);
-    else if (isActing && demo && !demo.held) this.show(this.hero, ['heroSword', at(HERO_SWORD_FRAMES.right, acting)]);
     else this.show(this.hero, ['hero', HERO_WALK_FRAMES.right[0]]);
     this.show(this.target, time < hitAt ? demo?.before : demo?.after);
     this.show(this.held, isActing ? demo?.held : undefined);

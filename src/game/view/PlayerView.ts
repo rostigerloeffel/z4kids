@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
-import { HERO_CARRY_FRAMES, HERO_SWORD_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
+import { HERO_CARRY_FRAMES, HERO_WALK_FRAMES } from '../../content/tilesets/armm1998';
 import { isShieldResting, isStaff, isWeapon } from '../../core/gear';
 import { DIRECTIONS, type Direction, type ShieldKind } from '../../core/place';
 import type { CombatConfig, GameState, PlayerState, SimulationConfig, Wardrobe } from '../../core/state';
@@ -14,7 +14,7 @@ const GAITS = { walk: HERO_WALK_FRAMES, carry: HERO_CARRY_FRAMES } as const;
 const WALK_FPS = 8;
 /** The position in the core is at the feet, not in the center of the picture. */
 const FEET_ORIGIN_Y = 0.625;
-/** The same feet in the larger pictures of the other weapons. */
+/** The same feet in the larger pictures with a weapon. */
 const SWING_ORIGIN_Y = 36 / 64;
 const BOW_DISTANCE = 9;
 /** Where the shield sits on the arm. From behind only its edge looks out. */
@@ -115,13 +115,11 @@ export class PlayerView {
     }
     if (action && isWeapon(action.tool)) {
       const { tool, remaining } = action;
-      const progress = 1 - remaining / this.weapons[tool].seconds;
-      if (tool === 'sword') this.showAction('heroSword', HERO_SWORD_FRAMES[facing], progress);
-      else this.showAction('weapons', swingFrames(tool, facing), progress);
+      this.showAction(swingFrames(tool, facing), 1 - remaining / this.weapons[tool].seconds);
       return;
     }
     if (action?.tool === 'staff' && isStaff(gear.item)) {
-      this.showAction('weapons', swingFrames(gear.item, facing), 1 - action.remaining / this.staffSeconds);
+      this.showAction(swingFrames(gear.item, facing), 1 - action.remaining / this.staffSeconds);
       return;
     }
     if (talk?.part === 'catch' || action?.species !== undefined) {
@@ -149,10 +147,10 @@ export class PlayerView {
   }
 
   /** What the hero swings is part of the picture. */
-  private showAction(sheet: 'heroSword' | 'weapons', frames: readonly number[], progress: number): void {
+  private showAction(frames: readonly number[], progress: number): void {
     this.sprite.anims.stop();
-    this.sprite.setTexture(dressedKey(sheet), frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))]);
-    if (sheet === 'weapons') this.sprite.setOrigin(0.5, SWING_ORIGIN_Y);
+    this.sprite.setTexture(dressedKey('weapons'), frames[Math.min(frames.length - 1, Math.floor(progress * frames.length))]);
+    this.sprite.setOrigin(0.5, SWING_ORIGIN_Y);
   }
 
   /** Always in the hand while it is chosen. It goes up when it flares. */

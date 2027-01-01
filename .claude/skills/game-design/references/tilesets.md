@@ -16,7 +16,7 @@ Framenummer = Zeile x Spalten + Spalte, gezählt ab 0. Die Angaben helfen beim S
   - Herzen von voll bis leer 4 bis 8, Truhe zu 0 und offen 1, Topf 13, Münze 132 bis 135
   - Feuer 103 bis 109, Rauch 137 bis 181, Schalter 297 und 298, Hebel 299 und 300
   - Sprechblasen 200 und 201, Ausrufezeichen 266, Fragezeichen 267, Ziffern 467 bis 534
-- `character.png`: Held. Gehen, aufheben und tragen im Raster 16 x 32 (`hero`), Schwerthieb im Raster 32 x 32 (`heroSword`)
+- `character.png`: Held. Gehen, aufheben und tragen im Raster 16 x 32 (`hero`). Der Schwerthieb darunter dient nur als Vorlage für `weapons.png`
 - `npc.png`: ungefärbter Rohling, gleiche Richtungsfolge wie der Held
 - `villagers.png`: vier umgefärbte Dorfbewohner, je Zeile eine Person mit vier Gehbildern je Richtung
 - `log.png` (6 Spalten): Baumstamm-Gegner. Gehen 0 bis 3, 6 bis 9, 12 bis 15 und 18 bis 21, schlafen 4, 10, 16 und 22
@@ -33,9 +33,9 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `snow.png`, `desert.png`, `autumn.png`: `overworld.png` in anderen Farben, gleiche Framenummern. Wer `overworld.png` ändert, muss sie nachziehen. Felsen haben in jedem Land die Farbe der Klippen. Ergänzt sind Findling 830 und Uferlinie ohne Land 832 bis 837 und 872 bis 877, sie liegt dort über dem Boden, wo Wasser, Sand und Gras zusammentreffen.
 - `mine.png`, `grotto.png`, `roots.png`, `ice.png`, `icetemple.png`, `sandstone.png`, `crystal.png`, `castle.png`: `cave.png` in anderen Farben, gleiche Framenummern, dazu Podest, Treppe und Pflaster in den Spalten 16 bis 31
 - `cavern.png`: Dekoration für Höhlen, `bridges.png`: Brücken mit Auflager und Rampen
-- `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit Langschwert, Hammer, Axt
+- `gear.png`: Symbole der Items, Bombe, Bumerang, Schlägel. `obstacles.png`: Hindernisse und was von ihnen bleibt. `weapons.png`: der Held mit allen Waffen und Stäben, gezeichnet von `scripts/swings.mjs`
 - `monsters.png`: je Zeile eine Monsterart mit zwei Bildern (24 x 24 mit Schatten), `bosses.png` und `shots.png`: Bosse (48 x 48) und was sie werfen
-- `costumes.png`: Symbole der Kostüm-Teile, Ständer und Ladenschild. `costume-hats.png`, `costume-tops.png`, `costume-trousers.png` und die Fassungen mit `-swing` liegen über dem Helden aus `character.png` und `weapons.png`. Nicht von Hand ändern, sondern `node scripts/draw-costumes.mjs` anpassen
+- `costumes.png`: Symbole der Kostüm-Teile, Ständer und Ladenschild. `costume-hats.png`, `costume-tops.png`, `costume-trousers.png` und die Fassungen mit `-swing` liegen über dem Helden aus `character.png` und `weapons.png`. Nicht von Hand ändern, sondern `scripts/swings.mjs` oder `scripts/draw-costumes.mjs` anpassen und `node scripts/draw-costumes.mjs` ausführen, es schreibt beides
 - `figures.png`: Lina, Hexe, Ritterin, Hund und Kessel, `stone.png`: alle Figuren aus Stein (`lookFrame`, `stoneFrame`)
 - `items.png`: Pfeil, Bogen, Tore, Schiebeblock, Lampen, Schlüssel, Tastensymbole, Verpuffen
 - `catches.png`: was man fangen kann, 24 x 24, darunter der Umriss für Fehlendes (`catchFrames`)

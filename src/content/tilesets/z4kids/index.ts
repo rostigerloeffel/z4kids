@@ -103,7 +103,7 @@ export const SHEETS = {
   gates: { key: 'gates', url: gatesUrl, frameWidth: 16, frameHeight: 32 },
   /** Icons of the other gear and what flies or lies around of it. 16 columns. */
   gear: { key: 'gear', url: gearUrl, frameWidth: 16, frameHeight: 16 },
-  /** The hero swinging the weapons and staffs of `SWING_ROWS`. 16 columns, see `swingFrames`. */
+  /** The hero swinging the weapons and staffs of `SWING_ROWS`. 24 columns, see `swingFrames`. */
   weapons: { key: 'weapons', url: weaponsUrl, frameWidth: 64, frameHeight: 64 },
   /** What blocks a way, see `OBSTACLE_FRAMES`. 16 columns. */
   obstacles: { key: 'obstacles', url: obstaclesUrl, frameWidth: 16, frameHeight: 16 },
@@ -122,9 +122,9 @@ export const SHEETS = {
   costumeTops: { key: 'costume-tops', url: costumeTopsUrl, frameWidth: 272, frameHeight: 256 },
   costumeTrousers: { key: 'costume-trousers', url: costumeTrousersUrl, frameWidth: 272, frameHeight: 256 },
   /** The same over the middle 32 x 32 pixels of every picture in `weapons`. */
-  costumeHatsSwing: { key: 'costume-hats-swing', url: costumeHatsSwingUrl, frameWidth: 512, frameHeight: 192 },
-  costumeTopsSwing: { key: 'costume-tops-swing', url: costumeTopsSwingUrl, frameWidth: 512, frameHeight: 192 },
-  costumeTrousersSwing: { key: 'costume-trousers-swing', url: costumeTrousersSwingUrl, frameWidth: 512, frameHeight: 192 },
+  costumeHatsSwing: { key: 'costume-hats-swing', url: costumeHatsSwingUrl, frameWidth: 768, frameHeight: 224 },
+  costumeTopsSwing: { key: 'costume-tops-swing', url: costumeTopsSwingUrl, frameWidth: 768, frameHeight: 224 },
+  costumeTrousersSwing: { key: 'costume-trousers-swing', url: costumeTrousersSwingUrl, frameWidth: 768, frameHeight: 224 },
   /** Goods, in the order of `GOODS_FRAMES`. */
   goods: { key: 'goods', url: goodsUrl, frameWidth: 16, frameHeight: 16 },
   /** Empty speech bubble with room for one of the goods. */
@@ -309,16 +309,31 @@ export const MONSTER_FRAMES: Readonly<Record<Exclude<MonsterKind, 'log' | BossKi
 /** What is left of a rattler until it gets up again, from `monsters`. */
 export const HEAP_FRAME = 16;
 
-const SWING_ROWS = { longsword: 0, hammer: 1, axe: 2, fire: 3, ice: 4, earth: 5 } as const;
+const SWING_ROWS = { sword: 0, longsword: 1, hammer: 2, axe: 3, fire: 4, ice: 5, earth: 6 } as const;
 export type SwingKind = keyof typeof SWING_ROWS;
-const SWING_COLUMNS: Readonly<Record<Direction, number>> = { down: 0, up: 4, right: 8, left: 12 };
+const SWING_COLUMNS: Readonly<Record<Direction, number>> = { down: 0, up: 6, right: 12, left: 18 };
+/**
+ * Pictures of a swing, all equally long: drawing back, two of the stroke, the hit, its end, lowering the weapon.
+ * Blades are fast, axe and hammer rest over the shoulder and again where they hit.
+ */
+const BLADE_STEPS = [0, 1, 2, 3, 3, 4, 5];
+const CHOP_STEPS = [0, 0, 1, 2, 3, 3, 4, 4, 5, 5];
+/** A staff goes up only briefly, then it points ahead and its tip shines. */
+const STAFF_STEPS = [0, 1, 2, 2, 3, 3];
+const SWING_STEPS: Readonly<Record<SwingKind, readonly number[]>> = {
+  sword: BLADE_STEPS,
+  longsword: BLADE_STEPS,
+  hammer: CHOP_STEPS,
+  axe: CHOP_STEPS,
+  fire: STAFF_STEPS,
+  ice: STAFF_STEPS,
+  earth: STAFF_STEPS,
+};
 
-/** Frames from `weapons`. The sword is part of `character.png` in `armm1998`. */
+/** Frames from `weapons`. */
 export function swingFrames(kind: SwingKind, facing: Direction): number[] {
-  const first = 16 * SWING_ROWS[kind] + SWING_COLUMNS[facing];
-  // A staff goes up only briefly, then it points ahead and its tip shines.
-  if (SWING_ROWS[kind] >= SWING_ROWS.fire) return [first, first + 1, first + 2, first + 2, first + 3, first + 3];
-  return [first, first + 1, first + 2, first + 3];
+  const first = 24 * SWING_ROWS[kind] + SWING_COLUMNS[facing];
+  return SWING_STEPS[kind].map((step) => first + step);
 }
 
 /** Buttons on the touch screen, outside the picture of the game. */
