@@ -16,6 +16,8 @@ export interface Prop {
   readonly flat?: boolean;
   /** Marks the tiles on which bushes can grow, one character per column in each row: `#`. */
   readonly soil?: readonly string[];
+  /** Grows like `PROPS.bush` and can be cut. */
+  readonly isHedge?: boolean;
   /** Stands on something, e.g. a plate on a table: how many rows further down that one ends. */
   readonly lift?: number;
   /** Frame distance between the pictures of an animation. */
@@ -116,16 +118,20 @@ export function frontGarden(columns: number, rows: number): Prop {
   return { ...rest, frames: frames.slice(1), footprint: footprint.slice(1) };
 }
 
-/** Cobbled ground, at least 3 x 3 tiles. Its edge frays into the ground around it. */
-export function paving(columns: number, rows: number): Prop {
-  const part = (index: number, length: number): number => (index === 0 ? 0 : index === length - 1 ? 2 : 1);
+/** Low stone wall of at least two tiles, a border that one sees over. */
+export function lowWall(columns: number): Prop {
   return {
-    sheet: 'overworld',
-    frames: Array.from({ length: rows }, (_, row) =>
-      Array.from({ length: columns }, (__, column) => 455 + 40 * part(row, rows) + part(column, columns)),
-    ),
-    flat: true,
+    sheet: 'village',
+    frames: [[236, ...Array.from({ length: columns - 2 }, () => 237), 238]],
+    footprint: ['#'.repeat(columns)],
   };
+}
+
+/** Clipped hedge, straight and at least two tiles long. */
+export function longHedge(length: number, isUpright = false): Prop {
+  const inner = Array.from({ length: length - 2 }, () => (isUpright ? 561 : 522));
+  const frames = isUpright ? [560, ...inner, 600].map((frame) => [frame]) : [[640, ...inner, 641]];
+  return { sheet: 'overworld', frames, footprint: frames.map((tiles) => '#'.repeat(tiles.length)), isHedge: true };
 }
 
 const line = (first: number, length: number): number[] => Array.from({ length }, (_, i) => first + i);
@@ -189,6 +195,8 @@ export const PROPS = {
   yellowHall: block('village', 224, 9, 5, 1),
   /** Its door is the tile in the middle. */
   shed: block('village', 90, 3, 5, 1),
+  /** Stands on both sides where a street enters the village or a square. */
+  gatePillar: block('village', 239, 1, 2, 1),
   nest: block('village', 216, 1, 1, 0),
   /** Hangs on the front of a house. */
   tailorSign: { ...block('costumes', 13, 1, 1), lift: 1 },

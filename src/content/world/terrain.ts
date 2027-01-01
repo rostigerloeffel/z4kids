@@ -217,6 +217,13 @@ export class Terrain {
           }
         });
       }
+      const laid = rules.laid?.symbol;
+      if (laid === undefined) continue;
+      this.each((column, row, symbol) => {
+        if (symbol === laid || symbol === '~' || this.contact(column, row, laid) !== 'broken') return;
+        this.set(column, row, laid);
+        changed = true;
+      });
     }
   }
 
@@ -226,7 +233,7 @@ export class Terrain {
       line.map((_, column) => this.cliffFrame(column, row) ?? this.groundFrame(column, row, rules)),
     );
     const overlay = this.ground.map((line, row) =>
-      line.map((_, column) => this.edgeOverlay(column, row, rules) ?? this.overlayFrame(column, row)),
+      line.map((_, column) => this.edgeOverlay(column, row, rules) ?? this.laidFrame(column, row, rules) ?? this.overlayFrame(column, row)),
     );
     return [ground, overlay];
   }
@@ -266,6 +273,11 @@ export class Terrain {
     if (this.cliffFrame(column, row) !== undefined) return undefined;
     const [first, second] = this.edges(column, row, rules);
     return second && first?.overlay;
+  }
+
+  private laidFrame(column: number, row: number, { laid }: TerrainRules): number | undefined {
+    if (!laid || this.at(column, row) === laid.symbol || this.at(column, row) === '~') return undefined;
+    return frameOf(laid.frames, this.contact(column, row, laid.symbol));
   }
 
   private cliffFrame(column: number, row: number): number | undefined {

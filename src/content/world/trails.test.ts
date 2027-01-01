@@ -9,6 +9,7 @@ import type { Tile } from './terrain';
 
 const TRAIL_FRAMES = new Set<number | undefined>([
   OVERWORLD_TERRAIN.fill.p,
+  OVERWORLD_TERRAIN.fill.c,
   ...(OVERWORLD_TERRAIN.variants?.p?.frames ?? []),
 ]);
 const LANDS = { overworld: createOverworld, snow: createSnow, desert: createDesert, autumn: createAutumn };

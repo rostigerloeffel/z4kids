@@ -394,6 +394,30 @@ stamp(sheet, [
 ], 8 * TILE, 13 * TILE);
 shadow(8 * TILE + 8.5, 13 * TILE + 12, 7, 2);
 
+// Low stone wall: the parapet and the stones of the castle. Left end, middle, right end, and a pillar.
+
+const WALL = { left: 22 * TILE, cap: { from: 44, to: 51 }, face: { from: 57, to: 59 }, foot: { from: 81, to: 84 } };
+const wallRows = [WALL.cap, WALL.face, WALL.foot].flatMap(({ from, to }) => Array.from({ length: to - from + 1 }, (_, i) => from + i));
+const wallPixel = (x, row) => read(overworld, WALL.left + x, row);
+for (let part = 0; part < 3; part++) {
+  const left = (12 + part) * TILE;
+  const top = 14 * TILE + TILE - wallRows.length;
+  wallRows.forEach((row, y) => {
+    for (let x = 0; x < TILE; x++) {
+      const isEnd = (part === 0 && x === 0) || (part === 2 && x === TILE - 1);
+      write(sheet, left + x, top + y, isEnd ? colorOf(INKS.d) : wallPixel(TILE + x, row));
+    }
+  });
+}
+const PILLAR = { left: 458, top: 405, width: 13, height: 20 };
+for (let y = 0; y < PILLAR.height; y++) {
+  for (let x = 0; x < PILLAR.width; x++) {
+    const color = read(overworld, PILLAR.left + x, PILLAR.top + y);
+    if (color[3] === 255) write(sheet, 15 * TILE + 2 + x, 14 * TILE + 11 + y, color);
+  }
+}
+shadow(15 * TILE + 9, 16 * TILE - 2, 7, 2);
+
 writeFileSync(`${TILESETS}/z4kids/village.png`, encodePng(sheet));
 
 // Boards in front of the shed: two tiles of the doorway and the rubble on the ground. Beside them what the bomb leaves.

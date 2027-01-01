@@ -26,6 +26,7 @@ const BREAKABLE_PROPS = new Map<Prop, BreakableKind>([
   [PROPS.urn, 'pot'],
   [PROPS.leafPot, 'pot'],
 ]);
+const breakableKindOf = (prop: Prop): BreakableKind | undefined => (prop.isHedge ? 'bush' : BREAKABLE_PROPS.get(prop));
 /** Share of the ground on which grass grows in clumps: on dark grass and in `grass`. */
 const MEADOW_DENSITY = 0.42;
 const GRASS_DENSITY = 0.6;
@@ -82,6 +83,8 @@ export interface SceneContent {
   readonly sheet?: SheetName;
   /** Squares, yards and short paths that only concern this scene. Their edges are worn. */
   readonly paths?: readonly TileArea[];
+  /** Cobbled streets and squares. Trails end where a scene has them, only at its border they lead on. */
+  readonly pavement?: readonly TileArea[];
   /** Fields and beds with straight edges. */
   readonly fields?: readonly TileArea[];
   /**
@@ -245,14 +248,15 @@ export function assemble(
     );
   if (rim) roughenShores(terrain, (tile) => isKept(tile) || isAtBorder(tile));
   layTrails(terrain, surroundings);
+  pave(terrain, scenes);
   terrain.smooth(rules);
   layMeadows(terrain, rules, scenes);
   terrain.smooth(rules);
 
   const placed = scenes.flatMap((scene) => scene.props.map((prop) => shift(prop, scene.area)));
-  const props = placed.filter(({ prop }) => !BREAKABLE_PROPS.has(prop));
+  const props = placed.filter(({ prop }) => !breakableKindOf(prop));
   const breakables = placed.flatMap(({ prop, column, row }, of): PlacedBreakable[] => {
-    const kind = BREAKABLE_PROPS.get(prop);
+    const kind = breakableKindOf(prop);
     if (!kind) return [];
     const rest = PROPS.bush.frames[0]?.[0] ?? 0;
     const isWhole = prop.frames.flat().length === 1;
@@ -441,8 +445,8 @@ function surroundingsOf(scenes: readonly SceneContent[]): TrailSurroundings {
       for (let c = column; c < column + columns; c++) mark([c, r]);
     }
   };
-  for (const { area, paths = [], props, figures = [] } of scenes) {
-    paths.forEach((path) => {
+  for (const { area, paths = [], pavement = [], props, figures = [] } of scenes) {
+    [...paths, ...pavement].forEach((path) => {
       visit(shift(path, area), (tile) => yards.set(key(...tile), tile));
     });
     props.forEach(({ prop, column, row }) => {
@@ -574,6 +578,24 @@ function layMeadows(terrain: Terrain, rules: TerrainRules, scenes: readonly Scen
         if (x ** 2 + y ** 2 < 0.45 + noise2(column / 2.5, row / 2.5, 13)) terrain.set(column, row, 'd');
       }
     }
+  }
+}
+
+/** Streets replace the trails of a scene. Around its border one still sees where the trails come from. */
+function pave(terrain: Terrain, scenes: readonly SceneContent[]): void {
+  const BORDER = 3;
+  for (const { area, pavement, fields = [] } of scenes) {
+    if (!pavement) continue;
+    for (let row = BORDER; row < area.rows - BORDER; row++) {
+      for (let column = BORDER; column < area.columns - BORDER; column++) {
+        const isField = fields.some((field) => column >= field.column && column < field.column + field.columns && row >= field.row && row < field.row + field.rows);
+        const [c, r] = [area.column + column, area.row + row];
+        if (!isField && terrain.at(c, r) === 'p') terrain.set(c, r, '.');
+      }
+    }
+    pavement.forEach((street) => {
+      terrain.fill(shift(street, area), 'c');
+    });
   }
 }
 

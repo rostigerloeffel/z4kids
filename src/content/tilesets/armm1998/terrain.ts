@@ -42,6 +42,8 @@ export interface TerrainRules {
     /** Only the edge without the base ground, to lay over the transition to a third ground. */
     readonly overlay?: TransitionFrames;
   }[];
+  /** Lies on top of the ground, whatever that is. Its edge covers a part of the tiles around it. */
+  readonly laid?: { readonly symbol: string; readonly frames: TransitionFrames };
 }
 
 /** Edge and corners from a 3x3 block around the other ground, bends from a 2x2 block. */
@@ -64,9 +66,9 @@ const SHORELINE: TransitionFrames = {
 /** Edge of a path without the ground beside it. */
 const PATH_EDGE = transition(1070, 1073);
 
-/** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass. Frames from `overworld`. */
+/** `.` grass, `~` water, `p` path and field, `s` sand, `d` dark grass, `c` cobbles. Frames from `overworld`. */
 export const OVERWORLD_TERRAIN: TerrainRules = {
-  fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215 },
+  fill: { '.': 0, '~': 283, p: 1201, s: 161, d: 1215, c: 496 },
   // Mostly the turned tile, now and then a tuft of grass or a stone
   variants: { p: { frames: [1390, 1391, 1392, 1390, 1391, 1392, 1393, 1390, 1391, 1392, 1394, 1395], share: 0.8 } },
   transitions: [
@@ -77,6 +79,7 @@ export const OVERWORLD_TERRAIN: TerrainRules = {
     { base: 's', other: 'p', frames: transition(950, 953), overlay: PATH_EDGE },
     { base: 's', other: '~', frames: transition(255, 375) },
   ],
+  laid: { symbol: 'c', frames: transition(455, 575) },
 };
 
 /** Small wave on open water, eight pictures. */
