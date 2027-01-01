@@ -421,6 +421,13 @@ describe('Costumes', () => {
     expect([...pieces, ...wares.map(({ piece }) => piece)].sort()).toEqual([...COSTUME_PIECES].sort());
   });
 
+  it('can be completed before the finale', () => {
+    const late = places.flatMap(({ place }) => place.villagers).filter(
+      ({ quest }) => quest?.reward.kind === 'costume' && quest.since?.by === 'deed' && quest.since.deed === 'witch',
+    );
+    expect(late).toEqual([]);
+  });
+
   it('are found in shops, chests and as rewards', () => {
     expect(wares.length).toBeGreaterThan(0);
     expect(chests.some(({ kind }) => kind === 'costume')).toBe(true);

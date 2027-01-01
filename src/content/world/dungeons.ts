@@ -308,7 +308,8 @@ export const DUNGEONS = {
         chests: [{ at: [7, 3], content: gear('earth') }],
         plates: { 'forge-bed': [3, 9] },
       },
-      // One comes in from the north. Beyond the thickets two embers guard a shield that does not burn.
+      // One comes in from the north. Beyond the thickets two embers guard a shield that does not burn and a
+      // helmet. With the top from the castle moat it makes the knight complete before the finale.
       'mine-ember': {
         cell: [4, 1],
         plan: `
@@ -337,7 +338,7 @@ export const DUNGEONS = {
         chests: [
           { at: [7, 10], content: gear('metal') },
           { at: [2, 6], content: HEART },
-          { at: [13, 6], content: coins(15) },
+          { at: [13, 6], content: { kind: 'costume', piece: 'knight-hat' } },
         ],
       },
     },

@@ -325,9 +325,9 @@ export const PEOPLE = {
     greeting: 'Sitzt sie gerade? Ein König muss gut aussehen!',
     earlier: atTheFeast('Das ganze Land ist eingeladen! Oder habe ich wen vergessen?'),
     quest: {
-      kind: 'crown', amount: 1, reward: costume('knight-hat'), since: deed('witch'),
+      kind: 'crown', amount: 1, reward: coins(20), since: deed('witch'),
       ask: 'Meine {goal} ist weg! Eine Fledermaus trug sie zum Bergsee.',
-      thanks: 'Endlich! Ein Held wie du braucht einen Helm: {reward}',
+      thanks: 'Endlich! Sie sitzt wieder. Das ist aus meiner Schatztruhe: {reward}',
     },
   },
 
