@@ -32,6 +32,7 @@ describe('Saved game', () => {
       helped: ['emil'],
       catches: ['carp', 'pike'],
       basket: { carp: 2 },
+      kills: { slime: 12, bat: 1 },
       coins: { field: [{ x: 25, y: 15 }] },
       keys: { field: 1 },
       opened: { field: [0] },

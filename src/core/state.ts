@@ -149,6 +149,8 @@ export interface CombatConfig {
   readonly shieldAfter: number;
   readonly shieldAfterFire: number;
   readonly monsters: Readonly<Record<MonsterKind, MonsterTraits>>;
+  /** After so many victories over a kind, the player needs one blow less for it. */
+  readonly masteryAfter: number;
 }
 
 /** Times in seconds, distances in pixels. */
@@ -698,6 +700,8 @@ export interface Talk {
   readonly remaining: number;
 }
 
+export type Kills = Readonly<Partial<Record<MonsterKind, number>>>;
+
 type PerPlace<T> = Readonly<Partial<Record<string, readonly T[]>>>;
 
 export interface GameState {
@@ -739,6 +743,8 @@ export interface GameState {
   readonly catches: readonly string[];
   /** Catches by species that are not sold yet. */
   readonly basket: Readonly<Partial<Record<string, number>>>;
+  /** The monster book: victories by kind, over all visits. */
+  readonly kills: Kills;
   /** Villagers whose quest is solved. */
   readonly helped: readonly string[];
   /** Names of the steps of the story that have happened. */
@@ -799,7 +805,10 @@ export type GameEvent =
   /** A monster has spotted the player and winds up. */
   | { readonly type: 'monster-alerted'; readonly at: Point; readonly kind: MonsterKind }
   | { readonly type: 'monster-hit'; readonly at: Point }
-  | { readonly type: 'monster-defeated'; readonly at: Point }
+  /** `kills` counts this one as well. */
+  | { readonly type: 'monster-defeated'; readonly at: Point; readonly kind: MonsterKind; readonly kills: number }
+  /** From now on the player needs one blow less for this kind. */
+  | { readonly type: 'monster-mastered'; readonly at: Point; readonly kind: MonsterKind }
   | { readonly type: 'monster-crumbled'; readonly at: Point }
   /** The trick has worked. */
   | { readonly type: 'boss-opened'; readonly at: Point }
