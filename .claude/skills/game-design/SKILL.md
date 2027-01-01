@@ -12,7 +12,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 ## Bild
 
 - **Auflösung**: 256 x 224 Pixel, also 16 x 14 Kacheln zu 16 x 16. Vergrößert wird nur ganzzahlig, gerechnet in Bildschirmpixeln.
-- **Ein Pixelraster**: Welt, HUD, Dialoge, Menüs und Knöpfe haben auf einem Gerät denselben Zoom (`zoom` in `game/view/frame.ts`), nichts bekommt einen eigenen. Mit Touch passen 9 Kacheln auf die kurze Seite, dann ist der Ausschnitt schmaler oder flacher und Räume scrollen. Ist ein Raum kleiner als der Bildschirm, bleibt es um ihn herum dunkel.
+- **Ein Pixelraster**: Welt, HUD, Dialoge, Menüs und Knöpfe haben auf einem Gerät denselben Zoom (`zoom` in `game/view/frame.ts`), nichts bekommt einen eigenen. Einzige Ausnahme ist die Bühne der Kostüme im Inventar. Mit Touch passen 9 Kacheln auf die kurze Seite, dann ist der Ausschnitt schmaler oder flacher und Räume scrollen. Ist ein Raum kleiner als der Bildschirm, bleibt es um ihn herum dunkel.
 - **Sprites** werden nie skaliert oder gedreht und stehen auf ganzen Pixeln, auch in Tweens (`snap`). Spiegeln ist erlaubt. Was nach oben oder unten zeigt, kommt aus `view/upright.ts`. ESLint verbietet `setScale` und `setAngle`.
 - **Stil**: Alles stammt aus dem Paket `armm1998` oder passt in Raster, Umriss und Palette dazu. Neue Teile aus vorhandenen Kacheln zusammensetzen, selbst gefüllte Flächen wirken platt. Was sich nicht zusammensetzen lässt, entsteht als Entwurf und wird mit `npm run paint` gemalt.
 - **Kombinieren statt zeichnen**: Neue Grafik ist die Ausnahme. Erst prüfen, ob sich aus vorhandenen kleinen Teilen eine Kulisse bauen lässt (Skill `world-building`, Dekoration).

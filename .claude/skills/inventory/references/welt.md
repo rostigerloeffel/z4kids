@@ -63,6 +63,8 @@ Jede neue Sperre kommt in die Tabelle im Test "opens a new land" (`world.test.ts
 | Kostüm | Hut | Oberteil | Hose |
 | --- | --- | --- | --- |
 | Pirat | Jonas, für den Ball | Schneiderei, 15 Münzen | Fischer Ole, für drei Muscheln |
-| Ritter | König Theo, für die Krone | Truhe in `castle-moat` | Schneiderei, 15 Münzen |
+| Ritter | Truhe in `mine-ember`, Feuerstab | Truhe in `castle-moat`, Erdstab | Schneiderei, 15 Münzen |
 | Waldläufer | Schneiderei, 10 Münzen | Truhe in `north-forest`, Axt | Oma Hilde, für drei Blumen |
 | Zauberer | Truhe in `crystal-cave` | Schneiderei, 20 Münzen | Truhe in `ice-peaks`, Feuerstab |
+
+Jedes Kostüm ist vor dem Finale vollständig zu haben, sonst kommt sein Bonus zu spät.
