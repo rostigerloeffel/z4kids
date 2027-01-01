@@ -12,7 +12,7 @@ const COSTUMES = ['pirate', 'knight', 'ranger', 'wizard'];
 const OUTLINE = '171717';
 /** Light, middle, dark, outline. */
 const TOPS = {
-  pirate: ['f0e8dc', 'c8bcb0', '7c6c70'],
+  pirate: ['b83c44', '842c3c', '541c30'],
   knight: ['b8c4d0', '7c8ca0', '48546c'],
   ranger: ['6ca848', '447434', '284828'],
   wizard: ['6c70d8', '4848a0', '2c2c68'],
@@ -24,6 +24,10 @@ const TROUSERS = {
   ranger: { legs: ['c89c5c', '946c3c'], boots: ['6c4c30', '48301c'], belt: '503420', buckle: 'f4c850' },
   wizard: { legs: ['a45cc0', '743c90'], boots: ['e87ca8', 'a84c7c'], belt: 'e8b440', buckle: 'fcf0a8' },
 };
+/** The coat of the pirate is open at the front and reaches down to the boots. `LONG_TOPS` in the tileset. */
+const COAT = { trim: 'f4c850', shade: 'b88830', shirt: 'f0e8dc', fold: 'c8bcb0' };
+/** His right leg is made of wood. */
+const PEG = { light: 'd8a464', dark: '94603c' };
 const INKS = {
   pirate: { L: '645c7c', M: '443c58', D: '342c44', o: '1c1824', G: 'f4c850', g: 'b88830', R: 'c43c3c', r: '882e2e', w: 'f8f8f8' },
   knight: { L: 'd8e4ec', M: 'a0b0c0', D: '6c7c90', o: '303a50', G: 'f4c850', g: 'b88830', R: 'e05048', r: '983030', w: 'f8f8f8' },
@@ -220,6 +224,11 @@ const HATS = {
     ],
   ],
 };
+/** Over his right eye, so only from the front and from the right. Counted like the hats. */
+const PATCHES = {
+  down: [[12, 7, 'o'], [13, 4, 'ooo'], [14, 4, 'oLo'], [15, 4, 'ooo'], [13, 3, 'o'], [12, 6, 'o']],
+  right: [[12, 9, 'oo'], [13, 9, 'ooo'], [14, 9, 'oLo'], [15, 9, 'ooo'], [13, 8, 'o'], [14, 7, 'o']],
+};
 /** As far down the hair is tucked away below every hat, from the same three sides. */
 const TUCKED_ROWS = [10, 10, 9];
 
@@ -238,6 +247,46 @@ const SHIRT = [
   '...o11111122o...',
   '...o12222223o...',
   '....oooooooo....',
+  '................',
+  '................',
+];
+/** Hangs below the hat. */
+const PATCH_ICON = ['...o......o.....', '..oooo..oo......', '..oLMooo........', '..ooooo.........', '...ooo..........'];
+/** Open at the front, over a white shirt. */
+const COAT_ICON = [
+  '...oooooooooo...',
+  '..o11gwWWwg12o..',
+  '.o111gwWWwg122o.',
+  'o1111gWWWwg1222o',
+  'o11o1gWWWwg1o22o',
+  'o11o11gWwg12o22o',
+  'o11o11gWwg12o22o',
+  'oggo1ygWwgy2oGGo',
+  'oWwo11gWwg12oWwo',
+  '.oo1kkkkkkkk2oo.',
+  '..o11ygWwgy12o..',
+  '..o111gooG122o..',
+  '.o1111go.oG122o.',
+  '.o1111go.oG222o.',
+  '.ogggggo.oGGGGo.',
+  '..ooooo...oooo..',
+];
+/** One boot and one leg of wood. */
+const PEG_LEGS = [
+  '................',
+  '................',
+  '...oooooooooo...',
+  '...obbbkkbbbo...',
+  '...oLLLLLLLDo...',
+  '...oLLLLLLDDo...',
+  '...oLLLDLLDDo...',
+  '...oLLDooLLDo...',
+  '...oooooooLDo...',
+  '....oWWpoLLDo...',
+  '....oWWpoLLDo...',
+  '.....oWpoBBBxo..',
+  '.....oWpoBBBBxo.',
+  '.....oooooooooo.',
   '................',
   '................',
 ];
@@ -347,7 +396,7 @@ const pictures = [];
 for (const [side, row] of Object.entries(SIDES)) {
   for (const column of [0, 1, 2, 3, 9, 10, 11, 12]) {
     const corner = [column * 16, row * 32];
-    pictures.push({ source: hero, side, width: 16, from: corner, to: corner, sheet: 'hero' });
+    pictures.push({ source: hero, side, width: 16, from: corner, to: corner, sheet: 'hero', stride: column % 9 });
   }
 }
 /** The fright lies between two columns, `HERO_FRIGHT_CORNER` in the tileset. */
@@ -387,14 +436,48 @@ function topColor(costume, tone, x, y, side) {
   const [light, middle, dark] = TOPS[costume];
   const plain = [light, middle, dark][tone];
   const isMiddle = (side === 'down' || side === 'up') && (x === 7 || x === 8);
-  if (costume === 'pirate') return y % 2 === 0 ? plain : ['c43c3c', '882e2e', '681c1c'][tone];
   if (costume === 'knight' && isMiddle && tone < 2) return side === 'down' && y === 20 ? 'f4c850' : ['5586b9', '3c6090'][tone];
   if (costume === 'ranger' && side !== 'up' && x + (y - 18) === 7 && tone < 2) return '6c4c30';
   if (costume === 'wizard' && side === 'down' && isMiddle && y === 20) return 'f4c850';
   return plain;
 }
 
-for (const { source, side, width, from, to, sheet, room = 0, nudge = 0, isCovered = () => false } of pictures) {
+/** Which pixels of the legs belong to the right one. While walking the legs of the side views take turns. */
+function isRightLeg(side, x, stride) {
+  if (side === 'down') return x < 8;
+  if (side === 'up') return x >= 8;
+  const isFront = side === 'right' ? x >= 9 : x < 8;
+  // Standing, the near leg hides the other one.
+  if (stride === 0 || stride === 2) return side === 'right';
+  return (stride === 3) === (side === 'left') ? isFront : !isFront;
+}
+
+/** What the coat adds to the sleeves and the back. `y` counts from the belt. */
+function coatAt(side, x, y) {
+  const [light, middle, dark] = TOPS.pirate;
+  const isLeft = side === 'left';
+  const column = isLeft ? 15 - x : x;
+  if (side === 'down') {
+    if (y < 0) return { 5: middle, 6: COAT.trim, 7: COAT.shirt, 8: COAT.fold, 9: COAT.trim, 10: middle }[x];
+    if (y === 0) return { 5: light, 10: middle }[x];
+    if (y <= 2) return { 3: OUTLINE, 4: light, 11: middle, 12: OUTLINE }[x];
+    return y === 3 ? { 3: OUTLINE, 4: middle, 11: dark, 12: OUTLINE }[x] : undefined;
+  }
+  if (side === 'up') {
+    if (y === 0) return x >= 5 && x <= 10 ? (x === 6 || x === 9 ? COAT.trim : dark) : undefined;
+    if (y < 0 || y > 2 || x < 3 || x > 12) return undefined;
+    if (x === 3 || x === 12) return OUTLINE;
+    if (y === 2) return x === 7 || x === 8 ? undefined : x < 8 ? middle : dark;
+    return x === 8 ? dark : x < 8 ? light : middle;
+  }
+  // The back is on the left.
+  if (y === 0) return { 8: middle, 9: COAT.trim }[column];
+  if (y === 1) return { 5: OUTLINE, 6: middle, 7: light, 8: light, 9: COAT.trim }[column];
+  if (y === 2) return { 4: OUTLINE, 5: middle, 6: light, 7: light, 8: COAT.trim }[column];
+  return y === 3 ? { 4: OUTLINE, 5: dark, 6: middle, 7: OUTLINE }[column] : undefined;
+}
+
+for (const { source, side, width, from, to, sheet, room = 0, stride = 1, nudge = 0, isCovered = () => false } of pictures) {
   const pixel = (x, y) => (x < 0 || y < 0 || x >= width || y >= 32 ? '.' : charAt(source, from[0] + x, from[1] + y));
   const head = headOf(pixel, side, width);
   const [dx, dy] = [head.dx + nudge, head.dy];
@@ -432,14 +515,33 @@ for (const { source, side, width, from, to, sheet, room = 0, nudge = 0, isCovere
         const beltRow = beltAt(x);
         const tone = 'Rrq'.indexOf(char);
         if (tone >= 0) {
-          draw(layers.tops, row, x, y, topColor(costume, tone, x - dx, y - dy + rise, side));
-          if (y > beltRow) draw(layers.trousers, row, x, y, legs[Math.min(tone, 1)]);
+          if (costume !== 'pirate' || y <= beltRow) draw(layers.tops, row, x, y, topColor(costume, tone, x - dx, y - dy + rise, side));
+          // Seen from the front the legs are so short that the wood has to begin right below the belt.
+          const isPeg = costume === 'pirate' && side === 'down' && x - dx >= 5 && x - dx <= 6;
+          if (y > beltRow) draw(layers.trousers, row, x, y, isPeg ? (x - dx === 5 ? PEG.light : PEG.dark) : legs[Math.min(tone, 1)]);
+        } else if (costume === 'pirate' && y > beltRow + 1 && 'bBhH'.includes(char) && isRightLeg(side, x - head.dx, stride)) {
+          // Light from the left, so that it looks round.
+          draw(layers.trousers, row, x, y, 'bBhH'.includes(pixel(x - 1, y)) ? PEG.dark : PEG.light);
         } else if ('bB'.includes(char)) draw(layers.trousers, row, x, y, legs[char === 'B' ? 0 : 1]);
         else if (isBrown(x, y)) {
           const isBelt = y <= beltRow + (y < waist + 3 ? 0 : -1);
           draw(layers.trousers, row, x, y, isBelt ? belt : boots[char === 'H' ? 0 : 1]);
         } else if (char === 'w' && y >= waist && y <= waist + 3 && isBuckle(x, y)) {
           draw(layers.trousers, row, x, y, buckle);
+        }
+      }
+    }
+
+    if (costume === 'pirate') {
+      const belt = beltAt(dx + 8);
+      for (let y = dy + 18; y < belt + 4; y++) {
+        for (let x = 0; x < width; x++) {
+          const hex = coatAt(side, x - dx, y - belt);
+          const char = pixel(x, y);
+          // Hands and sleeves are in front of it, the outline of the legs is not.
+          if (!hex || 'sS?'.includes(char) || (y < belt && !'Rrq'.includes(char)) || (y === belt && char === '#')) continue;
+          if (hex === OUTLINE && !'.,'.includes(char)) continue;
+          draw(layers.tops, row, x, y, hex);
         }
       }
     }
@@ -453,6 +555,14 @@ for (const { source, side, width, from, to, sheet, room = 0, nudge = 0, isCovere
         draw(layers.hats, row, x, y, INKS[costume][ink]);
       });
     });
+    if (costume === 'pirate') {
+      for (const [patchRow, start, inks] of PATCHES[side] ?? []) {
+        [...inks].forEach((ink, index) => {
+          const [x, y] = [start + index + dx, patchRow + dy];
+          if ('hHsS#'.includes(pixel(x, y))) draw(layers.hats, row, x, y, INKS.pirate[ink]);
+        });
+      }
+    }
     if (row > 0) return;
     for (let y = 0; y <= TUCKED_ROWS[view] + dy; y++) {
       for (let x = 0; x < width; x++) if ('hH#'.includes(pixel(x, y))) draw(layers.hats, COSTUMES.length, x, y, OUTLINE);
@@ -475,11 +585,16 @@ COSTUMES.forEach((costume, index) => {
   // Hats are not equally high, in the picture they sit in the middle.
   const hat = HATS[costume][0];
   const first = hat.findIndex((line) => /[^.]/.test(line));
-  stamp(hat.slice(first), left, Math.ceil((16 - (hat.length - first)) / 2), (ink) => INKS[costume][ink]);
-  stamp(SHIRT, left, 16, (ink, x, y) => {
+  const hatTop = costume === 'pirate' ? 1 : Math.ceil((16 - (hat.length - first)) / 2);
+  stamp(hat.slice(first), left, hatTop, (ink) => INKS[costume][ink]);
+  if (costume === 'pirate') {
+    stamp(PATCH_ICON, left, hatTop + hat.length - first, (ink) => INKS.pirate[ink]);
+    const [light, middle] = TOPS.pirate;
+    const coat = { o: OUTLINE, 1: light, 2: middle, g: COAT.trim, G: COAT.shade, y: COAT.trim, W: COAT.shirt, w: COAT.fold, k: '443c58' };
+    stamp(COAT_ICON, left, 16, (ink) => coat[ink]);
+  } else stamp(SHIRT, left, 16, (ink, x, y) => {
     if (ink === 'o') return OUTLINE;
     const tone = Number(ink) - 1;
-    if (costume === 'pirate') return Math.floor(y / 2) % 2 === 0 ? TOPS.pirate[Math.min(tone, 1)] : ['c43c3c', '882e2e'][Math.min(tone, 1)];
     const isMiddle = x === 7 || x === 8;
     if (costume === 'knight' && y > 5 && y < 13 && x > 5 && x < 10) return y === 8 || isMiddle ? 'f4c850' : '5586b9';
     if (costume === 'ranger' && y > 3 && y < 12 && x - 4 === y - 4) return '6c4c30';
@@ -488,8 +603,8 @@ COSTUMES.forEach((costume, index) => {
     return TOPS[costume][Math.min(tone, 1)];
   });
   const { legs, boots, belt, buckle } = TROUSERS[costume];
-  const inks = { o: OUTLINE, L: legs[0], D: legs[1], B: boots[0], x: boots[1], b: belt, k: buckle };
-  stamp(LEGS, left, 32, (ink) => inks[ink]);
+  const inks = { o: OUTLINE, L: legs[0], D: legs[1], B: boots[0], x: boots[1], b: belt, k: buckle, W: PEG.light, p: PEG.dark };
+  stamp(costume === 'pirate' ? PEG_LEGS : LEGS, left, 32, (ink) => inks[ink]);
 });
 stamp(STAND, 0, 48, (ink) => WOOD[ink]);
 stamp(SIGN, 16, 48, (ink) => WOOD[ink]);

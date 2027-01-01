@@ -698,6 +698,9 @@ export const STAND_FRAME = 12;
 const CONTAINER_FRAME = 16;
 
 /** Sheets with what is drawn over the hero, with and without a large weapon. */
+/** They reach over the trousers, all other tops end below the belt. */
+export const LONG_TOPS: readonly CostumeKind[] = ['pirate'];
+
 export const COSTUME_LAYERS = {
   hat: { body: 'costumeHats', swing: 'costumeHatsSwing' },
   top: { body: 'costumeTops', swing: 'costumeTopsSwing' },
