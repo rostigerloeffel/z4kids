@@ -7,6 +7,7 @@ import { OVERWORLD_TERRAIN } from '../tilesets/armm1998/terrain';
 import { assemble, TILE_SIZE, tileCenter, type PlaceMap } from './assemble';
 import { DUNGEONS } from './dungeons';
 import { INTERIORS } from './interiors';
+import type { Storey } from './rooms';
 import { createOverworld } from './overworld';
 import { perchesOf } from './perches';
 import { AUTUMN, createAutumn } from './regions/autumn';
@@ -81,6 +82,21 @@ export const MAPS: Readonly<Partial<Record<string, PlaceMap>>> = {
   ...LANDS,
   ...Object.fromEntries(Object.entries(INDOORS).map(([id, { map }]) => [id, map])),
 };
+
+/** Lands in the order in which one gets there. */
+export const LAND_IDS = ['overworld', 'desert', 'snow', 'autumn'] as const satisfies readonly (keyof typeof LANDS)[];
+export type LandId = (typeof LAND_IDS)[number];
+
+export function isLand(place: string): place is LandId {
+  return LAND_IDS.some((id) => id === place);
+}
+
+/** The floors of a place, from the lowest to the highest. Whatever is no dungeon has only one. */
+export function storeysOf(id: string): readonly Storey[] {
+  const { columns = 0, rows = 0 } = MAPS[id] ?? {};
+  const interior = Object.entries(INDOORS).find(([name]) => name === id)?.[1];
+  return interior?.storeys ?? [{ storey: 0, area: { column: 0, row: 0, columns, rows } }];
+}
 
 /** Depth of the strip in front of a door in which it triggers. */
 const TRIGGER_DEPTH = TILE_SIZE / 2;
