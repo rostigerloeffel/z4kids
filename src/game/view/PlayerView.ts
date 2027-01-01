@@ -35,6 +35,9 @@ const HURT_ALPHA = 0.55;
 /** While falling the hero turns around and sinks into the hole. */
 const FALL_TURNS: readonly Direction[] = ['down', 'left', 'up', 'right', 'down', 'left', 'up', 'right'];
 
+/** From here the hero drops into a room from above. */
+const DROP_HEIGHT = 72;
+
 /** Draws the hero. Reads the state from the core and never changes it. */
 export class PlayerView {
   readonly sprite: Phaser.GameObjects.Sprite;
@@ -67,7 +70,7 @@ export class PlayerView {
     }
   }
 
-  render(previous: PlayerState, { player: current, gear }: Pick<GameState, 'player' | 'gear'>, alpha: number, fall: number): void {
+  render(previous: PlayerState, { player: current, gear }: Pick<GameState, 'player' | 'gear'>, alpha: number, fall: number, drop: number): void {
     this.sprite.setPosition(
       Math.round(Phaser.Math.Linear(previous.x, current.x, alpha)),
       Math.round(Phaser.Math.Linear(previous.y, current.y, alpha)),
@@ -94,6 +97,14 @@ export class PlayerView {
       const sunk = Math.round(height * FEET_ORIGIN_Y * fall);
       this.sprite.setCrop(0, 0, width, Math.max(0, Math.round(height * FEET_ORIGIN_Y) + 4 - sunk));
       this.sprite.y += sunk;
+      return;
+    }
+    if (drop > 0) {
+      this.sprite.anims.stop();
+      this.sprite.setTexture(dressedKey('hero'), HERO_WALK_FRAMES[facing][0]);
+      // Faster and faster, like everything that falls. Only the picture is up there, camera and light stay below.
+      const height = Math.round(DROP_HEIGHT * (1 - (1 - drop) ** 2));
+      this.sprite.setOrigin(0.5, FEET_ORIGIN_Y + height / this.sprite.height);
       return;
     }
     if (action && isWeapon(action.tool)) {

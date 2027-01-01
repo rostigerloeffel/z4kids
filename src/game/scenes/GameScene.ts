@@ -128,7 +128,7 @@ export class GameScene extends Phaser.Scene {
       );
       // Between two places there is no path along which the player could move.
       const isJump = events.some(
-        ({ type }) => type === 'door-used' || type === 'player-fainted' || type === 'player-landed',
+        ({ type }) => type === 'door-used' || type === 'stairs-used' || type === 'player-fainted' || type === 'player-landed',
       );
       this.previous = isJump ? state : this.current;
       this.current = state;
@@ -138,7 +138,7 @@ export class GameScene extends Phaser.Scene {
       });
     });
     this.worldView.render(this.previous, this.current, alpha, isTouch, this.hiddenHeight());
-    this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress());
+    this.playerView.render(this.previous.player, this.current, alpha, this.fallProgress(), this.dropProgress());
     this.worldView.renderPot(this.current, this.playerView.sprite);
     this.worldView.renderLight(this.current, this.playerView.sprite);
     this.guideView.render(this.current, this.playerView.sprite, deltaMs / 1000);
@@ -212,6 +212,12 @@ export class GameScene extends Phaser.Scene {
     return transition?.kind === 'fall' ? 1 - transition.remaining / this.config.fall.fallSeconds : 0;
   }
 
+  /** From 1 at the ceiling to 0 on the floor. */
+  private dropProgress(): number {
+    const { transition } = this.current;
+    return transition?.kind === 'drop' ? transition.remaining / this.config.fall.dropSeconds : 0;
+  }
+
   private present(event: GameEvent): void {
     switch (event.type) {
       case 'coin-collected':
@@ -273,6 +279,7 @@ export class GameScene extends Phaser.Scene {
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
         break;
       case 'player-landed':
+      case 'stairs-used':
         this.cameraView.fadeIn();
         break;
       case 'lantern-flashed':

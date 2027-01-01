@@ -49,14 +49,19 @@ describe('Falling', () => {
   });
 
   it('leads to the room below without losing a heart', () => {
-    const { start, run } = setup({
-      solid: chasm,
-      pits: [HOLE],
-      drops: [{ scene: 0, landing: { x: 35, y: 85 } }],
-    });
+    const { start, run } = setup({ solid: chasm, pits: [HOLE], drops: [{ scene: 0, offset: { x: -90, y: 30 } }] });
     const { state, events } = run(start, right, 0.85);
     expect(events).toContainEqual({ type: 'player-landed', from: 'above' });
     expect(state.player).toMatchObject({ x: 35, y: 85, health: 6 });
+  });
+
+  it('ends right below the hole, so the side one jumps from matters', () => {
+    const wide = EMPTY_GRID.map((line, row) => line.map((_, column) => column >= 8 && column <= 12 && row === 5));
+    const pits = [8, 9, 10, 11, 12].map((column) => ({ x: column * 10 + 5, y: 55 }));
+    const { start, run } = setup({ solid: wide, pits, drops: [{ scene: 0, offset: { x: 0, y: 30 } }] });
+    const from = (x: number, moveX: number) => run(run({ ...start, player: { ...start.player, x } }, { moveX, moveY: 0 }, 0.2).state, idle, 0.8).state.player;
+    expect(from(75, 1)).toMatchObject({ x: 85, y: 85 });
+    expect(from(135, -1)).toMatchObject({ x: 125, y: 85 });
   });
 
   it('does not begin during knockback', () => {

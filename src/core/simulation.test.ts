@@ -98,4 +98,25 @@ describe('step', () => {
       house: [{ x: 5, y: 5 }],
     });
   });
+
+  it('takes the stairs to another storey, where the place is still the same', () => {
+    const storeys = createConfig({
+      field: createPlace({
+        scenes: [{ x: 0, y: 0, width: 100, height: 100 }, { x: 100, y: 0, width: 100, height: 100 }],
+        doors: [
+          {
+            trigger: { x: 40, y: 20, width: 20, height: 10 },
+            direction: 'up',
+            target: { place: 'field', position: { x: 150, y: 35 }, facing: 'down' },
+            stairs: 'down',
+          },
+        ],
+      }),
+    }, { x: 50, y: 32 });
+    const before = { ...createInitialState(storeys), lit: [0] };
+    const { state, events } = step(before, up, storeys, 0.05);
+    const arrived = events.length > 0 ? { state, events } : step(state, up, storeys, 0.05);
+    expect(arrived.events).toEqual([{ type: 'stairs-used', to: 'down' }]);
+    expect(arrived.state).toMatchObject({ place: 'field', scene: 1, player: { x: 150, y: 35, facing: 'down' }, lit: [0] });
+  });
 });

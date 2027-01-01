@@ -110,6 +110,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'bush-grown':
       return ['rustle'];
     case 'door-used':
+    case 'stairs-used':
       return ['door'];
     case 'floor-cracked':
       return ['crack'];

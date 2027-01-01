@@ -214,6 +214,8 @@ export interface BreakingConfig {
 
 export interface FallConfig {
   readonly fallSeconds: number;
+  /** From the ceiling of the room below to its floor. */
+  readonly dropSeconds: number;
   /** Time between the first step on cracked floor and the hole. */
   readonly crackSeconds: number;
 }
@@ -408,6 +410,8 @@ export type Transition =
   | { readonly kind: 'door'; readonly remaining: number }
   /** The player drops into a hole or through melting ice. */
   | { readonly kind: 'fall'; readonly into: 'hole' | 'water'; readonly remaining: number }
+  /** And arrives from above in the room below. */
+  | { readonly kind: 'drop'; readonly remaining: number }
   /** The picture briefly shows what a lever has done. */
   | { readonly kind: 'reveal'; readonly at: Point; readonly remaining: number };
 
@@ -537,7 +541,7 @@ export interface GameState {
   readonly thrown?: Thrown | undefined;
   readonly boomerang?: Boomerang | undefined;
   readonly hook?: Hook | undefined;
-  /** Indices of the dark scenes that have been lit. After a door they are dark again. */
+  /** Indices of the dark scenes that have been lit. After a door to another place they are dark again. */
   readonly lit: readonly number[];
   /** Lies on the ground until its fuse has burnt down. */
   readonly bomb?: (Point & { readonly remaining: number }) | undefined;
@@ -620,7 +624,8 @@ export type GameEvent =
   | { readonly type: 'player-landed'; readonly from: 'above' | 'hole' | 'water' }
   | { readonly type: 'player-hurt' }
   | { readonly type: 'player-fainted' }
-  | { readonly type: 'door-used' };
+  | { readonly type: 'door-used' }
+  | { readonly type: 'stairs-used'; readonly to: 'up' | 'down' };
 
 /** Intermediate result of the partial steps. */
 export interface StepResult {

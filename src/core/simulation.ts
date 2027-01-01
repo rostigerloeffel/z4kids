@@ -112,18 +112,7 @@ function act(
     place.doors.find(
       ({ trigger, direction }) => contains(trigger, state.player) && isHeading(command, direction),
     );
-  if (door) {
-    const arrived: GameState = {
-      ...rested,
-      ...appearAt(door.target, state.player, [], state.deeds, config),
-      lit: [],
-      transition: { kind: 'door', remaining: config.doorSeconds },
-    };
-    return {
-      state: breakOut(arrived, findPlace(config, arrived.place)),
-      events: [{ type: 'door-used' }],
-    };
-  }
+  if (door) return door.stairs ? climb(rested, door.target, door.stairs, place, config) : enter(rested, door.target, config);
 
   if (command.use === 'weapon' && !action && !knock) {
     // Whoever stands in front of someone talks instead of striking, in front of a ware they buy it.
@@ -188,6 +177,31 @@ function act(
     };
   }
   return { state: enterScene(next, place, config), events };
+}
+
+/** Behind a door everything starts anew. */
+function enter(state: GameState, target: Spot, config: SimulationConfig): StepResult {
+  const arrived: GameState = {
+    ...state,
+    ...appearAt(target, state.player, [], state.deeds, config),
+    lit: [],
+    transition: { kind: 'door', remaining: config.doorSeconds },
+  };
+  return { state: breakOut(arrived, findPlace(config, arrived.place)), events: [{ type: 'door-used' }] };
+}
+
+/** Another storey is still the same place, so whoever is defeated stays away. */
+function climb(state: GameState, target: Spot, to: 'up' | 'down', place: Place, config: SimulationConfig): StepResult {
+  const fresh = appearAt(target, state.player, state.defeated, state.deeds, config);
+  return {
+    state: {
+      ...state,
+      ...fresh,
+      blocks: resetBlocks(state, place, fresh.scene),
+      transition: { kind: 'door', remaining: config.doorSeconds },
+    },
+    events: [{ type: 'stairs-used', to }],
+  };
 }
 
 /** With a pot in front or above the head the key lifts or throws instead of striking. */
@@ -375,7 +389,9 @@ function land(state: GameState, config: SimulationConfig): StepResult {
       ...fresh,
       player: { ...fresh.player, invulnerable: config.combat.invulnerableSeconds },
       blocks: resetBlocks(state, place, fresh.scene),
-      transition: { kind: 'door', remaining: config.doorSeconds },
+      transition: isDrop
+        ? { kind: 'drop', remaining: config.fall.dropSeconds }
+        : { kind: 'door', remaining: config.doorSeconds },
     },
     events: [{ type: 'player-landed', from: isDrop ? 'above' : 'hole' }],
   };

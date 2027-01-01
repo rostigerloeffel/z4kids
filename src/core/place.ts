@@ -15,6 +15,8 @@ export interface Door {
   readonly trigger: Area;
   readonly direction: Direction;
   readonly target: Spot;
+  /** Stairs to the storey above or below, they stay in the same place. */
+  readonly stairs?: 'up' | 'down';
 }
 
 /** A spot where the player can appear. */
@@ -184,11 +186,15 @@ export interface Encounter {
   readonly needs: readonly Condition[];
 }
 
-/** Whoever falls down a hole in this scene lands here instead of back at the entrance. */
+/**
+ * Below the holes of this scene lies a room of the next storey. Whoever falls lands right below the hole
+ * instead of back at the entrance, so the side of the hole decides about the side of the room.
+ */
 export interface Drop {
   /** Index in `Place.scenes`. */
   readonly scene: number;
-  readonly landing: Point;
+  /** From a tile to the one right below it. */
+  readonly offset: Point;
 }
 
 /** A connected map: the overworld, a house or a cave. Measures in pixels. */

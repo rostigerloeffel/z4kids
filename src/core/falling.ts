@@ -1,5 +1,5 @@
 import { shownTiles } from './lantern';
-import { isSameTile, type Place, type Point, type Spot } from './place';
+import { isSameTile, type Drop, type Place, type Point, type Spot } from './place';
 import type { GameState, SimulationConfig, StepResult } from './state';
 
 /** The middle of the player decides, so nobody falls just by brushing an edge. */
@@ -36,13 +36,20 @@ export function breakFloor(
   };
 }
 
+/** The middle of the tile right below a hole. */
+export function below(hole: Point, { offset }: Drop, tileSize: number): Point {
+  const middle = (value: number): number => (Math.floor(value / tileSize) + 0.5) * tileSize;
+  return { x: middle(hole.x) + offset.x, y: middle(hole.y) + offset.y };
+}
+
 /** Where the fall ends. The last half heart is never lost. */
 export function landing(
-  { place: id, scene, entry, player: { health, facing } }: GameState,
-  { drops }: Place,
+  { place: id, scene, entry, player }: GameState,
+  { drops, tileSize }: Place,
 ): { readonly spot: Spot; readonly health: number; readonly isDrop: boolean } {
+  const { health, facing } = player;
   const drop = drops.find((other) => other.scene === scene);
   return drop
-    ? { spot: { place: id, position: drop.landing, facing }, health, isDrop: true }
+    ? { spot: { place: id, position: below(player, drop, tileSize), facing }, health, isDrop: true }
     : { spot: entry, health: Math.max(1, health - 1), isDrop: false };
 }

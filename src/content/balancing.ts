@@ -175,7 +175,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
     smallSize: 12,
   },
   breaking: { throwSpeed: 170, throwRange: 72, throwSize: 10, lootChance: { bush: 0.3, grass: 0.12, pot: 0.5, withered: 0.1, icicle: 0.1 } },
-  fall: { fallSeconds: 0.6, crackSeconds: 0.45 },
+  fall: { fallSeconds: 0.6, dropSeconds: 0.35, crackSeconds: 0.45 },
   roaming: { speed: 26, radius: 2, restSeconds: 1.8 },
   talk: { reach: 26, width: 18, holdSeconds: 0.4 },
   puzzle: { pushSeconds: 0.25, revealSeconds: 1.2 },
