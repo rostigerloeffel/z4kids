@@ -113,6 +113,17 @@ describe('Dungeons', () => {
     },
   );
 
+  it.each(places.filter(({ place }) => place.posts.length > 0))('$id: the hook only pulls onto firm ground', ({ place }) => {
+    const isFloor = ([column, row]: readonly [number, number]): boolean => place.solid[row]?.[column] === false;
+    const isLow = ([column, row]: readonly [number, number]): boolean => place.low[row]?.[column] === true;
+    const wet = hopsOf(place).filter(({ landing, way }) => {
+      // The hook flies over water and chasms, so this is the nearest spot to throw it from.
+      const from = way.find((tile) => !isLow(tile));
+      return from && isFloor(from) && isLow(landing);
+    });
+    expect(wet.map(({ landing }) => landing)).toEqual([]);
+  });
+
   it('have rooms that all differ in shape', () => {
     const shapes = scenes
       .filter(({ map }) => isCave(map.sheet))
