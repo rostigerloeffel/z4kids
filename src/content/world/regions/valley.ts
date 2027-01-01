@@ -150,7 +150,6 @@ export const VALLEY: readonly SceneContent[] = [
       ...flowerPatch([24, 15]),
       // Oxbow with fishing pier
       ...at(jetty(4), [35, 20]),
-      ...at(PROPS.restingRod, [36, 23]),
       ...at(PROPS.sack, [34, 20]),
       ...at(PROPS.crate, [34, 18], [34, 19]),
       ...bushGroup([26, 18]),
@@ -159,7 +158,7 @@ export const VALLEY: readonly SceneContent[] = [
       ...at(PROPS.lilySmall, [33, 23]),
       ...at(PROPS.lily, [40, 22], [39, 23]),
     ],
-    figures: [{ person: 'finn', facing: 'down', column: 37, row: 22, stays: true }],
+    figures: [{ person: 'finn', facing: 'down', column: 37, row: 22, stays: true, casts: 2 }],
     monsters: [{ kind: 'slime', tiles: [[15, 9], [17, 12], [13, 11]] }, { kind: 'slime', tiles: [[14, 22], [17, 24]] }],
     goods: [{ kind: 'float', tiles: [[29, 21]] }, { kind: 'ball', tiles: [[19, 25]] }, { kind: 'flower', tiles: [[22, 5], [37, 13], [30, 4]] }],
     coins: [[32, 21], [33, 21], [32, 22], [33, 22]],

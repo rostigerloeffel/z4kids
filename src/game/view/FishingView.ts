@@ -6,15 +6,12 @@ import { FISHING_FRAMES, FLOAT_BODY, ITEM_FRAMES, HELD_RODS, SHADOW_FRAMES } fro
 import { DIRECTIONS, type Direction, type Place, type Point, type Rarity } from '../../core/place';
 import type { Fishing, GameState, SimulationConfig } from '../../core/state';
 import { figureDepth, TOP_DEPTH } from './depth';
+import { FLOAT_TOP, floatDip, holdRod, SLACK } from './rod';
 import { drawLine } from './sprites';
 
 /** Share of the cast in which the rod swings back before the float flies. */
 const SWING_SHARE = 0.35;
 const FLIGHT_HEIGHT = 18;
-/** The line hangs slack until something pulls. */
-const SLACK = 7;
-/** The line is tied to the top of the float. */
-const FLOAT_TOP = 5;
 /** So long before the nibbling the shadow comes into sight. */
 const APPROACH_SECONDS = 2;
 const APPROACH_TILES = 2;
@@ -27,8 +24,6 @@ const SHADOW_DEPTH = -0.5;
 const MARK_OFFSET = 17;
 /** From the exclamation mark to the key beside it. */
 const KEY_DISTANCE = 14;
-/** Further down than the tile ahead. */
-const IN_FRONT = 20;
 
 /** Rod, line, float and whoever swims below. */
 export class FishingView {
@@ -76,13 +71,7 @@ export class FishingView {
     const isRaised = fishing
       ? this.castShare(fishing) < SWING_SHARE
       : action !== undefined && action.remaining > this.config.fishing.handSeconds / 2;
-    const { frame, isFlipped = false, x, y } = HELD_RODS[isRaised ? 'raised' : facing];
-    this.rod
-      .setFrame(frame)
-      .setFlipX(isFlipped)
-      .setPosition(hero.x + x, hero.y + y)
-      // Held out in front it is nearer than anybody who stands there.
-      .setDepth(figureDepth(player.y) + { up: -1, left: 1, right: 1, down: IN_FRONT }[facing]);
+    holdRod(this.rod, { ...hero, facing }, isRaised ? 'raised' : facing);
   }
 
   private renderFloat(fishing: Fishing | undefined, facing: Direction, hero: Point): void {
@@ -97,8 +86,7 @@ export class FishingView {
       x: Math.round(tip.x + (fishing.x - tip.x) * flown),
       y: Math.round(tip.y + (fishing.y - tip.y) * flown - 4 * FLIGHT_HEIGHT * flown * (1 - flown)),
     };
-    // Now and then it dips by a pixel, the water is never quite still.
-    const dip = fishing.phase === 'wait' && this.beat(1.2) % 2 === 1 ? 1 : 0;
+    const dip = fishing.phase === 'wait' ? floatDip(this.scene.time.now / 1000) : 0;
     this.float
       .setFrame(floatFrame(fishing, this.beat(NUDGES_PER_SECOND)))
       .setPosition(at.x, at.y + dip)

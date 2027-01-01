@@ -9,6 +9,7 @@ import { isAsking, isStone, isThere } from '../../core/deeds';
 import type { Place, Villager } from '../../core/place';
 import type { GameState, SimulationConfig } from '../../core/state';
 import { villagerAhead } from '../../core/villagers';
+import { AnglerView } from './AnglerView';
 import { figureDepth } from './depth';
 import { talkKeyFrame } from './sprites';
 
@@ -30,6 +31,8 @@ interface Look {
   readonly talkKey: Phaser.GameObjects.Image;
   /** Speech bubble with what the villager wants right now. */
   readonly wish?: { readonly bubble: Phaser.GameObjects.Image; readonly item: Phaser.GameObjects.Image };
+  /** Rod and line of whoever fishes. */
+  readonly angler?: AnglerView;
 }
 
 export class VillagersView {
@@ -40,11 +43,12 @@ export class VillagersView {
   constructor(scene: Phaser.Scene, place: Place, { figures }: PlaceMap) {
     this.scene = scene;
     this.place = place;
-    this.looks = figures.map(({ person }, index) => ({
+    this.looks = figures.map(({ person, facing, casts }, index) => ({
       person,
       sprite: scene.add.image(0, 0, SHEETS.villagers.key).setOrigin(0.5, FEET_ORIGIN_Y),
       talkKey: scene.add.image(0, 0, SHEETS.items.key),
       wish: this.addWish(place.villagers[index]),
+      ...(casts !== undefined && { angler: new AnglerView(scene, facing, casts * place.tileSize) }),
     }));
   }
 
@@ -52,13 +56,14 @@ export class VillagersView {
     const ahead = villagerAhead(state, config);
     const before = previous.place === state.place ? previous.villagers : state.villagers;
     const step = Math.floor((this.scene.time.now / 1000) * STEPS_PER_SECOND) % VILLAGER_STEPS;
-    this.looks.forEach(({ person, sprite, talkKey, wish }, index) => {
+    this.looks.forEach(({ person, sprite, talkKey, wish, angler }, index) => {
       const villager = state.villagers[index];
       const known = this.place.villagers[index];
       const isHere = known !== undefined && isThere(known, state);
       sprite.setVisible(isHere);
       if (!villager || !isHere) {
         [talkKey, wish?.bubble, wish?.item].forEach((image) => image?.setVisible(false));
+        angler?.hide();
         return;
       }
       const isFrozen = isStone(known, state);
@@ -74,6 +79,7 @@ export class VillagersView {
       sprite
         .setPosition(x, y)
         .setDepth(figureDepth(villager.y));
+      angler?.render({ x, y, facing: villager.facing }, state.player, !isMissingFloat(known, state));
 
       const wanted = isFrozen ? undefined : wantedBy(known, state, config);
       const isAhead = index === ahead;
@@ -91,11 +97,12 @@ export class VillagersView {
   }
 
   destroy(): void {
-    this.looks.forEach(({ sprite, talkKey, wish }) => {
+    this.looks.forEach(({ sprite, talkKey, wish, angler }) => {
       sprite.destroy();
       talkKey.destroy();
       wish?.bubble.destroy();
       wish?.item.destroy();
+      angler?.destroy();
     });
   }
 
@@ -106,6 +113,11 @@ export class VillagersView {
       item: this.scene.add.image(0, 0, SHEETS.goods.key),
     };
   }
+}
+
+/** Somebody who asks for the float cannot have one on the line yet. */
+function isMissingFloat({ id, quest }: Villager, { helped }: GameState): boolean {
+  return quest?.kind === 'float' && !helped.includes(id);
 }
 
 /** Whoever can sell something sees that first, as in the talk itself. */

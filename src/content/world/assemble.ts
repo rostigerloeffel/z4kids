@@ -48,6 +48,8 @@ export interface Figure {
   readonly facing: Direction;
   /** Is busy here and does not walk around. */
   readonly stays?: boolean;
+  /** Holds a rod, with the float so many tiles ahead. */
+  readonly casts?: number;
 }
 
 /** Group of one monster kind. */
