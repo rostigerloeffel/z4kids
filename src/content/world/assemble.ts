@@ -1,4 +1,4 @@
-import type { BreakableKind, Direction, LooseKind, MonsterKind, ObstacleKind, Point, Switch, Treasure } from '../../core/place';
+import type { BreakableKind, Direction, CostumePiece, LooseKind, MonsterKind, ObstacleKind, Point, Switch, Treasure } from '../../core/place';
 import { personOf, type PersonId } from '../people';
 import { breakableFrames } from '../tilesets/z4kids';
 import type { SheetName } from '../tilesets';
@@ -109,6 +109,8 @@ export interface SceneContent {
   readonly blocks?: readonly Tile[];
   /** A chest with a staff also takes the tile to the right. */
   readonly chests?: readonly { readonly at: Tile; readonly content: Treasure }[];
+  /** Costumes for sale. */
+  readonly wares?: readonly { readonly at: Tile; readonly piece: CostumePiece; readonly price: number }[];
   readonly gates?: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
   /**
    * What only the matching gear removes. A notched tree falls to the right `across` that many tiles
@@ -162,6 +164,7 @@ export interface PlaceMap {
   readonly gates: readonly { readonly tiles: readonly Tile[]; readonly lock: Lock }[];
   readonly blocks: readonly Tile[];
   readonly chests: readonly { readonly tile: Tile; readonly content: Treasure }[];
+  readonly wares: readonly { readonly tile: Tile; readonly piece: CostumePiece; readonly price: number }[];
   readonly breakables: readonly PlacedBreakable[];
   readonly obstacles: readonly {
     readonly kind: ObstacleKind;
@@ -317,7 +320,7 @@ export function assemble(
   [...things.monsters, ...things.goods].forEach(({ tile }) => {
     reserve(tile);
   });
-  [...things.posts, ...things.beams.map(({ tile }) => tile), ...things.chests.flatMap(chestTilesOf), ...things.obstacles.flatMap(({ tiles }) => tiles)].forEach((tile) => {
+  [...things.posts, ...things.beams.map(({ tile }) => tile), ...things.chests.flatMap(chestTilesOf), ...things.wares.map(({ tile }) => tile), ...things.obstacles.flatMap(({ tiles }) => tiles)].forEach((tile) => {
     reserve(tile);
     block(tile);
   });
@@ -462,7 +465,7 @@ function growGrass(
 /** Converts everything movable and usable to tiles of the map. */
 function placeThings(
   scenes: readonly SceneContent[],
-): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests' | 'obstacles' | 'hidden' | 'posts' | 'beams'> {
+): Pick<PlaceMap, 'coins' | 'monsters' | 'goods' | 'switches' | 'gates' | 'blocks' | 'chests' | 'wares' | 'obstacles' | 'hidden' | 'posts' | 'beams'> {
   const collect = <T>(pick: (scene: SceneContent, move: (tile: Tile) => Tile) => readonly T[]): T[] =>
     scenes.flatMap((scene) =>
       pick(scene, ([column, row]) => [scene.area.column + column, scene.area.row + row]),
@@ -499,6 +502,7 @@ function placeThings(
     chests: collect(({ chests = [] }, move) =>
       chests.map(({ at: tile, content }) => ({ content, tile: move(tile) })),
     ),
+    wares: collect(({ wares = [] }, move) => wares.map(({ at: tile, ...ware }) => ({ ...ware, tile: move(tile) }))),
     obstacles: collect(({ obstacles = [] }, move) =>
       obstacles.map(({ kind, at, across }) => {
         const [column, row] = move(at);

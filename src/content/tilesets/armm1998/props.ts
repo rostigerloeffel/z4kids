@@ -29,7 +29,7 @@ export interface PlacedProp {
   readonly row: number;
 }
 
-const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16 } as const;
+const COLUMNS = { overworld: 40, interior: 40, cave: 40, objects: 33, nature: 6, cavern: 16, bridges: 16, magic: 16, costumes: 4 } as const;
 type BlockSheet = keyof typeof COLUMNS;
 
 /** Lower edge of what a row of the object belongs to, in rows of the map. Flat things lie at 0. */
@@ -171,6 +171,8 @@ export function plankBridge(length: number): Prop {
 export const PROPS = {
   house: block('overworld', 6, 5, 5, 1),
   closedHouse: closedHouse(),
+  /** Hangs on the front of a house. */
+  tailorSign: { ...block('costumes', 13, 1, 1), lift: 1 },
   tower: block('overworld', 840, 3, 7, 1),
   /** Stands in front of a `castleWall`, which already makes it solid. */
   castleGate: block('overworld', 1244, 4, 3, 3),

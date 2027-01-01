@@ -11,6 +11,7 @@
 - **`nature.png`**: Nadeln und Schnee der Tanne aus Blattpixeln, Kakteen in den Farben und mit der Körnung der Bäume in `armm1998` (ArMM1998, CC0). Die Form der Kakteen und Funkel in `magic.png` sind für dieses Projekt gezeichnet, eine Lizenz dafür ist noch nicht festgelegt.
 - **`gates.png`**: Gittertore mit Pfosten, für dieses Projekt gezeichnet in den Farben des Gitters aus `items.png`. Eine Lizenz ist noch nicht festgelegt.
 - **`gear.png`, `obstacles.png`**: Items und Hindernisse. Felsbrocken, Stamm, Pflöcke, der Ringpfosten in den Farben der Pflöcke, Späne und Kerbbäume stammen aus Kacheln von `armm1998`, die Lichtkristalle sind aus `cavern.png` umgefärbt, die Symbole sind in dessen Farben gezeichnet. Für das Gezeichnete ist noch keine Lizenz festgelegt.
+- **`costumes.png`, `costume-*.png`**: erzeugt von `scripts/draw-costumes.mjs`. Hemden und Hosen sind aus `armm1998/character.png` (ArMM1998, CC0) und `weapons.png` umgefärbt, Hüte, Symbole, Ständer und Ladenschild sind für dieses Projekt gezeichnet. Eine Lizenz dafür ist noch nicht festgelegt.
 - **`weapons.png`**: der Held aus `armm1998/character.png` (ArMM1998, CC0) mit Waffen aus `gear.png` und Zauberstäben aus `magic.png`.
 - **`breakables.png`**: hohes Gras, Stoppeln, Blätter und Scherben. Für dieses Projekt gezeichnet, Farben aus Boden, Busch und Töpfen von `armm1998`. Eine Lizenz ist noch nicht festgelegt.
 - **`menu.png`**: Plätze und Rahmen des Inventars, zusammengesetzt aus den Tastenkappen und der Sprechblase.

@@ -90,6 +90,10 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'costume-changed':
     case 'gear-equipped':
       return ['lift'];
+    case 'ware-bought':
+      return ['coins', 'reward'];
+    case 'ware-refused':
+      return ['block'];
     case 'spell-cast':
       return [event.staff];
     case 'spell-ended':

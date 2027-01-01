@@ -26,6 +26,7 @@ import { currentSolid, moveInScene, openChests, pushBlock, resetBlocks, unlockGa
 import { moveVillagers, spawnVillagers } from './roaming';
 import { isWithin } from './reach';
 import { flyShots } from './shots';
+import { buyWare, wareAhead } from './shop';
 import { continueTale, tellStory } from './story';
 import { flyPot, throwPot } from './throwing';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
@@ -125,11 +126,13 @@ function act(
   }
 
   if (command.use === 'weapon' && !action && !knock) {
-    // Whoever stands in front of someone talks instead of striking.
+    // Whoever stands in front of someone talks instead of striking, in front of a ware they buy it.
     const facing = turn(state.player.facing, command);
     const turned = { ...rested, player: { ...rested.player, facing } };
     const villager = villagerAhead(turned, config);
     if (villager >= 0) return startTalk(turned, villager, config, place);
+    const ware = place.wares[wareAhead(turned, place, config)];
+    if (ware) return buyWare(turned, ware);
   }
 
   if (command.use && !action && !knock) {

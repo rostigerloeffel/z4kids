@@ -32,6 +32,7 @@ export function createPlace(place: Partial<Place> = {}): Place {
     posts: [],
     beams: [],
     villagers: [],
+    wares: [],
     ...place,
   };
 }

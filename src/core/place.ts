@@ -106,6 +106,13 @@ export type Treasure =
   /** Lies in a big chest that is two tiles wide. */
   | { readonly kind: 'gear'; readonly gear: GearKind };
 
+/** Lies in a shop. There is only one of each piece. */
+export interface Ware {
+  readonly piece: CostumePiece;
+  readonly price: number;
+  readonly position: Point;
+}
+
 export type BreakableKind = 'bush' | 'grass' | 'pot' | 'withered' | 'icicle';
 
 /**
@@ -224,6 +231,8 @@ export interface Place {
   /** Shining crystals and where their light goes. They are solid. */
   readonly beams: readonly Beam[];
   readonly villagers: readonly Villager[];
+  /** Their stands are solid. */
+  readonly wares: readonly Ware[];
 }
 
 export const DIRECTIONS: Readonly<Record<Direction, Point>> = {

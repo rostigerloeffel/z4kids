@@ -411,6 +411,9 @@ export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } a
 const COSTUME_COLUMNS: Readonly<Record<CostumeKind, number>> = { pirate: 0, knight: 1, ranger: 2, wizard: 3 };
 const COSTUME_ROWS: Readonly<Record<CostumeSlot, number>> = { hat: 0, top: 1, trousers: 2 };
 
+/** What a ware lies on, from `costumes`. */
+export const STAND_FRAME = 12;
+
 /** Sheets with what is drawn over the hero, with and without a large weapon. */
 export const COSTUME_LAYERS = {
   hat: { body: 'costumeHats', swing: 'costumeHatsSwing' },
