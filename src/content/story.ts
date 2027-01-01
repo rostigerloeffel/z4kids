@@ -1,7 +1,7 @@
 import type { GearKind, Place } from '../core/place';
 import type { Chapter, Story } from '../core/state';
 
-/** The little light that leads the way. */
+/** The little light that helps whoever gets stuck. */
 export const GUIDE_NAME = 'Funkel';
 
 /**
@@ -10,15 +10,15 @@ export const GUIDE_NAME = 'Funkel';
 export const STORY_LINES = {
   hello: 'Hallo! Ich bin Funkel. Ich komme aus dem Licht im Schloss.',
   dark: 'Aber der Kristall dort leuchtet nicht mehr. Hilfst du mir?',
-  follow: 'Lauf mir einfach nach! Bleib stehen, dann zeige ich dir das Ziel.',
+  follow: 'Kommst du nicht weiter? Bleib kurz stehen, dann helfe ich dir.',
   bow: 'Zuerst brauchen wir {bow} aus der Höhle am Bergsee.',
-  boomerang: 'Am Strand ist eine Höhle. Schieß auf den Hebel und such {boomerang}',
+  boomerang: 'Am Strand ist eine Höhle. Irgendwo darin liegt {boomerang}',
   bombs: 'Hinter der Höhle liegt die Wüste. Dort gibt es {bombs}',
   hammer: 'Im Tempel in der Wüste liegt {hammer} Pass gut auf dich auf!',
   mirrorHint: 'Hier wartet auch {mirror} Dafür brauchen wir drei Zauberstäbe.',
   fire: 'Mit {bombs} kommen wir in den Stollen. Dort liegt {fire}',
   earth: 'Hinter dem Stollen ist es Herbst. In der Wurzelhöhle liegt {earth}',
-  ice: 'Hau mit {hammer} die Pflöcke weg! Im Schnee liegt {ice}',
+  ice: 'Oben im Schnee liegt {ice} Aber Pflöcke versperren den Weg.',
   mirror: '{fire} {ice} {earth} Alle da! Nun holen wir {mirror} aus dem Wüstentempel.',
   light: 'Lenk mit {mirror} das Licht im Schloss auf den Kristall!',
   shine: 'Der Kristall leuchtet wieder! Danke, du bist ein Held!',

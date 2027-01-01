@@ -24,9 +24,10 @@ Alle Sperren sind gebaut.
 
 Funkel, ein kleines Licht aus dem Kristall im Schloss, begleitet den Helden. Ziel ist, den Kristall mit dem Spiegelschild wieder zum Leuchten zu bringen. Der Weg dorthin: Bogen, Bumerang, Bomben, Hammer, Feuerstab, Erdstab, Eisstab, Spiegelschild, Licht im Schloss. Kapitel und Texte stehen in `content/story.ts`.
 
-- **Zeigen statt schreiben**: Funkel fliegt voraus. Wer stehen bleibt, sieht das Ziel als Bild. Das HUD bleibt frei.
+- **Helfen statt führen**: Funkel bleibt beim Helden. Nur bei einem neuen Ziel fliegt er kurz in die Richtung. Wer stehen bleibt, sieht nach 4 Sekunden das Ziel als Bild und nach 7 Sekunden die Richtung. Dauerndes Vorausfliegen wurde probiert und verworfen, es nimmt das Entdecken weg.
+- **Höhlen gehören dem Kind**: Drinnen zeigt er nur das Ziel, nie den Weg. Seine Texte nennen Ort und Gegenstand, nicht die Lösung.
 - **Kurz sagen**: Ein neues Kapitel hat ein bis zwei Texte, nach dem Laden wird nur die Aufgabe wiederholt. Im Kampf schweigt er.
-- **Bis zur Sperre, nicht darüber hinaus**: Er führt zum Tor, das Rätsel löst das Kind.
+- **Bis zur Sperre, nicht darüber hinaus**: Er zeigt zum Tor, das Rätsel löst das Kind.
 - **Aus dem Besitz abgeleitet**: Was fehlt, folgt aus dem, was der Held hat. So stimmt der Faden auch, wenn jemand anders herum spielt oder einen alten Stand lädt.
 - **Zugaben bleiben Zugaben**: Laterne, Enterhaken, Axt, Langschwert und Metallschild kommen im Faden nicht vor und dürfen für ihn nie nötig sein. `story.test.ts` prüft das und läuft jeden Weg ab.
 

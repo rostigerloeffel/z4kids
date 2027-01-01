@@ -25,7 +25,7 @@ Das Vorbild liefert Perspektive und Spielgefühl. Namen, Figuren, Karten, Grafik
 - Text ist deutsch, höchstens zwei Zeilen mit kurzen, bekannten Wörtern. Er bleibt stehen, bis das Kind weiterdrückt.
 - Worum es in einer Aufgabe geht, steht als Bild im Text (`{goal}`, `{reward}`), nie nur als Wort. Wer etwas sucht, zeigt es schon von Weitem in der Sprechblase. Bewohner, Texte und Aufgaben: `content/people.ts`.
 - Jeder Bewohner hat eine eigene Art zu reden und etwas, das ihn beschäftigt. Keine austauschbaren Begrüßungen. Wer angesprochen werden kann, bleibt stehen und schaut das Kind an.
-- **Was als Nächstes kommt**, zeigt Funkel in der Welt (Handlungsfaden in `inventory/references/welt.md`). Keine Aufgabenliste, kein Pfeil im HUD.
+- **Was als Nächstes kommt**, sagt Funkel einmal und zeigt es wieder, wenn das Kind stehen bleibt (Handlungsfaden in `inventory/references/welt.md`). Keine Aufgabenliste, kein Pfeil im HUD.
 - HUD: Herzen, Münzen, Schlüssel, darunter Waffe, Schild und Item, am Rand, mit Symbolen. Mehr nicht, auch keine Zähler. Was am Telefon schon auf einem Knopf steht, fehlt im HUD. Tastenhinweise verschwinden nach der ersten Benutzung.
 - Gleiches sieht gleich aus und verhält sich gleich. Neues wird zuerst gefahrlos gezeigt, dann geübt, dann kombiniert.
 

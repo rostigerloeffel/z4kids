@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SHEETS } from '../../content/tilesets';
 import { GEAR_ICONS, MAGIC_FRAMES } from '../../content/tilesets/z4kids';
+import { OVERWORLD } from '../../content/world';
 import { findWay, pointAhead, type Way } from '../../core/guide';
 import type { Point } from '../../core/place';
 import type { Chapter, GameState, SimulationConfig } from '../../core/state';
@@ -8,7 +9,7 @@ import { currentChapter } from '../../core/story';
 
 /** So many tiles ahead of the hero, close enough for a narrow phone. */
 const LEAD = 3;
-/** Beside the head while there is nowhere to go. */
+/** Beside the head, where it usually stays. */
 const PERCH = { x: 13, y: -16 };
 const HEIGHT = 10;
 /** Share of the distance that is left after a second. */
@@ -17,13 +18,19 @@ const LAG = 0.03;
 const JUMP = 160;
 const FLAPS_PER_SECOND = 8;
 const BOB = { height: 2, perSecond: 0.6 };
-/** Whoever stands still for so long is shown the goal. */
-const REMIND_SECONDS = 2.5;
+/** Standing still asks for help: first comes the goal, whoever keeps waiting also sees the way. */
+const GOAL_SECONDS = 4;
+const WAY_SECONDS = 7;
+/** So long it flies ahead, for a new goal and after the hero has set off again. */
+const HINT_SECONDS = 3;
 const BUBBLE_OFFSET = 18;
 /** Above everybody and also above the dark. */
 const DEPTH = 100_001;
 
-/** A little light that flies ahead towards the next goal. It decides nothing, the way comes from the core. */
+/**
+ * A little light that stays with the hero. It only flies ahead for a moment: when there is a new goal and
+ * when somebody waits for help. Caves are for exploring, there it never shows the way.
+ */
 export class GuideView {
   private readonly config: SimulationConfig;
   private readonly light: Phaser.GameObjects.Image;
@@ -35,6 +42,9 @@ export class GuideView {
   private at: Point = { x: 0, y: 0 };
   private seconds = 0;
   private restSeconds = 0;
+  private hintSeconds = 0;
+  /** The goal whose direction it has already shown. */
+  private shown?: string;
 
   constructor(scene: Phaser.Scene, config: SimulationConfig) {
     this.config = config;
@@ -57,12 +67,13 @@ export class GuideView {
     this.seconds += seconds;
     const chapter = currentChapter(state, story);
     this.measure(state, chapter);
-    this.fly(state, hero, seconds);
 
     const { player, talk, transition } = state;
     const isResting = !player.moving && !player.action && !talk && !transition;
     this.restSeconds = isResting ? this.restSeconds + seconds : 0;
-    this.showGoal(chapter, this.restSeconds >= REMIND_SECONDS);
+    this.hint(state, chapter, seconds);
+    this.fly(state, hero, seconds);
+    this.showGoal(chapter, this.restSeconds >= GOAL_SECONDS);
   }
 
   /** The way only changes with the goal and with what has been opened. */
@@ -73,8 +84,19 @@ export class GuideView {
     this.way = chapter && findWay(chapter, state, this.config);
   }
 
+  private hint({ place, told, talk }: GameState, chapter: Chapter | undefined, seconds: number): void {
+    if (place !== OVERWORLD || talk) {
+      this.hintSeconds = 0;
+      return;
+    }
+    const isNew = chapter !== undefined && told === chapter.id && this.shown !== chapter.id;
+    if (isNew) this.shown = chapter.id;
+    const isAsked = this.restSeconds >= WAY_SECONDS;
+    this.hintSeconds = isNew || isAsked ? HINT_SECONDS : Math.max(0, this.hintSeconds - seconds);
+  }
+
   private fly(state: GameState, hero: Point, seconds: number): void {
-    const ahead = this.way && !state.talk ? pointAhead(this.way, state, this.config, LEAD) : undefined;
+    const ahead = this.way && this.hintSeconds > 0 ? pointAhead(this.way, state, this.config, LEAD) : undefined;
     const target = ahead ? { x: ahead.x, y: ahead.y - HEIGHT } : { x: hero.x + PERCH.x, y: hero.y + PERCH.y };
     const isFar = Math.hypot(target.x - this.at.x, target.y - this.at.y) > JUMP;
     if (this.place !== state.place || isFar) this.at = { x: hero.x + PERCH.x, y: hero.y + PERCH.y };
