@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SavedGame } from '../core/save';
-import { BrowserSaves } from './saves';
+import { BrowserSaves, openSlots } from './saves';
 
 const game: SavedGame = {
   version: 3,
@@ -48,6 +48,23 @@ describe('Saves in the browser', () => {
     expect(lasting.load()).toEqual(game);
     lasting.clear();
     expect(lasting.load()).toBeUndefined();
+  });
+
+  it('has three slots that do not touch each other', () => {
+    const storage = createStorage();
+    const slots = openSlots(() => storage);
+    expect(slots).toHaveLength(3);
+    slots.forEach((slot, score) => {
+      slot.save({ ...game, score });
+    });
+    slots[1]?.clear();
+    expect(openSlots(() => storage).map((slot) => slot.load()?.score)).toEqual([0, undefined, 2]);
+  });
+
+  it('finds a game from before there were slots in the first one', () => {
+    const storage = createStorage();
+    storage.setItem('z4kids-save', JSON.stringify(game));
+    expect(openSlots(() => storage).map((slot) => slot.load())).toEqual([game, undefined, undefined]);
   });
 
   it('keeps the rod, the collection and the basket', () => {

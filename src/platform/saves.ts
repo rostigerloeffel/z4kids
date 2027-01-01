@@ -10,33 +10,45 @@ export interface Saves {
   clear(): void;
 }
 
-/** Other games may live on the same address. */
-const KEY = 'z4kids-save';
+/**
+ * One name per slot, children share a device. Other games may live on the same address. The first name
+ * is from before there were slots, so old games are found there.
+ */
+const KEYS = ['z4kids-save', 'z4kids-save-2', 'z4kids-save-3'] as const;
+
+const browserStorage = (): Storage => window.localStorage;
+
+/** All slots of this browser in their fixed order. */
+export function openSlots(storage: () => Storage = browserStorage): readonly Saves[] {
+  return KEYS.map((key) => new BrowserSaves(storage, key));
+}
 
 /** Saves in the browser. Without storage, for example in private mode, the game runs on unsaved. */
 export class BrowserSaves implements Saves {
   private readonly storage: () => Storage;
+  private readonly key: string;
 
-  constructor(storage: () => Storage = () => window.localStorage) {
+  constructor(storage: () => Storage = browserStorage, key: string = KEYS[0]) {
     this.storage = storage;
+    this.key = key;
   }
 
   load(): SavedGame | undefined {
     return attempt(() => {
-      const saved: unknown = JSON.parse(this.storage().getItem(KEY) ?? 'null');
+      const saved: unknown = JSON.parse(this.storage().getItem(this.key) ?? 'null');
       return isSavedGame(saved) ? saved : undefined;
     });
   }
 
   save(game: SavedGame): void {
     attempt(() => {
-      this.storage().setItem(KEY, JSON.stringify(game));
+      this.storage().setItem(this.key, JSON.stringify(game));
     });
   }
 
   clear(): void {
     attempt(() => {
-      this.storage().removeItem(KEY);
+      this.storage().removeItem(this.key);
     });
   }
 }
