@@ -1,4 +1,5 @@
-import { isGear } from '../core/gear';
+import { isGear, isShield, isWeapon } from '../core/gear';
+import type { GearKind } from '../core/place';
 import { SAVE_VERSION, type SavedGame } from '../core/save';
 import { COSTUME_SLOTS, isCostumePiece } from '../core/wardrobe';
 
@@ -108,12 +109,17 @@ function isSpot(value: unknown): boolean {
 
 function isGearSet(value: unknown): boolean {
   if (!isObject(value)) return false;
-  const { owned, weapon, shield, item, previousItem } = value;
-  const isOwned = (kind: unknown): boolean => Array.isArray(owned) && owned.includes(kind);
+  const { owned, weapon, shield, item, previousItem, lastOneHanded } = value;
+  /** Everything has its hand: a bow in place of the sword would stop the game at the first blow. */
+  const isOwned = (kind: unknown, isFitting: (kind: GearKind) => boolean): boolean =>
+    isGear(kind) && isFitting(kind) && Array.isArray(owned) && owned.includes(kind);
+  const isItem = (kind: GearKind): boolean => !isWeapon(kind) && !isShield(kind);
   return (
     isListOf(owned, isGear) &&
-    isOwned(weapon) &&
-    [shield, item, previousItem].every((kind) => kind === undefined || isOwned(kind))
+    isOwned(weapon, isWeapon) &&
+    (lastOneHanded === undefined || isOwned(lastOneHanded, isWeapon)) &&
+    (shield === undefined || isOwned(shield, isShield)) &&
+    [item, previousItem].every((kind) => kind === undefined || isOwned(kind, isItem))
   );
 }
 
