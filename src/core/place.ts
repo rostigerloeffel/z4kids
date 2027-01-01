@@ -213,6 +213,8 @@ export interface Villager {
 export interface Encounter {
   readonly deed: string;
   readonly needs: readonly Condition[];
+  /** So many texts follow one another, one without it. */
+  readonly pages?: number;
 }
 
 /**

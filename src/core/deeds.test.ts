@@ -51,6 +51,20 @@ describe('Somebody made of stone', () => {
     expect(after.talk?.part).not.toBe('deed');
   });
 
+  it('tells a longer story page by page', () => {
+    const encounters = [{ deed: 'knight', needs: [], pages: 2 }];
+    const { start, config } = setup({ villagers: [{ ...statue, encounters }] });
+    const press = { ...idle, use: 'weapon' } as const;
+    const first = step(start, press, config, 1 / 60).state;
+    expect(step(first, press, config, 1 / 60).state.talk).not.toHaveProperty('page');
+    const turned = step(run(first, idle, config, 0.3).state, press, config, 1 / 60);
+    expect(turned.state.talk).toMatchObject({ part: 'deed', deed: 'knight', page: 1 });
+    expect(turned.events).toEqual([{ type: 'talk-started', part: 'deed' }]);
+    const closed = step(run(turned.state, idle, config, 0.3).state, press, config, 1 / 60).state;
+    expect(closed.talk).toBeUndefined();
+    expect(closed.deeds).toEqual(['knight']);
+  });
+
   it('only turns to stone when it is time', () => {
     const late = { ...statue, stone: { since: deed('curse'), until: deed('witch') } };
     const { start, config } = setup({ villagers: [late] });

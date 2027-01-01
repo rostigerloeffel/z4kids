@@ -532,6 +532,8 @@ export interface Talk {
   readonly part: 'greet' | 'ask' | 'thanks' | 'after' | 'deed' | 'stone' | 'sale' | 'present';
   /** Name of the step for `deed`. */
   readonly deed?: string;
+  /** Texts of the step that are already behind, none without it. */
+  readonly page?: number;
   /** What the basket was worth in a `sale`. */
   readonly coins?: number;
   /** Time left until the text can be dismissed. */

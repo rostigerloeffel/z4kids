@@ -83,7 +83,15 @@ export function continueTalk(
     const remaining = Math.max(0, talk.remaining - stepSeconds);
     return { state: { ...state, talk: { ...talk, remaining } }, events: [] };
   }
-  const { id, quest, trade } = place.villagers[talk.villager] ?? {};
+  const { id, quest, trade, encounters = [] } = place.villagers[talk.villager] ?? {};
+  const page = (talk.page ?? 0) + 1;
+  const pages = talk.part === 'deed' ? encounters.find(({ deed }) => deed === talk.deed)?.pages : undefined;
+  if (pages !== undefined && page < pages) {
+    return {
+      state: { ...state, talk: { ...talk, page, remaining: config.talk.holdSeconds } },
+      events: [{ type: 'talk-started', part: 'deed' }],
+    };
+  }
   const present = trade && talk.part === 'sale' ? givePresent(state, talk.villager, trade, config) : undefined;
   if (present) return present;
   const position = state.villagers[talk.villager];
