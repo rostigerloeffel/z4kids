@@ -34,6 +34,7 @@ import insectsUrl from './insects.png';
 import itemsUrl from './items.png';
 import lettersUrl from './letters.png';
 import magicUrl from './magic.png';
+import mapUrl from './map.png';
 import menuUrl from './menu.png';
 import mineUrl from './mine.png';
 import monstersUrl from './monsters.png';
@@ -171,6 +172,8 @@ export const SHEETS = {
   netting: { key: 'netting', url: insectsUrl, frameWidth: 32, frameHeight: 32 },
   /** Places and panels of the inventory. */
   menu: { key: 'menu', url: menuUrl, frameWidth: 24, frameHeight: 24 },
+  /** Symbols of the map, drawn by `scripts/draw-map.mjs`, see `MAP_FRAMES`. */
+  map: { key: 'map', url: mapUrl, frameWidth: 16, frameHeight: 16 },
   /** The name of the game, drawn by `scripts/draw-title.mjs`. */
   logo: { key: 'logo', url: titleUrl, frameWidth: 120, frameHeight: 38 },
   /** The same file on a 16 pixel grid for the symbols of the title, see `TITLE_FRAMES`. */
@@ -646,6 +649,20 @@ export const HELD_SHIELDS: Readonly<Record<ShieldKind, HeldShield>> = {
 
 /** Frames from `menu`. */
 export const MENU_FRAMES = { key: 0, worn: 1, hollow: 2, cursor: 3, panel: 4 } as const;
+
+/** Frames from `map`: the button, a sign for every map, and the marks that stand on a tile. */
+export const MAP_FRAMES = {
+  map: 0,
+  cave: 1,
+  castle: 2,
+  lands: { overworld: 3, desert: 4, snow: 5, autumn: 6 },
+  hero: 7,
+  chest: 8,
+  lock: 9,
+  entrance: 10,
+  /** The marks for a map on which a tile is hardly larger than a pixel. */
+  small: { chest: 11, lock: 12, entrance: 13 },
+} as const;
 
 /** Cards of saved games from `titleCards`. */
 export const CARD_FRAMES = { saved: 0, chosen: 1, free: 2 } as const;

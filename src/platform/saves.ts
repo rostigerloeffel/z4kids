@@ -87,6 +87,7 @@ function isSavedGame(value: unknown): value is SavedGame {
     isListOf(value.deeds, isText) &&
     (value.catches === undefined || isListOf(value.catches, isText)) &&
     (value.basket === undefined || (isObject(value.basket) && Object.values(value.basket).every(isCount))) &&
+    (value.charted === undefined || (isObject(value.charted) && Object.values(value.charted).every((lines) => isListOf(lines, isText)))) &&
     (value.kills === undefined || (isObject(value.kills) && Object.values(value.kills).every(isCount))) &&
     (value.told === undefined || isText(value.told)) &&
     isObject(value.places) &&

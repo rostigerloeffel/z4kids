@@ -75,9 +75,9 @@ describe('Saves in the browser', () => {
     expect(openSlots(() => storage).map((slot) => slot.load())).toEqual([game, undefined, undefined]);
   });
 
-  it('keeps the rod, the collection and the basket', () => {
+  it('keeps the rod, the collection, the basket and the map', () => {
     const storage = createStorage();
-    const angler: SavedGame = { ...game, gear: { owned: ['sword', 'rod'], weapon: 'sword', item: 'rod' }, catches: ['carp'], basket: { carp: 2 } };
+    const angler: SavedGame = { ...game, gear: { owned: ['sword', 'rod'], weapon: 'sword', item: 'rod' }, catches: ['carp'], basket: { carp: 2 }, charted: { field: ['.#'] } };
     new BrowserSaves(() => storage).save(angler);
     expect(new BrowserSaves(() => storage).load()).toEqual(angler);
   });
@@ -92,6 +92,7 @@ describe('Saves in the browser', () => {
     ['a costume at the wrong place', JSON.stringify({ ...game, wardrobe: { owned: ['pirate-hat'], worn: { shoes: 'pirate' } } })],
     ['a damaged collection', JSON.stringify({ ...game, catches: 'carp' })],
     ['a damaged basket', JSON.stringify({ ...game, basket: { carp: -1 } })],
+    ['a damaged map', JSON.stringify({ ...game, charted: { field: '##' } })],
     ['a missing part', JSON.stringify({ ...game, places: { field: {} } })],
   ])('treats %s like a missing game', (_, text) => {
     const storage = createStorage();

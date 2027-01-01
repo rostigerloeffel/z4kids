@@ -23,10 +23,19 @@ export interface Stairs {
   readonly way: 'up' | 'down';
 }
 
+/** One floor of a dungeon and where it lies on the map. */
+export interface Storey {
+  /** 0 at the entrance, -1 right below, 1 right above. */
+  readonly storey: number;
+  readonly area: TileArea;
+}
+
 export interface Interior {
   readonly map: PlaceMap;
   readonly exits: readonly Exit[];
   readonly stairs?: readonly Stairs[];
+  /** From the lowest to the highest. */
+  readonly storeys?: readonly Storey[];
 }
 
 /** Content of a room. There are no paths and forests indoors. */
@@ -234,7 +243,7 @@ export function dungeon<Id extends string>(dungeonPlan: DungeonPlan<Id>): Interi
   const sum = (numbers: readonly number[]): number => numbers.reduce((total, number) => total + number, 0);
   const width = sum(storeys.map(widthOf));
   const height = Math.max(...list.map(([, { cell }]) => cell[1] + 1));
-  const corner = ({ cell, storey = 0 }: DungeonRoom): { column: number; row: number } => ({
+  const corner = ({ cell, storey = 0 }: Pick<DungeonRoom, 'cell' | 'storey'>): { column: number; row: number } => ({
     column: (sum(storeys.slice(0, storeys.indexOf(storey)).map(widthOf)) + cell[0]) * ROOM.columns,
     row: cell[1] * ROOM.rows,
   });
@@ -342,5 +351,12 @@ export function dungeon<Id extends string>(dungeonPlan: DungeonPlan<Id>): Interi
     const { column, row } = corner(rooms[room]);
     return { tile: [column + c, row + r], to, way };
   });
-  return { ...interior, stairs };
+  const floors = storeys
+    .map((storey): Storey => ({
+      storey,
+      // Every grid begins at the same corner, so the same place on two floors lies right above each other.
+      area: { ...corner({ cell: [0, 0], storey }), columns: widthOf(storey) * ROOM.columns, rows: terrain.rows },
+    }))
+    .sort((a, b) => a.storey - b.storey);
+  return { ...interior, stairs, storeys: floors };
 }

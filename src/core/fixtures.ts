@@ -65,6 +65,7 @@ export function createConfig(
     start: { place: 'field', position, facing: 'down' },
     playerSize: 10,
     playerSpeed: 60,
+    sight: { width: 80, height: 60 },
     coinReach: 10,
     scrollSeconds: 0.5,
     scrollDistance: 8,

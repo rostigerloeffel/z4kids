@@ -15,7 +15,7 @@ Die Knöpfe erscheinen auf Geräten mit Touchscreen, hochkant unten, quer an den
 
 Im Rucksack liegt ein Monsterbuch mit Geschichte, Fundort und Zahl der Siege für jedes Monster. Wer eine Art zehnmal besiegt hat, braucht für sie künftig einen Treffer weniger.
 
-Nach dem Titel wählt man einen von drei Spielständen, jeder zeigt den Helden in seiner Kleidung. Gespeichert wird von selbst, das Haus im Inventar führt zurück zum Titel. Der Mülleimer löscht einen Spielstand nach einer Rückfrage.
+Nach dem Titel wählt man einen von drei Spielständen, jeder zeigt den Helden in seiner Kleidung. Gespeichert wird von selbst, das Haus im Inventar führt zurück zum Titel. Daneben liegt die Karte: Sie zeichnet sich beim Erkunden von selbst, für jedes Land und im Dungeon für jedes Stockwerk. Der Mülleimer löscht einen Spielstand nach einer Rückfrage.
 
 Spielen: <https://rostigerloeffel.github.io/z4kids/>
 
