@@ -288,8 +288,6 @@ export const PROPS = {
   starfish: block('cavern', 73, 1, 1),
   brazier: { ...block('cavern', 74, 1, 2, 1), animation: [0, 1, 2, 3] },
 
-  /** Somebody fishes here: a rod on the edge of a pier, its line in the water below. */
-  restingRod: { ...block('fishing', 13, 1, 2), footprint: ['.', '.'], flat: true, animation: [0, 1, 2, 1] },
   fishBucket: block('fishing', 22, 1, 1, 0),
 
   rug: block('interior', 280, 3, 3),

@@ -83,7 +83,7 @@ describe('The pond in the meadows', () => {
         casts === undefined ? [] : [{ id, person, stays, column: column + DIRECTIONS[facing].x * casts, row: row + DIRECTIONS[facing].y * casts }],
       ),
     );
-    expect(anglers.map(({ person }) => person)).toContain('finn');
+    expect(anglers.map(({ person }) => person).sort()).toEqual(['finn', 'ole']);
     for (const { id, person, stays, column, row } of anglers) {
       expect(stays, person).toBe(true);
       expect(PLACES[id]?.water[row]?.[column], person).toBe(true);

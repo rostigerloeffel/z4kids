@@ -20,9 +20,8 @@ export const COAST: readonly SceneContent[] = [
     props: [
       ...at(PROPS.house, [12, 1]),
       ...at(jetty(8), [19, 16]),
-      ...at(PROPS.restingRod, [21, 23]),
       // The fisherman buys every catch.
-      ...at(PROPS.fishBucket, [16, 14]),
+      ...at(PROPS.fishBucket, [21, 20]),
       ...at(PROPS.barrels, [17, 4]),
       ...at(PROPS.crate, [20, 13], [21, 13], [21, 12], [21, 19]),
       ...at(PROPS.sack, [22, 13]),
@@ -39,7 +38,7 @@ export const COAST: readonly SceneContent[] = [
       ...at(PROPS.trunk, [24, 14]),
       ...flowerPatch([23, 6]),
     ],
-    figures: [{ person: 'ole', facing: 'down', column: 18, row: 14 }],
+    figures: [{ person: 'ole', facing: 'down', column: 21, row: 22, stays: true, casts: 2 }],
     monsters: [{ kind: 'crab', tiles: [[6, 13], [8, 15], [10, 13]] }],
     goods: [{ kind: 'shell', tiles: [[24, 11], [12, 15]] }],
     // In sight of the pier, out of reach until something fetches them.
