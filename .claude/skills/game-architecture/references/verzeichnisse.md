@@ -16,6 +16,7 @@
   - `wardrobe.ts`, `shop.ts`: Kostüm-Teile besitzen, tragen und kaufen
   - `fishing.ts`: Auswerfen, Biss, Einholen
   - `insects.ts`: Insekten in der Szene, ihre Scheu und der Schwung des Köchers
+  - `chart.ts`: was der Held schon gesehen hat und die Karte zeigt, in Feldern zu 2 x 2 Kacheln
   - `collecting.ts`: was gefangen wird, Sammlung, Korb und Verkauf, unabhängig vom Werkzeug
   - `save.ts`: Spielstand aus dem Zustand und zurück. Truhen, Tore und Münzen stehen darin als Kachel, nicht als Index, damit alte Stände neue Welten überstehen
   - `story.ts`, `guide.ts`: aktuelles Kapitel des Handlungsfadens und der Weg dorthin durch alle Orte
@@ -44,7 +45,7 @@
 
 ## Außerhalb von `src/`
 
-- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`), `draw-furniture.mjs` für die Einrichtung der Häuser, `draw-title.mjs` für Schriftzug und Symbole des Hauptmenüs, `draw-panorama.mjs` für das Bild dahinter
+- `scripts/`: Hilfsprogramme für Entwicklung und Prüfung, z. B. `render-world.mjs` für Kartenbilder, `draw-costumes.mjs` für die Kostüme und den Helden mit seinen Waffen (`swings.mjs`), `draw-furniture.mjs` für die Einrichtung der Häuser, `draw-title.mjs` für Schriftzug und Symbole des Hauptmenüs, `draw-panorama.mjs` für das Bild dahinter, `draw-map.mjs` für die Zeichen der Karte
 - `.husky/`: Git-Hooks, eingerichtet durch `npm install`
 - `.github/workflows/`: Prüfung auf dem Server
 - `.claude/`: Skills und Hooks für Claude Code

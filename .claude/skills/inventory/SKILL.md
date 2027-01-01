@@ -30,7 +30,7 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Der Knopf zeigt, was er tut**: Auf ihm ist das gewählte Item abgebildet, am Telefon wie im Hinweis für die Tastatur.
 - **Knöpfe wachsen mit**: Was noch nichts bewirkt, ist nicht zu sehen. So lernt das Kind einen Knopf nach dem anderen.
 - **Das Spiel steht still**, solange das Inventar offen ist. Auswählen darf nie unter Druck geschehen.
-- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Ausnahmen sind nur die zweite Seite mit Kostümen und Sammelwerkzeug und die Bücher dahinter, siehe unten.
+- **Einmal tippen genügt**: kein Ziehen, kein langes Halten, kein Doppeltippen, keine Untermenüs, kein Blättern. Ausnahmen sind nur die zweite Seite mit Kostümen und Sammelwerkzeug, die Bücher dahinter und die Karte, siehe unten.
 - **Große Flächen**: am Telefon mindestens 48 CSS-Pixel mit Abstand, gemessen bei 320 x 568 und 568 x 320.
 - **Zurück geht immer** und ändert nichts. Kein Bestätigen, kein Wegwerfen, kein Sortieren, kein Vergleichen von Zahlen.
 - **Fester Platz**: Jedes Item liegt immer an derselben Stelle. Kinder merken sich Orte, keine Listen.
@@ -50,8 +50,21 @@ Im Code: Regeln in `core/gear.ts` und `core/shield.ts`, feste Plätze in `conten
 - **Schild** hat keine Taste. Er hält von vorn alles ab, auch Berührungen, solange der Held nicht zuschlägt.
 - **Inventar**: 4 Waffen, 3 Schilde, 8 Items auf festen Plätzen. Auf der zweiten Seite liegt, was nur Spaß macht: Kostüme und Sammelwerkzeug. Ein Tipp rüstet aus. Darüber führt der Held den Gegenstand an seinem Gegenstück vor, so erklärt sich jedes Item selbst.
 - **Haus**: führt von beiden Seiten zurück zum Titel, ohne Rückfrage, denn alles ist schon gespeichert. Es liegt immer an derselben Stelle.
+- **Karte**: liegt auf beiden Seiten neben dem Haken, siehe unten. Eine eigene Taste hat sie nicht.
 - **Zustände**: getragen = eingedrückte Taste mit goldenem Rahmen und Häkchen, vorhanden = weiße Taste, fehlend = flache Mulde. Der ruhende Schild ist abgedunkelt. Ein Tipp darauf gibt ihn und die letzte einhändige Waffe zurück.
 - Am Telefon hat das Inventar den Maßstab der Knöpfe (`menuZoom`), nicht den des HUD.
+
+## Karte
+
+Regeln in `core/chart.ts`, Bild in `ChartView.ts`, `chart-pages.ts` (was zu sehen ist), `chart-layout.ts` und `miniature.ts`.
+
+- **Zeichnet sich selbst**: Was im Bild war, steht danach auf der Karte, der Rest bleibt leeres Papier. Im Dunkeln erst mit der Laterne. Zu finden oder zu kaufen ist sie nicht, gespeichert wird sie im Spielstand (`charted`).
+- **Sieht aus wie die Welt**: Das Bild entsteht beim Öffnen aus den echten Kacheln, verkleinert auf 2 x 2 Pixel. Wer die Welt umbaut, muss an der Karte nichts ändern.
+- **Ein Blatt je Land**, dazu das des Dungeons, in dem der Held gerade ist, mit allen betretenen Stockwerken. Die Stockwerke liegen auf dem Blatt genau übereinander. Häuser haben keines, dort zeigt die Karte das Land.
+- **Zeichen**: Kopf des Helden (hüpft), geschlossene Truhe, Tür mit Schlüsselloch, Eingang in die Tiefe. Nur an Stellen, die das Kind gesehen hat. Was geöffnet ist, verschwindet.
+- **Kein Ziel, kein Weg**: Wohin es geht, sagt Funkel. Die Karte zeigt nur, was war.
+- **Knöpfe** erscheinen mit dem zweiten Land oder Stockwerk und behalten ihren Platz. Tastatur: links und rechts wechseln das Blatt, oben und unten das Stockwerk. Platz ist für fünf Blätter und drei Stockwerke, `chart-layout.test.ts` prüft das.
+- Ein neues Land braucht einen Eintrag in `LAND_IDS` und ein Zeichen in `scripts/draw-map.mjs`.
 
 ## Kostüme
 

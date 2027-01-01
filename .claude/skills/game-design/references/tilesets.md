@@ -48,6 +48,7 @@ Liegt in `src/content/tilesets/z4kids/`, Framenummern stehen in `index.ts`.
 - `goods.png`: Mitbringsel, zugleich Piktogramme in Texten, und das Häkchen
 - `title.png`, `title-logo.png`: Schriftzug in zwei Größen (`logo`, `largeLogo`) und Symbole des Hauptmenüs (`TITLE_FRAMES`). Nicht von Hand ändern, sondern `scripts/draw-title.mjs` anpassen und ausführen
 - `title-sky.png`, `title-clouds.png`, `title-land.png`, `title-flag.png`, `title-cards.png`: Panorama hinter dem Hauptmenü in Ebenen und die Karten der Spielstände. Himmel, Wolken und Land wiederholen sich seitlich ohne Naht und füllen so jedes Fenster. Nicht von Hand ändern, sondern `scripts/draw-panorama.mjs` anpassen und ausführen
+- `map.png`: Zeichen der Karte (`MAP_FRAMES`). Nicht von Hand ändern, sondern `scripts/draw-map.mjs` anpassen und ausführen
 - `letters.png`: weiße Schrift mit ä, ö, ü und ß zum Einfärben. Zeichen und Breiten stehen in `LETTERS` und `LETTER_WIDTHS`.
 
 `src/content/tilesets/index.ts` fasst beide Pakete zusammen.
