@@ -84,7 +84,7 @@ Jeder Boss bekommt einen Raum nur für sich. Darin gibt es genau eine Aufgabe: i
 - Der Kniff ist nie verbraucht: Bomben gehen nicht aus, Vasen sind nach einer Tür wieder da.
 - Nichts Gelerntes wird ungültig. Was in Phase 1 half, schadet in Phase 2 nicht.
 - Besiegt ist für immer, als Tat der Geschichte (`deed`). Der Weg dahinter öffnet sich damit (`lock: { deed }`).
-- **Funkel tröstet und hilft**: Zu jedem Boss gehören Tipps für den Fall, dass das Kind scheitert. Sie passen zu seinem Angriff und seinem Kniff. Zuerst lenken sie den Blick ("Schau auf sein Maul!"), erst danach nennen sie das Item, als Bild. Fällt dir kein kurzer erster Tipp ein, ist der Hinweis im Bild zu schwach.
+- **Funkel tröstet und hilft**: Zu jedem Boss gehören Tipps für den Fall, dass das Kind scheitert. Sie passen zu seinem Angriff und seinem Kniff. Zuerst lenken sie den Blick ("Schau auf sein Maul!"), erst danach nennen sie das Item, als Bild. Fällt dir kein kurzer erster Tipp ein, ist der Hinweis im Bild zu schwach. Die Tipps stehen als `tips` an jeder Phase in `balancing.ts`, erst der Blick, ab der zweiten Niederlage die Lösung. Ändert sich der Kniff, ändern sie sich mit.
 
 ## Prüfen
 

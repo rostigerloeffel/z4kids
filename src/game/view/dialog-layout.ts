@@ -58,7 +58,7 @@ export function pagesIn(glyphs: readonly PlacedGlyph[], lines: number): PlacedGl
 
 /** Height in the world of whoever is speaking. The companion flies beside the hero. */
 export function speakerY({ talk, player, villagers }: Pick<GameState, 'talk' | 'player' | 'villagers'>): number {
-  if (!talk || talk.part === 'tale' || talk.part === 'catch') return player.y;
+  if (!talk || talk.part === 'tale' || talk.part === 'tip' || talk.part === 'catch') return player.y;
   return villagers[talk.villager]?.y ?? player.y;
 }
 

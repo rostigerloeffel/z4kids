@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BALANCING } from '../../content/balancing';
 import { INSECT_DISCOVERY_TEXT, INSECTS } from '../../content/insects';
 import { PEOPLE, personOf, type PersonId } from '../../content/people';
 import { DISCOVERY_TEXT, SPECIES } from '../../content/species';
@@ -6,6 +7,9 @@ import { STORY_LINES } from '../../content/story';
 import { GEAR_ICONS } from '../../content/tilesets/z4kids';
 import { layoutText, MAX_LINES, TEXT_WIDTH, textOf } from './text-layout';
 
+const tips = Object.entries(BALANCING.combat.monsters).flatMap(([kind, { phases = [] }]) =>
+  phases.flatMap((phase, index) => (phase.tips ?? []).map((text, level) => ({ name: `${kind} ${String(index)} ${String(level)}`, text }))),
+);
 const ids = Object.keys(PEOPLE) as PersonId[];
 /** More coins than that take many hours of fishing. */
 const FULL_BASKET = 999;
@@ -28,7 +32,7 @@ const texts = ids.flatMap((id) => {
 });
 
 describe('Texts of the companion', () => {
-  it.each(Object.entries(STORY_LINES))('%s: fits into the panel', (_, text) => {
+  it.each([...Object.entries(STORY_LINES), ...tips.map(({ name, text }) => [name, text] as const)])('%s: fits into the panel', (_, text) => {
     const glyphs = layoutText(text);
     expect(Math.max(...glyphs.map(({ line }) => line))).toBeLessThan(MAX_LINES);
     expect(Math.max(...glyphs.map(({ x, width }) => x + width))).toBeLessThanOrEqual(TEXT_WIDTH);

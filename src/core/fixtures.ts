@@ -157,7 +157,7 @@ export function createConfig(
       flock: { seconds: 2, delaySeconds: 0.2, everySeconds: 0.1, speed: 100, distance: 60, spread: 10, restSeconds: 0.5 },
     },
     spring: { reach: 20, seconds: 0.5 },
-    talk: { reach: 16, width: 10, holdSeconds: 0.2 },
+    talk: { reach: 16, width: 10, holdSeconds: 0.2, tipSeconds: 0.4 },
     puzzle: { pushSeconds: 0.2, panSpeed: 100, panSeconds: [0.2, 0.4], holdSeconds: 0.3 },
   };
 }

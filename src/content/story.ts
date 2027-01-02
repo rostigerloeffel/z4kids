@@ -4,7 +4,7 @@ import type { PersonId } from './people';
 import { areaOf } from './world';
 
 /** The little light that helps whoever gets stuck. */
-const GUIDE_NAME = 'Funkel';
+export const GUIDE_NAME = 'Funkel';
 
 /**
  * What the companion says. A text fills two lines at most, placeholders become pictures as in `people.ts`.

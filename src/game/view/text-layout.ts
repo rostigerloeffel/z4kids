@@ -91,6 +91,7 @@ function pictures(name: string, id: PersonId | undefined, coins: number): Glyph[
   }
   if (quest && name === 'reward') return rewardPictures(quest.reward);
   if (trade && name === 'present') return rewardPictures(trade.present);
+  if (name === 'pot') return [object(OBJECT_FRAMES.pot, ICON_WIDTH)];
   if (name === 'coins') return rewardPictures({ kind: 'coins', amount: coins });
   if (name === 'book') return [{ sheet: 'gear', frame: GEAR_FRAMES.book, width: ICON_WIDTH }];
   if (name === 'insect-book') return [{ sheet: 'gear', frame: GEAR_FRAMES.insectBook, width: ICON_WIDTH }];

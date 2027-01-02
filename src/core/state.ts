@@ -82,6 +82,8 @@ export interface BossPhase
   readonly getsDizzy?: boolean;
   /** Spots around its home. Before every attack it jumps to another one, the others show mirror images. */
   readonly blinks?: readonly Point[];
+  /** What the companion says after a defeat in this phase, first a hint, then what to do. */
+  readonly tips?: readonly [string, string];
 }
 
 export interface MonsterTraits {
@@ -319,6 +321,8 @@ export interface TalkConfig {
   readonly width: number;
   /** How long a text cannot be dismissed so that nobody skips it by accident. */
   readonly holdSeconds: number;
+  /** The same for a tip: whoever has just fainted is still hitting the key. */
+  readonly tipSeconds: number;
 }
 
 /** Start values of a simulation. They come from `content/`, never from the core itself. */
@@ -695,6 +699,13 @@ export interface Tale {
   readonly remaining: number;
 }
 
+/** What the companion says about the boss that has just won. */
+export interface Tip {
+  readonly part: 'tip';
+  readonly text: string;
+  readonly remaining: number;
+}
+
 /** A new species, held up for everybody to see. The world stands still meanwhile. */
 export interface Discovery {
   readonly part: 'catch';
@@ -725,6 +736,8 @@ export interface Talk {
 
 export type Kills = Readonly<Partial<Record<MonsterKind, number>>>;
 
+export type Losses = Readonly<Partial<Record<MonsterKind, readonly [number, number]>>>;
+
 type PerPlace<T> = Readonly<Partial<Record<string, readonly T[]>>>;
 
 export interface GameState {
@@ -735,7 +748,9 @@ export interface GameState {
   readonly entry: Spot;
   readonly player: PlayerState;
   readonly transition?: Transition;
-  readonly talk?: Talk | Tale | Discovery | undefined;
+  readonly talk?: Talk | Tale | Tip | Discovery | undefined;
+  /** Defeats against every boss, one number per phase. */
+  readonly losses: Losses;
   /** The last chapter of the story the player has heard about. */
   readonly told?: string | undefined;
   /** After loading a game the current chapter is told once more. */
@@ -897,7 +912,7 @@ export type GameEvent =
   | { readonly type: 'gate-opened'; readonly at: Point; readonly by: Gate['opens']['by'] }
   | { readonly type: 'chest-opened'; readonly at: Point; readonly content: Treasure }
   | { readonly type: 'goods-collected'; readonly at: Point; readonly kind: LooseKind }
-  | { readonly type: 'talk-started'; readonly part: Talk['part'] | Tale['part'] }
+  | { readonly type: 'talk-started'; readonly part: Talk['part'] | Tale['part'] | Tip['part'] }
   | { readonly type: 'quest-solved'; readonly at: Point; readonly reward: Reward }
   /** No water in reach. */
   | { readonly type: 'rod-swung' }

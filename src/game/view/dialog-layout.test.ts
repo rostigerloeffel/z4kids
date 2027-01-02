@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BALANCING } from '../../content/balancing';
 import { PEOPLE, personOf, type PersonId } from '../../content/people';
 import { STORY_LINES } from '../../content/story';
 import { layoutDialog, makeRoom, pagesIn } from './dialog-layout';
@@ -13,6 +14,7 @@ const frames: readonly (readonly [string, Frame])[] = [
   ['a tablet', { ...DEFAULT_FRAME, width: 1640, height: 2212, zoom: 8, buttonsBottom: 512 }],
 ];
 const texts = [
+  ...Object.values(BALANCING.combat.monsters).flatMap(({ phases = [] }) => phases.flatMap(({ tips = [] }) => tips.map((text) => ({ text, id: undefined })))),
   ...Object.values(STORY_LINES).map((text) => ({ text, id: undefined })),
   ...(Object.keys(PEOPLE) as PersonId[]).flatMap((id) => {
     const { greeting, quest, trade } = personOf(id);

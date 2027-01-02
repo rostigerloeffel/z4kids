@@ -95,44 +95,105 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         throws: true, crumbleSeconds: 2, weakness: { to: 'hammer', damage: 3 },
       },
       // Bosses. Each has a trick, the better part of it is the item found right before. Half of the health is a phase.
+      // The tips belong to the trick: whoever changes one changes the other.
       // Rooted to the spot: an arrow belongs into its open mouth. Then it tears its roots out and runs into walls.
       treant: {
         ...BOSS, size: 24, health: 8,
         phases: [
-          { speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.5, opensBy: 'arrow', opensWhile: 'windup', openSeconds: 3 },
-          { movement: 'straight', chaseSpeed: 100, windupSeconds: 1, walkSeconds: 4, opensBy: 'crash', openSeconds: 2.6 },
+          {
+            speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.5, opensBy: 'arrow', opensWhile: 'windup', openSeconds: 3,
+            tips: [
+              'Macht nichts! Schau mal: Beim Ausholen reißt er den Mund weit auf.',
+              'Nimm {bow} Schieß genau dann, wenn sein Mund offen ist!',
+            ],
+          },
+          {
+            movement: 'straight', chaseSpeed: 100, windupSeconds: 1, walkSeconds: 4, opensBy: 'crash', openSeconds: 2.6,
+            tips: [
+              'Jetzt rennt er immer geradeaus. Bremsen kann er nicht!',
+              'Stell dich vor eine Wand und lauf weg! Rumms, dann schlag zu.',
+            ],
+          },
         ],
       },
       // A castle of sand. Blows run through it, until fire turns it into glass. Later it dives.
       golem: {
         ...BOSS, size: 24, health: 10,
         phases: [
-          { chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3 },
-          { chaseSpeed: 70, walkSeconds: 1.8, restSeconds: 0.9, throws: true, shots: 3, dives: true, opensBy: 'fire', openSeconds: 2.6 },
+          {
+            chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3,
+            tips: [
+              'Das Schwert geht durch den Sand durch. Was macht Sand wohl hart?',
+              'Nimm {fire} Feuer macht Glas aus ihr. Dann schlag zu!',
+            ],
+          },
+          {
+            chaseSpeed: 70, walkSeconds: 1.8, restSeconds: 0.9, throws: true, shots: 3, dives: true, opensBy: 'fire', openSeconds: 2.6,
+            tips: [
+              'Sie taucht durch den Sand, genau zu dir. Bleib nicht stehen!',
+              'Lauf, bis sie auftaucht. Dann schnell {fire} und schlag zu!',
+            ],
+          },
         ],
       },
       // Three balls of snow. The hook tears the middle one out. What is left rolls around until it gets dizzy.
       yeti: {
         ...BOSS, size: 24, health: 10,
         phases: [
-          { speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.1, opensBy: 'hook', openSeconds: 3.2 },
-          { movement: 'roll', chaseSpeed: 96, walkSeconds: 3.4, opensBy: 'hook', openSeconds: 2.6, getsDizzy: true },
+          {
+            speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.1, opensBy: 'hook', openSeconds: 3.2,
+            tips: [
+              'Schau auf die Kugel in der Mitte! Sie sitzt ganz locker.',
+              'Zieh mit {hook} die mittlere Kugel heraus. Dann schlag zu!',
+            ],
+          },
+          {
+            movement: 'roll', chaseSpeed: 96, walkSeconds: 3.4, opensBy: 'hook', openSeconds: 2.6, getsDizzy: true,
+            tips: [
+              'Er rollt und rollt. Davon wird ihm bestimmt schwindlig!',
+              'Weich ihm aus, bis er Sterne sieht. Dann schlag zu!',
+            ],
+          },
         ],
       },
       // Lives in a treasure chest. It sees nothing with a pot over its eyes.
       hermit: {
         ...BOSS, size: 22, health: 6,
         phases: [
-          { movement: 'sideways', chaseSpeed: 46, walkSeconds: 1, opensBy: 'pot', openSeconds: 3.4 },
-          { chaseSpeed: 56, walkSeconds: 0.8, restSeconds: 0.9, throws: true, shots: 2, opensBy: 'pot', openSeconds: 3.4 },
+          {
+            movement: 'sideways', chaseSpeed: 46, walkSeconds: 1, opensBy: 'pot', openSeconds: 3.4,
+            tips: [
+              'Ihre Truhe ist zu hart. Aber schau mal, was für große Augen!',
+              'Heb {pot} auf und wirf! Sitzt sie auf den Augen, schlag zu!',
+            ],
+          },
+          {
+            chaseSpeed: 56, walkSeconds: 0.8, restSeconds: 0.9, throws: true, shots: 2, opensBy: 'pot', openSeconds: 3.4,
+            tips: [
+              'Ohne Truhe spuckt sie Blasen. Weich zur Seite aus!',
+              'Nach den Blasen macht sie Pause. Dann wirf {pot} und schlag zu!',
+            ],
+          },
         ],
       },
       // Steams straight ahead and has to cool down afterwards, just long enough for a bomb.
       engine: {
         ...BOSS, size: 24, health: 10, isHot: true,
         phases: [
-          { movement: 'straight', chaseSpeed: 120, walkSeconds: 3, restSeconds: 2.2, opensBy: 'bomb', openSeconds: 3 },
-          { chaseSpeed: 60, walkSeconds: 1, restSeconds: 1.5, throws: true, shots: 3, opensBy: 'bomb', openSeconds: 3 },
+          {
+            movement: 'straight', chaseSpeed: 120, walkSeconds: 3, restSeconds: 2.2, opensBy: 'bomb', openSeconds: 3,
+            tips: [
+              'Schau, wie sie glüht! Nach jeder Fahrt muss sie kurz abkühlen.',
+              'Steht sie still, leg {bombs} daneben und lauf! Dann schlag zu.',
+            ],
+          },
+          {
+            chaseSpeed: 60, walkSeconds: 1, restSeconds: 1.5, throws: true, shots: 3, opensBy: 'bomb', openSeconds: 3,
+            tips: [
+              'Jetzt wirft sie Glut. Lauf zur Seite, wenn sie ausholt!',
+              'Leg ihr {bombs} in den Weg und lauf! Dann schlag zu.',
+            ],
+          },
         ],
       },
       // Keeps her place. Only her own spell, thrown back by the mirror, does anything to her. Later one has to find
@@ -140,7 +201,21 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       witch: {
         ...BOSS, size: 18, health: 4, speed: 0, chaseSpeed: 0, restSeconds: 1.2, throws: true, shotRange: 200, onlyBy: 'shot',
         // In the second phase she rests until her spell could have come back.
-        phases: [{}, { restSeconds: 1.4, walkSeconds: 0.1, blinks: [{ x: -32, y: -80 }, { x: 48, y: -80 }, { x: -48, y: 48 }, { x: 64, y: 48 }] }],
+        phases: [
+          {
+            tips: [
+              'Ihr Zauber ist stark. Was, wenn er zu ihr zurückfliegt?',
+              'Schau sie an und bleib stehen. {mirror} wirft den Zauber zurück!',
+            ],
+          },
+          {
+            restSeconds: 1.4, walkSeconds: 0.1, blinks: [{ x: -32, y: -80 }, { x: 48, y: -80 }, { x: -48, y: 48 }, { x: 64, y: 48 }],
+            tips: [
+              'So viele Hexen! Nur über der echten steht ein Ausrufezeichen.',
+              'Such das Ausrufezeichen und dreh dich hin! {mirror} hilft dir.',
+            ],
+          },
+        ],
       },
     },
   },
@@ -243,6 +318,6 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
   },
   // One tile beside the basin.
   spring: { reach: 56, seconds: 0.5 },
-  talk: { reach: 26, width: 18, holdSeconds: 0.4 },
+  talk: { reach: 26, width: 18, holdSeconds: 0.4, tipSeconds: 1.5 },
   puzzle: { pushSeconds: 0.25, panSpeed: 400, panSeconds: [0.5, 1.2], holdSeconds: 0.9 },
 };

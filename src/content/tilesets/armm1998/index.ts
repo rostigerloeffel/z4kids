@@ -71,6 +71,7 @@ export const OBJECT_FRAMES = {
   /** Heart to pick up. */
   heart: [99, 100, 101, 102],
   exclamation: 266,
+  pot: 13,
   /** Off and on. */
   plate: [297, 298],
   lever: [299, 300],

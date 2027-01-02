@@ -430,7 +430,7 @@ export interface Journey {
 }
 
 /** What the trick of a boss takes. Pots lie around in its room and walls are everywhere. */
-const TRICKS: Readonly<Partial<Record<Blade | 'crash', GearKind>>> = { arrow: 'bow', fire: 'fire', hook: 'hook', bomb: 'bombs', shot: 'mirror' };
+export const TRICKS: Readonly<Partial<Record<Blade | 'crash', GearKind>>> = { arrow: 'bow', fire: 'fire', hook: 'hook', bomb: 'bombs', shot: 'mirror' };
 
 export function trickOf(kind: MonsterKind): GearKind[] {
   const { onlyBy, phases = [] } = BALANCING.combat.monsters[kind];

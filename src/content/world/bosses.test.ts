@@ -6,7 +6,7 @@ import { isGuarded } from '../../core/shield';
 import { createInitialState, step, type GameState, type PlayerCommand, type SimulationConfig } from '../../core/simulation';
 import type { MonsterState } from '../../core/state';
 import { BALANCING } from '../balancing';
-import { flood, key, tileOf, trickOf, type Tile } from './solver';
+import { flood, key, tileOf, TRICKS, trickOf, type Tile } from './solver';
 import { PLACES } from './index';
 
 const STEP = 1 / 60;
@@ -75,6 +75,16 @@ describe('Bosses', () => {
   it.each(fights)('$kind is bigger than any other monster', ({ kind }) => {
     const others = Object.values(BALANCING.combat.monsters).filter(({ phases }) => !phases);
     expect(BALANCING.combat.monsters[kind].size).toBeGreaterThan(Math.max(...others.map(({ size }) => size)));
+  });
+
+  it.each(fights)('$kind has tips for both phases that show what its trick takes', ({ kind }) => {
+    const { onlyBy, phases } = BALANCING.combat.monsters[kind];
+    for (const { opensBy = onlyBy, getsDizzy, tips } of phases ?? []) {
+      expect(new Set(tips).size).toBe(2);
+      // For a crash nothing is needed but a wall, and whoever gets dizzy only has to be dodged.
+      if (opensBy === 'crash' || getsDizzy) continue;
+      expect(tips?.[1]).toContain(opensBy === 'pot' ? '{pot}' : `{${String(TRICKS[opensBy ?? 'crash'])}}`);
+    }
   });
 
   it.each(fights)('$kind has a room of its own with nothing in the way', ({ place, index }) => {

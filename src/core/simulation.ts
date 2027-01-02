@@ -37,6 +37,7 @@ import { buyWare, wareAhead } from './shop';
 import { restAtSpring } from './springs';
 import { continueTale, tellStory } from './story';
 import { flyPot, throwPot } from './throwing';
+import { continueTip, giveTip } from './tips';
 import { collectGoods, continueTalk, startTalk, villagerAhead } from './villagers';
 import { noticeCostume, PLAIN } from './wardrobe';
 import type {
@@ -75,6 +76,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     catches: [],
     basket: {},
     kills: {},
+    losses: {},
     isReminded: false,
     quiet: 0,
     lit: [],
@@ -113,6 +115,7 @@ function proceed(
   }
   const place = findPlace(config, state.place);
   if (state.talk?.part === 'tale') return continueTale(state, state.talk, command, config, stepSeconds);
+  if (state.talk?.part === 'tip') return continueTip(state, state.talk, command, stepSeconds);
   if (state.talk?.part === 'catch') return continueDiscovery(state, state.talk, command, stepSeconds);
   if (state.talk) return continueTalk(state, state.talk, command, config, place, stepSeconds);
   const swapped = command.swap ? swapItem(state) : { state, events: [] };
@@ -206,13 +209,14 @@ function act(
 
   if (next.player.health <= 0) {
     const { maxHealth } = next.player;
+    const tip = giveTip(next, config);
     return {
       state: {
-        ...next,
+        ...tip.state,
         ...appearAt(next.entry, { health: maxHealth, maxHealth }, next.defeated, next.deeds, config),
         transition: { kind: 'door', remaining: config.doorSeconds },
       },
-      events: [...events, { type: 'player-fainted' }],
+      events: [...events, { type: 'player-fainted' }, ...tip.events],
     };
   }
   return { state: enterScene(next, place, config), events };
