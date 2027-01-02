@@ -33,6 +33,7 @@ import { DialogView } from '../view/DialogView';
 import { FishingView } from '../view/FishingView';
 import { FootprintsView } from '../view/FootprintsView';
 import { GuideView } from '../view/GuideView';
+import { HookTargetView } from '../view/HookTargetView';
 import { HookView } from '../view/HookView';
 import { HudView } from '../view/HudView';
 import { InventoryView } from '../view/InventoryView';
@@ -70,6 +71,7 @@ export class GameScene extends Phaser.Scene {
   private worldView!: WorldView;
   private playerView!: PlayerView;
   private hookView!: HookView;
+  private hookTargetView!: HookTargetView;
   private footprintsView!: FootprintsView;
   private armorView!: ArmorView;
   private cameraView!: CameraView;
@@ -110,6 +112,7 @@ export class GameScene extends Phaser.Scene {
     this.worldView = new WorldView(this, this.config, this.maps);
     this.playerView = new PlayerView(this, this.config);
     this.hookView = new HookView(this);
+    this.hookTargetView = new HookTargetView(this, this.config);
     this.footprintsView = new FootprintsView(this, this.maps);
     this.armorView = new ArmorView(this);
     this.fishingView = new FishingView(this, this.config);
@@ -197,6 +200,7 @@ export class GameScene extends Phaser.Scene {
     const fall = this.fallPose();
     this.playerView.render(this.previous.player, this.current, alpha, fall, this.dropProgress());
     this.hookView.render(this.previous, this.current, alpha, this.playerView.sprite);
+    this.hookTargetView.render(this.current, deltaMs / 1000);
     this.footprintsView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.armorView.render(this.current, this.playerView.sprite, deltaMs / 1000);
     this.worldView.renderPot(this.current, this.playerView.sprite, fall);

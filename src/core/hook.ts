@@ -24,6 +24,21 @@ export function isPulled({ hook }: GameState): boolean {
   return hook?.phase === 'pull';
 }
 
+/** The post that the hook would grab if the player threw it now. Monsters may still get in its way. */
+export function postAhead(state: GameState, config: SimulationConfig, place: Place): Point | undefined {
+  const { player, scene } = state;
+  const { x, y } = DIRECTIONS[player.facing];
+  const area = place.scenes[scene];
+  const stride = place.tileSize / 4;
+  for (let distance = stride; distance <= config.items.hookRange; distance += stride) {
+    const at = { x: player.x + x * distance, y: player.y + y * distance };
+    const post = place.posts.find((tile) => isSameTile(tile, at, place.tileSize));
+    if (post) return post;
+    if (!area || !contains(area, at) || isBlockedInAir(state, place, at)) return undefined;
+  }
+  return undefined;
+}
+
 /**
  * Out over water and chasms. At a post it pulls the player across, small monsters come along on the
  * way back, big ones are dazed. Whatever is loose stays where it is.

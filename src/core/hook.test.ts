@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createConfig, createPlace, EMPTY_GRID } from './fixtures';
 import type { Place, Point } from './place';
+import { postAhead } from './hook';
 import { createInitialState, step, type GameEvent, type GameState, type PlayerCommand } from './simulation';
 
 const STEP = 1 / 60;
@@ -26,7 +27,8 @@ function setup(place: Partial<Place>) {
     player: { ...initial.player, facing: 'right' },
     gear: { owned: ['sword', 'hook'], weapon: 'sword', item: 'hook' },
   };
-  return { start, run };
+  const ahead = (state: GameState): Point | undefined => postAhead(state, config, createPlace(place));
+  return { start, run, ahead };
 }
 
 const wall = (...columns: number[]): Place['solid'] =>
@@ -64,6 +66,18 @@ describe('Hook', () => {
   it('does not reach a post beyond its chain', () => {
     const { start, run } = setup({ solid: wall(9), posts: [{ x: 125, y: 45 }] });
     expect(run(start, use, 2).state.player.x).toBe(45);
+  });
+
+  it('knows the post ahead only when it would grab it', () => {
+    const post = { x: 95, y: 45 };
+    const { start, ahead } = setup({ ...chasm(6, 7), solid: wall(9), posts: [post] });
+    expect(ahead(start)).toEqual(post);
+    expect(ahead({ ...start, player: { ...start.player, facing: 'up' } })).toBeUndefined();
+    expect(ahead({ ...start, player: { ...start.player, y: 55 } })).toBeUndefined();
+    const far = setup({ solid: wall(12), posts: [{ x: 125, y: 45 }] });
+    expect(far.ahead(far.start)).toBeUndefined();
+    const hidden = setup({ solid: wall(7), posts: [post] });
+    expect(hidden.ahead(hidden.start)).toBeUndefined();
   });
 
   it('bounces off walls', () => {
