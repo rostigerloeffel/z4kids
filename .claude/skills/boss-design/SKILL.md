@@ -78,6 +78,14 @@ Zwei, drei Sekunden, in denen er noch nichts tut. Das Kind darf staunen und erke
 
 Das Ende löst den Wunsch ein oder lässt ihn komisch scheitern: Er schläft ein, zieht um, läuft beleidigt davon. Verpuffen ist die schwächste Lösung. Danach bleibt etwas im Raum zurück, das an ihn erinnert, und die Belohnung gehört zu ihm. Komisch statt grausig, niemand stirbt.
 
+### Belohnung
+
+Jeder Boss hinterlässt dasselbe, damit ein Kind sich darauf freuen kann. Das ist für alle gemeinsam gebaut (`core/spoils.ts`, `SpoilsView.ts`), ein einzelner Kampf regelt dazu nichts.
+
+- **Herzcontainer**: liegt nach dem Sieg im Raum, wartet beliebig lange und heilt ganz.
+- **Teleporter**: öffnet sich, sobald das Herz genommen ist, und bleibt offen. Er führt vor den Eingang des Dungeons. So geht niemand ohne sein Herz.
+- **Eintrag**: `spoils: { heart, portal }` neben `deed`. Das Herz liegt, wo der Boss stand, der Teleporter abseits der Wege zu Tor und Schatz, mehr als zwei Kacheln vom Herz entfernt. Beide auf freiem Boden. `bosses.test.ts` prüft es.
+
 ## Eigener Raum
 
 Jeder Boss bekommt einen Raum nur für sich. Darin gibt es genau eine Aufgabe: ihn.

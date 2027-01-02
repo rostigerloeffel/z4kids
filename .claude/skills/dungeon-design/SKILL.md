@@ -61,7 +61,7 @@ Weil die Stelle des Sturzes zählt, wird jedes große Loch zur Frage: **Von welc
 
 ## Boss
 
-Am Ende eines Dungeons darf ein Boss warten. Für ihn und seine Arena gilt der Skill `boss-design`. Er bekommt immer einen eigenen Raum mit freier Mitte, ohne Wasser, Abgrund oder anderes Hindernis. Was man überqueren oder lösen muss, liegt im Raum davor.
+Am Ende eines Dungeons darf ein Boss warten. Für ihn und seine Arena gilt der Skill `boss-design`. Er bekommt immer einen eigenen Raum mit freier Mitte, ohne Wasser, Abgrund oder anderes Hindernis. Was man überqueren oder lösen muss, liegt im Raum davor. Nach dem Sieg liegen dort ein Herzcontainer und ein Teleporter zum Eingang (`spoils`).
 
 ## Verzierung
 
