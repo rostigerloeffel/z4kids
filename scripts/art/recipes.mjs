@@ -74,7 +74,7 @@ export const BOSSES = [
   {
     materials: [
       material('sand', ['#71423d', '#9c6444', '#c28c55', '#dcb070', '#f7e2aa'], ['#c28c55', '#9c6444', '#eccc87', '#f7e2aa', '#71423d', '#4e2e33'], { texture: 'sand' }),
-      material('glass', ['#3d4f7d', '#4f7cae', '#6eaac8', '#96dcff', '#d8f4ff'], ['#6eaac8', '#5b7aa6', '#96dcff', '#3d4f7d'], { texture: 'smooth', contrast: 1.15 }),
+material('gate', ['#302838', '#603038', '#885040', '#a87048', '#c89060'], ['#8b5a2b', '#5f3a1c'], { texture: 'planks', isColumn: true }),
     ],
   },
   {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createConfig, createPlace } from './fixtures';
-import { glazeHeaps } from './glass';
+import { burnFlags } from './flags';
 import { fallApart } from './heaps';
 import { createInitialState, step, type GameState, type SimulationConfig } from './simulation';
 import type { BossPhase, Heap, HeapTraits, MonsterTraits } from './state';
 
 const STEP = 1 / 60;
-const HEAPS: HeapTraits = { count: 3, reach: { x: 70, y: 60 }, size: 16, speed: 60, slideSeconds: 1, restSeconds: 1, glassSeconds: 3 };
+const HEAPS: HeapTraits = { count: 3, reach: { x: 70, y: 60 }, size: 16, speed: 60, slideSeconds: 1, restSeconds: 1, damage: 2 };
 const SAND: BossPhase = { opensBy: 'fire', openSeconds: 2 };
 const APART: BossPhase = { opensBy: 'fire', heaps: HEAPS };
 const TRAITS: MonsterTraits = {
@@ -55,26 +55,29 @@ describe('Heaps of sand', () => {
     };
     expect(touch(still(80, { sliding: 0.5 }))).toContain('player-hurt');
     expect(touch(still(80))).not.toContain('player-hurt');
-    expect(touch(still(80, { sliding: 0.5, glass: 2 }))).not.toContain('player-hurt');
+    expect(touch(still(80, { sliding: 0.5, burntFor: 0 }))).not.toContain('player-hurt');
   });
 
-  it('turn to glass in a fire, one at a time, and to sand again', () => {
+  it('lose their flag in a fire, one at a time, and keep still then', () => {
     const { config, state } = setup();
-    const glazed = glazeHeaps(withHeaps(state, [still(40), still(80), still(120)]), { x: 80, y: 80 }, 6, config);
-    expect(glazed.events.map(({ type }) => type)).toEqual(['heap-glazed']);
-    expect(glazed.state.monsters[0]?.heaps?.map(({ glass }) => glass)).toEqual([undefined, 3, undefined]);
-    let current = glazed.state;
-    for (let i = 0; i < 3.1 / STEP; i++) current = step(current, { moveX: 0, moveY: 0 }, config, STEP).state;
-    expect(current.monsters[0]?.heaps?.[1]?.glass).toBeUndefined();
+    const burnt = burnFlags(withHeaps(state, [still(40), still(80, { sliding: 1 }), still(120)]), { x: 80, y: 80 }, 6, config);
+    expect(burnt.events.map(({ type }) => type)).toEqual(['flag-burnt']);
+    expect(burnt.state.monsters[0]?.health).toBe(3);
+    let current = burnt.state;
+    for (let i = 0; i < 1 / STEP; i++) current = step(current, { moveX: 0, moveY: 0 }, config, STEP).state;
+    expect(current.monsters[0]?.heaps?.map((heap) => heap.burntFor !== undefined)).toEqual([false, true, false]);
+    expect(current.monsters[0]?.heaps?.[1]).toMatchObject({ x: 80, y: 80 });
   });
 
-  it('burst once all of them are glass at the same time, and lie there as sand again', () => {
+  it('cost it blows with the last flag and raise new ones a bit later', () => {
     const { config, state } = setup();
-    const ready = withHeaps(state, [still(40, { glass: 1 }), still(80), still(120, { glass: 2 })]);
-    const { state: after, events } = glazeHeaps(ready, { x: 80, y: 80 }, 6, config);
-    expect(events.filter(({ type }) => type === 'glass-burst')).toHaveLength(3);
+    const ready = withHeaps(state, [still(40, { burntFor: 9 }), still(80), still(120, { burntFor: 9 })]);
+    const { state: after } = burnFlags(ready, { x: 80, y: 80 }, 6, config);
     expect(after.monsters[0]?.health).toBe(1);
-    expect(after.monsters[0]?.heaps?.every(({ glass }) => glass === undefined)).toBe(true);
-    expect(glazeHeaps(withHeaps(state, ready.monsters[0]?.heaps ?? [], 1), { x: 80, y: 80 }, 6, config).state.monsters).toEqual([]);
+    expect(burnFlags(after, { x: 80, y: 80 }, 6, config).state.monsters[0]?.health).toBe(1);
+    let current = after;
+    for (let i = 0; i < 2.5 / STEP; i++) current = step(current, { moveX: 0, moveY: 0 }, config, STEP).state;
+    expect(current.monsters[0]?.heaps?.every(({ burntFor }) => burntFor === undefined)).toBe(true);
+    expect(burnFlags(withHeaps(state, ready.monsters[0]?.heaps ?? [], 1), { x: 80, y: 80 }, 6, config).state.monsters).toEqual([]);
   });
 });

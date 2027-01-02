@@ -8,7 +8,7 @@
   - `combat.ts`, `monsters.ts`: Waffen, Treffer, Verhalten der Monster
   - `bosses.ts`: Kniff, hilfloser Zustand und zweite Phase der Bosse
   - `train.ts`: Fahrten der Glutlok zwischen den Tunneln, Bomben auf den Schienen und in ihrem Bauch
-  - `heaps.ts`, `glass.ts`: Haufen, in die die Sandburg zerfällt, und was Feuer aus ihnen macht
+  - `heaps.ts`, `flags.ts`: Haufen, in die die Sandburg zerfällt, und ihre Fahnen, die Feuer verbrennt
   - `cups.ts`: Hütchenspiel der Truhenkrabbe
   - `balls.ts`: Kugeln, die der Haken aus dem Schneemann zieht
   - `parts.ts`: woraus ein Boss gerade besteht, also was man treffen kann

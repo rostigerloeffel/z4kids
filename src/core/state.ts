@@ -73,8 +73,8 @@ export interface HeapTraits {
   readonly speed: number;
   readonly slideSeconds: number;
   readonly restSeconds: number;
-  /** So long a heap stays glass. */
-  readonly glassSeconds: number;
+  /** What the last flag of a round costs. */
+  readonly damage: number;
 }
 
 /**
@@ -128,7 +128,7 @@ export interface BossPhase
   readonly shots?: number;
   /** Rides through the room in a train. A bomb on the rails goes off below it. */
   readonly train?: TrainTraits;
-  /** Falls into heaps of sand that fire turns into glass. Only all of them at the same time burst. */
+  /** Falls into heaps of sand, each with a flag that fire burns. */
   readonly heaps?: HeapTraits;
   /** The hook pulls out a ball. Only blows at the ball count, until it rolls back. */
   readonly balls?: BallTraits;
@@ -599,8 +599,8 @@ export interface Heap extends Point {
   readonly heading: Point;
   readonly sliding: number;
   readonly resting: number;
-  /** As long as it is glass. */
-  readonly glass?: number;
+  /** So long ago its flag has burnt. */
+  readonly burntFor?: number;
 }
 
 export interface Bomb extends Point {
@@ -972,8 +972,7 @@ export type GameEvent =
   | { readonly type: 'bomb-placed'; readonly at: Point }
   | { readonly type: 'bomb-burst'; readonly at: Point }
   | { readonly type: 'bomb-eaten'; readonly at: Point }
-  | { readonly type: 'heap-glazed'; readonly at: Point }
-  | { readonly type: 'glass-burst'; readonly at: Point }
+  | { readonly type: 'flag-burnt'; readonly at: Point }
   | { readonly type: 'ball-burst'; readonly at: Point }
   | { readonly type: 'cups-placed'; readonly at: Point }
   | { readonly type: 'cup-opened'; readonly at: Point; readonly isRight: boolean }

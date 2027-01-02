@@ -118,23 +118,23 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
           },
         ],
       },
-      // A castle of sand. Blows run through it, until fire turns it into glass. Then it falls into heaps, and all
-      // of them have to be glass at the same time.
+      // A castle of sand with a wooden gate. Once fire has burnt the gate, blows get inside. Then it falls into heaps
+      // with flags, and fire has to burn all of them.
       golem: {
         ...BOSS, size: 24, health: 12,
         phases: [
           {
             chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3, wakeSeconds: 0.9,
             tips: [
-              'Das Schwert geht durch den Sand durch. Was macht Sand wohl hart?',
-              'Nimm {fire} Feuer macht Glas aus ihr. Dann schlag zu!',
+              'Schau auf ihr Tor! Es ist aus Holz. Was brennt wohl gut?',
+              'Verbrenn das Tor mit {fire} Dann schlag zu!',
             ],
           },
           {
-            opensBy: 'fire', heaps: { count: 3, reach: { x: 66, y: 17 }, size: 20, speed: 92, slideSeconds: 1.1, restSeconds: 0.8, glassSeconds: 4.5 },
+            opensBy: 'fire', heaps: { count: 3, reach: { x: 66, y: 17 }, size: 20, speed: 92, slideSeconds: 1.1, restSeconds: 0.8, damage: 3 },
             tips: [
-              'Drei Haufen! Nur einer aus Glas reicht wohl nicht.',
-              'Mach mit {fire} alle drei zu Glas. Schnell, bevor einer taut!',
+              'Schau mal: Jeder Haufen hat eine Fahne aus Stoff!',
+              'Nimm {fire} und verbrenn alle drei Fahnen!',
             ],
           },
         ],

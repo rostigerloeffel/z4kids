@@ -53,7 +53,7 @@ function act(state: GameState, boss: MonsterState, place: Place, config: Simulat
     if (!hit || state.player.action || state.hook) return { state: safe, command: idle };
     return { state: { ...safe, player: { ...safe.player, ...hit.at, facing: hit.facing } }, command: { ...idle, use: 'weapon' } };
   }
-  const sand = boss.heaps?.find(({ glass }) => glass === undefined);
+  const sand = boss.heaps?.find(({ burntFor }) => burntFor === undefined);
   if (boss.heaps) {
     const aim = sand && beside(place, state, sand, 34);
     if (!aim || state.player.action) return { state: safe, command: idle };

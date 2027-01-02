@@ -49,6 +49,8 @@ const GLOW_MS = 260;
 const HURT_ALPHA = 0.5;
 const SHIVER_SECONDS = 0.6;
 const SHIVER_MS = 80;
+/** So long the flames on a flag are to be seen. */
+const BURN_SECONDS = 0.8;
 const PEEP_SECONDS = 2;
 
 /** Light of a monster with flames on its head, of the fire in a chimney and of a boss that glows all over. `rise` is the distance to its middle. */
@@ -121,8 +123,8 @@ export class MonstersView {
           image.setVisible(now !== undefined);
           if (!now) return;
           const then = from.heaps?.[index] ?? now;
-          // Sand gets restless before it slides, glass before it turns to sand again.
-          const isRestless = now.glass === undefined ? now.sliding <= 0 && now.resting < SHIVER_SECONDS : now.glass < 2 * SHIVER_SECONDS;
+          // Sand gets restless before it slides.
+          const isRestless = now.burntFor === undefined && now.sliding <= 0 && now.resting < SHIVER_SECONDS;
           image
             .setPosition(
               Math.round(Phaser.Math.Linear(then.x, now.x, alpha)) + (isRestless ? this.shiver() : 0),
@@ -265,8 +267,8 @@ export class MonstersView {
       .setAlpha(hurt ? HURT_ALPHA : 1);
   }
 
-  private heapFrame({ glass, sliding }: Heap, index: number): number {
-    if (glass !== undefined) return glass < SHIVER_SECONDS * 2 && this.shiver() ? BOSS_EXTRAS.melting : BOSS_EXTRAS.glassHeap;
+  private heapFrame({ burntFor, sliding }: Heap, index: number): number {
+    if (burntFor !== undefined) return burntFor < BURN_SECONDS ? BOSS_EXTRAS.burningFlag : BOSS_EXTRAS.bareHeap;
     const beat = Math.floor(this.scene.time.now / (sliding > 0 ? WALK_MS : BREATH_MS)) + index;
     return bossFrame('golem', 1, 'step', beat % 2);
   }

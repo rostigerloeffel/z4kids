@@ -408,11 +408,10 @@ export class GameScene extends Phaser.Scene {
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
         this.worldView.showPieces(event.at, 'crate');
         break;
-      case 'glass-burst':
       case 'ball-burst':
         this.worldView.showPieces(event.at, 'icicle');
         break;
-      case 'heap-glazed':
+      case 'flag-burnt':
         this.worldView.showFlash(event.at, 24);
         break;
       case 'boss-changed':

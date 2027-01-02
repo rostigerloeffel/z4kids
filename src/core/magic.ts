@@ -1,7 +1,7 @@
 import { burnPlants } from './breakables';
 import { isBoss } from './bosses';
 import { hitMonsters } from './combat';
-import { glazeHeaps } from './glass';
+import { burnFlags } from './flags';
 import { partsOf } from './parts';
 import { contains, DIRECTIONS, isSameTile, sceneAt, touches, type Area, type Place, type Point, type StaffKind } from './place';
 import { currentSolid, isBlockedInAir, lightTorches } from './puzzle';
@@ -79,12 +79,12 @@ function burn(state: GameState, spell: Spell, config: SimulationConfig, place: P
       (Math.hypot(monster.x - spell.x, monster.y - spell.y) <= blastRadius || beside.includes(monster)) &&
       !config.combat.monsters[monster.kind].isHot,
   );
-  const glazed = glazeHeaps(grass.state, spell, blastRadius, config);
-  const hit = hitMonsters(glazed.state, struck, DIRECTIONS[spell.direction], config, { damage: fireDamage, by: 'fire' });
+  const flags = burnFlags(grass.state, spell, blastRadius, config);
+  const hit = hitMonsters(flags.state, struck, DIRECTIONS[spell.direction], config, { damage: fireDamage, by: 'fire' });
   const plants = burnPlants(hit.state, square(spell, 2 * blastRadius), 'all', config, place);
   return {
     state: plants.state,
-    events: [...events, { type: 'spell-ended', staff: 'fire', at: pointOf(spell) }, ...spread(state, spell), ...glazed.events, ...hit.events, ...plants.events],
+    events: [...events, { type: 'spell-ended', staff: 'fire', at: pointOf(spell) }, ...spread(state, spell), ...flags.events, ...hit.events, ...plants.events],
   };
 }
 

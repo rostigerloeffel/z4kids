@@ -402,8 +402,8 @@ export function bossFrame(kind: BossKind, phase: number, pose: keyof typeof BOSS
   return 8 * BOSS_ROWS[kind] + 4 * phase + BOSS_POSES[pose] + (pose === 'step' ? step : 0);
 }
 
-/** Last row of `bosses`: what they fall into. `melting` is glass that turns to sand again. */
-export const BOSS_EXTRAS = { glassHeap: 48, melting: 49, chest: 62, peepingChest: 63 } as const;
+/** What bosses fall into or hide in, below the others in `bosses`. */
+export const BOSS_EXTRAS = { bareHeap: 48, burningFlag: 49, chest: 62, peepingChest: 63 } as const;
 
 /** The snowman after his first ball is gone, his head alone and a loose ball. */
 export const SNOWMAN_FRAMES = { step: [56, 57], windup: 58, head: 59, ball: [60, 61] } as const;

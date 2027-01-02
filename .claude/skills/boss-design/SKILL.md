@@ -5,7 +5,7 @@ description: Verbindliches Vorgehen für Bosse in z4kids - erst die Frage, die d
 
 # Bosse
 
-Ein Boss ist kein großes Monster, sondern ein Rätsel mit Gesicht. Ein Kind soll hinterher erzählen: "Da war eine Sandburg, und die habe ich zu Glas gebrannt." Erzählt wird, was das Kind **getan** hat, nicht, wie stark der Gegner war.
+Ein Boss ist kein großes Monster, sondern ein Rätsel mit Gesicht. Ein Kind soll hinterher erzählen: "Da war eine Sandburg, und ich habe ihr alle Fahnen verbrannt." Erzählt wird, was das Kind **getan** hat, nicht, wie stark der Gegner war.
 
 "A Link to the Past" liefert Muster, keine Vorlagen. Was dort warum funktioniert, steht in [references/alttp.md](references/alttp.md). Figuren, Angriffe und Abläufe werden nicht nachgebaut.
 
@@ -68,6 +68,7 @@ Zwei, drei Sekunden, in denen er noch nichts tut. Das Kind darf staunen und erke
 ## 4. Kniff und Verwandlung
 
 - **Genau ein Kniff**: Normale Treffer prallen hörbar ab. Eine Idee hilft, am besten mit dem Item, das kurz vorher in der Truhe lag, sonst mit etwas aus dem Raum. Der Kniff darf ihn selbst treffen, das Schwert ist nicht nötig.
+- **Ohne Vorwissen**: Der Kniff nutzt nur, was ein Kind ab 6 aus dem Alltag kennt: Feuer verbrennt Holz und Stoff, Schnee zerfällt, ein Haken zieht. Dass Sand zu Glas schmilzt, weiß es nicht. Auch der Tipp erklärt nichts, er zeigt nur, wohin man schaut.
 - **Hinweis im Bild**: Man sieht, wo der Kniff ansetzt. Hilflos heißt Kreuzaugen und Sterne, bei allen gleich.
 - **Auch falsch antwortet er**: Auf jede Waffe und jedes Item reagiert er sichtbar, gern komisch. So lernt das Kind aus dem Versuch, statt zu glauben, es habe schlecht gezielt.
 - **Verwandlung zur Hälfte**: Sein Bild, seine Bewegung und seine Stimmung ändern sich zugleich. Der Auslöser ist das, was das Kind getan hat: Die Krabbe verliert ihre Truhe und muss ohne sie weitermachen.
