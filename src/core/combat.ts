@@ -20,6 +20,7 @@ import { currentSolid, pullLevers, spinVanes } from './puzzle';
 import { nextRandom } from './random';
 import { dropsShield, holdOff, isGuarded } from './shield';
 import { isWithin } from './reach';
+import { burningCarts } from './train';
 import type {
   Arrow,
   Blade,
@@ -91,7 +92,9 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
   const area = inFront(player, player.facing, reach, width);
   const { struck = [] } = action;
   const targets = state.monsters.filter(
-    (monster) => !struck.includes(monster.id) && overlapsSquare(area, monster, monsters[monster.kind].size),
+    (monster) =>
+      !struck.includes(monster.id) &&
+      [monster, ...(monster.carts ?? [])].some((part) => overlapsSquare(area, part, monsters[monster.kind].size)),
   );
   const hit = hitMonsters(state, targets, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
   // A slow swing lasts longer than a monster is invulnerable, and not every monster is pushed out of reach.
@@ -134,7 +137,10 @@ export function flyArrows(
       range: arrow.range - distance,
     };
     const target = next.monsters.find(
-      (monster) => monster.mood !== 'heap' && !isUnder(monster, config) && touches(monster, traits[monster.kind].size, moved, arrowSize),
+      (monster) =>
+        monster.mood !== 'heap' &&
+        !isUnder(monster, config) &&
+        [monster, ...(monster.carts ?? [])].some((part) => touches(part, traits[monster.kind].size, moved, arrowSize)),
     );
     if (target) {
       const hit = hitMonsters(next, [target], direction, config, { damage: 1, by: 'arrow' });
@@ -265,6 +271,8 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
   const { player } = state;
   const { playerHitSize, monsters } = config.combat;
   if (player.invulnerable > 0) return { state, events: [] };
+  const touching = (monster: MonsterState): Point | undefined =>
+    [monster, ...burningCarts(monster)].find((part) => touches(part, monsters[monster.kind].size, player, playerHitSize));
   const attacker = state.monsters.find(
     (monster) =>
       monster.mood !== 'sleep' &&
@@ -273,11 +281,12 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
       !isUnder(monster, config) &&
       !monster.hurt &&
       !monster.bound &&
-      touches(monster, monsters[monster.kind].size, player, playerHitSize),
+      touching(monster) !== undefined,
   );
   if (!attacker) return { state, events: [] };
 
-  const away = { x: player.x - attacker.x, y: player.y - attacker.y };
+  const from = touching(attacker) ?? attacker;
+  const away = { x: player.x - from.x, y: player.y - from.y };
   if (isGuarded(state, { x: -away.x, y: -away.y })) return bounceOff(state, attacker, config);
   const harmed = harmPlayer(state, away, config);
   if (!isArmored(state)) return harmed;

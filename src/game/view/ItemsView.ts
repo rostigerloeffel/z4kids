@@ -14,6 +14,8 @@ const GLOW_MS = 110;
 const SPIN_MS = 55;
 /** Light of glowing coal. */
 const COAL_RADIUS = 20;
+/** So far above its middle a bomb looks out of a cart. */
+const CART_RISE = 13;
 /** The bomb swells up and glows shortly before it bursts. */
 const HOT_SECONDS = 0.6;
 /** Puffs around the middle of a blast. */
@@ -129,15 +131,15 @@ export class ItemsView {
   }
 
   private renderBomb(bomb: GameState['bomb']): void {
-    this.bomb.setVisible(bomb !== undefined);
+    this.bomb.setVisible(bomb !== undefined && bomb.inside !== 'boss');
     if (!bomb) return;
     const beat = Math.floor(this.scene.time.now / GLOW_MS) % 2;
     const isHot = bomb.remaining < HOT_SECONDS && beat === 1;
     this.bomb
-      .setPosition(Math.round(bomb.x), Math.round(bomb.y))
+      .setPosition(Math.round(bomb.x), Math.round(bomb.y) - (bomb.inside === 'cart' ? CART_RISE : 0))
       .setFrame(isHot ? GEAR_FRAMES.hotBomb : GEAR_FRAMES.fuse[beat === 1 ? 1 : 0])
       // At the feet it lies in front of the player, otherwise nobody sees it.
-      .setDepth(bomb.y + 12);
+      .setDepth(bomb.y + 13);
   }
 
   /** Coal glows, mallets turn over and over. */

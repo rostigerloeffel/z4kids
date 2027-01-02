@@ -10,6 +10,7 @@ import bridgesUrl from './bridges.png';
 import bubbleUrl from './bubble.png';
 import castleUrl from './castle.png';
 import catchesUrl from './catches.png';
+import cartsUrl from './carts.png';
 import cavernUrl from './cavern.png';
 import costumeHatsSwingUrl from './costume-hats-swing.png';
 import costumeHatsUrl from './costume-hats.png';
@@ -123,6 +124,8 @@ export const SHEETS = {
   bestiary: { key: 'bestiary', url: bestiaryUrl, frameWidth: 24, frameHeight: 24 },
   /** The same file on a 16 pixel grid for the symbols in its last row, see `BESTIARY_FRAMES` and `HAUNT_FRAMES`. */
   haunts: { key: 'haunts', url: bestiaryUrl, frameWidth: 16, frameHeight: 16 },
+  /** What the engine pulls, drawn by `scripts/draw-carts.mjs`. */
+  carts: { key: 'carts', url: cartsUrl, frameWidth: 32, frameHeight: 32 },
   /** What the bosses throw. */
   shots: { key: 'shots', url: shotsUrl, frameWidth: 16, frameHeight: 16 },
   /** More people, in the layout of `villagers`: Lina, witch, knight, dog, kettle. */
@@ -393,6 +396,9 @@ export function hasBossLook(kind: MonsterKind): kind is BossKind {
 export function bossFrame(kind: BossKind, phase: number, pose: keyof typeof BOSS_POSES, step = 0): number {
   return 8 * BOSS_ROWS[kind] + 4 * phase + BOSS_POSES[pose] + (pose === 'step' ? step : 0);
 }
+
+/** Carts with glowing coal, two pictures, and the empty one at the end. */
+export const CART_FRAMES = { full: [0, 1], empty: 2 } as const;
 
 /** Frame from `shots`, `undefined` for everybody who is not a boss. */
 export function bossShotFrame(kind: MonsterKind): number | undefined {

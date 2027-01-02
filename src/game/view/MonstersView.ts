@@ -6,7 +6,7 @@ import {
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { bossFrame, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { bossFrame, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
 import { isUnder, spotsOf } from '../../core/bosses';
 import type { MonsterState } from '../../core/state';
 import { monsterDepth } from './depth';
@@ -27,12 +27,15 @@ const ALERT_OFFSET = 22;
 const BOSS_ALERT_OFFSET = 42;
 /** Mirror images of the witch. */
 const IMAGE_ALPHA = 0.55;
+/** The wheels stand as low as those of the engine. */
+const CART_ORIGIN_Y = 20 / 32;
+const GLOW_MS = 260;
 const HURT_ALPHA = 0.5;
 const SHIVER_SECONDS = 0.6;
 const SHIVER_MS = 80;
 
 /** Light of a monster with flames on its head and of a boss that glows all over. `rise` is the distance to its middle. */
-const HEAT = { small: { radius: 30, rise: 6 }, boss: { radius: 46, rise: 10 } } as const;
+const HEAT = { small: { radius: 30, rise: 6 }, boss: { radius: 46, rise: 10 }, cart: { radius: 26, rise: 8 } } as const;
 
 interface MonsterSprite {
   readonly body: Phaser.GameObjects.Sprite;
@@ -42,6 +45,8 @@ interface MonsterSprite {
   readonly bond: Phaser.GameObjects.Image;
   /** Mirror images at the other spots. */
   readonly images: readonly Phaser.GameObjects.Image[];
+  /** Behind the engine, from the front to the back. */
+  readonly carts: readonly Phaser.GameObjects.Image[];
   destroy(): void;
 }
 
@@ -59,7 +64,7 @@ export class MonstersView {
       this.sprites,
       current,
       (monster) => this.create(monster),
-      ({ body, alert, bond, images }, monster) => {
+      ({ body, alert, bond, images, carts }, monster) => {
         const from = before.get(monster.id) ?? monster;
         const depth = monsterDepth(monster.kind, monster.y);
         // Whoever jumps somewhere else does not slide there.
@@ -83,6 +88,18 @@ export class MonstersView {
           image.setVisible(spot !== undefined && !monster.hurt);
           if (spot) image.setPosition(Math.round(spot.x), Math.round(spot.y)).setDepth(monsterDepth(monster.kind, spot.y)).setFrame(body.frame.name);
         });
+        carts.forEach((cart, index) => {
+          const now = monster.carts?.[index];
+          cart.setVisible(now !== undefined);
+          if (!now) return;
+          const then = from.carts?.[index] ?? now;
+          const isLast = index === monster.carts.length - 1;
+          const isBright = (Math.floor(this.scene.time.now / GLOW_MS) + index) % 2 === 1;
+          cart
+            .setPosition(Math.round(Phaser.Math.Linear(then.x, now.x, share)), Math.round(Phaser.Math.Linear(then.y, now.y, share)))
+            .setDepth(monsterDepth(monster.kind, now.y))
+            .setFrame(isLast ? CART_FRAMES.empty : CART_FRAMES.full[isBright ? 1 : 0]);
+        });
         bond.setVisible(monster.bound !== undefined);
         if (monster.bound) {
           bond.setPosition(x, y).setDepth(depth + 1).setFrame(MAGIC_FRAMES.bound[monster.bound.by]);
@@ -93,11 +110,15 @@ export class MonstersView {
 
   /** Whoever is hot shines, except for a boss that has just cooled down. */
   fires(monsters: readonly MonsterState[]): Fire[] {
-    return monsters.flatMap(({ id, kind, mood }) => {
-      const body = this.sprites.get(id)?.body;
+    return monsters.flatMap(({ id, kind, mood, carts = [] }) => {
+      const { body, carts: images = [] } = this.sprites.get(id) ?? {};
       if (!body || mood === 'open' || !BALANCING.combat.monsters[kind].isHot) return [];
       const { radius, rise } = HEAT[hasBossLook(kind) ? 'boss' : 'small'];
-      return [{ id: `monster-${String(id)}`, x: body.x, y: body.y - rise, radius }];
+      const coal = images.slice(0, Math.max(0, carts.length - 1));
+      return [
+        { id: `monster-${String(id)}`, x: body.x, y: body.y - rise, radius },
+        ...coal.map(({ x, y }, index) => ({ id: `monster-${String(id)}-${String(index)}`, x, y: y - HEAT.cart.rise, radius: HEAT.cart.radius })),
+      ];
     });
   }
 
@@ -118,16 +139,19 @@ export class MonstersView {
     const images = Array.from({ length: spots }, () =>
       this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, originY).setAlpha(IMAGE_ALPHA).setVisible(false),
     );
+    const length = BALANCING.combat.monsters[kind].phases?.[0].train?.carts ?? 0;
+    const carts = Array.from({ length }, () => this.scene.add.image(0, 0, SHEETS.carts.key).setOrigin(0.5, CART_ORIGIN_Y));
     return {
       body,
       alert,
       bond,
       images,
+      carts,
       destroy: () => {
         body.destroy();
         alert.destroy();
         bond.destroy();
-        images.forEach((image) => {
+        [...images, ...carts].forEach((image) => {
           image.destroy();
         });
       },

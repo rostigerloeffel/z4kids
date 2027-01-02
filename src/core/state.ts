@@ -65,6 +65,13 @@ export interface WeaponTraits {
   readonly knock: number;
 }
 
+/** Distances in pixels. All carts but the last are full of glowing coal. */
+export interface TrainTraits {
+  readonly carts: number;
+  /** From the middle of one cart to the next. */
+  readonly gap: number;
+}
+
 /** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
 /** A boss fights in two phases. Whatever is missing stays as in its traits. */
 export interface BossPhase
@@ -76,6 +83,10 @@ export interface BossPhase
   readonly openSeconds?: number;
   /** So many shots at once, spread out. */
   readonly shots?: number;
+  /** Pulls a train. Nothing hurts it, only a bomb at the last cart tears that one off. The phase ends with the last. */
+  readonly train?: TrainTraits;
+  /** Swallows bombs on the way to the player. Beside it they do nothing. */
+  readonly eatsBombs?: boolean;
   /** Chases the player below the ground. */
   readonly dives?: boolean;
   /** Helpless by itself after every run. */
@@ -97,8 +108,8 @@ export interface MonsterTraits {
   /** Visible announcement before every attack. */
   readonly windupSeconds: number;
   readonly walkSeconds: number;
-  /** `straight` only walks straight, `sideways` almost only sideways, `roll` bounces off the walls. */
-  readonly movement: 'any' | 'straight' | 'sideways' | 'roll';
+  /** `straight` only walks straight, `sideways` almost only sideways, `roll` bounces off the walls, `train` turns in front of them. */
+  readonly movement: 'any' | 'straight' | 'sideways' | 'roll' | 'train';
   /** How far it throws, if not as far as the others. */
   readonly shotRange?: number;
   /** Makes it a boss. It stands alone and never comes back. */
@@ -496,6 +507,8 @@ export interface MonsterState extends Point {
   readonly mood: 'sleep' | 'rest' | 'windup' | 'walk' | 'flee' | 'heap' | 'open';
   /** Only bosses get into the second phase. */
   readonly phase?: 1;
+  /** What it pulls, from the front to the back. */
+  readonly carts?: readonly Point[];
   /** Time left in the current mood. */
   readonly remaining: number;
   readonly heading: Point;
@@ -508,6 +521,12 @@ export interface MonsterState extends Point {
   };
   /** Frozen or held by vines. It neither moves nor hurts anybody meanwhile. */
   readonly bound?: { readonly by: BondKind; readonly remaining: number };
+}
+
+export interface Bomb extends Point {
+  readonly remaining: number;
+  /** Rides along in an empty cart or sits in the belly of a boss. */
+  readonly inside?: 'cart' | 'boss';
 }
 
 export interface Arrow extends Point {
@@ -832,7 +851,7 @@ export interface GameState {
   /** Indices of the dark scenes that have been lit. After a door to another place they are dark again. */
   readonly lit: readonly number[];
   /** Lies on the ground until its fuse has burnt down. */
-  readonly bomb?: (Point & { readonly remaining: number }) | undefined;
+  readonly bomb?: Bomb | undefined;
   /** Running number for arrows, spells and loot. */
   readonly nextId: number;
   readonly seed: number;
@@ -870,6 +889,8 @@ export type GameEvent =
   | { readonly type: 'hook-bounced'; readonly at: Point }
   | { readonly type: 'bomb-placed'; readonly at: Point }
   | { readonly type: 'bomb-burst'; readonly at: Point }
+  | { readonly type: 'bomb-eaten'; readonly at: Point }
+  | { readonly type: 'cart-lost'; readonly at: Point }
   | { readonly type: 'pot-lifted'; readonly at: Point }
   | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }

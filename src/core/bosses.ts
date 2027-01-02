@@ -21,6 +21,7 @@ export function isUnder(monster: MonsterState, config: Pick<SimulationConfig, 'c
 
 /** Its trick: the right thing at the right moment makes it helpless for a while. */
 export function opensTo(monster: MonsterState, by: Blade | undefined, config: Pick<SimulationConfig, 'combat'>): boolean {
+  if (monster.carts?.length) return false;
   const { opensBy, opensWhile } = traitsOf(monster, config);
   return by !== undefined && opensBy === by && (opensWhile === undefined || opensWhile === monster.mood);
 }

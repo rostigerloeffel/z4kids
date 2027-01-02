@@ -61,6 +61,11 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'shot-returned':
     case 'hook-bounced':
       return ['arrowStopped'];
+    // Clack, and the mouth is shut.
+    case 'bomb-eaten':
+      return ['clang'];
+    case 'cart-lost':
+      return ['crack', 'solved'];
     case 'bomb-placed':
       return ['lift'];
     case 'bomb-burst':

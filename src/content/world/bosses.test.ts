@@ -32,12 +32,17 @@ function beside(place: Place, state: GameState, boss: Point, distance: number): 
 
 /** Somebody who never misses and never gets hurt, but has to use the trick like everybody else. */
 function act(state: GameState, boss: MonsterState, place: Place, config: SimulationConfig): { state: GameState; command: PlayerCommand } {
-  const { opensBy, opensWhile } = traitsOf(boss, config);
+  const { opensBy, opensWhile, eatsBombs } = traitsOf(boss, config);
   const isOpen = boss.mood === 'open';
   const item = trickOf(boss.kind).find((gear) => gear !== 'mirror');
-  const isReady = opensBy !== undefined && opensBy !== 'crash' && (opensWhile === undefined || opensWhile === boss.mood);
+  const isReady = opensBy !== undefined && opensBy !== 'crash' && (opensWhile === undefined || opensWhile === boss.mood) && (!eatsBombs || boss.mood === 'windup');
   const spot = beside(place, state, boss, isOpen ? 20 : 34);
   const safe = { ...state, player: { ...state.player, invulnerable: 9 } };
+  const last = boss.carts?.at(-1);
+  if (last && !state.player.action) {
+    const player = { ...safe.player, ...last, facing: 'down' as const };
+    return { state: { ...safe, player, gear: { ...safe.gear, item: 'bombs' } }, command: { ...idle, use: 'item' } };
+  }
   if (!spot || state.player.action || state.thrown || !(isOpen || isReady || opensBy === undefined)) return { state: safe, command: idle };
   const player = { ...safe.player, ...spot.at, facing: spot.facing };
   if (isOpen) return { state: { ...safe, player }, command: { ...idle, use: 'weapon' } };

@@ -183,7 +183,7 @@ export const DUNGEONS = {
           ...at(PROPS.railDown, [7, 3], [7, 4], [7, 5], [7, 6], [7, 7], [7, 8], [7, 9], [7, 10], [7, 11], [7, 12]),
           ...at(PROPS.coal, [1, 9]),
         ],
-        monsters: [{ kind: 'engine', tiles: [[8, 7]], deed: 'engine' }],
+        monsters: [{ kind: 'engine', tiles: [[7, 8]], deed: 'engine' }],
         chests: [{ at: [4, 3], content: HEART }],
       },
       // Store around a pillar of rock.

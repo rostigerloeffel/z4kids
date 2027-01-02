@@ -30,4 +30,5 @@
 - **`menu.png`**: Plätze und Rahmen des Inventars, zusammengesetzt aus den Tastenkappen und der Sprechblase.
 - **`magic.png`**: Stäbe, Zauber, Eisschollen, Dürrgestrüpp und Beet. Feuerball, Feuerschale, Blätter, Ranken und Beet stammen aus Kacheln von `armm1998` und `cavern.png`, der Rest ist für dieses Projekt gezeichnet. Eine Lizenz ist noch nicht festgelegt.
 - **`bridges.png`**: Holz- und Steinbrücke aus `armm1998/overworld.png`, ergänzt um Auflager am Ufer, Pfosten im Wasser, Schatten und Rampen.
+- **`carts.png`**: Loren der Glutlok, aus der Lore in `cavern.png` umgefärbt und geleert (`scripts/draw-carts.mjs`).
 - **`cavern.png`**: Dekoration für Höhlen. Holz, Kohle, Felsen, Banner, Feuer und Krüge stammen aus Kacheln von `armm1998`. Kristalle, Pilze, Wurzeln, Schienen und Meerestiere sind für dieses Projekt gezeichnet, eine Lizenz ist noch nicht festgelegt.

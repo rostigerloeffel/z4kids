@@ -176,22 +176,24 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
           },
         ],
       },
-      // Steams straight ahead and has to cool down afterwards, just long enough for a bomb.
+      // Pulls carts around the room. A bomb fits into the last one, it is the only one without coal. Without coal
+      // it gets hungry and swallows whatever lies in front of it.
       engine: {
-        ...BOSS, size: 24, health: 10, isHot: true,
+        ...BOSS, size: 24, health: 24, isHot: true,
         phases: [
           {
-            movement: 'straight', chaseSpeed: 120, walkSeconds: 3, restSeconds: 2.2, opensBy: 'bomb', openSeconds: 3,
+            movement: 'train', chaseSpeed: 64, walkSeconds: 4, restSeconds: 1.8, opensBy: 'bomb',
+            train: { carts: 3, gap: 29 },
             tips: [
-              'Schau, wie sie glüht! Nach jeder Fahrt muss sie kurz abkühlen.',
-              'Steht sie still, leg {bombs} daneben und lauf! Dann schlag zu.',
+              'Schau, die letzte Lore ist leer! Da passt doch etwas hinein.',
+              'Lauf nach hinten und leg {bombs} in die leere Lore!',
             ],
           },
           {
-            chaseSpeed: 60, walkSeconds: 1, restSeconds: 1.5, throws: true, shots: 3, opensBy: 'bomb', openSeconds: 3,
+            chaseSpeed: 92, walkSeconds: 1.6, restSeconds: 1.1, windupSeconds: 1.1, opensBy: 'bomb', openSeconds: 3, eatsBombs: true,
             tips: [
-              'Jetzt wirft sie Glut. Lauf zur Seite, wenn sie ausholt!',
-              'Leg ihr {bombs} in den Weg und lauf! Dann schlag zu.',
+              'Ohne Kohle hat sie Hunger! Jetzt frisst sie alles, was vor ihr liegt.',
+              'Rennt sie los, leg ihr {bombs} vor die Nase! Dann schlag zu.',
             ],
           },
         ],

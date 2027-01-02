@@ -4,6 +4,7 @@ import { monsterSolid, moveInScene, towards } from './puzzle';
 import { nextRandom } from './random';
 import { isInFront } from './shield';
 import { aimShot } from './shots';
+import { lineUp, pullCarts, steerTrain } from './train';
 import { isDressedAs } from './wardrobe';
 import type {
   GameEvent,
@@ -29,6 +30,7 @@ export function spawnMonsters(
   return place.monsters.flatMap(({ kind, position }, id): MonsterState[] => {
     if (defeated.includes(id) || sceneAt(place, position) !== scene) return [];
     const { health, sleeps, restSeconds } = config.combat.monsters[kind];
+    const carts = lineUp(position, { kind }, config);
     return [
       {
         ...position,
@@ -43,6 +45,7 @@ export function spawnMonsters(
         remaining: restSeconds * (1 + (id % 3) / 3),
         heading: { x: 0, y: 0 },
         chasing: false,
+        ...(carts && { carts }),
       },
     ];
   });
@@ -96,6 +99,12 @@ export function moveMonsters(
       };
     }
 
+    /** At least a tile of room in this direction. */
+    const isFree = (way: Point): boolean => {
+      const { tileSize } = place;
+      const ahead = moveInScene(monster, { x: way.x * tileSize, y: way.y * tileSize }, traits.size, place, solid, monster.scene);
+      return Math.hypot(ahead.x - monster.x, ahead.y - monster.y) > tileSize - 1;
+    };
     const random = (): number => {
       const next = nextRandom(seed);
       seed = next.seed;
@@ -114,6 +123,7 @@ export function moveMonsters(
       const sight = isBoss(monster, config) ? traits.sight : traits.sight * alertness;
       const next = changeMood(monster, { ...traits, sight }, state.player, leash, random);
       if (next.mood === 'open') events.push({ type: 'boss-opened', at: { x: next.x, y: next.y } });
+      if (next.mood === 'walk' && traits.movement === 'train') return { ...next, heading: steerTrain(next, state.player, isFree) };
       if (next.mood !== 'windup') return next;
       const others = spotsOf(next, config).filter((spot) => Math.hypot(spot.x - next.x, spot.y - next.y) > 1);
       // Rather to the side or behind the player, who has to turn around for every attack.
@@ -125,12 +135,13 @@ export function moveMonsters(
     }
     if (monster.mood !== 'walk' && monster.mood !== 'flee') return { ...monster, remaining };
     const speed = monster.chasing || monster.mood === 'flee' ? traits.chaseSpeed : traits.speed;
-    const moved = { ...monster, ...walk(monster.heading, speed), remaining };
+    const moved = pullCarts({ ...monster, ...walk(monster.heading, speed), remaining }, config);
     if (!isBoss(monster, config)) return moved;
     const { heading } = monster;
     const isStuck = (way: number, done: number): boolean => Math.abs(way) * speed * stepSeconds > 2 * Math.abs(done) + 0.01;
     const [stuckX, stuckY] = [isStuck(heading.x, moved.x - monster.x), isStuck(heading.y, moved.y - monster.y)];
     if (!stuckX && !stuckY) return moved;
+    if (traits.movement === 'train') return { ...moved, heading: steerTrain(moved, state.player, isFree) };
     if (traits.movement === 'roll') {
       return { ...moved, heading: { x: stuckX ? -heading.x : heading.x, y: stuckY ? -heading.y : heading.y } };
     }
@@ -179,7 +190,7 @@ function changeMood(
             mood: 'rest',
             remaining: traits.restSeconds,
             // Whoever charges straight ahead or throws winds up before every attack. The others keep chasing.
-            chasing: monster.chasing && seesPlayer && traits.movement !== 'straight' && !traits.throws,
+            chasing: monster.chasing && seesPlayer && !isCharging(traits),
           };
     case 'rest':
       if (seesPlayer && !monster.chasing) {
@@ -213,11 +224,17 @@ function changeMood(
   };
 }
 
+function isCharging({ movement, throws, eatsBombs }: Traits): boolean {
+  return movement === 'straight' || movement === 'train' || throws === true || eatsBombs === true;
+}
+
 function steer(goal: Point, movement: Traits['movement']): Point {
   const length = Math.hypot(goal.x, goal.y) || 1;
   const { x, y } = { x: goal.x / length, y: goal.y / length };
   switch (movement) {
+    // A train chooses its way itself, it has to know the walls.
     case 'any':
+    case 'train':
       return { x, y };
     // Never along an axis, otherwise it would roll to and fro on one line.
     case 'roll':
