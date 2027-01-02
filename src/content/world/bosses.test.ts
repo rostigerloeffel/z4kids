@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { spotsOf, traitsOf } from '../../core/bosses';
-import { contains, DIRECTIONS, type Direction, type GearKind, type Place, type Point } from '../../core/place';
+import { contains, DIRECTIONS, sceneAt, type Direction, type GearKind, type Place, type Point } from '../../core/place';
 import { currentSolid } from '../../core/puzzle';
 import { isGuarded } from '../../core/shield';
 import { createInitialState, step, type GameState, type PlayerCommand, type SimulationConfig } from '../../core/simulation';
 import type { MonsterState } from '../../core/state';
 import { BALANCING } from '../balancing';
-import { trickOf } from './solver';
+import { flood, key, tileOf, trickOf, type Tile } from './solver';
 import { PLACES } from './index';
 
 const STEP = 1 / 60;
@@ -75,6 +75,30 @@ describe('Bosses', () => {
   it.each(fights)('$kind is bigger than any other monster', ({ kind }) => {
     const others = Object.values(BALANCING.combat.monsters).filter(({ phases }) => !phases);
     expect(BALANCING.combat.monsters[kind].size).toBeGreaterThan(Math.max(...others.map(({ size }) => size)));
+  });
+
+  it.each(fights)('$kind has a room of its own with nothing in the way', ({ place, index }) => {
+    const { tileSize, monsters, breakables, chests, goods } = place;
+    const scene = sceneAt(place, monsters[index]?.position ?? { x: 0, y: 0 });
+    const isHere = (point: Point): boolean => sceneAt(place, point) === scene;
+    const { x = 0, y = 0, width = 0, height = 0 } = place.scenes[scene] ?? {};
+    const tiles = Array.from({ length: (width / tileSize) * (height / tileSize) }, (_, i): Tile => [
+      x / tileSize + (i % (width / tileSize)),
+      y / tileSize + Math.floor(i / (width / tileSize)),
+    ]);
+    // No second task, no other monster, and nothing its shots fly over while the player has to stop.
+    expect(monsters.filter(({ position }) => isHere(position))).toHaveLength(1);
+    const { switches, blocks, posts, obstacles, pits, cracks, beams } = place;
+    const tasks = [...switches.map(({ position }) => position), ...beams.map(({ position }) => position), ...obstacles.flatMap(({ tiles: standing }) => standing), ...blocks, ...posts, ...pits, ...cracks];
+    expect(tasks.filter(isHere)).toEqual([]);
+    expect(tiles.filter(([column, row]) => place.low[row]?.[column])).toEqual([]);
+    // Whatever stands there leans against the wall, so that nobody gets caught on it.
+    const things = new Set([...breakables, ...chests, ...goods].map(({ position }) => key(tileOf(place, position))));
+    const solid = tiles.filter((tile) => place.solid[tile[1]]?.[tile[0]] !== false || things.has(key(tile)));
+    const names = new Set(solid.map(key));
+    const border = solid.filter(([column, row]) => column === x / tileSize || row === y / tileSize || column === (x + width) / tileSize - 1 || row === (y + height) / tileSize - 1);
+    const wall = flood(border, (tile) => names.has(key(tile)));
+    expect(solid.filter((tile) => !wall.has(key(tile)))).toEqual([]);
   });
 
   it('leave no place where the mirror shield covers every spot of the witch', () => {

@@ -179,7 +179,7 @@ export const DUNGEONS = {
         props: [
           ...at(PROPS.timber, [6, 1]),
           ...at(PROPS.candle, [2, 5], [13, 5]),
-          ...at(PROPS.pillar, [5, 5], [10, 5]),
+          ...at(PROPS.pillar, [4, 11], [11, 11]),
           ...at(PROPS.railDown, [7, 3], [7, 4], [7, 5], [7, 6], [7, 7], [7, 8], [7, 9], [7, 10], [7, 11], [7, 12]),
           ...at(PROPS.coal, [1, 9]),
         ],
@@ -426,7 +426,7 @@ export const DUNGEONS = {
         plates: { tide: [11, 5] },
         blocks: [[9, 9]],
       },
-      // Pots and heaps of sand around a basin. A crab has moved into the treasure chest and won't let anybody pass.
+      // A round bed of sand, pots along the walls. A crab has moved into the treasure chest and won't let anybody pass.
       'crab-nest': {
         cell: [1, 0],
         plan: `
@@ -434,9 +434,9 @@ export const DUNGEONS = {
           ###wwwwwwwwww###
           ###wwwwwwwwww###
           ###..........###
-          #ww..~~~~~~..ww#
-          #ww..~~~~~~..ww#
-          #....~~~~~~....#
+          #ww..........ww#
+          #ww..........ww#
+          #..............#
           #..............#
           #..............#
           #..............#
@@ -444,19 +444,14 @@ export const DUNGEONS = {
           ##............##
           #####......#####
           ################`,
-        meadows: [
-          { center: [4, 10], radiusX: 3.5, radiusY: 2 },
-          { center: [11, 10], radiusX: 3.5, radiusY: 2 },
-        ],
+        meadows: [{ center: [7.5, 7.5], radiusX: 5, radiusY: 3.5 }],
         props: [
-          ...at(PROPS.pot, [3, 4], [12, 4], [1, 7], [12, 6], [1, 10], [14, 10], [4, 11], [11, 11]),
+          ...at(PROPS.pot, [3, 4], [12, 4], [1, 6], [14, 6], [1, 10], [14, 10], [4, 11], [11, 11]),
           ...at(PROPS.candle, [4, 1], [11, 1]),
-          ...at(PROPS.caveWaterStone, [7, 5]),
-          ...at(PROPS.seaweed, [9, 4], [5, 6]),
           ...at(PROPS.coral, [3, 3], [12, 3]),
-          ...at(PROPS.starfish, [6, 8]),
+          ...at(PROPS.starfish, [5, 5], [10, 10]),
         ],
-        monsters: [{ kind: 'hermit', tiles: [[8, 9]], deed: 'hermit' }],
+        monsters: [{ kind: 'hermit', tiles: [[8, 8]], deed: 'hermit' }],
       },
       // The treasure of the sea lies on a stage.
       'pearl-room': {
@@ -883,7 +878,7 @@ export const DUNGEONS = {
   }),
 
   // Ice temple. One key on the left (block), one on the right (arrow), two blocks for two plates on top.
-  // They open the way to the hook, and the hook leads over the black water to the boss.
+  // They open the way to the hook, and the hook leads over the black water and down to the boss.
   'ice-temple': dungeon({
     sheet: 'icetemple',
     rooms: {
@@ -1164,17 +1159,17 @@ export const DUNGEONS = {
         ],
         coins: [[5, 8], [6, 9], [7, 10], [8, 10], [9, 9], [10, 8]],
       },
-      // Black water from wall to wall. Posts on both sides: the hook leads over to the boss and back.
+      // Black water from wall to wall. Posts on both sides: the hook leads over and back. Beyond it stairs go down.
       'ice-floes': {
         cell: [2, 0],
         plan: `
           ################
-          #wwwwwwwww##ww##
-          #wwwwwwwww##ww##
-          #...~~~~..##..##
-          #...~~~~..##..##
-          #...~~~~..ww..w#
-          #...~~~~..ww..w#
+          #wwwwwwwwwwwwww#
+          #wwwwwwwwwwwwww#
+          #...~~~~.......#
+          #...~~~~.......#
+          #...~~~~.......#
+          #...~~~~.......#
           #.....~~.......#
           #.....~~.......#
           #...~~~~~......#
@@ -1182,22 +1177,50 @@ export const DUNGEONS = {
           #...~~~~.......#
           ##..~~~~......##
           ################`,
-        meadows: [{ center: [11, 9], radiusX: 2.5, radiusY: 2 }],
+        meadows: [{ center: [12, 7], radiusX: 2.5, radiusY: 4 }],
         props: [
-          ...at(PROPS.candle, [2, 1], [8, 1], [10, 5]),
+          ...at(PROPS.candle, [2, 1], [11, 1], [14, 1]),
           ...at(PROPS.bannerBlue, [5, 1]),
           ...at(PROPS.crystalBlueSmall, [1, 3], [13, 12], [2, 11]),
           ...at(PROPS.caveWaterStone, [5, 4], [6, 10]),
         ],
         posts: [[10, 8], [3, 7]],
-        monsters: [{ kind: 'yeti', tiles: [[12, 10]], deed: 'yeti' }],
-        gates: [{ tiles: [[12, 6], [13, 6]], lock: { deed: 'yeti' } }],
-        goods: [{ kind: 'springdrop', tiles: [[13, 4]] }],
+        chests: [{ at: [14, 10], content: HEART }],
+      },
+      // A wide paved ring right below, dark enough for a white snowman. He guards what grows in the niche.
+      'ice-arena': {
+        cell: [2, 0],
+        storey: -1,
+        plan: `
+          ################
+          ##ww##wwwwwwwww#
+          ##ww##wwwwwwwww#
+          ##..##.........#
+          ##..##.........#
+          #w..ww.........#
+          #w..ww.........#
+          #....,,,,,,....#
+          #...,,,,,,,,...#
+          #...,,,,,,,,...#
+          #...,,,,,,,,...#
+          ##...,,,,,,...##
+          ####........####
+          ################`,
+        meadows: [{ center: [12, 4], radiusX: 2.5, radiusY: 1.6 }],
+        props: [
+          ...at(PROPS.candle, [5, 5], [11, 1], [14, 1]),
+          ...at(PROPS.bannerBlue, [8, 1]),
+          ...at(PROPS.crystalBlueSmall, [1, 7], [14, 10], [4, 12], [11, 12]),
+        ],
+        monsters: [{ kind: 'yeti', tiles: [[7, 9]], deed: 'yeti' }],
+        gates: [{ tiles: [[2, 6], [3, 6]], lock: { deed: 'yeti' } }],
+        goods: [{ kind: 'springdrop', tiles: [[2, 4]] }],
       },
     },
     links: [
       { from: 'ice-temple', to: 'ice-blocks' },
       { from: 'ice-seal', to: 'ice-floes' },
+      { from: 'ice-floes', to: 'ice-arena', stairs: [12, 2] },
       { from: 'ice-blocks', to: 'ice-pier', lock: ['ice-blocks'] },
       { from: 'ice-temple', to: 'ice-hall', lock: 'key' },
       { from: 'ice-hall', to: 'ice-vault', stairs: [12, 2] },

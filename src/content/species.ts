@@ -72,7 +72,6 @@ const SCENE_WATERS: Readonly<Partial<Record<string, Habitat>>> = {
   'crystal-cave': 'cave',
   'smugglers-tunnel': 'cave',
   'beach-cave': 'cave',
-  'crab-nest': 'cave',
   'pearl-room': 'cave',
   'tide-room': 'cave',
   'root-hoard': 'cave',
