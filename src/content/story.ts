@@ -158,6 +158,8 @@ function find(aim: Aim, id: string, place: Place): { id: string; goal: Condition
   const { deed } = aim;
   const monster = place.monsters.find((other) => other.deed === deed);
   const villager = place.villagers.find(({ encounters = [] }) => encounters.some((other) => other.deed === deed));
-  const position = (monster ?? villager)?.position;
+  // A boss may stand between two tiles, the way leads from tile to tile.
+  const middle = (at: number): number => (Math.floor(at / place.tileSize) + 0.5) * place.tileSize;
+  const position = monster ? { x: middle(monster.position.x), y: middle(monster.position.y) } : villager?.position;
   return position && { id: deed, goal: { by: 'deed', deed }, position };
 }

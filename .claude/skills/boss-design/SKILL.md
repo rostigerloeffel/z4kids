@@ -88,6 +88,18 @@ Jeder Boss bekommt einen Raum nur für sich. Darin gibt es genau eine Aufgabe: i
 - **Was er selbst mitbringt, gehört zu ihm**: Seine Teile, Trugbilder, Spuren und Würfe dürfen den Raum kurz verändern. Sie entstehen sichtbar aus ihm, sind Teil seiner Frage, lassen immer einen Weg frei und verschwinden mit ihm.
 - **Nische erlaubt**: Der Schatz darf hinter einem Gitter in der Wand liegen, das der Sieg öffnet.
 
+## Ins Bild eingepasst
+
+Ein Boss gehört in seinen Raum, als hätte er immer dort gestanden. Er darf auffallen, aber nie aufgeklebt wirken.
+
+- **Eigener Untergrund**: Er steht mittig auf einer Fläche, die zu ihm gehört: die Burg auf Sand, der Baum auf Wiese, die Krabbe am Strand. Räume sind meist gerade breit, deshalb darf er zwischen zwei Kacheln stehen (`[7.5, 8]`). Er verdeckt weder Tor noch Truhe.
+- **Gleiche Machart**: Umriss, Licht von links oben, Zahl der Töne und Schatten am Boden wie im Paket, auch bei jedem Teil, das er verliert oder wirft. Teile entstehen aus Kacheln des Raums oder aus seinem eigenen Bild, nicht neu daneben.
+- **Gleicher Blick**: Alles wird von vorn oben gesehen. Was nach oben oder unten fährt, zeigt seine Vorderseite, nicht die Flanke.
+- **Ganze Bilder**: Jeder Zustand hat ein eigenes, abgeschlossenes Bild, auch halb zerlegt. Keine Schnittkante, kein Körper, der nur durchsichtig wird.
+- **Licht dort, wo es brennt**: Der Schein sitzt am Schornstein oder an der Glut, nicht über dem Gesicht. Sonst bleichen die Farben aus.
+- **Übergänge haben eine Ursache**: Teile fliegen, rollen oder fallen sichtbar an ihren neuen Platz. Nichts taucht einfach auf.
+- **Ansehen**: im Spiel in Originalgröße, in Ruhe, beim Angriff, in beiden Phasen und dicht an der Wand, mit dem Helden daneben.
+
 ## Fair
 
 - Jeder Angriff kündigt sich mindestens 0,9 Sekunden an. Hilflos bleibt er 2,5 bis 3,5 Sekunden, genug für drei Treffer eines Kindes.

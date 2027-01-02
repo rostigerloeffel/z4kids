@@ -397,8 +397,8 @@ export function bossFrame(kind: BossKind, phase: number, pose: keyof typeof BOSS
   return 8 * BOSS_ROWS[kind] + 4 * phase + BOSS_POSES[pose] + (pose === 'step' ? step : 0);
 }
 
-/** Carts with glowing coal, two pictures, and the empty one at the end. */
-export const CART_FRAMES = { full: [0, 1], empty: 2 } as const;
+/** Carts with glowing coal, two pictures, and the empty one at the end. Add `upright` for a cart that is pulled up or down. */
+export const CART_FRAMES = { full: [0, 1], empty: 2, upright: 3 } as const;
 
 /** Frame from `shots`, `undefined` for everybody who is not a boss. */
 export function bossShotFrame(kind: MonsterKind): number | undefined {

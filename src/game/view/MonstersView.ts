@@ -34,8 +34,8 @@ const HURT_ALPHA = 0.5;
 const SHIVER_SECONDS = 0.6;
 const SHIVER_MS = 80;
 
-/** Light of a monster with flames on its head and of a boss that glows all over. `rise` is the distance to its middle. */
-const HEAT = { small: { radius: 30, rise: 6 }, boss: { radius: 46, rise: 10 }, cart: { radius: 26, rise: 8 } } as const;
+/** Light of a monster with flames on its head, of the fire in a chimney and of a boss that glows all over. `rise` is the distance to its middle. */
+const HEAT = { small: { radius: 30, rise: 6 }, chimney: { radius: 22, rise: 30 }, boss: { radius: 46, rise: 10 }, cart: { radius: 26, rise: 8 } } as const;
 
 interface MonsterSprite {
   readonly body: Phaser.GameObjects.Sprite;
@@ -94,11 +94,13 @@ export class MonstersView {
           if (!now) return;
           const then = from.carts?.[index] ?? now;
           const isLast = index === monster.carts.length - 1;
+          const ahead = monster.carts[index - 1] ?? monster;
+          const isUpright = Math.abs(ahead.y - now.y) > Math.abs(ahead.x - now.x);
           const isBright = (Math.floor(this.scene.time.now / GLOW_MS) + index) % 2 === 1;
           cart
             .setPosition(Math.round(Phaser.Math.Linear(then.x, now.x, share)), Math.round(Phaser.Math.Linear(then.y, now.y, share)))
             .setDepth(monsterDepth(monster.kind, now.y))
-            .setFrame(isLast ? CART_FRAMES.empty : CART_FRAMES.full[isBright ? 1 : 0]);
+            .setFrame((isLast ? CART_FRAMES.empty : CART_FRAMES.full[isBright ? 1 : 0]) + (isUpright ? CART_FRAMES.upright : 0));
         });
         bond.setVisible(monster.bound !== undefined);
         if (monster.bound) {
@@ -110,10 +112,10 @@ export class MonstersView {
 
   /** Whoever is hot shines, except for a boss that has just cooled down. */
   fires(monsters: readonly MonsterState[]): Fire[] {
-    return monsters.flatMap(({ id, kind, mood, carts = [] }) => {
+    return monsters.flatMap(({ id, kind, mood, phase, carts = [] }) => {
       const { body, carts: images = [] } = this.sprites.get(id) ?? {};
       if (!body || mood === 'open' || !BALANCING.combat.monsters[kind].isHot) return [];
-      const { radius, rise } = HEAT[hasBossLook(kind) ? 'boss' : 'small'];
+      const { radius, rise } = HEAT[!hasBossLook(kind) ? 'small' : phase === 1 ? 'boss' : 'chimney'];
       const coal = images.slice(0, Math.max(0, carts.length - 1));
       return [
         { id: `monster-${String(id)}`, x: body.x, y: body.y - rise, radius },

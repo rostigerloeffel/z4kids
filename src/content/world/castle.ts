@@ -277,7 +277,7 @@ export const CASTLE = dungeon({
         ...at(PROPS.candle, [6, 1], [9, 1]),
         ...at(PROPS.crystalPinkSmall, [3, 5], [12, 5], [2, 7], [2, 8], [2, 9], [13, 7], [13, 8], [13, 9]),
       ],
-      monsters: [{ kind: 'witch', tiles: [[7, 8]], deed: 'witch' }],
+      monsters: [{ kind: 'witch', tiles: [[7.5, 8]], deed: 'witch' }],
       figures: [{ person: 'statue', facing: 'up', column: 7, row: 8, stays: true }],
     },
   },

@@ -451,7 +451,7 @@ export const DUNGEONS = {
           ...at(PROPS.coral, [3, 3], [12, 3]),
           ...at(PROPS.starfish, [5, 5], [10, 10]),
         ],
-        monsters: [{ kind: 'hermit', tiles: [[8, 8]], deed: 'hermit' }],
+        monsters: [{ kind: 'hermit', tiles: [[7.5, 8]], deed: 'hermit' }],
       },
       // The treasure of the sea lies on a stage.
       'pearl-room': {
@@ -852,8 +852,7 @@ export const DUNGEONS = {
           ####........####
           ################`,
         meadows: [
-          { center: [4, 9], radiusX: 2.5, radiusY: 1.6 },
-          { center: [11, 10], radiusX: 3, radiusY: 1.6 },
+          { center: [7.5, 9.5], radiusX: 5, radiusY: 2.2 },
         ],
         props: [
           ...at(PROPS.hangingRoots, [3, 1], [11, 1]),
@@ -862,7 +861,7 @@ export const DUNGEONS = {
           ...at(PROPS.glowShrooms, [2, 10], [12, 10]),
           ...at(PROPS.glowShroom, [5, 12], [10, 12]),
         ],
-        monsters: [{ kind: 'treant', tiles: [[9, 9]], deed: 'treant' }],
+        monsters: [{ kind: 'treant', tiles: [[7.5, 9]], deed: 'treant' }],
         gates: [{ tiles: [[7, 6], [8, 6]], lock: { deed: 'treant' } }],
         goods: [{ kind: 'heartleaf', tiles: [[8, 4]] }],
       },
@@ -1212,7 +1211,7 @@ export const DUNGEONS = {
           ...at(PROPS.bannerBlue, [8, 1]),
           ...at(PROPS.crystalBlueSmall, [1, 7], [14, 10], [4, 12], [11, 12]),
         ],
-        monsters: [{ kind: 'yeti', tiles: [[7, 9]], deed: 'yeti' }],
+        monsters: [{ kind: 'yeti', tiles: [[7.5, 9]], deed: 'yeti' }],
         gates: [{ tiles: [[2, 6], [3, 6]], lock: { deed: 'yeti' } }],
         goods: [{ kind: 'springdrop', tiles: [[2, 4]] }],
       },
@@ -1567,10 +1566,10 @@ export const DUNGEONS = {
           ####wwwwwwww####
           ####ww....ww####
           ##ww........ww##
-          ##ww,,,,,,,,ww##
-          ##..,,,,,,,,..##
-          ##..,,,,,,,,..##
-          ##..,,,,,,,,..##
+          ##ww........ww##
+          ##............##
+          ##............##
+          ##............##
           ##............##
           #######..#######
           #######..#######
@@ -1580,7 +1579,8 @@ export const DUNGEONS = {
           ...at(PROPS.brazier, [4, 4], [11, 4]),
           ...at(PROPS.caveIdol, [2, 7], [13, 7]),
         ],
-        monsters: [{ kind: 'golem', tiles: [[8, 8]], deed: 'golem' }],
+        meadows: [{ center: [7.5, 7], radiusX: 4.6, radiusY: 2.3 }],
+        monsters: [{ kind: 'golem', tiles: [[7.5, 7]], deed: 'golem' }],
         gates: [{ tiles: [[7, 10], [8, 10]], lock: { deed: 'golem' } }],
         goods: [{ kind: 'fireflower', tiles: [[8, 12]] }],
         chests: [{ at: [4, 9], content: HEART }],

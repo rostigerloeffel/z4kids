@@ -211,7 +211,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
             ],
           },
           {
-            restSeconds: 1.4, walkSeconds: 0.1, blinks: [{ x: -32, y: -80 }, { x: 48, y: -80 }, { x: -48, y: 48 }, { x: 64, y: 48 }],
+            restSeconds: 1.4, walkSeconds: 0.1, blinks: [{ x: -40, y: -80 }, { x: 40, y: -80 }, { x: -56, y: 48 }, { x: 56, y: 48 }],
             tips: [
               'So viele Hexen! Nur über der echten steht ein Ausrufezeichen.',
               'Such das Ausrufezeichen und dreh dich hin! {mirror} hilft dir.',
