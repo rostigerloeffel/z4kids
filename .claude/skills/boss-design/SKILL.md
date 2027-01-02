@@ -1,0 +1,97 @@
+---
+name: boss-design
+description: Verbindliches Vorgehen für Bosse in z4kids - erst die Frage, die der Kampf dem Kind stellt, dann Figur, Auftritt, Kniff, Verwandlung und Ende, ausgewertet an den Bossen aus A Link to the Past. Immer laden, wenn ein Boss, Endgegner, Zwischenboss oder seine Arena geplant, gebaut, umgebaut, gezeichnet, ausbalanciert oder vertont wird, auch bei einer einzelnen Phase, einem Angriff, einer Schwachstelle, einem Auftritt oder Tipps von Funkel zum Boss, und wenn ein Kampf langweilig, unfair, zu leicht oder wie alle anderen wirkt. Ebenso bei Ideen und Vorschlägen. Ergänzt dungeon-design (der Weg dorthin), inventory (Items) und story-design (Figuren).
+---
+
+# Bosse
+
+Ein Boss ist kein großes Monster, sondern ein Rätsel mit Gesicht. Ein Kind soll hinterher erzählen: "Da war eine Sandburg, und die habe ich zu Glas gebrannt." Erzählt wird, was das Kind **getan** hat, nicht, wie stark der Gegner war.
+
+"A Link to the Past" liefert Muster, keine Vorlagen. Was dort warum funktioniert, steht in [references/alttp.md](references/alttp.md). Figuren, Angriffe und Abläufe werden nicht nachgebaut.
+
+## Vorgehen
+
+1. **Bestand**: [references/bestand.md](references/bestand.md) lesen. Welche Fragen, Auftritte und Enden gibt es schon?
+2. **Frage** wählen, die noch kein Boss stellt (Tabelle unten).
+3. **Drei Entwürfe** in je drei Sätzen: Wer ist er und was will er? Was tut das Kind? Was verändert sich? Die erste Idee ist meist die übliche, deshalb drei. Den wählen, den ein Kind nachspielen würde.
+4. **Ablauf** als Tabelle: Auftritt, Phase 1, Verwandlung, Phase 2, Ende. Je Zeile, was man sieht, hört und tut, dazu die Tipps von Funkel.
+5. Abschnitt "Prüfen" durchgehen, erst dann zeichnen und bauen.
+
+## 1. Die Frage
+
+Jeder Kampf stellt eine Frage, die man nur durch Hinsehen beantwortet. Sie entscheidet, wie er sich anfühlt. Ein neues Item bei gleicher Frage ist derselbe Kampf in anderer Farbe.
+
+| Frage | Das Kind | Woran es die Antwort sieht |
+| --- | --- | --- |
+| **Wann?** | wartet auf den Moment | Maul offen, Kessel abgekühlt |
+| **Wo?** | kommt an die richtige Stelle | etwas leuchtet am Rücken oder am Ende |
+| **Wo gleich?** | ahnt, wo er auftaucht oder landet | Schatten, wandernder Hügel |
+| **Welcher?** | findet den Echten | ein kleines Merkmal fehlt den anderen |
+| **Was ist davor?** | trägt den Schutz Stück für Stück ab | jedes Stück fehlt danach wirklich |
+| **Woraus?** | verwandelt ihn | Stoff, der zum Item passt |
+| **Wohin damit?** | gibt ihm seinen Angriff zurück | sein Wurf prallt ab oder bleibt liegen |
+| **Wohin locken?** | nutzt seinen eigenen Schwung | er schaut, rennt, bremst nicht |
+| **Wer zuerst?** | sucht eine Reihenfolge | zwei Teile, die sich verschieden verhalten |
+
+- Phase 2 stellt dieselbe Frage schwerer oder verbindet sie mit einer zweiten, die das Kind schon kennt. Nie zwei neue auf einmal.
+- Zwei Bosse hintereinander stellen nie dieselbe Frage. Der letzte darf alle zitieren.
+- **Auch der Takt wechselt**: Abprallen, öffnen, dreimal schlagen, von vorn ist nur eine Form. Andere sind: jeder Erfolg nimmt ihm ein Teil weg, aus einem werden mehrere, aus mehreren wird einer, er wird mit jedem Treffer kleiner.
+
+## 2. Die Figur
+
+- **Witz**: Etwas Bekanntes, das hier nicht hingehört oder lebendig wurde. Der Umriss allein verrät, wer es ist. Ein größeres Monster aus demselben Dungeon reicht nicht.
+- **Wunsch**: Er will etwas, das ein Kind versteht: schlafen, eine Wohnung, nicht schmelzen. Der Wunsch bestimmt Angriff, Verwandlung und Ende. Ein Angriff, der auch zu einem anderen Boss passt, wird gestrichen.
+- **Ein Körper, den man lesen kann**: Was er kann, sitzt sichtbar an ihm. Was man ihm nimmt, fehlt. So braucht er keinen Lebensbalken.
+- **Fährte**: Der Dungeon erzählt vorher von ihm, mit Spuren, Resten oder einem kleinen Streich. Seine Frage kommt dort schon einmal gefahrlos vor.
+
+## 3. Der Auftritt
+
+Zwei, drei Sekunden, in denen er noch nichts tut. Das Kind darf staunen und erkennt, wer er ist. Abwechseln:
+
+- Er steht da, und alles ist klar.
+- Er ist etwas Harmloses, das sich erst bewegt, wenn man näher kommt. Der Schreck bleibt leise und komisch.
+- Er ist mit etwas beschäftigt und fühlt sich gestört.
+- Man kennt ihn schon von früher.
+
+## 4. Kniff und Verwandlung
+
+- **Genau ein Kniff**: Normale Treffer prallen hörbar ab. Eine Idee hilft, am besten mit dem Item, das kurz vorher in der Truhe lag, sonst mit etwas aus dem Raum. Danach zählt jede Waffe.
+- **Hinweis im Bild**: Man sieht, wo der Kniff ansetzt. Hilflos heißt Kreuzaugen und Sterne, bei allen gleich.
+- **Auch falsch antwortet er**: Auf jede Waffe und jedes Item reagiert er sichtbar, gern komisch. So lernt das Kind aus dem Versuch, statt zu glauben, es habe schlecht gezielt.
+- **Verwandlung zur Hälfte**: Sein Bild, seine Bewegung und seine Stimmung ändern sich zugleich. Der Auslöser ist das, was das Kind getan hat: Die Krabbe verliert ihre Truhe und muss ohne sie weitermachen.
+- **Schneller allein ist keine Phase**, mehr Leben auch nicht.
+- **Atem**: Auf jeden Angriff folgt eine Pause. Im Wechsel von Flucht und Gelegenheit liegt die Spannung, nicht in der Dichte.
+
+## 5. Das Ende
+
+Das Ende löst den Wunsch ein oder lässt ihn komisch scheitern: Er schläft ein, zieht um, läuft beleidigt davon. Verpuffen ist die schwächste Lösung. Danach bleibt etwas im Raum zurück, das an ihn erinnert, und die Belohnung gehört zu ihm. Komisch statt grausig, niemand stirbt.
+
+## Eigener Raum
+
+Jeder Boss bekommt einen Raum nur für sich. Darin gibt es genau eine Aufgabe: ihn.
+
+- **Kein zusätzliches Hindernis**: kein Fluss, Becken oder Abgrund, keine Blöcke, Hebel, Ringpfosten oder andere Monster. Bosse sehen den ganzen Raum und schießen über Wasser und Abgrund, das Kind wird dort getroffen, bevor es überhaupt kämpfen kann.
+- **Das Hindernis kommt davor**: Fluss, Kluft oder Rätsel liegen im Raum vor dem Boss, am besten mit einem Herz am Ende. Erst wer dort fertig ist, betritt die Arena. Vorbild: `ice-floes` mit dem Fluss, darunter `ice-arena`.
+- **Freie Mitte**: Alles Feste lehnt an der Wand, auch Säulen, Kristalle und die Vasen für den Kniff. Das Merkmal des Raums liegt flach am Boden, etwa Sandbett oder Pflaster, und hebt sich vom Boss ab: kein weißer Schneemann auf Schnee.
+- **Was er selbst mitbringt, gehört zu ihm**: Seine Teile, Trugbilder, Spuren und Würfe dürfen den Raum kurz verändern. Sie entstehen sichtbar aus ihm, sind Teil seiner Frage, lassen immer einen Weg frei und verschwinden mit ihm.
+- **Nische erlaubt**: Der Schatz darf hinter einem Gitter in der Wand liegen, das der Sieg öffnet.
+
+## Fair
+
+- Jeder Angriff kündigt sich mindestens 0,9 Sekunden an. Hilflos bleibt er 2,5 bis 3,5 Sekunden, genug für drei Treffer eines Kindes.
+- Jeder Angriff hat eine eigene Haltung und einen eigenen Klang. Höchstens zwei je Phase.
+- Der Ausgang bleibt offen. Wer flieht oder umfällt, beginnt von vorn und verliert nichts.
+- Der Kniff ist nie verbraucht: Bomben gehen nicht aus, Vasen sind nach einer Tür wieder da.
+- Nichts Gelerntes wird ungültig. Was in Phase 1 half, schadet in Phase 2 nicht.
+- Besiegt ist für immer, als Tat der Geschichte (`deed`). Der Weg dahinter öffnet sich damit (`lock: { deed }`).
+- **Funkel tröstet und hilft**: Zu jedem Boss gehören Tipps für den Fall, dass das Kind scheitert. Sie passen zu seinem Angriff und seinem Kniff. Zuerst lenken sie den Blick ("Schau auf sein Maul!"), erst danach nennen sie das Item, als Bild. Fällt dir kein kurzer erster Tipp ein, ist der Hinweis im Bild zu schwach.
+
+## Prüfen
+
+- Erzähl den Kampf in einem Satz mit "ich habe". Klingt er wie der eines anderen Bosses?
+- Nimm das Item weg: Bleibt eine Idee übrig, oder war es nur ein Schloss mit Schlüssel?
+- Sieht man ohne Text in fünf Sekunden, wo er empfindlich ist, und an seinem Körper, wie weit man ist?
+- Würde das Kind ihn auf dem Schulhof nachspielen? Welche Bewegung macht es dabei?
+- Tut er dem Kind am Ende ein bisschen leid, oder lacht es?
+
+Bilder, Daten und Tests: [references/bestand.md](references/bestand.md), Abschnitt "Umsetzen".

@@ -16,7 +16,7 @@ Die Etappen 1 bis 4 folgen aufeinander, die Zugabe ist ab den Bomben offen.
 - **Sehen vor Öffnen**: Jede Sperre steht an einem Weg, den das Kind in der Heimat ohnehin geht, und dahinter ist schon etwas zu sehen.
 - **Ein Item je Sperre**, und die Etappe davor liefert es sicher. Der Feuerstab gehört zur Geschichte. Eis- und Erdstab bleiben Zugabe, sie öffnen kein Land.
 - **Aufgaben**: Wer um etwas bittet, bittet um etwas, das man schon erreichen kann.
-- **Boss**: Wo einer wartet, braucht sein Kniff höchstens das Item, das davor lag, siehe `dungeon-design/references/bosse.md`.
+- **Boss**: Wo einer wartet, braucht sein Kniff höchstens das Item, das davor lag, siehe Skill `boss-design`.
 - **Rückweg**: Von jeder erreichbaren Kachel geht es zurück zum Start.
 - **Später lohnt sich**: Neue Items öffnen Truhen, Nischen und Abkürzungen in bekannten Szenen. Das Kind hat sie vorher gesehen, siehe Vorgeschmack im Skill.
 

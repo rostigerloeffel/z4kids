@@ -54,6 +54,7 @@ Die Spielregeln liegen in `src/core/` und kennen Phaser nicht. `src/game/` liest
 - [Design-Richtlinien](.claude/skills/game-design/SKILL.md)
 - [Weltbau](.claude/skills/world-building/SKILL.md)
 - [Dungeons und Höhlen](.claude/skills/dungeon-design/SKILL.md)
+- [Bosse](.claude/skills/boss-design/SKILL.md)
 - [Musik und Klänge](.claude/skills/game-audio/SKILL.md)
 
 ## Prüfung vor dem Push

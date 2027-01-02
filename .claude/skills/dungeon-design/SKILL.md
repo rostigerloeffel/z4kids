@@ -61,7 +61,7 @@ Weil die Stelle des Sturzes zählt, wird jedes große Loch zur Frage: **Von welc
 
 ## Boss
 
-Am Ende eines Dungeons darf ein Boss warten. Er ist kein großes Monster, sondern ein Rätsel mit Gesicht. Er bekommt immer einen eigenen Raum mit freier Mitte, ohne Wasser, Abgrund oder anderes Hindernis. Was man überqueren oder lösen muss, liegt im Raum davor. Vor dem Bauen [references/bosse.md](references/bosse.md) lesen.
+Am Ende eines Dungeons darf ein Boss warten. Für ihn und seine Arena gilt der Skill `boss-design`. Er bekommt immer einen eigenen Raum mit freier Mitte, ohne Wasser, Abgrund oder anderes Hindernis. Was man überqueren oder lösen muss, liegt im Raum davor.
 
 ## Verzierung
 
