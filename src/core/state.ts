@@ -73,8 +73,6 @@ export interface HeapTraits {
   readonly speed: number;
   readonly slideSeconds: number;
   readonly restSeconds: number;
-  /** What the last flag of a round costs. */
-  readonly damage: number;
 }
 
 /**
@@ -92,10 +90,23 @@ export interface TrainTraits {
   readonly awaySeconds: number;
 }
 
+/** Interrupts a fight in the way of each boss. It acts once in every beat. */
+export interface OutburstTraits {
+  /**
+   * `hop` from spot to spot, `rain` from above, a `ring` of shots to all sides, a `volley` at the player,
+   * a `slide` off the walls, or a `whirl` of all its heaps.
+   */
+  readonly kind: 'hop' | 'rain' | 'ring' | 'volley' | 'slide' | 'whirl';
+  readonly warnSeconds: number;
+  readonly beats: number;
+  readonly beatSeconds: number;
+  /** Where it hops, from its home. The last one should be the home itself. */
+  readonly spots?: readonly Point[];
+  readonly speed?: number;
+}
+
 /** Loose parts of a boss that the hook pulls out one by one. */
 export interface BallTraits {
-  /** So many go lost in the first phase. */
-  readonly count: number;
   /** So long a ball lies where the hook has dropped it. */
   readonly waitSeconds: number;
   readonly rollSpeed: number;
@@ -122,8 +133,10 @@ export interface BossPhase
   /** It only feels blows that fly this way, because its weak spot is in front. */
   readonly onlyTowards?: Direction;
   readonly openSeconds?: number;
-  /** Every blow wakes it up so much earlier. */
-  readonly wakeSeconds?: number;
+  /** Its health of this phase is split evenly. No blow is worth more than the rest of a round, then it breaks free. */
+  readonly rounds?: number;
+  /** What it does between two rounds. Without one it simply goes on. */
+  readonly outburst?: OutburstTraits;
   /** So many shots at once, spread out. */
   readonly shots?: number;
   /** Rides through the room in a train. A bomb on the rails goes off below it. */
@@ -560,6 +573,8 @@ export interface MonsterState extends Point {
   readonly carts?: readonly Point[];
   /** On the rails. Without it a train is away. */
   readonly ride?: Ride;
+  /** In the middle of its outburst nothing hurts it. */
+  readonly outburst?: Outburst;
   /** Hides below one of its chests. */
   readonly cups?: Cups;
   /** Torn out of it, with the time until it rolls back. */
@@ -583,6 +598,20 @@ export interface Ride {
   readonly from: number;
   readonly to: number;
   readonly at: number;
+  /** Once woken up it takes care, no bomb stops it again on the same ride. */
+  readonly isWary?: boolean;
+}
+
+export interface Outburst {
+  /** Until it begins. */
+  readonly warning: number;
+  readonly elapsed: number;
+  readonly drops: readonly Drop[];
+}
+
+/** Falls from above and lands when the time is up. */
+export interface Drop extends Point {
+  readonly remaining: number;
 }
 
 /** The chests stand in a row, the places are counted from the left. */

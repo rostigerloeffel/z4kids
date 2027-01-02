@@ -6,10 +6,10 @@ import {
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { bossFrame, BOSS_EXTRAS, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES, RIDER_FRAMES, SNOWMAN_FRAMES } from '../../content/tilesets/z4kids';
-import { ballsOf } from '../../core/balls';
+import { bossFrame, bossShotFrame, GOODS_SHADOW_FRAME, BOSS_EXTRAS, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES, RIDER_FRAMES, SNOWMAN_FRAMES } from '../../content/tilesets/z4kids';
 import { cupSpots } from '../../core/cups';
-import { spotsOf } from '../../core/bosses';
+import { roundsLeft, spotsOf } from '../../core/bosses';
+import { FALL_SECONDS, HOP_SHARE } from '../../core/outbursts';
 import { isInTunnel } from '../../core/train';
 import type { Point } from '../../core/place';
 import type { Heap, MonsterState, TrainTraits } from '../../core/state';
@@ -52,6 +52,10 @@ const SHIVER_MS = 80;
 /** So long the flames on a flag are to be seen. */
 const BURN_SECONDS = 0.8;
 const PEEP_SECONDS = 2;
+const FALL_HEIGHT = 110;
+const HOP_HEIGHT = 18;
+/** More never are in the air at the same time. */
+const MAX_DROPS = 4;
 
 /** Light of a monster with flames on its head, of the fire in a chimney and of a boss that glows all over. `rise` is the distance to its middle. */
 const HEAT = { small: { radius: 30, rise: 6 }, chimney: { radius: 22, rise: 30 }, boss: { radius: 46, rise: 10 }, cart: { radius: 26, rise: 8 }, rider: { radius: 22, rise: 42 } } as const;
@@ -71,6 +75,8 @@ interface MonsterSprite {
   readonly heaps: readonly Phaser.GameObjects.Image[];
   /** Chests of a shell game. */
   readonly cups: readonly Phaser.GameObjects.Image[];
+  /** What falls from above, and its shadows. */
+  readonly drops: readonly { readonly thing: Phaser.GameObjects.Image; readonly shadow: Phaser.GameObjects.Image }[];
   /** Torn out by the hook. */
   readonly ball: Phaser.GameObjects.Image;
   destroy(): void;
@@ -90,7 +96,7 @@ export class MonstersView {
       this.sprites,
       current,
       (monster) => this.create(monster),
-      ({ body, alert, bond, images, carts, heaps, cups, ball }, monster) => {
+      ({ body, alert, bond, images, carts, heaps, cups, drops, ball }, monster) => {
         const from = before.get(monster.id) ?? monster;
         const depth = monsterDepth(monster.kind, monster.y);
         // Whoever jumps somewhere else does not slide there.
@@ -102,8 +108,10 @@ export class MonstersView {
           .setDepth(depth)
           .setFrame(this.frameOf(monster))
           // It shivers right before it gets up again.
-          .setX(monster.mood === 'heap' && monster.remaining < SHIVER_SECONDS ? x + this.shiver() : x)
+          .setX((monster.mood === 'heap' && monster.remaining < SHIVER_SECONDS) || isShaking(monster) ? x + this.shiver() : x)
+          .setY(y - this.liftOf(monster))
           .setAlpha(monster.hurt && !monster.hurt.isUnharmed && !monster.ball ? HURT_ALPHA : 1);
+        this.renderDrops(monster, drops);
         this.renderBall(from, monster, alpha, ball);
         alert
           .setPosition(x, y - (hasBossLook(monster.kind) ? BOSS_ALERT_OFFSET : ALERT_OFFSET))
@@ -210,6 +218,11 @@ export class MonstersView {
     const { cartsAhead = 0, cartsBehind = 0 } = BALANCING.combat.monsters[kind].phases?.[0].train ?? {};
     const carts = Array.from({ length: cartsAhead + cartsBehind }, () => this.scene.add.image(0, 0, SHEETS.carts.key).setOrigin(0.5, CART_ORIGIN_Y));
     const pieces = BALANCING.combat.monsters[kind].phases?.[1].heaps?.count ?? 0;
+    const falling = (BALANCING.combat.monsters[kind].phases ?? []).some(({ outburst }) => outburst?.kind === 'rain') ? MAX_DROPS : 0;
+    const drops = Array.from({ length: falling }, () => ({
+      shadow: this.scene.add.image(0, 0, SHEETS.goods.key, GOODS_SHADOW_FRAME).setVisible(false),
+      thing: this.scene.add.image(0, 0, SHEETS.shots.key, bossShotFrame(kind)).setVisible(false),
+    }));
     const places = BALANCING.combat.monsters[kind].phases?.[1].cups?.count ?? 0;
     const cups = Array.from({ length: places }, () => this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, BOSS_ORIGIN_Y).setVisible(false));
     const ball = this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, BOSS_ORIGIN_Y).setVisible(false);
@@ -222,16 +235,38 @@ export class MonstersView {
       carts,
       heaps,
       cups,
+      drops,
       ball,
       destroy: () => {
         body.destroy();
         alert.destroy();
         bond.destroy();
-        [...images, ...carts, ...heaps, ...cups, ball].forEach((image) => {
+        [...images, ...carts, ...heaps, ...cups, ...drops.flatMap(({ thing, shadow }) => [thing, shadow]), ball].forEach((image) => {
           image.destroy();
         });
       },
     };
+  }
+
+  /** First only a shadow tells where something comes down. */
+  private renderDrops({ outburst, kind }: MonsterState, pool: MonsterSprite['drops']): void {
+    pool.forEach(({ thing, shadow }, index) => {
+      const drop = outburst?.drops[index];
+      shadow.setVisible(drop !== undefined);
+      thing.setVisible(drop !== undefined);
+      if (!drop) return;
+      const [x, y] = [Math.round(drop.x), Math.round(drop.y)];
+      shadow.setPosition(x, y).setDepth(monsterDepth(kind, 0));
+      thing.setPosition(x, y - Math.round(FALL_HEIGHT * (drop.remaining / FALL_SECONDS))).setDepth(monsterDepth(kind, y) + 1);
+    });
+  }
+
+  /** In the air between two spots. */
+  private liftOf({ kind, phase, outburst }: MonsterState): number {
+    const traits = BALANCING.combat.monsters[kind].phases?.[phase ?? 0].outburst;
+    if (!outburst || outburst.warning > 0 || traits?.kind !== 'hop') return 0;
+    const share = (outburst.elapsed % traits.beatSeconds) / (traits.beatSeconds * HOP_SHARE);
+    return share < 1 ? Math.round(HOP_HEIGHT * Math.sin(Math.PI * share)) : 0;
   }
 
   /** Whoever watches closely sees it peep out once more before it comes out. */
@@ -287,8 +322,14 @@ export class MonstersView {
       return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
     }
     if (mood === 'heap') return HEAP_FRAME;
-    const balls = phase === 0 ? BALANCING.combat.monsters[kind].phases?.[0].balls : undefined;
-    if (balls && ballsOf(monster, BALANCING.combat.monsters[kind].health, balls) < balls.count) {
+    if (monster.outburst && phase === 0) {
+      if (kind === 'yeti') return SNOWMAN_FRAMES.hiding;
+      if (kind === 'hermit') return monster.outburst.warning > 0 ? BOSS_EXTRAS.peepingChest : BOSS_EXTRAS.chest;
+      // Its mouth stays shut, there is nothing to shoot at.
+      if (kind === 'treant') return bossFrame(kind, phase, 'step', beat(WALK_MS, 2));
+    }
+    const { balls, rounds = 1 } = BALANCING.combat.monsters[kind].phases?.[phase] ?? {};
+    if (balls && roundsLeft(monster, BALANCING) < rounds) {
       if (mood === 'open') return SNOWMAN_FRAMES.head;
       return mood === 'windup' ? SNOWMAN_FRAMES.windup : SNOWMAN_FRAMES.step[beat(BREATH_MS, 2) === 0 ? 0 : 1];
     }
@@ -301,6 +342,11 @@ export class MonstersView {
     // Bats always flutter and flames always flicker, the others only move while walking.
     return frames[mood === 'walk' || kind === 'bat' || kind === 'ember' ? beat(WALK_MS, 2) : 0] ?? frames[0];
   }
+}
+
+/** Something is coming out of its crown, or it is about to break loose. */
+function isShaking({ outburst, kind }: MonsterState): boolean {
+  return outburst !== undefined && (outburst.warning > 0 || kind === 'treant');
 }
 
 function trainOf({ kind, phase }: MonsterState): TrainTraits | undefined {

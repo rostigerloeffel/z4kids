@@ -43,7 +43,7 @@ function outlineOf(picture) {
 }
 
 /** Whose materials the pictures in the last two rows of `bosses` have. */
-const EXTRAS = [[1, 1, 5, 5, 5], [2, 2, 2, 2, 2, 2, 4, 4]];
+const EXTRAS = [[1, 1, 5, 5, 5, 2], [2, 2, 2, 2, 2, 2, 4, 4]];
 
 const SHEETS = {
   monsters() {

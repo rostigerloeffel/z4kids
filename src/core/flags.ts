@@ -4,7 +4,7 @@ import { isBare } from './heaps';
 import type { Point } from './place';
 import type { GameEvent, GameState, Heap, MonsterState, SimulationConfig, StepResult } from './state';
 
-/** Fire burns the flag of a heap, which stays put from then on. The last flag costs it blows, and after a while it raises new ones. */
+/** Fire burns the flag of a heap, which stays put from then on. The last flag ends the round. */
 export function burnFlags(state: GameState, at: Point, radius: number, config: SimulationConfig): StepResult {
   const events: GameEvent[] = [];
   let next = state;
@@ -20,7 +20,7 @@ export function burnFlags(state: GameState, at: Point, radius: number, config: S
     const burnt: MonsterState = { ...monster, heaps, ...(isLast && { mood: 'open' as const }) };
     next = { ...next, monsters: next.monsters.map((one) => (one === monster ? burnt : one)) };
     if (!isLast) continue;
-    const hit = hitMonsters(next, [burnt], { x: 0, y: 0 }, config, { damage: traits.damage });
+    const hit = hitMonsters(next, [burnt], { x: 0, y: 0 }, config, { damage: Infinity });
     events.push(...hit.events);
     next = { ...hit.state, monsters: hit.state.monsters.map((one) => (one.id === monster.id ? { ...one, mood: 'rest' } : one)) };
   }

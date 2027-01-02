@@ -102,7 +102,8 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         ...BOSS, size: 24, health: 12,
         phases: [
           {
-            speed: 0, chaseSpeed: 0, throws: true, shots: 3, windupSeconds: 1.7, restSeconds: 1, walkSeconds: 0.3, wakeSeconds: 0.7,
+            speed: 0, chaseSpeed: 0, throws: true, shots: 3, windupSeconds: 1.7, restSeconds: 1, walkSeconds: 0.3,
+            rounds: 3, outburst: { kind: 'rain', warnSeconds: 0.9, beats: 6, beatSeconds: 0.5 },
             onlyBy: 'arrow', onlyWhile: 'windup', onlyTowards: 'up',
             tips: [
               'Macht nichts! Schau mal: Beim Ausholen reißt er den Mund weit auf.',
@@ -110,7 +111,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
             ],
           },
           {
-            movement: 'straight', chaseSpeed: 100, windupSeconds: 1, walkSeconds: 4, opensBy: 'crash', openSeconds: 2.6, wakeSeconds: 0.8,
+            movement: 'straight', chaseSpeed: 100, windupSeconds: 1, walkSeconds: 4, opensBy: 'crash', openSeconds: 2.6, rounds: 2,
             tips: [
               'Jetzt rennt er immer geradeaus. Bremsen kann er nicht!',
               'Stell dich vor eine Wand und lauf weg! Rumms, dann schlag zu.',
@@ -124,14 +125,16 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         ...BOSS, size: 24, health: 12,
         phases: [
           {
-            chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3, wakeSeconds: 0.9,
+            chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3,
+            rounds: 2, outburst: { kind: 'volley', warnSeconds: 0.9, beats: 3, beatSeconds: 1 },
             tips: [
               'Schau auf ihr Tor! Es ist aus Holz. Was brennt wohl gut?',
               'Verbrenn das Tor mit {fire} Dann schlag zu!',
             ],
           },
           {
-            opensBy: 'fire', heaps: { count: 3, reach: { x: 66, y: 17 }, size: 20, speed: 92, slideSeconds: 1.1, restSeconds: 0.8, damage: 3 },
+            opensBy: 'fire', heaps: { count: 3, reach: { x: 66, y: 17 }, size: 20, speed: 92, slideSeconds: 1.1, restSeconds: 0.8 },
+            rounds: 2, outburst: { kind: 'whirl', warnSeconds: 1.2, beats: 1, beatSeconds: 3.2 },
             tips: [
               'Schau mal: Jeder Haufen hat eine Fahne aus Stoff!',
               'Nimm {fire} und verbrenn alle drei Fahnen!',
@@ -146,14 +149,17 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         phases: [
           {
             speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.1, opensBy: 'hook',
-            balls: { count: 2, waitSeconds: 2.4, rollSpeed: 64 },
+            balls: { waitSeconds: 2.4, rollSpeed: 64 },
+            rounds: 2, outburst: {
+              kind: 'hop', warnSeconds: 0.9, beats: 3, beatSeconds: 1.1, spots: [{ x: -56, y: -6 }, { x: 56, y: -6 }, { x: 0, y: 0 }],
+            },
             tips: [
               'Schau auf seine Kugeln! Die sitzen ganz locker.',
               'Zieh mit {hook} eine Kugel zu dir! Hau drauf, bevor sie wegrollt.',
             ],
           },
           {
-            movement: 'roll', chaseSpeed: 96, walkSeconds: 3.4, opensBy: 'hook', openSeconds: 2.6, wakeSeconds: 0.8, getsDizzy: true,
+            movement: 'roll', chaseSpeed: 96, walkSeconds: 3.4, opensBy: 'hook', openSeconds: 2.6, rounds: 2, getsDizzy: true,
             tips: [
               'Er rollt und rollt. Davon wird ihm bestimmt schwindlig!',
               'Weich ihm aus, bis er Sterne sieht. Dann schlag zu!',
@@ -167,14 +173,15 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
         ...BOSS, size: 22, health: 12,
         phases: [
           {
-            movement: 'sideways', chaseSpeed: 46, walkSeconds: 1, opensBy: 'pot', openSeconds: 3.4, wakeSeconds: 0.9,
+            movement: 'sideways', chaseSpeed: 46, walkSeconds: 1, opensBy: 'pot', openSeconds: 3.4,
+            rounds: 2, outburst: { kind: 'slide', warnSeconds: 0.9, beats: 1, beatSeconds: 3.2, speed: 120 },
             tips: [
               'Ihre Truhe ist zu hart. Aber schau mal, was für große Augen!',
               'Heb {pot} auf und wirf! Sitzt sie auf den Augen, schlag zu!',
             ],
           },
           {
-            chaseSpeed: 90, restSeconds: 0.9, windupSeconds: 0.9, throws: true, shots: 3, opensBy: 'pot', openSeconds: 3.4, wakeSeconds: 0.9,
+            chaseSpeed: 90, restSeconds: 0.9, windupSeconds: 0.9, throws: true, shots: 3, opensBy: 'pot', openSeconds: 3.4, rounds: 2,
             cups: { count: 3, gap: 42, swaps: 4, swapSeconds: 0.7, waitSeconds: 6 },
             tips: [
               'Lass die Truhe mit der Krabbe nicht aus den Augen!',
@@ -186,10 +193,10 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       // Sits in a cart between glowing coal and rushes from tunnel to tunnel. A bomb on the rails stops it. Later it
       // has fallen out of its cart, is hungry for coal and swallows whatever lies in front of it.
       engine: {
-        ...BOSS, size: 24, health: 14, isHot: true,
+        ...BOSS, size: 24, health: 18, isHot: true,
         phases: [
           {
-            chaseSpeed: 130, windupSeconds: 1.4, opensBy: 'bomb', openSeconds: 3.4, wakeSeconds: 0.9,
+            chaseSpeed: 130, windupSeconds: 1.4, opensBy: 'bomb', openSeconds: 3.4, rounds: 3,
             train: {
               cartsAhead: 1, cartsBehind: 1, gap: 31, awaySeconds: 1.6,
               tunnels: [{ x: -80, y: -20 }, { x: 0, y: -84 }, { x: 96, y: -20 }],
@@ -201,6 +208,7 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
           },
           {
             chaseSpeed: 92, walkSeconds: 1.6, restSeconds: 1.1, windupSeconds: 1.1, opensBy: 'bomb', openSeconds: 3, eatsBombs: true,
+            rounds: 3, outburst: { kind: 'ring', warnSeconds: 1, beats: 2, beatSeconds: 1.1 },
             tips: [
               'Ohne Kohle hat sie Hunger! Jetzt frisst sie alles, was vor ihr liegt.',
               'Rennt sie los, leg ihr {bombs} vor die Nase! Dann schlag zu.',

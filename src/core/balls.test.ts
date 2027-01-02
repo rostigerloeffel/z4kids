@@ -5,7 +5,7 @@ import type { BossPhase, MonsterState, MonsterTraits } from './state';
 
 const STEP = 1 / 60;
 const idle = { moveX: 0, moveY: 0 };
-const STACK: BossPhase = { opensBy: 'hook', balls: { count: 2, waitSeconds: 2, rollSpeed: 60 } };
+const STACK: BossPhase = { opensBy: 'hook', rounds: 2, balls: { waitSeconds: 2, rollSpeed: 60 } };
 const TRAITS: MonsterTraits = {
   size: 16, health: 8, speed: 0, chaseSpeed: 0, sight: 0,
   restSeconds: 0.5, windupSeconds: 0.5, walkSeconds: 1, movement: 'any', sleeps: false, phases: [STACK, { opensBy: 'hook' }],

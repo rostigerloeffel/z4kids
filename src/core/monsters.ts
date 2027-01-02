@@ -2,6 +2,7 @@ import { isBoss, open, spotsOf, traitsOf } from './bosses';
 import { rollBall } from './balls';
 import { playCups } from './cups';
 import { slideHeaps } from './heaps';
+import { playOutburst } from './outbursts';
 import { sceneAt, type Place, type Point } from './place';
 import { monsterSolid, moveInScene, towards } from './puzzle';
 import { nextRandom } from './random';
@@ -22,6 +23,8 @@ type Traits = ReturnType<typeof traitsOf>;
 
 /** Wide enough to slip through between two shots. */
 const FAN_ANGLE = Math.PI / 5;
+/** So many shots fly to all sides at once. */
+const RING = 8;
 
 /** Monsters of a scene at their places, without the ones that are gone. */
 export function spawnMonsters(
@@ -108,6 +111,19 @@ export function moveMonsters(
       seed = next.seed;
       return next.value;
     };
+    if (monster.outburst) {
+      const played = playOutburst(monster, monster.outburst, config, state.player, stepSeconds, walk, random);
+      const { x, y } = played.monster;
+      if (monster.outburst.elapsed === 0 && played.monster.outburst?.elapsed) events.push({ type: 'monster-alerted', at: { x, y }, kind: monster.kind });
+      if (played.spray) {
+        const shot = aimShot(played.monster, state.player, 0, traits.isHot ?? false, config);
+        const thrown = played.spray.kind === 'aimed' ? fan(shot, 3) : ring(shot, played.spray.isShifted);
+        shots.push(...thrown.map((one) => ({ ...one, id: nextId++ })));
+        events.push({ type: 'shot-thrown', at: { x, y } });
+      }
+      events.push(...played.landed.map((at): GameEvent => ({ type: 'shot-stopped', at: { x: at.x, y: at.y } })));
+      return played.monster;
+    }
     if (monster.heaps) {
       const move = (from: Point, way: Point, size: number): Point => moveInScene(from, way, size, place, solid, monster.scene);
       return { ...slideHeaps(monster, state.player, config, stepSeconds, move, random), chasing: true };
@@ -164,6 +180,14 @@ export function moveMonsters(
     return open(moved, config);
   });
   return { state: { ...state, monsters, shots, seed, nextId }, events };
+}
+
+/** To all sides. Shifted, it goes through the gaps of the one before. */
+function ring(shot: Shot, isShifted: boolean): Shot[] {
+  return Array.from({ length: RING }, (_, index) => {
+    const angle = ((index + (isShifted ? 0.5 : 0)) * 2 * Math.PI) / RING;
+    return { ...shot, heading: { x: Math.cos(angle), y: Math.sin(angle) } };
+  });
 }
 
 /** Spreads a shot out evenly to both sides. */

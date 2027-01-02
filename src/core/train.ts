@@ -109,11 +109,11 @@ export function meetBomb(state: GameState, bomb: Bomb, config: SimulationConfig)
   for (const monster of state.monsters) {
     if (monster.scene !== state.scene || !isBoss(monster, config)) continue;
     const { train, eatsBombs } = traitsOf(monster, config);
-    if (train && monster.ride && monster.mood !== 'open' && isOnRails(monster, bomb, train)) {
+    if (train && monster.ride && !monster.ride.isWary && monster.mood !== 'open' && isOnRails(monster, bomb, train)) {
       const isBelow = distance(monster, bomb) <= RAIL_REACH && !isInTunnel(monster, monster, train);
       return { state, bomb: { ...bomb, remaining: isBelow ? 0 : Math.max(bomb.remaining, FUSE_SECONDS) }, isSwallowed: false };
     }
-    const isHungry = eatsBombs === true && (monster.mood === 'walk' || monster.mood === 'windup');
+    const isHungry = eatsBombs === true && !monster.outburst && (monster.mood === 'walk' || monster.mood === 'windup');
     if (bomb.isEaten || !isHungry || distance(monster, bomb) > MOUTH_REACH) continue;
     const full: MonsterState = { ...monster, mood: 'rest', chasing: false, remaining: 2 * GULP_SECONDS };
     return {

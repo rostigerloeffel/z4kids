@@ -1,6 +1,5 @@
 import { isArmored } from './armor';
-import { ballsOf, joined } from './balls';
-import { isBoss, isClosed, isProof, open, opensTo, traitsOf, wound } from './bosses';
+import { isBoss, isClosed, isProof, lossOf, open, opensTo, roundsLeft, traitsOf, wound } from './bosses';
 import { countKill, isGenerous, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
@@ -21,6 +20,7 @@ import { currentSolid, pullLevers, spinVanes } from './puzzle';
 import { nextRandom } from './random';
 import { guessCup, leaveCup } from './cups';
 import { fallApart, slidingHeaps } from './heaps';
+import { DROP_SIZE, landingDrops } from './outbursts';
 import { partsOf } from './parts';
 import { dropsShield, holdOff, isGuarded } from './shield';
 import { isWithin } from './reach';
@@ -213,17 +213,16 @@ export function hitMonsters(
     const at = { x: monster.x, y: monster.y };
     // Frozen monsters are brittle.
     const { weakness, crumbleSeconds } = traits[monster.kind];
-    const loss = (weakness && isFeared(monster) ? weakness.damage : damage) * (monster.bound?.by === 'ice' ? config.magic.brittle : 1);
+    const blow = (weakness && isFeared(monster) ? weakness.damage : damage) * (monster.bound?.by === 'ice' ? config.magic.brittle : 1);
+    const loss = isBoss(monster, config) ? lossOf(monster, blow, config) : blow;
     if (isBoss(monster, config) && (monster.health > loss || monster.phase !== 1)) {
       const wounded = wound(monster, loss, config);
       const hasChanged = wounded.phase !== monster.phase;
       events.push(hasChanged ? { type: 'boss-changed', at, kind: monster.kind } : { type: 'monster-hit', at: monster.ball ?? at });
-      const { heaps, balls, restSeconds } = traitsOf(wounded, config);
-      const full = traits[monster.kind].health;
-      const isBurst = monster.ball !== undefined && (hasChanged || (balls !== undefined && ballsOf(wounded, full, balls) < ballsOf(monster, full, balls)));
-      if (monster.ball && isBurst) events.push({ type: 'ball-burst', at: monster.ball });
-      const left = isBurst && !hasChanged ? joined(wounded, restSeconds) : wounded;
-      return [{ ...left, hurt: { direction: { x: 0, y: 0 }, remaining: hasChanged || left.remaining <= 0 ? RETREAT_SECONDS : monsterHurtSeconds }, ...(hasChanged && heaps && { heaps: fallApart(at, heaps) }) }];
+      const { heaps } = traitsOf(wounded, config);
+      if (monster.ball && !wounded.ball) events.push({ type: 'ball-burst', at: monster.ball });
+      const isFree = hasChanged || roundsLeft(wounded, config) < roundsLeft(monster, config);
+      return [{ ...wounded, hurt: { direction: { x: 0, y: 0 }, remaining: isFree ? RETREAT_SECONDS : monsterHurtSeconds }, ...(hasChanged && heaps && { heaps: fallApart(at, heaps) }) }];
     }
     // Whoever knows this kind well has done it with the blow before the last one.
     const reach = isMastered(state, monster.kind, config) ? 2 * loss : loss;
@@ -295,6 +294,7 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
   const { playerHitSize, monsters } = config.combat;
   if (player.invulnerable > 0) return { state, events: [] };
   const touching = (monster: MonsterState): Point | undefined =>
+    landingDrops(monster).find((drop) => touches(drop, DROP_SIZE, player, playerHitSize)) ??
     (monster.heaps ? slidingHeaps(monster) : hurtfulParts(monster, partsOf(monster, config))).find((part) => touches(part, monsters[monster.kind].size, player, playerHitSize));
   const attacker = state.monsters.find(
     (monster) =>

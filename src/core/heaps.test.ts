@@ -6,9 +6,9 @@ import { createInitialState, step, type GameState, type SimulationConfig } from 
 import type { BossPhase, Heap, HeapTraits, MonsterTraits } from './state';
 
 const STEP = 1 / 60;
-const HEAPS: HeapTraits = { count: 3, reach: { x: 70, y: 60 }, size: 16, speed: 60, slideSeconds: 1, restSeconds: 1, damage: 2 };
+const HEAPS: HeapTraits = { count: 3, reach: { x: 70, y: 60 }, size: 16, speed: 60, slideSeconds: 1, restSeconds: 1 };
 const SAND: BossPhase = { opensBy: 'fire', openSeconds: 2 };
-const APART: BossPhase = { opensBy: 'fire', heaps: HEAPS };
+const APART: BossPhase = { opensBy: 'fire', heaps: HEAPS, rounds: 3, outburst: { kind: 'whirl', warnSeconds: 0.5, beats: 1, beatSeconds: 1 } };
 const TRAITS: MonsterTraits = {
   size: 16, health: 6, speed: 0, chaseSpeed: 0, sight: 300,
   restSeconds: 0.5, windupSeconds: 0.5, walkSeconds: 1, movement: 'any', sleeps: false, phases: [SAND, APART],
@@ -69,14 +69,14 @@ describe('Heaps of sand', () => {
     expect(current.monsters[0]?.heaps?.[1]).toMatchObject({ x: 80, y: 80 });
   });
 
-  it('cost it blows with the last flag and raise new ones a bit later', () => {
+  it('end the round with the last flag, whirl around and raise new ones', () => {
     const { config, state } = setup();
     const ready = withHeaps(state, [still(40, { burntFor: 9 }), still(80), still(120, { burntFor: 9 })]);
     const { state: after } = burnFlags(ready, { x: 80, y: 80 }, 6, config);
-    expect(after.monsters[0]?.health).toBe(1);
-    expect(burnFlags(after, { x: 80, y: 80 }, 6, config).state.monsters[0]?.health).toBe(1);
+    expect(after.monsters[0]?.health).toBe(2);
+    expect(burnFlags(after, { x: 80, y: 80 }, 6, config).state.monsters[0]?.health).toBe(2);
     let current = after;
-    for (let i = 0; i < 2.5 / STEP; i++) current = step(current, { moveX: 0, moveY: 0 }, config, STEP).state;
+    for (let i = 0; i < 3.5 / STEP; i++) current = step(current, { moveX: 0, moveY: 0 }, config, STEP).state;
     expect(current.monsters[0]?.heaps?.every(({ burntFor }) => burntFor === undefined)).toBe(true);
     expect(burnFlags(withHeaps(state, ready.monsters[0]?.heaps ?? [], 1), { x: 80, y: 80 }, 6, config).state.monsters).toEqual([]);
   });

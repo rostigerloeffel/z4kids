@@ -7,7 +7,7 @@ import type { BossPhase, MonsterState, MonsterTraits } from './state';
 const STEP = 1 / 60;
 const idle = { moveX: 0, moveY: 0 };
 const TUNNELS = [{ x: -60, y: -20 }, { x: 0, y: -40 }, { x: 60, y: -20 }];
-const TRAIN: BossPhase = { train: { cartsAhead: 1, cartsBehind: 1, gap: 20, tunnels: TUNNELS, awaySeconds: 1 }, chaseSpeed: 90, opensBy: 'bomb', openSeconds: 2, wakeSeconds: 0.5 };
+const TRAIN: BossPhase = { train: { cartsAhead: 1, cartsBehind: 1, gap: 20, tunnels: TUNNELS, awaySeconds: 1 }, chaseSpeed: 90, opensBy: 'bomb', openSeconds: 2, rounds: 3 };
 const HUNGRY: BossPhase = { eatsBombs: true, chaseSpeed: 60, opensBy: 'bomb', openSeconds: 2 };
 const TRAITS: MonsterTraits = {
   size: 12, health: 6, speed: 0, chaseSpeed: 0, sight: 300,
@@ -107,10 +107,13 @@ describe('Train', () => {
     expect(bossOf(state)).toMatchObject({ mood: 'walk', ride: { from: 0, to: 2 } });
   });
 
-  it('wakes up earlier with every blow', () => {
-    const { start, config } = setup();
-    const wounded = wound(bossOf(onLane(start, { mood: 'open', remaining: 2 })), 1, config);
-    expect(wounded).toMatchObject({ health: 5, remaining: 1.5 });
+  it('wakes up after a round and drives on, and no second bomb stops it on the same ride', () => {
+    const { start, run, config } = setup();
+    const woken = wound(bossOf(onLane(start, { mood: 'open', remaining: 2 })), 5, config);
+    expect(woken).toMatchObject({ health: 5, remaining: 0, ride: { isWary: true } });
+    const { events } = run({ ...start, monsters: [woken], bomb: { x: 130, y: 82, remaining: 0.9 } }, 2);
+    expect(events).toContain('bomb-burst');
+    expect(events).not.toContain('boss-opened');
   });
 
   it('falls out of its cart at half of its health', () => {
