@@ -75,7 +75,19 @@ Zwei, drei Sekunden, in denen er noch nichts tut. Das Kind darf staunen und erke
 - **Schneller allein ist keine Phase**, mehr Leben auch nicht.
 - **Atem**: Auf jeden Angriff folgt eine Pause. Im Wechsel von Flucht und Gelegenheit liegt die Spannung, nicht in der Dichte.
 
-## 5. Das Ende
+## 5. Kein Durchmarsch
+
+Wer den Kniff kennt, darf den Boss trotzdem nicht in einem Rutsch besiegen. Ein Kampf lebt vom Wechsel: Ich bin dran, er ist dran.
+
+- **Runden**: Jede Phase hat zwei oder drei. Eine Gelegenheit bringt höchstens eine Runde ein, auch mit der stärksten Waffe. Dann reißt er sich los, auch wenn noch Zeit wäre.
+- **Er unterbricht auf seine Art**: Nach der Runde tut er etwas, das nur zu ihm passt. Der Schneemann zieht den Hut über die Augen und hüpft durch den Raum, der Brummbaum schüttelt Eicheln aus der Krone. Nie dieselbe Unterbrechung bei zwei Bossen, und nie nur eine Pause, in der er unverwundbar dasteht.
+- **Das Kind tut etwas anderes**: Hat es eben gezielt oder zugeschlagen, muss es jetzt ausweichen, weglaufen oder hinschauen. Erst dieser Wechsel bricht den Trott.
+- **Man sieht, dass gerade nichts hilft**: Augen zu, Tor zu, Deckel zu. Treffer prallen hörbar ab. Öffnet er sich wieder, ist das Kind dran.
+- **Kurz und angekündigt**: rund eine Sekunde Vorwarnung, dann 2 bis 4 Sekunden. Es gibt immer einen sicheren Fleck, und danach atmet er durch.
+- **Nichts geht verloren**: Was das Kind geschafft hat, bleibt. Er heilt sich nie.
+- Bringt der normale Ablauf die Unterbrechung schon mit (er fährt davon, mischt neu, springt fort), braucht es keine zweite.
+
+## 6. Das Ende
 
 Das Ende löst den Wunsch ein oder lässt ihn komisch scheitern: Er schläft ein, zieht um, läuft beleidigt davon. Verpuffen ist die schwächste Lösung. Danach bleibt etwas im Raum zurück, das an ihn erinnert, und die Belohnung gehört zu ihm. Komisch statt grausig, niemand stirbt.
 
@@ -125,6 +137,7 @@ Ein Boss gehört in seinen Raum, als hätte er immer dort gestanden. Er darf auf
 - Erzähl den Kampf in einem Satz mit "ich habe". Klingt er wie der eines anderen Bosses?
 - Nimm das Item weg: Bleibt eine Idee übrig, oder war es nur ein Schloss mit Schlüssel?
 - Sieht man ohne Text in fünf Sekunden, wo er empfindlich ist, und an seinem Körper, wie weit man ist?
+- Stell dir ein Kind vor, das alles sofort richtig macht: Wie oft muss es trotzdem umdenken? Unter dreimal ist es ein Durchmarsch.
 - Würde das Kind ihn auf dem Schulhof nachspielen? Welche Bewegung macht es dabei?
 - Tut er dem Kind am Ende ein bisschen leid, oder lacht es?
 

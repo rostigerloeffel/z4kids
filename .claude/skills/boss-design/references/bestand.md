@@ -22,6 +22,19 @@ Jeder Boss verlangt inzwischen eine andere Tätigkeit.
 | Schneemann | Enterhaken | **Heranziehen**: Kugel für Kugel zu sich holen und zerschlagen, bevor sie zurückrollt. Er selbst hat bald nur noch einen Kopf. | im Spiel |
 | Hexe | Spiegelschild | **Abwehren**: hinschauen und stehen bleiben, nie zuschlagen. | im Spiel |
 
+## Womit er sich losreißt
+
+Nach jeder Runde unterbricht der Boss den Kampf auf seine Art (Regel "Kein Durchmarsch" im Skill).
+
+| Boss | Phase 1 | Phase 2 |
+| --- | --- | --- |
+| Brummbaum | 3 Runden: schüttelt die Krone, Eicheln fallen, ihr Schatten zeigt wohin | 2 Runden: rennt wieder los |
+| Truhenkrabbe | 2 Runden: klappt sich in die Truhe ein und schlittert von Wand zu Wand | 2 Runden: mischt neu |
+| Glutlok | 3 Runden: fährt durch den Tunnel davon, auf dieser Fahrt hält sie keine Bombe mehr auf | 3 Runden: sprüht zwei Ringe aus Funken, durch deren Lücken man passt |
+| Sandburg | 2 Runden: schlägt das Tor zu und feuert Salven | 2 Runden: die Haufen wirbeln im Kreis und stecken neue Fahnen auf |
+| Schneemann | 2 Runden: zieht den Hut über die Augen, hüpft durch den Raum und wirft nach jeder Landung | 2 Runden: rollt wieder los |
+| Steinhexe | jeder Treffer braucht einen neuen Zauber | springt nach jedem Treffer fort |
+
 ## Was sich noch gleicht
 
 - **Takt**: Die zweite Hälfte von Brummbaum, Glutlok und Schneemann endet noch gleich: Er ist hilflos, das Schwert schlägt zu.
@@ -34,7 +47,7 @@ Wer einen Boss ändert, hält Tabelle und Liste aktuell.
 
 ## Umsetzen
 
-Alles steht als Daten in `phases` in `balancing.ts` (Typ `BossPhase`), Regeln in `core/bosses.ts`, Fahrten auf Schienen und Bomben davor in `core/train.ts`, Sandhaufen in `core/heaps.ts`, ihre Fahnen in `core/flags.ts`, lose Kugeln in `core/balls.ts`, das Hütchenspiel in `core/cups.ts`. Mit `wakeSeconds` weckt jeder Treffer den Boss früher, damit ein Kampf mehrere Runden hat. Nach einer Verwandlung oder dem Aufwachen tut er eine Sekunde lang nicht weh. Dort stehen auch Funkels Tipps (`tips`), Regel in `core/tips.ts`. Er gibt den Tipp der Phase, in der das Kind verloren hat, und der Boss wartet, bis es weiterdrückt. Die Phasen teilen die Lebenspunkte genau, Schaden wird an der Grenze gekappt. Bilder in `bosses.png`: je Zeile ein Boss, je Phase zwei Schritte, Ausholen, hilflos. Gezeichnet wird der Entwurf in `scripts/art/drafts/`, siehe `game-design/references/grafik-erzeugen.md`. Was er wirft, in `shots.png`. Was er hinterlässt, steht als `spoils` am Boss im Raum. Neuer Kniff mit einem Item: `TRICKS` in `solver.ts` ergänzen, damit der Löser das Item verlangt.
+Alles steht als Daten in `phases` in `balancing.ts` (Typ `BossPhase`), Regeln in `core/bosses.ts`, Fahrten auf Schienen und Bomben davor in `core/train.ts`, Sandhaufen in `core/heaps.ts`, ihre Fahnen in `core/flags.ts`, lose Kugeln in `core/balls.ts`, das Hütchenspiel in `core/cups.ts`. `rounds` teilt die Lebenspunkte einer Phase in Runden, kein Treffer zählt über ihre Grenze hinaus. Danach folgt der `outburst` aus `core/outbursts.ts` (`hop`, `rain`, `ring`, `volley`, `slide`, `whirl`), dabei prallt alles ab. Ohne `outburst` geht sein normaler Ablauf weiter, das reicht nur, wenn der selbst unterbricht. Nach einer Verwandlung oder einer Runde tut er eine Sekunde lang nicht weh. Dort stehen auch Funkels Tipps (`tips`), Regel in `core/tips.ts`. Er gibt den Tipp der Phase, in der das Kind verloren hat, und der Boss wartet, bis es weiterdrückt. Die Phasen teilen die Lebenspunkte genau, Schaden wird an der Grenze gekappt. Bilder in `bosses.png`: je Zeile ein Boss, je Phase zwei Schritte, Ausholen, hilflos. Gezeichnet wird der Entwurf in `scripts/art/drafts/`, siehe `game-design/references/grafik-erzeugen.md`. Was er wirft, in `shots.png`. Was er hinterlässt, steht als `spoils` am Boss im Raum. Neuer Kniff mit einem Item: `TRICKS` in `solver.ts` ergänzen, damit der Löser das Item verlangt.
 
 Ein neuer Takt, ein Auftritt oder ein eigenes Ende passt oft nicht in diese Daten. Dann die Regeln um eine allgemeine Eigenschaft erweitern, statt die Idee zu kürzen oder einen Sonderfall für einen Boss einzubauen.
 

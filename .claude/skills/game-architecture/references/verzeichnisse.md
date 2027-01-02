@@ -10,6 +10,7 @@
   - `train.ts`: Fahrten der Glutlok zwischen den Tunneln, Bomben auf den Schienen und in ihrem Bauch
   - `heaps.ts`, `flags.ts`: Haufen, in die die Sandburg zerfällt, und ihre Fahnen, die Feuer verbrennt
   - `cups.ts`: Hütchenspiel der Truhenkrabbe
+  - `outbursts.ts`: womit sich ein Boss nach jeder Runde losreißt
   - `balls.ts`: Kugeln, die der Haken aus dem Schneemann zieht
   - `parts.ts`: woraus ein Boss gerade besteht, also was man treffen kann
   - `puzzle.ts`: Schalter, Tore, Blöcke, Schlüssel, Truhen
