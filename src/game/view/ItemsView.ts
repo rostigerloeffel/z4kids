@@ -5,12 +5,15 @@ import { bossShotFrame, GEAR_FRAMES, ITEM_FRAMES, MAGIC_FRAMES } from '../../con
 import type { Point } from '../../core/place';
 import type { GameState } from '../../core/state';
 import { figureDepth } from './depth';
+import type { Fire } from './GlowView';
 import { addItem, play, showEffect, syncSprites } from './sprites';
 import { pointTo } from './upright';
 
 const LOOT_FPS = 6;
 const GLOW_MS = 110;
 const SPIN_MS = 55;
+/** Light of glowing coal. */
+const COAL_RADIUS = 20;
 /** The bomb swells up and glows shortly before it bursts. */
 const HOT_SECONDS = 0.6;
 /** Puffs around the middle of a blast. */
@@ -87,6 +90,13 @@ export class ItemsView {
     );
     this.renderBomb(current.bomb);
     this.renderBoomerang(current.boomerang);
+  }
+
+  fires(shots: GameState['shots']): Fire[] {
+    return shots.flatMap(({ id, isHot }) => {
+      const image = this.shots.get(id);
+      return image && isHot ? [{ id: `shot-${String(id)}`, x: image.x, y: image.y, radius: COAL_RADIUS }] : [];
+    });
   }
 
   /** Smoke all around, the flame only in the middle: no flash that fills the picture. */

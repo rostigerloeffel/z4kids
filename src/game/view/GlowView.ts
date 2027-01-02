@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { PROPS, type Light, type Prop } from '../../content/tilesets/armm1998/props';
-import { isCave, SHEETS } from '../../content/tilesets';
-import { sheetAt, type PlaceMap } from '../../content/world/assemble';
+import type { PlaceMap } from '../../content/world/assemble';
 import { scatter } from '../../content/world/terrain';
 import { sceneAt, type Place, type Point } from '../../core/place';
 import { isSwitchOn } from '../../core/puzzle';
 import type { GameState } from '../../core/state';
+import { nightOf } from './night';
 
 const COLOR = [255, 160, 64] as const;
 /** Brightens what is dark and warms what is as bright as snow, neither does both. */
@@ -18,20 +18,24 @@ const RINGS = [
   { reach: 1, alpha: 0.07 },
 ] as const;
 /** The light breathes by whole pixels. So little that it never flashes. */
-const BREATHS = [0, 1, 2] as const;
+const BREATHS = 3;
 const BREATHS_PER_SECOND = 5;
+/** When a fire has gone out its light draws in, in pixels per millisecond, until it is this small. */
+const FADE_PER_MS = 0.09;
+const SMALLEST = 6;
 /** Above everybody who stands in the light, below the dark. */
 const DEPTH = 99_999;
 
-/** Picture of nothing but the darkness around the rooms, the same in all sheets of rooms. */
-const NIGHT_FRAME = 42;
-
-interface Glow {
-  /** Names its textures. */
+/** Fire that moves: a spell, a shot or a monster. `x` and `y` are where it is drawn. */
+export interface Fire extends Point {
+  /** Unique among everything that moves. */
   readonly id: string;
+  readonly radius: number;
+}
+
+interface FixedGlow {
+  readonly glow: Glow;
   readonly center: Point;
-  /** One on top of the other. */
-  readonly images: readonly Phaser.GameObjects.Image[];
   readonly radius: number;
   readonly scene: number;
   /** The torch or hearth that has to burn first. */
@@ -42,112 +46,136 @@ interface Glow {
 export class GlowView {
   private readonly scene: Phaser.Scene;
   private readonly place: Place;
-  private readonly map: PlaceMap;
-  private readonly glows: readonly Glow[];
+  private readonly isNight: (x: number, y: number) => boolean;
+  private readonly fixed: readonly FixedGlow[];
+  private readonly moving = new Map<string, { readonly glow: Glow; fire: Fire }>();
 
   constructor(scene: Phaser.Scene, place: Place, map: PlaceMap) {
     this.scene = scene;
     this.place = place;
-    this.map = map;
     const { tileSize } = place;
-    this.glows = [
+    this.isNight = nightOf(scene, map, tileSize);
+    this.fixed = [
       ...map.props.flatMap(({ prop, column, row }) =>
-        prop.light ? [this.addGlow({ x: column * tileSize, y: row * tileSize }, prop.light)] : [],
+        prop.light ? [this.fix({ x: column * tileSize, y: row * tileSize }, prop.light)] : [],
       ),
       ...place.switches.flatMap(({ kind, position }, switchIndex) => {
         if (kind !== 'torch' && kind !== 'hearth') return [];
         const prop = kind === 'torch' ? PROPS.brazier : PROPS.warmFireplace;
-        return [{ ...this.addGlow(cornerOf(prop, position, tileSize), prop.light), switchIndex }];
+        return [{ ...this.fix(cornerOf(prop, position, tileSize), prop.light), switchIndex }];
       }),
     ];
   }
 
-  /** `visible` are the scenes in the picture. */
-  render(state: GameState, visible: ReadonlySet<number>): void {
-    const beat = Math.floor((this.scene.time.now / 1000) * BREATHS_PER_SECOND);
-    this.glows.forEach((glow, index) => {
-      const { images, scene, switchIndex } = glow;
+  /** `visible` are the scenes in the picture, `fires` is what burns and moves. */
+  render(state: GameState, visible: ReadonlySet<number>, fires: readonly Fire[]): void {
+    const beat = Math.floor((this.scene.time.now / 1000) * BREATHS_PER_SECOND) % 997;
+    const breath = (index: number): number => Math.floor(scatter(beat, index) * BREATHS);
+    this.fixed.forEach(({ glow, center, radius, scene, switchIndex }, index) => {
       const isBurning = switchIndex === undefined || isSwitchOn(this.place, state, switchIndex);
-      const isShown = isBurning && visible.has(scene);
-      images.forEach((image) => image.setVisible(isShown));
-      if (!isShown) return;
-      const breath = BREATHS[Math.floor(scatter(beat % 997, index) * BREATHS.length)] ?? 0;
-      const key = this.textureOf(glow, breath);
-      images.forEach((image) => image.setTexture(key));
+      if (isBurning && visible.has(scene)) glow.show(center, radius - breath(index));
+      else glow.hide();
+    });
+
+    const burning = new Set(fires.map(({ id }) => id));
+    for (const [id, { glow, fire }] of this.moving) {
+      if (burning.has(id)) continue;
+      const radius = fire.radius - this.scene.game.loop.delta * FADE_PER_MS;
+      if (radius < SMALLEST) {
+        glow.destroy();
+        this.moving.delete(id);
+      } else {
+        this.moving.set(id, { glow, fire: { ...fire, radius } });
+        glow.show(fire, Math.round(radius));
+      }
+    }
+    fires.forEach((fire, index) => {
+      const glow = this.moving.get(fire.id)?.glow ?? new Glow(this.scene, fire.id, fire.radius, this.isNight);
+      this.moving.set(fire.id, { glow, fire });
+      glow.show(fire, fire.radius - breath(index + 0.5));
     });
   }
 
   destroy(): void {
-    this.glows.forEach(({ id, images }) => {
-      images.forEach((image) => {
-        image.destroy();
-      });
-      BREATHS.forEach((breath) => {
-        const key = `${id}-${String(breath)}`;
-        if (this.scene.textures.exists(key)) this.scene.textures.remove(key);
-      });
+    [...this.fixed, ...this.moving.values()].forEach(({ glow }) => {
+      glow.destroy();
     });
+    this.moving.clear();
   }
 
-  private addGlow(corner: Point, { x, y, radius }: Light): Glow {
+  private fix(corner: Point, { x, y, radius }: Light): FixedGlow {
     const center = { x: corner.x + x, y: corner.y + y };
-    const add = (blend: Phaser.BlendModes, alpha: number): Phaser.GameObjects.Image =>
-      this.scene.add.image(center.x, center.y, SHEETS.flames.key).setBlendMode(blend).setAlpha(alpha).setDepth(DEPTH);
-    return {
-      id: `glow-${String(center.x)}-${String(center.y)}`,
-      center,
-      images: [add(Phaser.BlendModes.NORMAL, SHARES.warm), add(Phaser.BlendModes.ADD, SHARES.brighten)],
-      radius,
-      scene: sceneAt(this.place, center),
-    };
+    const id = `${String(center.x)}-${String(center.y)}`;
+    return { glow: new Glow(this.scene, id, radius, this.isNight), center, radius, scene: sceneAt(this.place, center) };
+  }
+}
+
+/** Rings of light. They only fall on what is there, never on the darkness around a room. */
+class Glow {
+  private readonly scene: Phaser.Scene;
+  private readonly key: string;
+  private readonly reach: number;
+  private readonly isNight: (x: number, y: number) => boolean;
+  private texture?: Phaser.Textures.CanvasTexture;
+  /** One on top of the other. */
+  private images: readonly Phaser.GameObjects.Image[] = [];
+  /** What the texture shows, drawing it again is not free. */
+  private shown = '';
+
+  constructor(scene: Phaser.Scene, id: string, reach: number, isNight: (x: number, y: number) => boolean) {
+    this.scene = scene;
+    this.key = `glow-${id}`;
+    this.reach = reach;
+    this.isNight = isNight;
   }
 
-  /** Rings of light, drawn as soon as they are needed. They only fall on what is there, never on the darkness around a room. */
-  private textureOf({ id, center, radius }: Glow, breath: number): string {
-    const key = `${id}-${String(breath)}`;
-    const { textures } = this.scene;
-    if (textures.exists(key)) return key;
-    const size = 2 * radius;
-    const texture = textures.createCanvas(key, size, size);
-    if (!texture) return key;
-    const { context } = texture;
-    const isNight = this.drawGround(context, { x: center.x - radius, y: center.y - radius }, size);
+  show({ x, y }: Point, radius: number): void {
+    this.texture ??= this.create();
+    const shown = `${String(x)} ${String(y)} ${String(radius)}`;
+    if (this.shown !== shown) this.draw(x - this.reach, y - this.reach, radius);
+    this.shown = shown;
+    this.images.forEach((image) => image.setPosition(x, y).setVisible(true));
+  }
+
+  hide(): void {
+    this.images.forEach((image) => image.setVisible(false));
+  }
+
+  destroy(): void {
+    this.images.forEach((image) => {
+      image.destroy();
+    });
+    if (this.texture) this.scene.textures.remove(this.texture);
+  }
+
+  /** Only what is seen at least once takes up memory. */
+  private create(): Phaser.Textures.CanvasTexture | undefined {
+    const texture = this.scene.textures.createCanvas(this.key, 2 * this.reach, 2 * this.reach) ?? undefined;
+    const add = (blend: Phaser.BlendModes, alpha: number): Phaser.GameObjects.Image =>
+      this.scene.add.image(0, 0, this.key).setBlendMode(blend).setAlpha(alpha).setDepth(DEPTH);
+    this.images = [add(Phaser.BlendModes.NORMAL, SHARES.warm), add(Phaser.BlendModes.ADD, SHARES.brighten)];
+    return texture;
+  }
+
+  private draw(left: number, top: number, radius: number): void {
+    if (!this.texture) return;
+    const { context } = this.texture;
+    const size = 2 * this.reach;
     const pixels = context.createImageData(size, size);
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const share = Math.hypot(x - radius + 0.5, y - radius + 0.5) / (radius - breath);
+        const share = Math.hypot(x - this.reach + 0.5, y - this.reach + 0.5) / radius;
         const ring = RINGS.find(({ reach }) => share <= reach);
-        if (ring && !isNight(x, y)) pixels.data.set([...COLOR, Math.round(ring.alpha * 255)], (y * size + x) * 4);
+        if (!ring || this.isNight(left + x, top + y)) continue;
+        const at = (y * size + x) * 4;
+        pixels.data[at] = COLOR[0];
+        pixels.data[at + 1] = COLOR[1];
+        pixels.data[at + 2] = COLOR[2];
+        pixels.data[at + 3] = Math.round(ring.alpha * 255);
       }
     }
     context.putImageData(pixels, 0, 0);
-    texture.refresh();
-    return key;
-  }
-
-  /** Draws the ground below the light to find out where there is only darkness. */
-  private drawGround(context: CanvasRenderingContext2D, corner: Point, size: number): (x: number, y: number) => boolean {
-    const { tileSize } = this.place;
-    const middle = { x: corner.x + size / 2, y: corner.y + size / 2 };
-    const sheet = sheetAt(this.map, [Math.floor(middle.x / tileSize), Math.floor(middle.y / tileSize)]);
-    if (!isCave(sheet) && sheet !== 'interior') return () => false;
-    const draw = (frame: number, x: number, y: number): void => {
-      const { cutX, cutY, source } = this.scene.textures.getFrame(SHEETS[sheet].key, frame);
-      context.drawImage(source.image as HTMLImageElement, cutX, cutY, tileSize, tileSize, x, y, tileSize, tileSize);
-    };
-    draw(NIGHT_FRAME, 0, 0);
-    const night = context.getImageData(0, 0, 1, 1).data;
-    context.clearRect(0, 0, size, size);
-    for (const layer of this.map.layers) {
-      for (let row = Math.floor(corner.y / tileSize); row * tileSize < corner.y + size; row++) {
-        for (let column = Math.floor(corner.x / tileSize); column * tileSize < corner.x + size; column++) {
-          const frame = layer[row]?.[column] ?? -1;
-          if (frame >= 0) draw(frame, column * tileSize - corner.x, row * tileSize - corner.y);
-        }
-      }
-    }
-    const { data } = context.getImageData(0, 0, size, size);
-    return (x, y) => night.every((value, channel) => channel === 3 || data[(y * size + x) * 4 + channel] === value);
+    this.texture.refresh();
   }
 }
 

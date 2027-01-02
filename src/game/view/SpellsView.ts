@@ -6,10 +6,12 @@ import type { PlaceMap } from '../../content/world/assemble';
 import type { Point } from '../../core/place';
 import type { GameState, Spell } from '../../core/state';
 import { figureDepth } from './depth';
+import type { Fire } from './GlowView';
 import { syncSprites } from './sprites';
 import { pointTo } from './upright';
 
 const FLICKER_MS = 70;
+const FIREBALL_RADIUS = 36;
 /** Shortly before it melts, ice blinks slowly, less than three times a second. */
 const MELTING_SECONDS = 2.5;
 const MELTING_MS = 220;
@@ -69,6 +71,14 @@ export class SpellsView {
       ({ x, y }) => this.scene.add.image(x, y, this.bush.key, this.bush.frame).setDepth(y + 8),
       () => undefined,
     );
+  }
+
+  /** Of the spells only fire gives light. */
+  fires(spells: GameState['spells']): Fire[] {
+    return spells.flatMap(({ id, staff }) => {
+      const image = this.spells.get(id);
+      return image && staff === 'fire' ? [{ id: `spell-${String(id)}`, x: image.x, y: image.y, radius: FIREBALL_RADIUS }] : [];
+    });
   }
 
   destroy(): void {

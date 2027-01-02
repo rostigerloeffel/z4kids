@@ -10,6 +10,7 @@ import { bossFrame, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from
 import { isUnder, spotsOf } from '../../core/bosses';
 import type { MonsterState } from '../../core/state';
 import { monsterDepth } from './depth';
+import type { Fire } from './GlowView';
 import { syncSprites } from './sprites';
 
 const WALK_MS = 150;
@@ -29,6 +30,9 @@ const IMAGE_ALPHA = 0.55;
 const HURT_ALPHA = 0.5;
 const SHIVER_SECONDS = 0.6;
 const SHIVER_MS = 80;
+
+/** Light of a monster with flames on its head and of a boss that glows all over. `rise` is the distance to its middle. */
+const HEAT = { small: { radius: 30, rise: 6 }, boss: { radius: 46, rise: 10 } } as const;
 
 interface MonsterSprite {
   readonly body: Phaser.GameObjects.Sprite;
@@ -85,6 +89,16 @@ export class MonstersView {
         }
       },
     );
+  }
+
+  /** Whoever is hot shines, except for a boss that has just cooled down. */
+  fires(monsters: readonly MonsterState[]): Fire[] {
+    return monsters.flatMap(({ id, kind, mood }) => {
+      const body = this.sprites.get(id)?.body;
+      if (!body || mood === 'open' || !BALANCING.combat.monsters[kind].isHot) return [];
+      const { radius, rise } = HEAT[hasBossLook(kind) ? 'boss' : 'small'];
+      return [{ id: `monster-${String(id)}`, x: body.x, y: body.y - rise, radius }];
+    });
   }
 
   destroy(): void {

@@ -122,7 +122,8 @@ export class WorldView {
         });
       }
     }
-    this.glow?.render(state, visible);
+    const fires = [...this.monsters.fires(state.monsters), ...this.items.fires(state.shots), ...(this.spells?.fires(state.spells) ?? [])];
+    this.glow?.render(state, visible, fires);
     this.breakables?.render(state, this.config, visible, device);
     for (const [index, view] of this.sceneViews) {
       if (!visible.has(index)) {
