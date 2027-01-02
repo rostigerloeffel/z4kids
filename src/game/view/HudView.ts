@@ -15,6 +15,8 @@ const MARGIN = 10;
 const HEART_SPACING = 14;
 /** Between two rows of hearts. */
 const HEART_ROW = 13;
+/** More in a row are hard to take in, even where there is room. */
+const MAX_PER_ROW = 10;
 const DIGIT_SPACING = 11;
 const DIGITS = 3;
 /** Distance of the gear below the hearts. */
@@ -68,7 +70,7 @@ export class HudView {
     this.muted.setPosition(right, bottom);
     // On a narrow phone many hearts would reach the coins.
     const free = this.coin.x - HEART_SPACING - this.edges.left;
-    this.heartsPerRow = Math.max(1, Math.floor(free / HEART_SPACING) + 1);
+    this.heartsPerRow = Math.min(MAX_PER_ROW, Math.max(1, Math.floor(free / HEART_SPACING) + 1));
   }
 
   render(state: GameState, isMuted: boolean, device: Device): void {

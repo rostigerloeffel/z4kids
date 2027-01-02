@@ -62,6 +62,8 @@ export interface Pack {
   readonly tiles: readonly Tile[];
   /** Bosses do not come back, the story remembers their defeat. */
   readonly deed?: string;
+  /** Free floor for the heart container of a boss and, off the ways through the room, for the portal. */
+  readonly spoils?: { readonly heart: Tile; readonly portal: Tile };
 }
 
 /** `key` needs a key, `monsters` a cleared scene, a list names switches and a deed is a step of the story. */
@@ -175,7 +177,7 @@ export interface PlaceMap {
   /** Middles of the fountains. */
   readonly springs: readonly Tile[];
   readonly coins: readonly Tile[];
-  readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile; readonly deed?: string }[];
+  readonly monsters: readonly { readonly kind: MonsterKind; readonly tile: Tile; readonly deed?: string; readonly spoils?: Pack['spoils'] }[];
   readonly goods: readonly { readonly kind: LooseKind; readonly tile: Tile }[];
   readonly switches: readonly {
     readonly id: string;
@@ -572,7 +574,13 @@ function placeThings(
     hens: collect(({ hens = [] }, move) => hens.map(move)),
     coins: collect(({ coins = [] }, move) => coins.map(move)),
     monsters: collect(({ monsters = [] }, move) =>
-      monsters.flatMap(({ tiles, ...pack }) => tiles.map((tile) => ({ ...pack, tile: move(tile) }))),
+      monsters.flatMap(({ tiles, spoils, ...pack }) =>
+        tiles.map((tile) => ({
+          ...pack,
+          tile: move(tile),
+          ...(spoils && { spoils: { heart: move(spoils.heart), portal: move(spoils.portal) } }),
+        })),
+      ),
     ),
     goods: collect(({ goods = [] }, move) =>
       goods.flatMap(({ kind, tiles }) => tiles.map((tile) => ({ kind, tile: move(tile) }))),

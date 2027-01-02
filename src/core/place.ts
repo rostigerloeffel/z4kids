@@ -43,6 +43,16 @@ export interface MonsterSpawn {
   readonly position: Point;
   /** Its defeat is remembered under this name and it never comes back. */
   readonly deed?: string;
+  /** Only for bosses. */
+  readonly spoils?: Spoils;
+}
+
+/** What a boss leaves behind: a heart container and, once that is taken, a portal. */
+export interface Spoils {
+  readonly heart: Point;
+  readonly portal: Point;
+  /** In front of the entrance of the dungeon. */
+  readonly exit: Spot;
 }
 
 /** Something the story waits for. */

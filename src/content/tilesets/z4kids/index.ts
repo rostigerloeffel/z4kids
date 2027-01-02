@@ -41,6 +41,7 @@ import menuUrl from './menu.png';
 import mineUrl from './mine.png';
 import monstersUrl from './monsters.png';
 import padUrl from './pad.png';
+import portalUrl from './portal.png';
 import natureUrl from './nature.png';
 import obstaclesUrl from './obstacles.png';
 import ridersUrl from './riders.png';
@@ -128,6 +129,8 @@ export const SHEETS = {
   /** The train, drawn by `scripts/draw-carts.mjs`. */
   carts: { key: 'carts', url: cartsUrl, frameWidth: 32, frameHeight: 32 },
   riders: { key: 'riders', url: ridersUrl, frameWidth: 48, frameHeight: 60 },
+  /** The way out behind a boss, four pictures of one turn, drawn by `scripts/draw-portal.mjs`. */
+  portal: { key: 'portal', url: portalUrl, frameWidth: 32, frameHeight: 32 },
   /** What the bosses throw. */
   shots: { key: 'shots', url: shotsUrl, frameWidth: 16, frameHeight: 16 },
   /** More people, in the layout of `villagers`: Lina, witch, knight, dog, kettle. */

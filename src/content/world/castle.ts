@@ -277,7 +277,8 @@ export const CASTLE = dungeon({
         ...at(PROPS.candle, [6, 1], [9, 1]),
         ...at(PROPS.crystalPinkSmall, [3, 5], [12, 5], [2, 7], [2, 8], [2, 9], [13, 7], [13, 8], [13, 9]),
       ],
-      monsters: [{ kind: 'witch', tiles: [[7.5, 8]], deed: 'witch' }],
+      // Her statue stands in the middle, so the heart lies in front of it.
+      monsters: [{ kind: 'witch', tiles: [[7.5, 8]], deed: 'witch', spoils: { heart: [7.5, 10.5], portal: [11, 9.5] } }],
       figures: [{ person: 'statue', facing: 'up', column: 7, row: 8, stays: true }],
     },
   },

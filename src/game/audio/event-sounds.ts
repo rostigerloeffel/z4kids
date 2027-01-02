@@ -5,7 +5,8 @@ const DEED_SOUNDS = {
   talk: [],
   visit: [],
   wake: ['solved'],
-  victory: ['solved', 'reward'],
+  // The fanfare belongs to the heart container that is left behind.
+  victory: ['solved'],
   curse: ['blast'],
 } as const satisfies Record<Extract<GameEvent, { type: 'deed-done' }>['how'], readonly SoundName[]>;
 
@@ -141,6 +142,12 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
       return ['floe'];
     case 'bush-grown':
       return ['rustle'];
+    case 'trophy-collected':
+      return ['reward'];
+    case 'portal-opened':
+      return ['floe'];
+    case 'portal-used':
+      return ['ice'];
     case 'door-used':
     case 'stairs-used':
       return ['door'];

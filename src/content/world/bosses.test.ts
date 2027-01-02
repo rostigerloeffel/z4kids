@@ -137,6 +137,23 @@ describe('Bosses', () => {
     expect(solid.filter((tile) => !wall.has(key(tile)))).toEqual([]);
   });
 
+  it.each(fights)('$kind leaves a heart and a portal to the entrance on free ground', ({ id, place, index, deed }) => {
+    const { spoils, position } = place.monsters[index] ?? {};
+    if (!spoils || !position || deed === undefined) throw new Error('There is nothing left behind.');
+    // Whoever turns up after the victory must not stand on it.
+    const state = { ...createInitialState({ ...BALANCING, places: PLACES, start: { place: id, position, facing: 'down' } }), deeds: [deed] };
+    const solid = currentSolid(place, state);
+    for (const { x, y } of [spoils.heart, spoils.portal]) {
+      expect(sceneAt(place, { x, y })).toBe(sceneAt(place, position));
+      const corners = [[-6, -6], [6, -6], [-6, 6], [6, 6]] as const;
+      expect(corners.map(([dx, dy]) => solid[Math.floor((y + dy) / place.tileSize)]?.[Math.floor((x + dx) / place.tileSize)])).toEqual([false, false, false, false]);
+    }
+    // Nobody is carried off by accident while reaching for the heart.
+    expect(Math.hypot(spoils.heart.x - spoils.portal.x, spoils.heart.y - spoils.portal.y)).toBeGreaterThan(2 * place.tileSize);
+    const { place: outside, position: arrival } = spoils.exit;
+    expect(PLACES[outside]?.doors.some(({ target, trigger }) => target.place === id && Math.hypot(trigger.x + trigger.width / 2 - arrival.x, trigger.y - arrival.y) <= 2 * place.tileSize)).toBe(true);
+  });
+
   it('leave no place where the mirror shield covers every spot of the witch', () => {
     const fight = fights.find(({ kind }) => kind === 'witch');
     const home = fight?.place.monsters[fight.index]?.position;

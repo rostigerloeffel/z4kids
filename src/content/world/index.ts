@@ -165,6 +165,13 @@ function doorsOf(id: string): Door[] {
   });
 }
 
+/** In front of the first door, where one got in. */
+function entranceOf(id: string): Spot {
+  const [entrance] = doorsOf(id);
+  if (!entrance) throw new Error(`Nobody gets out of "${id}".`);
+  return entrance.target;
+}
+
 /** One walks up into a stairwell and comes out of the one right above or below it, back into the room. */
 function stairsOf(id: string): Door[] {
   const interior = Object.entries(INDOORS).find(([name]) => name === id)?.[1];
@@ -240,7 +247,11 @@ function createPlace(id: string, map: PlaceMap): Place {
     coins: map.coins.map(center),
     // The ways out come first.
     doors: [...doorsOf(id), ...waysOut(id), ...stairsOf(id)],
-    monsters: map.monsters.map(({ tile, ...monster }) => ({ ...monster, position: center(tile) })),
+    monsters: map.monsters.map(({ tile, spoils, ...monster }) => ({
+      ...monster,
+      position: center(tile),
+      ...(spoils && { spoils: { heart: center(spoils.heart), portal: center(spoils.portal), exit: entranceOf(id) } }),
+    })),
     switches: map.switches.map(({ kind, tile }) => ({ kind, position: center(tile) })),
     gates: map.gates.map(({ tiles, lock }) => ({
       tiles: tiles.map(center),

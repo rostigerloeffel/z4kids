@@ -187,7 +187,7 @@ export class GameScene extends Phaser.Scene {
       );
       // Between two places there is no path along which the player could move.
       const isJump = events.some(
-        ({ type }) => type === 'door-used' || type === 'stairs-used' || type === 'player-fainted' || type === 'player-landed',
+        ({ type }) => type === 'door-used' || type === 'portal-used' || type === 'stairs-used' || type === 'player-fainted' || type === 'player-landed',
       );
       this.previous = isJump ? state : this.current;
       this.current = state;
@@ -496,6 +496,13 @@ export class GameScene extends Phaser.Scene {
       case 'deed-done':
         if (event.how === 'curse') this.cameraView.flash();
         else if (event.how === 'wake') showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.earth);
+        else if (event.how === 'victory') this.worldView.showFlash(event.at, 24);
+        break;
+      case 'trophy-collected':
+        this.worldView.showTreasure(event.at, { kind: 'container' });
+        break;
+      case 'portal-opened':
+        this.worldView.showFlash(event.at, 24);
         break;
       case 'float-landed':
       case 'fish-bit':
@@ -541,6 +548,11 @@ export class GameScene extends Phaser.Scene {
       case 'monster-alerted':
       case 'block-pushed':
       case 'player-hurt':
+        break;
+      case 'portal-used':
+        showEffect(this, event.at, 'magic', MAGIC_FRAMES.burst.ice);
+        this.cameraView.fadeIn();
+        this.music.leavePlace();
         break;
       case 'door-used':
       case 'player-fainted':

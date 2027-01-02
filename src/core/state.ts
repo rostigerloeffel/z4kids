@@ -908,8 +908,10 @@ export interface GameState {
   readonly wardrobe: Wardrobe;
   /** Time until the armor of a complete knight holds off a hit again. */
   readonly armorRest: number;
-  /** How many heart containers the player has got so far. */
+  /** How many heart containers the player has bought or found in chests. */
   readonly containers: number;
+  /** Deeds whose boss has already given its heart container. They do not make the ones in the shop dearer. */
+  readonly trophies: readonly string[];
   /** The how manieth monster from now on leaves a shield for certain, while the player has none. */
   readonly shieldDue: number;
   readonly spells: readonly Spell[];
@@ -1048,6 +1050,11 @@ export type GameEvent =
   | { readonly type: 'player-hurt' }
   | { readonly type: 'player-fainted' }
   | { readonly type: 'door-used' }
+  /** The heart container of a boss. */
+  | { readonly type: 'trophy-collected'; readonly at: Point }
+  | { readonly type: 'portal-opened'; readonly at: Point }
+  /** `at` is where the player arrives. */
+  | { readonly type: 'portal-used'; readonly at: Point }
   | { readonly type: 'stairs-used'; readonly to: 'up' | 'down' };
 
 /** Intermediate result of the partial steps. */

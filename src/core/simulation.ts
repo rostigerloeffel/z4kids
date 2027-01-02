@@ -34,6 +34,7 @@ import { isWithin } from './reach';
 import { isRolling, rollLoot } from './rolling';
 import { flyShots } from './shots';
 import { buyWare, wareAhead } from './shop';
+import { collectHearts, portalExit } from './spoils';
 import { restAtSpring } from './springs';
 import { continueTale, tellStory } from './story';
 import { flyPot, throwPot } from './throwing';
@@ -84,6 +85,7 @@ export function createInitialState(config: SimulationConfig): GameState {
     wardrobe: PLAIN,
     armorRest: 0,
     containers: 0,
+    trophies: [],
     shieldDue: config.combat.shieldAfter,
     nextId: 0,
     rested: 0,
@@ -151,6 +153,11 @@ function act(
     );
   if (door) return after(line, door.stairs ? climb(rested, door.target, door.stairs, place, config) : enter(rested, door.target, config));
 
+  const exit = action || knock ? undefined : portalExit(rested, place);
+  if (exit) {
+    return after(line, { state: enter(rested, exit, config).state, events: [{ type: 'portal-used', at: exit.position }] });
+  }
+
   if (command.use === 'weapon' && !action && !knock) {
     // Whoever stands in front of someone talks instead of striking, in front of a ware they buy it.
     const facing = turn(state.player.facing, command);
@@ -202,6 +209,7 @@ function act(
   next = apply(collectGoods(next, config, place));
   next = apply(collectLoot(next, config, stepSeconds));
   next = apply(openChests(next, config, place));
+  next = apply(collectHearts(next, config, place));
   next = apply(shineOnCrystals(next, place));
   next = showGate(rested, next, wish.view, config, place);
   next = apply(unlockGates(next, config, place));

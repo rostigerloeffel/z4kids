@@ -22,6 +22,7 @@ import { ObstaclesView } from './ObstaclesView';
 import { PuzzleView } from './PuzzleView';
 import { SceneView } from './SceneView';
 import { SpellsView } from './SpellsView';
+import { SpoilsView } from './SpoilsView';
 import { SpringsView } from './SpringsView';
 import { VillagersView } from './VillagersView';
 import { WaresView } from './WaresView';
@@ -46,6 +47,7 @@ export class WorldView {
   private obstacles?: ObstaclesView;
   private goods?: GoodsView;
   private hens?: HensView;
+  private spoils?: SpoilsView;
   private springs?: SpringsView;
   private villagers?: VillagersView;
   private wares?: WaresView;
@@ -87,6 +89,7 @@ export class WorldView {
       this.obstacles = new ObstaclesView(this.scene, place, map.sheet);
       this.goods = new GoodsView(this.scene, place);
       this.hens = new HensView(this.scene, place);
+      this.spoils = new SpoilsView(this.scene, place);
       this.springs = new SpringsView(this.scene, place);
       this.villagers = new VillagersView(this.scene, place, map);
       this.wares = new WaresView(this.scene, place);
@@ -100,6 +103,7 @@ export class WorldView {
     this.obstacles?.render(state);
     this.goods?.render(state);
     this.hens?.render(previous, state, alpha);
+    this.spoils?.render(state);
     this.springs?.render(state);
     this.villagers?.render(previous, state, alpha, this.config, device);
     this.wares?.render(state, this.config, device);
@@ -210,6 +214,7 @@ export class WorldView {
     this.obstacles?.destroy();
     this.goods?.destroy();
     this.hens?.destroy();
+    this.spoils?.destroy();
     this.springs?.destroy();
     this.villagers?.destroy();
     this.wares?.destroy();
