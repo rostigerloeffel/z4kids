@@ -3,6 +3,7 @@ import { contains, type Area, type Place, type Point } from '../../core/place';
 import type { GameState, Transition } from '../../core/state';
 import { layoutDialog, makeRoom, speakerY, type DialogLayout } from './dialog-layout';
 import { DEFAULT_FRAME, type Frame } from './frame';
+import { leanTo, postAcross } from './outlook';
 import { mix, windowOn, type Window } from './window';
 
 const FADE_MS = 300;
@@ -12,11 +13,12 @@ const LEAN_SHARE = 0.5;
 /** Share of the way that is left after a second. */
 const LEAN_LAG = 0.01;
 
-/** Follows the player within the scene. On a transition it pans to the next one, or to a gate and back. */
+/** Follows the player within the scene and shows the post that the hook could reach. On a transition it pans to the next one, or to a gate and back. */
 export class CameraView {
   private readonly camera: Phaser.Cameras.Scene2D.Camera;
   private readonly places: Readonly<Partial<Record<string, Place>>>;
   private readonly scrollSeconds: number;
+  private readonly hookRange: number;
   private frame: Frame = DEFAULT_FRAME;
   private dialog: DialogLayout = layoutDialog(DEFAULT_FRAME);
   private lean: Point = { x: 0, y: 0 };
@@ -29,10 +31,12 @@ export class CameraView {
     camera: Phaser.Cameras.Scene2D.Camera,
     places: Readonly<Partial<Record<string, Place>>>,
     scrollSeconds: number,
+    hookRange: number,
   ) {
     this.camera = camera;
     this.places = places;
     this.scrollSeconds = scrollSeconds;
+    this.hookRange = hookRange;
   }
 
   /** The world is drawn enlarged. The origin makes the scroll position the top left corner of the picture. */
@@ -52,8 +56,8 @@ export class CameraView {
 
   /** `hero` is the drawn position of the player so that picture and player do not jitter. */
   render(state: GameState, hero: Point, seconds: number): void {
-    const { place, scene, transition, fishing } = state;
-    const wanted = fishing ? { x: (fishing.x - hero.x) * LEAN_SHARE, y: (fishing.y - hero.y) * LEAN_SHARE } : { x: 0, y: 0 };
+    const { place, scene, transition } = state;
+    const wanted = this.leanFor(state, hero);
     const share = transition ? 1 : 1 - LEAN_LAG ** seconds;
     this.lean = {
       x: Phaser.Math.Linear(this.lean.x, wanted.x, share),
@@ -76,6 +80,13 @@ export class CameraView {
       view = mix(view, gate, Phaser.Math.SmoothStep(closeness(transition), 0, 1));
     }
     this.show(view, this.shiftFor(state, view, share));
+  }
+
+  private leanFor({ place, fishing, player }: GameState, hero: Point): Point {
+    if (fishing) return { x: (fishing.x - hero.x) * LEAN_SHARE, y: (fishing.y - hero.y) * LEAN_SHARE };
+    const ground = this.places[place];
+    const post = ground && postAcross(ground, player, this.hookRange);
+    return post ? leanTo(hero, post, this.frame) : { x: 0, y: 0 };
   }
 
   fadeIn(): void {

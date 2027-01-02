@@ -57,6 +57,9 @@ Sie wirkt, sobald sie gewählt ist, und hängt sichtbar in der Hand. Der Raum bl
 
 Er fliegt 6 Kacheln weit über Wasser und Abgrund. Während der Haken unterwegs ist, sind die Hände belegt, beim Ziehen kann nichts den Helden treffen. Ein Treffer im Hinflug lässt ihn los. Der Held landet auf der Kachel vor dem Pfosten.
 
+- **Das Ziel ist im Bild, bevor das Kind wirft**: Am Telefon ist der Ausschnitt nur 9 Kacheln breit. Steht der Held vor einer Kluft mit Pfosten gegenüber und kehrt ihm nicht den Rücken zu, rückt das Bild so weit, dass beide zu sehen sind (`view/outlook.ts`). Das gilt auch ohne Haken, so wirkt der Vorgeschmack.
+- **Der Ring blitzt**, sobald der Haken gewählt ist und ein Wurf jetzt treffen würde (`HookTargetView.ts`).
+
 ## Klapperer
 
 Das Skelett ist eine Spielzeugfigur: runder Kopf mit Knopfaugen, zu großer Topfhelm, wenige dicke Stäbe als Körper, klappert wie ein Xylophon. Nach einem Treffer fällt er zusammen und setzt sich nach 2 Sekunden wieder zusammen. Der Hammer besiegt ihn mit einem Schlag.

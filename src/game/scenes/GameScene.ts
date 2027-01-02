@@ -119,7 +119,7 @@ export class GameScene extends Phaser.Scene {
     this.netView = new NetView(this, this.config);
     this.catchView = new CatchView(this);
     this.guideView = new GuideView(this, this.config);
-    this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds);
+    this.cameraView = new CameraView(this.cameras.main, places, scrollSeconds, this.config.items.hookRange);
     this.frame = undefined;
     this.screenView = new ScreenView(this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
