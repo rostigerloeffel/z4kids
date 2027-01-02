@@ -25,8 +25,8 @@ export class PuzzleView {
   private readonly place: Place;
   private readonly switches: Phaser.GameObjects.Image[];
   private readonly gates: Phaser.GameObjects.Image[][];
-  /** One lamp per switch for every gate with several switches. */
-  private readonly lamps: { image: Phaser.GameObjects.Image; index: number }[];
+  /** One lamp per switch for every gate with several switches. They go out of sight with the gate. */
+  private readonly lamps: { image: Phaser.GameObjects.Image; index: number; gate: number }[];
   private readonly blocks: Phaser.GameObjects.Image[];
   /** One image per tile. */
   private readonly chests: Phaser.GameObjects.Image[][];
@@ -76,12 +76,13 @@ export class PuzzleView {
         ? tiles.map((tile) => addItem(scene, tile, 'keyDoor').setDepth(tile.y + half))
         : addGate(scene, tiles, place.tileSize),
     );
-    this.lamps = place.gates.flatMap(({ tiles, opens }) => {
+    this.lamps = place.gates.flatMap(({ tiles, opens }, gate) => {
       if (opens.by !== 'switches' || opens.switches.length < 2) return [];
       const x = tiles.reduce((sum, tile) => sum + tile.x, 0) / tiles.length;
       const y = Math.min(...tiles.map((tile) => tile.y)) - LAMP_OFFSET;
       return opens.switches.map((index, order) => ({
         index,
+        gate,
         image: addItem(
           scene,
           { x: x + (order - (opens.switches.length - 1) / 2) * LAMP_SPACING, y },
@@ -129,7 +130,8 @@ export class PuzzleView {
       const isOpen = isGateOpen(place, state, index);
       images.forEach((image) => image.setVisible(!isOpen));
     });
-    this.lamps.forEach(({ image, index }) => {
+    this.lamps.forEach(({ image, index, gate }) => {
+      image.setVisible(!isGateOpen(place, state, gate));
       image.setFrame(ITEM_FRAMES[isSwitchOn(place, state, index) ? 'lampOn' : 'lampOff']);
     });
     this.blocks.forEach((image, index) => {
