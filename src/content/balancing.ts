@@ -137,19 +137,21 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
           },
         ],
       },
-      // Three balls of snow. The hook tears the middle one out. What is left rolls around until it gets dizzy.
+      // Three balls of snow. The hook pulls out one after the other, blows only count at the loose one. What is left
+      // rolls around until it gets dizzy.
       yeti: {
-        ...BOSS, size: 24, health: 10,
+        ...BOSS, size: 24, health: 12,
         phases: [
           {
-            speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.1, opensBy: 'hook', openSeconds: 3.2,
+            speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.1, opensBy: 'hook',
+            balls: { count: 2, waitSeconds: 2.4, rollSpeed: 64 },
             tips: [
-              'Schau auf die Kugel in der Mitte! Sie sitzt ganz locker.',
-              'Zieh mit {hook} die mittlere Kugel heraus. Dann schlag zu!',
+              'Schau auf seine Kugeln! Die sitzen ganz locker.',
+              'Zieh mit {hook} eine Kugel zu dir! Hau drauf, bevor sie wegrollt.',
             ],
           },
           {
-            movement: 'roll', chaseSpeed: 96, walkSeconds: 3.4, opensBy: 'hook', openSeconds: 2.6, getsDizzy: true,
+            movement: 'roll', chaseSpeed: 96, walkSeconds: 3.4, opensBy: 'hook', openSeconds: 2.6, wakeSeconds: 0.8, getsDizzy: true,
             tips: [
               'Er rollt und rollt. Davon wird ihm bestimmt schwindlig!',
               'Weich ihm aus, bis er Sterne sieht. Dann schlag zu!',

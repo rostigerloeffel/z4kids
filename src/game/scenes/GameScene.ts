@@ -405,6 +405,7 @@ export class GameScene extends Phaser.Scene {
         this.worldView.showSign(event.at, 'haunts', BESTIARY_FRAMES.star);
         break;
       case 'glass-burst':
+      case 'ball-burst':
         this.worldView.showPieces(event.at, 'icicle');
         break;
       case 'heap-glazed':

@@ -42,8 +42,8 @@ function outlineOf(picture) {
   return outline;
 }
 
-/** Whose materials the pictures in the last row of `bosses` have. */
-const EXTRAS = [1, 1, 5, 5, 5];
+/** Whose materials the pictures in the last two rows of `bosses` have. */
+const EXTRAS = [[1, 1, 5, 5, 5], [2, 2, 2, 2, 2, 2]];
 
 const SHEETS = {
   monsters() {
@@ -74,9 +74,12 @@ const SHEETS = {
         paste(sheet, painted, column * 48, row * 48);
       }
     });
-    // The last row holds what bosses fall into, in the materials of the boss it comes from.
-    EXTRAS.forEach((row, column) => {
-      paste(sheet, shade(crop(draft, column * 48, BOSSES.length * 48, 48, 48), column === 3 ? COLD_ENGINE : BOSSES[row]), column * 48, BOSSES.length * 48);
+    // Below them lies what bosses fall into, in the materials of the boss it comes from.
+    EXTRAS.forEach((materials, line) => {
+      const top = (BOSSES.length + line) * 48;
+      materials.forEach((row, column) => {
+        paste(sheet, shade(crop(draft, column * 48, top, 48, 48), line === 0 && column === 3 ? COLD_ENGINE : BOSSES[row]), column * 48, top);
+      });
     });
     return sheet;
   },

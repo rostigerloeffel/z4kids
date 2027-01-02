@@ -42,7 +42,7 @@ export function wound(monster: MonsterState, loss: number, config: Pick<Simulati
   const remaining = monster.remaining - (traitsOf(monster, config).wakeSeconds ?? 0);
   if (!phases || monster.phase === 1 || left > health / 2) return { ...monster, health: left, remaining };
   // It falls out of its cart.
-  return { ...monster, ride: undefined, carts: undefined, health: health / 2, phase: 1, mood: 'rest', chasing: false, remaining: restSeconds };
+  return { ...monster, ride: undefined, carts: undefined, ball: undefined, health: health / 2, phase: 1, mood: 'rest', chasing: false, remaining: restSeconds };
 }
 
 /** Where its mirror images stand, and itself among them. */

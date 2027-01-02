@@ -1,4 +1,5 @@
-import { isBoss, isUnder } from './bosses';
+import { tearOut } from './balls';
+import { isBoss, isUnder, traitsOf } from './bosses';
 import { hitMonsters } from './combat';
 import { partsOf } from './parts';
 import { contains, DIRECTIONS, isSameTile, touches, type Place, type Point } from './place';
@@ -100,7 +101,10 @@ function flyOut(
     // Helpless already, there is nothing left to tear at.
     if (caught.mood === 'open') return back([{ type: 'hook-bounced', at }]);
     const { state: after, events } = hitMonsters(state, [caught], DIRECTIONS[hook.direction], config, { damage: 0, by: 'hook' });
-    return { state: { ...after, hook: { ...moved, phase: 'back' } }, events };
+    const { balls } = traitsOf(caught, config);
+    if (!balls) return { state: { ...after, hook: { ...moved, phase: 'back' } }, events };
+    const torn = after.monsters.map((monster) => (monster.id === caught.id && monster.mood === 'open' ? tearOut(monster, moved, balls) : monster));
+    return { state: { ...after, monsters: torn, hook: { ...moved, phase: 'back', caught: caught.id } }, events };
   }
   if (caught) {
     const isSmall = config.combat.monsters[caught.kind].size <= smallSize;
@@ -141,11 +145,12 @@ function flyBack(
   const { player } = state;
   const { hookSpeed, hookSize, stunSeconds } = config.items;
   const next = approach(hook, player, hookSpeed * stepSeconds);
-  const monsters = state.monsters.map((monster) =>
-    monster.id === hook.caught
-      ? { ...monster, ...next, bound: { by: 'stun' as const, remaining: stunSeconds } }
-      : monster,
-  );
+  const monsters = state.monsters.map((monster) => {
+    if (monster.id !== hook.caught) return monster;
+    const { balls } = traitsOf(monster, config);
+    if (isBoss(monster, config)) return balls && monster.ball ? tearOut(monster, next, balls) : monster;
+    return { ...monster, ...next, bound: { by: 'stun' as const, remaining: stunSeconds } };
+  });
   const distance = Math.hypot(player.x - next.x, player.y - next.y);
   // A monster ends up right in front of the player, unless there is a chasm.
   const { tileSize } = place;

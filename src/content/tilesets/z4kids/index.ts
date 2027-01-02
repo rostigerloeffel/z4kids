@@ -402,6 +402,9 @@ export function bossFrame(kind: BossKind, phase: number, pose: keyof typeof BOSS
 /** Last row of `bosses`: what they fall into. `melting` is glass that turns to sand again. */
 export const BOSS_EXTRAS = { glassHeap: 48, melting: 49 } as const;
 
+/** The snowman after his first ball is gone, his head alone and a loose ball. */
+export const SNOWMAN_FRAMES = { step: [56, 57], windup: 58, head: 59, ball: [60, 61] } as const;
+
 /** Carts with glowing coal, two pictures. Add `upright` for a cart that drives up or down. */
 export const CART_FRAMES = { full: [0, 1], upright: 3 } as const;
 

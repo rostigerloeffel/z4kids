@@ -6,7 +6,8 @@ import {
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { bossFrame, BOSS_EXTRAS, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES, RIDER_FRAMES } from '../../content/tilesets/z4kids';
+import { bossFrame, BOSS_EXTRAS, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES, RIDER_FRAMES, SNOWMAN_FRAMES } from '../../content/tilesets/z4kids';
+import { ballsOf } from '../../core/balls';
 import { isUnder, spotsOf } from '../../core/bosses';
 import { isInTunnel } from '../../core/train';
 import type { Point } from '../../core/place';
@@ -64,6 +65,8 @@ interface MonsterSprite {
   /** The other carts of its train, from the front to the back. */
   readonly carts: readonly Phaser.GameObjects.Image[];
   readonly heaps: readonly Phaser.GameObjects.Image[];
+  /** Torn out by the hook. */
+  readonly ball: Phaser.GameObjects.Image;
   destroy(): void;
 }
 
@@ -81,7 +84,7 @@ export class MonstersView {
       this.sprites,
       current,
       (monster) => this.create(monster),
-      ({ body, alert, bond, images, carts, heaps }, monster) => {
+      ({ body, alert, bond, images, carts, heaps, ball }, monster) => {
         const from = before.get(monster.id) ?? monster;
         const depth = monsterDepth(monster.kind, monster.y);
         // Whoever jumps somewhere else does not slide there.
@@ -94,7 +97,8 @@ export class MonstersView {
           .setFrame(this.frameOf(monster))
           // It shivers right before it gets up again.
           .setX(monster.mood === 'heap' && monster.remaining < SHIVER_SECONDS ? x + this.shiver() : x)
-          .setAlpha(monster.hurt && !monster.hurt.isUnharmed ? HURT_ALPHA : 1);
+          .setAlpha(monster.hurt && !monster.hurt.isUnharmed && !monster.ball ? HURT_ALPHA : 1);
+        this.renderBall(from, monster, alpha, ball);
         alert
           .setPosition(x, y - (hasBossLook(monster.kind) ? BOSS_ALERT_OFFSET : ALERT_OFFSET))
           .setDepth(depth + 1)
@@ -199,6 +203,7 @@ export class MonstersView {
     const { cartsAhead = 0, cartsBehind = 0 } = BALANCING.combat.monsters[kind].phases?.[0].train ?? {};
     const carts = Array.from({ length: cartsAhead + cartsBehind }, () => this.scene.add.image(0, 0, SHEETS.carts.key).setOrigin(0.5, CART_ORIGIN_Y));
     const pieces = BALANCING.combat.monsters[kind].phases?.[1].heaps?.count ?? 0;
+    const ball = this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, BOSS_ORIGIN_Y).setVisible(false);
     const heaps = Array.from({ length: pieces }, () => this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, HEAP_ORIGIN_Y));
     return {
       body,
@@ -207,15 +212,30 @@ export class MonstersView {
       images,
       carts,
       heaps,
+      ball,
       destroy: () => {
         body.destroy();
         alert.destroy();
         bond.destroy();
-        [...images, ...carts, ...heaps].forEach((image) => {
+        [...images, ...carts, ...heaps, ball].forEach((image) => {
           image.destroy();
         });
       },
     };
+  }
+
+  private renderBall(from: MonsterState, { ball: now, hurt, kind }: MonsterState, alpha: number, image: Phaser.GameObjects.Image): void {
+    image.setVisible(now !== undefined);
+    if (!now) return;
+    const then = from.ball ?? now;
+    const isRolling = now.waiting <= 0;
+    // It gets restless before it rolls off.
+    const shift = !isRolling && now.waiting < SHIVER_SECONDS ? this.shiver() : 0;
+    image
+      .setPosition(Math.round(Phaser.Math.Linear(then.x, now.x, alpha)) + shift, Math.round(Phaser.Math.Linear(then.y, now.y, alpha)))
+      .setDepth(monsterDepth(kind, now.y))
+      .setFrame(SNOWMAN_FRAMES.ball[isRolling ? Math.floor(this.scene.time.now / WALK_MS) % 2 === 0 ? 0 : 1 : 0])
+      .setAlpha(hurt ? HURT_ALPHA : 1);
   }
 
   private heapFrame({ glass, sliding }: Heap, index: number): number {
@@ -238,6 +258,11 @@ export class MonstersView {
       return frames[mood === 'walk' ? beat(WALK_MS, 4) : 0] ?? frames[0];
     }
     if (mood === 'heap') return HEAP_FRAME;
+    const balls = phase === 0 ? BALANCING.combat.monsters[kind].phases?.[0].balls : undefined;
+    if (balls && ballsOf(monster, BALANCING.combat.monsters[kind].health, balls) < balls.count) {
+      if (mood === 'open') return SNOWMAN_FRAMES.head;
+      return mood === 'windup' ? SNOWMAN_FRAMES.windup : SNOWMAN_FRAMES.step[beat(BREATH_MS, 2) === 0 ? 0 : 1];
+    }
     if (hasBossLook(kind)) {
       if (mood === 'open' || (monster.hurt && !monster.hurt.isUnharmed)) return bossFrame(kind, phase, 'open');
       // Up again after a dive it looks the same as when it winds up.

@@ -1,4 +1,5 @@
 import { isBoss, open, spotsOf, traitsOf } from './bosses';
+import { rollBall } from './balls';
 import { slideHeaps } from './heaps';
 import { sceneAt, type Place, type Point } from './place';
 import { monsterSolid, moveInScene, towards } from './puzzle';
@@ -110,6 +111,7 @@ export function moveMonsters(
       const move = (from: Point, way: Point, size: number): Point => moveInScene(from, way, size, place, solid, monster.scene);
       return { ...slideHeaps(monster, state.player, config, stepSeconds, move, random), chasing: true };
     }
+    if (traits.balls && monster.ball) return rollBall(monster, traits.balls, traits.restSeconds, stepSeconds);
     if (traits.train) {
       const driven = driveTrain(monster, traits.train, traits.chaseSpeed, traits.windupSeconds, stepSeconds, random);
       if (driven.isComing) events.push({ type: 'monster-alerted', at: { x: driven.monster.x, y: driven.monster.y }, kind: monster.kind });

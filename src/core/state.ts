@@ -92,7 +92,15 @@ export interface TrainTraits {
   readonly awaySeconds: number;
 }
 
-/** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
+/** Loose parts of a boss that the hook pulls out one by one. */
+export interface BallTraits {
+  /** So many go lost in the first phase. */
+  readonly count: number;
+  /** So long a ball lies where the hook has dropped it. */
+  readonly waitSeconds: number;
+  readonly rollSpeed: number;
+}
+
 /** A boss fights in two phases. Whatever is missing stays as in its traits. */
 export interface BossPhase
   extends Partial<Pick<MonsterTraits, 'speed' | 'chaseSpeed' | 'restSeconds' | 'windupSeconds' | 'walkSeconds' | 'throws' | 'movement'>> {
@@ -109,6 +117,8 @@ export interface BossPhase
   readonly train?: TrainTraits;
   /** Falls into heaps of sand that fire turns into glass. Only all of them at the same time burst. */
   readonly heaps?: HeapTraits;
+  /** The hook pulls out a ball. Only blows at the ball count, until it rolls back. */
+  readonly balls?: BallTraits;
   /** Swallows bombs on the way to the player. Beside it they do nothing. */
   readonly eatsBombs?: boolean;
   /** Chases the player below the ground. */
@@ -537,6 +547,8 @@ export interface MonsterState extends Point {
   readonly carts?: readonly Point[];
   /** On the rails. Without it a train is away. */
   readonly ride?: Ride;
+  /** Torn out of it, with the time until it rolls back. */
+  readonly ball?: Point & { readonly waiting: number };
   /** Time left in the current mood. */
   readonly remaining: number;
   readonly heading: Point;
@@ -640,7 +652,7 @@ export interface Hook extends Point {
   readonly phase: 'out' | 'pull' | 'back';
   /** Where the player ends up. */
   readonly target?: Point;
-  /** Monster on the hook. */
+  /** Monster on the hook. Of a boss it is only the loose ball. */
   readonly caught?: number;
 }
 
@@ -936,6 +948,7 @@ export type GameEvent =
   | { readonly type: 'bomb-eaten'; readonly at: Point }
   | { readonly type: 'heap-glazed'; readonly at: Point }
   | { readonly type: 'glass-burst'; readonly at: Point }
+  | { readonly type: 'ball-burst'; readonly at: Point }
   | { readonly type: 'pot-lifted'; readonly at: Point }
   | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }

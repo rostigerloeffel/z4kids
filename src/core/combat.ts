@@ -1,4 +1,5 @@
 import { isArmored } from './armor';
+import { ballsOf, joined } from './balls';
 import { isBoss, isClosed, isUnder, open, opensTo, traitsOf, wound } from './bosses';
 import { countKill, isGenerous, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
@@ -208,9 +209,13 @@ export function hitMonsters(
     if (isBoss(monster, config) && (monster.health > loss || monster.phase !== 1)) {
       const wounded = wound(monster, loss, config);
       const hasChanged = wounded.phase !== monster.phase;
-      events.push(hasChanged ? { type: 'boss-changed', at, kind: monster.kind } : { type: 'monster-hit', at });
-      const { heaps } = traitsOf(wounded, config);
-      return [{ ...wounded, hurt: { direction: { x: 0, y: 0 }, remaining: hasChanged || wounded.remaining <= 0 ? RETREAT_SECONDS : monsterHurtSeconds }, ...(hasChanged && heaps && { heaps: fallApart(at, heaps) }) }];
+      events.push(hasChanged ? { type: 'boss-changed', at, kind: monster.kind } : { type: 'monster-hit', at: monster.ball ?? at });
+      const { heaps, balls, restSeconds } = traitsOf(wounded, config);
+      const full = traits[monster.kind].health;
+      const isBurst = monster.ball !== undefined && (hasChanged || (balls !== undefined && ballsOf(wounded, full, balls) < ballsOf(monster, full, balls)));
+      if (monster.ball && isBurst) events.push({ type: 'ball-burst', at: monster.ball });
+      const left = isBurst && !hasChanged ? joined(wounded, restSeconds) : wounded;
+      return [{ ...left, hurt: { direction: { x: 0, y: 0 }, remaining: hasChanged || left.remaining <= 0 ? RETREAT_SECONDS : monsterHurtSeconds }, ...(hasChanged && heaps && { heaps: fallApart(at, heaps) }) }];
     }
     // Whoever knows this kind well has done it with the blow before the last one.
     const reach = isMastered(state, monster.kind, config) ? 2 * loss : loss;
