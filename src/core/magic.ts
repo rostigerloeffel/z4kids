@@ -1,5 +1,5 @@
 import { burnPlants } from './breakables';
-import { isBoss, isUnder } from './bosses';
+import { isBoss } from './bosses';
 import { hitMonsters } from './combat';
 import { glazeHeaps } from './glass';
 import { partsOf } from './parts';
@@ -197,7 +197,6 @@ function besideSpell(state: GameState, spell: Spell, config: SimulationConfig, p
   return state.monsters.filter(
     (monster) =>
       monster.scene === state.scene &&
-      !isUnder(monster, config) &&
       Math.hypot(monster.x - spell.x, monster.y - spell.y) <= config.costumes.spellRadius &&
       isFreeWay(from, monster, isBlocked),
   );
@@ -210,7 +209,7 @@ function spread(state: GameState, spell: Spell): readonly GameEvent[] {
 function touched(state: GameState, spell: Spell, config: SimulationConfig): MonsterState[] {
   const { monsters } = config.combat;
   return state.monsters.filter((monster) =>
-    !isUnder(monster, config) && partsOf(monster, config).some((part) => touches(part, monsters[monster.kind].size, spell, config.magic.spellSize)),
+    partsOf(monster, config).some((part) => touches(part, monsters[monster.kind].size, spell, config.magic.spellSize)),
   );
 }
 

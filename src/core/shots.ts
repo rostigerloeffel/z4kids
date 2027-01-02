@@ -1,4 +1,3 @@
-import { isUnder } from './bosses';
 import { harmPlayer, hitMonsters } from './combat';
 import { contains, touches, type Place, type Point } from './place';
 import { currentSolid } from './puzzle';
@@ -44,7 +43,7 @@ export function flyShots(state: GameState, config: SimulationConfig, place: Plac
     const at = { x: moved.x, y: moved.y };
     if (shot.isReturned) {
       const target = next.monsters.find(
-        (monster) => monster.mood !== 'heap' && !isUnder(monster, config) && touches(monster, monsters[monster.kind].size, moved, shotSize),
+        (monster) => monster.mood !== 'heap' && touches(monster, monsters[monster.kind].size, moved, shotSize),
       );
       if (target) {
         const hit = hitMonsters(next, [target], shot.heading, config, { damage: 1, by: 'shot' });

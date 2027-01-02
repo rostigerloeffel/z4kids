@@ -14,11 +14,6 @@ export function isBoss({ kind }: Pick<MonsterState, 'kind'>, { combat }: Pick<Si
   return combat.monsters[kind].phases !== undefined;
 }
 
-/** Below the ground nothing touches it, and it touches nobody. */
-export function isUnder(monster: MonsterState, config: Pick<SimulationConfig, 'combat'>): boolean {
-  return monster.mood === 'walk' && traitsOf(monster, config).dives === true;
-}
-
 /** Its trick: the right thing at the right moment makes it helpless for a while. */
 export function opensTo(monster: MonsterState, by: Blade | undefined, config: Pick<SimulationConfig, 'combat'>): boolean {
   if (monster.heaps) return false;
@@ -49,7 +44,7 @@ export function wound(monster: MonsterState, loss: number, config: Pick<Simulati
   const remaining = monster.remaining - (traitsOf(monster, config).wakeSeconds ?? 0);
   if (!phases || monster.phase === 1 || left > health / 2) return { ...monster, health: left, remaining };
   // It falls out of its cart.
-  return { ...monster, ride: undefined, carts: undefined, ball: undefined, health: health / 2, phase: 1, mood: 'rest', chasing: false, remaining: restSeconds };
+  return { ...monster, ride: undefined, carts: undefined, ball: undefined, cups: undefined, health: health / 2, phase: 1, mood: 'rest', chasing: false, remaining: restSeconds };
 }
 
 /** Where its mirror images stand, and itself among them. */

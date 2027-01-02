@@ -1,6 +1,6 @@
 import { isArmored } from './armor';
 import { ballsOf, joined } from './balls';
-import { isBoss, isClosed, isProof, isUnder, open, opensTo, traitsOf, wound } from './bosses';
+import { isBoss, isClosed, isProof, open, opensTo, traitsOf, wound } from './bosses';
 import { countKill, isGenerous, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
@@ -19,6 +19,7 @@ import { clearObstacles } from './obstacles';
 import { teaseHens } from './hens';
 import { currentSolid, pullLevers, spinVanes } from './puzzle';
 import { nextRandom } from './random';
+import { guessCup, leaveCup } from './cups';
 import { fallApart, slidingHeaps } from './heaps';
 import { partsOf } from './parts';
 import { dropsShield, holdOff, isGuarded } from './shield';
@@ -147,7 +148,6 @@ export function flyArrows(
     const target = next.monsters.find(
       (monster) =>
         monster.mood !== 'heap' &&
-        !isUnder(monster, config) &&
         partsOf(monster, config).some((part) => touches(part, traits[monster.kind].size, moved, arrowSize)),
     );
     if (target) {
@@ -264,25 +264,29 @@ export function hitMonsters(
   return { state: { ...state, monsters, loot, defeated, kills, seed, nextId, shieldDue }, events };
 }
 
-/** A boss in its armor: the right thing opens it, everything else bounces off. Whoever is below the ground notices nothing. */
+/** A boss in its armor: the right thing opens it, everything else bounces off. */
 function tryTricks(
   state: GameState,
   targets: readonly MonsterState[],
   by: Blade | undefined,
   config: SimulationConfig,
 ): { readonly state: GameState; readonly struck: readonly MonsterState[]; readonly events: readonly GameEvent[] } {
-  const above = targets.filter((monster) => !isUnder(monster, config));
-  const closed = above.filter((monster) => isClosed(monster, config) && !monster.hurt);
-  if (closed.length === 0) return { state, struck: above.filter((monster) => !isClosed(monster, config)), events: [] };
-  const opened = closed.filter((monster) => opensTo(monster, by, config));
-  return {
-    state: {
-      ...state,
-      monsters: state.monsters.map((monster) => (opened.includes(monster) ? open(monster, config) : monster)),
-    },
-    struck: above.filter((monster) => !isClosed(monster, config)),
-    events: closed.map((monster) => ({ type: opened.includes(monster) ? 'boss-opened' : 'blow-blocked', at: { x: monster.x, y: monster.y } })),
-  };
+  const struck = targets.filter((monster) => !isClosed(monster, config));
+  const events: GameEvent[] = [];
+  const answers = new Map<MonsterState, MonsterState>();
+  for (const monster of targets.filter((one) => isClosed(one, config) && !one.hurt)) {
+    const guess = by === 'bomb' ? undefined : guessCup(state, monster, config);
+    if (guess) {
+      answers.set(monster, guess.isRight ? open({ ...monster, cups: undefined }, config) : leaveCup(monster, traitsOf(monster, config).windupSeconds));
+      events.push({ type: 'cup-opened', ...guess });
+      if (guess.isRight) events.push({ type: 'boss-opened', at: { x: monster.x, y: monster.y } });
+      continue;
+    }
+    const isOpened = !monster.cups && opensTo(monster, by, config);
+    if (isOpened) answers.set(monster, open(monster, config));
+    events.push({ type: isOpened ? 'boss-opened' : 'blow-blocked', at: { x: monster.x, y: monster.y } });
+  }
+  return { state: { ...state, monsters: state.monsters.map((monster) => answers.get(monster) ?? monster) }, struck, events };
 }
 
 /** If an awake monster touches the player, it costs half a heart, unless it runs into the shield. */
@@ -297,7 +301,6 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
       monster.mood !== 'sleep' &&
       monster.mood !== 'heap' &&
       monster.mood !== 'open' &&
-      !isUnder(monster, config) &&
       !monster.hurt &&
       !monster.bound &&
       touching(monster) !== undefined,

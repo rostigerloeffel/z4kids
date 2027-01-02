@@ -99,6 +99,8 @@ export function isInTunnel({ home, ride }: MonsterState, { x, y }: Point, { tunn
 
 /** What hurts by touch. A train only does while it is moving. */
 export function hurtfulParts(monster: MonsterState, parts: readonly Point[]): readonly Point[] {
+  // Chests only bump into somebody while they change places.
+  if (monster.cups) return monster.cups.swap ? parts : [];
   return !monster.carts || monster.mood === 'walk' ? parts : [];
 }
 

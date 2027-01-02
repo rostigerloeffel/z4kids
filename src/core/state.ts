@@ -101,6 +101,17 @@ export interface BallTraits {
   readonly rollSpeed: number;
 }
 
+/** A boss that hides below one of several chests and shuffles them. */
+export interface CupTraits {
+  readonly count: number;
+  /** From the middle of one chest to the next. */
+  readonly gap: number;
+  readonly swaps: number;
+  readonly swapSeconds: number;
+  /** So long one can guess. Then it comes out by itself. */
+  readonly waitSeconds: number;
+}
+
 /** A boss fights in two phases. Whatever is missing stays as in its traits. */
 export interface BossPhase
   extends Partial<Pick<MonsterTraits, 'speed' | 'chaseSpeed' | 'restSeconds' | 'windupSeconds' | 'walkSeconds' | 'throws' | 'movement' | 'onlyBy'>> {
@@ -121,10 +132,10 @@ export interface BossPhase
   readonly heaps?: HeapTraits;
   /** The hook pulls out a ball. Only blows at the ball count, until it rolls back. */
   readonly balls?: BallTraits;
+  /** Plays a shell game around its home. A blow at the right chest makes it helpless. */
+  readonly cups?: CupTraits;
   /** Swallows bombs on the way to the player. Beside it they do nothing. */
   readonly eatsBombs?: boolean;
-  /** Chases the player below the ground. */
-  readonly dives?: boolean;
   /** Helpless by itself after every run. */
   readonly getsDizzy?: boolean;
   /** Spots around its home. Before every attack it jumps to another one, the others show mirror images. */
@@ -549,6 +560,8 @@ export interface MonsterState extends Point {
   readonly carts?: readonly Point[];
   /** On the rails. Without it a train is away. */
   readonly ride?: Ride;
+  /** Hides below one of its chests. */
+  readonly cups?: Cups;
   /** Torn out of it, with the time until it rolls back. */
   readonly ball?: Point & { readonly waiting: number };
   /** Time left in the current mood. */
@@ -570,6 +583,15 @@ export interface Ride {
   readonly from: number;
   readonly to: number;
   readonly at: number;
+}
+
+/** The chests stand in a row, the places are counted from the left. */
+export interface Cups {
+  readonly under: number;
+  readonly swapsLeft: number;
+  /** Two chests change their places, `done` goes from 0 to 1. */
+  readonly swap?: { readonly from: number; readonly to: number; readonly done: number };
+  readonly waiting: number;
 }
 
 /** Times left in seconds. It slides first and rests afterwards. */
@@ -951,6 +973,8 @@ export type GameEvent =
   | { readonly type: 'heap-glazed'; readonly at: Point }
   | { readonly type: 'glass-burst'; readonly at: Point }
   | { readonly type: 'ball-burst'; readonly at: Point }
+  | { readonly type: 'cups-placed'; readonly at: Point }
+  | { readonly type: 'cup-opened'; readonly at: Point; readonly isRight: boolean }
   /** Shot out of the air by an arrow. */
   | { readonly type: 'shot-downed'; readonly at: Point; readonly from: MonsterKind }
   | { readonly type: 'pot-lifted'; readonly at: Point }

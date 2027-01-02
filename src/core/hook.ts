@@ -1,5 +1,5 @@
 import { tearOut } from './balls';
-import { isBoss, isUnder, traitsOf } from './bosses';
+import { isBoss, traitsOf } from './bosses';
 import { hitMonsters } from './combat';
 import { partsOf } from './parts';
 import { contains, DIRECTIONS, isSameTile, touches, type Place, type Point } from './place';
@@ -94,7 +94,6 @@ function flyOut(
   const caught = state.monsters.find(
     (monster) =>
       monster.mood !== 'heap' &&
-      !isUnder(monster, config) &&
       partsOf(monster, config).some((part) => touches(part, config.combat.monsters[monster.kind].size, moved, hookSize)),
   );
   if (caught && isBoss(caught, config)) {

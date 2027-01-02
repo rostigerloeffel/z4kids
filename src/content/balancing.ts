@@ -161,22 +161,24 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
           },
         ],
       },
-      // Lives in a treasure chest. It sees nothing with a pot over its eyes.
+      // Lives in a treasure chest. It sees nothing with a pot over its eyes. Without its chest it hides below one of
+      // three others and shuffles them.
       hermit: {
-        ...BOSS, size: 22, health: 6,
+        ...BOSS, size: 22, health: 12,
         phases: [
           {
-            movement: 'sideways', chaseSpeed: 46, walkSeconds: 1, opensBy: 'pot', openSeconds: 3.4,
+            movement: 'sideways', chaseSpeed: 46, walkSeconds: 1, opensBy: 'pot', openSeconds: 3.4, wakeSeconds: 0.9,
             tips: [
               'Ihre Truhe ist zu hart. Aber schau mal, was für große Augen!',
               'Heb {pot} auf und wirf! Sitzt sie auf den Augen, schlag zu!',
             ],
           },
           {
-            chaseSpeed: 56, walkSeconds: 0.8, restSeconds: 0.9, throws: true, shots: 2, opensBy: 'pot', openSeconds: 3.4,
+            chaseSpeed: 90, restSeconds: 0.9, windupSeconds: 0.9, throws: true, shots: 3, opensBy: 'pot', openSeconds: 3.4, wakeSeconds: 0.9,
+            cups: { count: 3, gap: 42, swaps: 4, swapSeconds: 0.7, waitSeconds: 6 },
             tips: [
-              'Ohne Truhe spuckt sie Blasen. Weich zur Seite aus!',
-              'Nach den Blasen macht sie Pause. Dann wirf {pot} und schlag zu!',
+              'Lass die Truhe mit der Krabbe nicht aus den Augen!',
+              'Hau auf die richtige Truhe! Oder wirf {pot}, wenn sie spuckt.',
             ],
           },
         ],

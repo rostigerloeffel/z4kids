@@ -404,6 +404,10 @@ export class GameScene extends Phaser.Scene {
       case 'monster-mastered':
         this.worldView.showSign(event.at, 'haunts', BESTIARY_FRAMES.star);
         break;
+      case 'cup-opened':
+        showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
+        this.worldView.showPieces(event.at, 'crate');
+        break;
       case 'glass-burst':
       case 'ball-burst':
         this.worldView.showPieces(event.at, 'icicle');
@@ -415,6 +419,7 @@ export class GameScene extends Phaser.Scene {
       case 'bomb-eaten':
       case 'boss-opened':
       case 'gate-opened':
+      case 'cups-placed':
       case 'shot-stopped':
       case 'shot-downed':
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);

@@ -123,15 +123,6 @@ describe('Boss', () => {
     expect(state.monsters[0]?.mood).toBe('open');
   });
 
-  it('is out of reach below the ground', () => {
-    const dive: BossPhase = { dives: true, opensBy: 'arrow', openSeconds: 2 };
-    const { start, run } = setup([dive, dive], { walkSeconds: 5 });
-    const under = { ...start, monsters: start.monsters.map((monster) => ({ ...monster, y: 57, mood: 'walk' as const, chasing: true, remaining: 3 })) };
-    const { state, events } = run(under, strike, 0.3);
-    expect(events).toEqual(['weapon-swung']);
-    expect(state.player.health).toBe(start.player.health);
-  });
-
   it('is neither frozen nor pulled along', () => {
     const { start, run } = setup([ARROW, ARROW], {}, 'ice');
     expect(run(start, useItem, 0.5).state.monsters[0]?.bound).toBeUndefined();

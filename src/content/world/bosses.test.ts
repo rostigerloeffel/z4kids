@@ -44,6 +44,10 @@ function act(state: GameState, boss: MonsterState, place: Place, config: Simulat
     const player = { ...safe.player, x: boss.home.x, y: boss.home.y - 12, facing: 'down' as const };
     return { state: { ...safe, player, gear: { ...safe.gear, item: 'bombs' } }, command: { ...idle, use: 'item' } };
   }
+  if (boss.cups) {
+    if (state.player.action) return { state: safe, command: idle };
+    return { state: { ...safe, player: { ...safe.player, x: boss.x, y: boss.y + 20, facing: 'up' } }, command: { ...idle, use: 'weapon' } };
+  }
   if (boss.ball) {
     const hit = beside(place, state, boss.ball, 20);
     if (!hit || state.player.action || state.hook) return { state: safe, command: idle };

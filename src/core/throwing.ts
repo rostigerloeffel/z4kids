@@ -1,4 +1,3 @@
-import { isUnder } from './bosses';
 import { shatter } from './breakables';
 import { hitMonsters } from './combat';
 import { partsOf } from './parts';
@@ -42,7 +41,7 @@ export function flyPot(
   let next: GameState = { ...state, thrown: undefined };
 
   const target = state.monsters.find((monster) =>
-    !isUnder(monster, config) && partsOf(monster, config).some((part) => touches(part, config.combat.monsters[monster.kind].size, moved, throwSize)),
+    partsOf(monster, config).some((part) => touches(part, config.combat.monsters[monster.kind].size, moved, throwSize)),
   );
   if (target) {
     const hit = hitMonsters(next, [target], direction, config, { damage: 1, by: 'pot' });

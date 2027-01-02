@@ -1,5 +1,6 @@
 import { isBoss, open, spotsOf, traitsOf } from './bosses';
 import { rollBall } from './balls';
+import { playCups } from './cups';
 import { slideHeaps } from './heaps';
 import { sceneAt, type Place, type Point } from './place';
 import { monsterSolid, moveInScene, towards } from './puzzle';
@@ -112,6 +113,12 @@ export function moveMonsters(
       return { ...slideHeaps(monster, state.player, config, stepSeconds, move, random), chasing: true };
     }
     if (traits.balls && monster.ball) return rollBall(monster, traits.balls, traits.restSeconds, stepSeconds);
+    if (traits.cups && (monster.cups || monster.mood === 'walk' || (monster.mood === 'rest' && monster.remaining <= stepSeconds))) {
+      const played = playCups(monster, traits.cups, traits.chaseSpeed, traits.windupSeconds, stepSeconds, random);
+      if (played.cups && !monster.cups) events.push({ type: 'cups-placed', at: monster.home });
+      if (played.mood === 'windup') events.push({ type: 'monster-alerted', at: { x: played.x, y: played.y }, kind: monster.kind });
+      return played;
+    }
     if (traits.train) {
       const driven = driveTrain(monster, traits.train, traits.chaseSpeed, traits.windupSeconds, stepSeconds, random);
       if (driven.isComing) events.push({ type: 'monster-alerted', at: { x: driven.monster.x, y: driven.monster.y }, kind: monster.kind });

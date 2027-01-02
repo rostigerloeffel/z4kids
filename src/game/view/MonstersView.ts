@@ -8,7 +8,8 @@ import {
 } from '../../content/tilesets/armm1998';
 import { bossFrame, BOSS_EXTRAS, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES, RIDER_FRAMES, SNOWMAN_FRAMES } from '../../content/tilesets/z4kids';
 import { ballsOf } from '../../core/balls';
-import { isUnder, spotsOf } from '../../core/bosses';
+import { cupSpots } from '../../core/cups';
+import { spotsOf } from '../../core/bosses';
 import { isInTunnel } from '../../core/train';
 import type { Point } from '../../core/place';
 import type { Heap, MonsterState, TrainTraits } from '../../core/state';
@@ -48,6 +49,7 @@ const GLOW_MS = 260;
 const HURT_ALPHA = 0.5;
 const SHIVER_SECONDS = 0.6;
 const SHIVER_MS = 80;
+const PEEP_SECONDS = 2;
 
 /** Light of a monster with flames on its head, of the fire in a chimney and of a boss that glows all over. `rise` is the distance to its middle. */
 const HEAT = { small: { radius: 30, rise: 6 }, chimney: { radius: 22, rise: 30 }, boss: { radius: 46, rise: 10 }, cart: { radius: 26, rise: 8 }, rider: { radius: 22, rise: 42 } } as const;
@@ -65,6 +67,8 @@ interface MonsterSprite {
   /** The other carts of its train, from the front to the back. */
   readonly carts: readonly Phaser.GameObjects.Image[];
   readonly heaps: readonly Phaser.GameObjects.Image[];
+  /** Chests of a shell game. */
+  readonly cups: readonly Phaser.GameObjects.Image[];
   /** Torn out by the hook. */
   readonly ball: Phaser.GameObjects.Image;
   destroy(): void;
@@ -84,7 +88,7 @@ export class MonstersView {
       this.sprites,
       current,
       (monster) => this.create(monster),
-      ({ body, alert, bond, images, carts, heaps, ball }, monster) => {
+      ({ body, alert, bond, images, carts, heaps, cups, ball }, monster) => {
         const from = before.get(monster.id) ?? monster;
         const depth = monsterDepth(monster.kind, monster.y);
         // Whoever jumps somewhere else does not slide there.
@@ -103,7 +107,8 @@ export class MonstersView {
           .setPosition(x, y - (hasBossLook(monster.kind) ? BOSS_ALERT_OFFSET : ALERT_OFFSET))
           .setDepth(depth + 1)
           .setVisible(monster.mood === 'windup' && monster.chasing && !monster.bound);
-        body.setVisible(!monster.heaps);
+        body.setVisible(!monster.heaps && !monster.cups);
+        this.renderCups(from, monster, alpha, cups);
         this.renderTrain(from, monster, share, { body, carts, alert });
         const spots = spotsOf(monster, BALANCING).filter((spot) => Math.hypot(spot.x - monster.x, spot.y - monster.y) > 1);
         images.forEach((image, index) => {
@@ -203,6 +208,8 @@ export class MonstersView {
     const { cartsAhead = 0, cartsBehind = 0 } = BALANCING.combat.monsters[kind].phases?.[0].train ?? {};
     const carts = Array.from({ length: cartsAhead + cartsBehind }, () => this.scene.add.image(0, 0, SHEETS.carts.key).setOrigin(0.5, CART_ORIGIN_Y));
     const pieces = BALANCING.combat.monsters[kind].phases?.[1].heaps?.count ?? 0;
+    const places = BALANCING.combat.monsters[kind].phases?.[1].cups?.count ?? 0;
+    const cups = Array.from({ length: places }, () => this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, BOSS_ORIGIN_Y).setVisible(false));
     const ball = this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, BOSS_ORIGIN_Y).setVisible(false);
     const heaps = Array.from({ length: pieces }, () => this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, HEAP_ORIGIN_Y));
     return {
@@ -212,16 +219,36 @@ export class MonstersView {
       images,
       carts,
       heaps,
+      cups,
       ball,
       destroy: () => {
         body.destroy();
         alert.destroy();
         bond.destroy();
-        [...images, ...carts, ...heaps, ball].forEach((image) => {
+        [...images, ...carts, ...heaps, ...cups, ball].forEach((image) => {
           image.destroy();
         });
       },
     };
+  }
+
+  /** Whoever watches closely sees it peep out once more before it comes out. */
+  private renderCups(from: MonsterState, monster: MonsterState, alpha: number, images: readonly Phaser.GameObjects.Image[]): void {
+    const traits = BALANCING.combat.monsters[monster.kind].phases?.[1].cups;
+    const [then, now] = traits ? [cupSpots(from, traits), cupSpots(monster, traits)] : [[], []];
+    const { swapsLeft = 0, waiting = 0, under, swap } = monster.cups ?? {};
+    const isPeeping = !swap && (swapsLeft > 0 ? swapsLeft === traits?.swaps : waiting < PEEP_SECONDS);
+    images.forEach((image, slot) => {
+      const spot = now[slot];
+      image.setVisible(spot !== undefined);
+      if (!spot) return;
+      // After a swap the chests count from the left again, so nothing slides then.
+      const old = from.cups?.swapsLeft === swapsLeft ? then[slot] ?? spot : spot;
+      image
+        .setPosition(Math.round(Phaser.Math.Linear(old.x, spot.x, alpha)) + (isPeeping && slot === under ? this.shiver() : 0), Math.round(Phaser.Math.Linear(old.y, spot.y, alpha)))
+        .setDepth(monsterDepth(monster.kind, spot.y))
+        .setFrame(isPeeping && slot === under ? BOSS_EXTRAS.peepingChest : BOSS_EXTRAS.chest);
+    });
   }
 
   private renderBall(from: MonsterState, { ball: now, hurt, kind }: MonsterState, alpha: number, image: Phaser.GameObjects.Image): void {
@@ -265,18 +292,13 @@ export class MonstersView {
     }
     if (hasBossLook(kind)) {
       if (mood === 'open' || (monster.hurt && !monster.hurt.isUnharmed)) return bossFrame(kind, phase, 'open');
-      // Up again after a dive it looks the same as when it winds up.
-      if (mood === 'windup' || (!isUnder(monster, BALANCING) && isDiver(kind, phase))) return bossFrame(kind, phase, 'windup');
+      if (mood === 'windup') return bossFrame(kind, phase, 'windup');
       return bossFrame(kind, phase, 'step', mood === 'walk' ? beat(WALK_MS, 2) : beat(BREATH_MS, 2));
     }
     const frames = MONSTER_FRAMES[kind];
     // Bats always flutter and flames always flicker, the others only move while walking.
     return frames[mood === 'walk' || kind === 'bat' || kind === 'ember' ? beat(WALK_MS, 2) : 0] ?? frames[0];
   }
-}
-
-function isDiver(kind: MonsterState['kind'], phase: 0 | 1): boolean {
-  return BALANCING.combat.monsters[kind].phases?.[phase].dives === true;
 }
 
 function trainOf({ kind, phase }: MonsterState): TrainTraits | undefined {

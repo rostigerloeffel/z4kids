@@ -3,7 +3,7 @@
 | Boss | Raum | Frage | Kniff | Phase 2 |
 | --- | --- | --- | --- | --- |
 | `treant` Brummbaum | `root-garden` | Wann? Dann: Wohin locken? | jeder Pfeil in den offenen Mund zählt, nur beim Ausholen und nur von vorn | reißt sich los, rennt gegen die Wand |
-| `hermit` Krabbe in der Schatztruhe | `crab-nest` | Woraus? (Raum hilft) | Vase über die Augen | ohne Truhe, spuckt Blasen |
+| `hermit` Krabbe in der Schatztruhe | `crab-nest` | Woraus? (Raum hilft) Dann: Welcher? | Vase über die Augen | versteckt sich unter einer von drei Truhen und mischt sie |
 | `golem` Sandburg | `sand-vault` | Woraus? Dann: Wer zuerst? | Feuer macht Glas aus ihr | zerfällt in drei Haufen, die zugleich Glas sein müssen |
 | `yeti` Schneemann | `ice-arena` | Was ist davor? Dann: Wann? | Haken zieht ihm Kugel für Kugel heraus, zerschlagen wird sie beim Kind | rollt, bis ihm schwindlig ist |
 | `engine` Glutlok | `mine-hall` | Wo gleich? Dann: Wohin locken? | sitzt selbst in einer Lore und rast von Tunnel zu Tunnel, eine Bombe auf den Schienen lähmt sie | fällt aus der Lore, ist hungrig und frisst die Bombe, die man ihr vor die Nase legt |
@@ -11,12 +11,12 @@
 
 ## Tätigkeit je Boss
 
-Alle außer der Truhenkrabbe erfüllen den Maßstab. Sie öffnet das Item bloß, danach arbeitet das Schwert.
+Jeder Boss verlangt inzwischen eine andere Tätigkeit.
 
 | Boss | Item davor | Tätigkeit | Stand |
 | --- | --- | --- | --- |
 | Brummbaum | Bogen | **Zielen auf Abstand**: Eicheln, die er spuckt, in der Luft abschießen, dann den offenen Mund treffen. Jeder Pfeil zählt selbst. | im Spiel |
-| Truhenkrabbe | Bogen, Vasen im Raum | **Aufpassen und aufdecken**: Sie verschwindet unter einer von mehreren Vasen und mischt sie. Die richtige hochheben und werfen. | Entwurf |
+| Truhenkrabbe | Bogen, Vasen im Raum | **Aufpassen und aufdecken**: Sie verschwindet unter einer von drei Truhen und mischt sie. Auf die richtige schlagen, bei der falschen spuckt sie Blasen. Kurz bevor sie herauskommt, schauen ihre Augen heraus. | im Spiel |
 | Glutlok | Bomben | **Fallen legen und ausweichen**: auf den Pfiff achten, die Bombe auf die Schienen legen, weg von den Gleisen. Später stehen bleiben und füttern. | im Spiel |
 | Sandburg | Feuerstab | **Alles zugleich erwischen**: Sie zerfällt in drei Haufen. Feuer macht jeden für kurze Zeit zu Glas, erst wenn alle drei Glas sind, zerspringt sie. | im Spiel |
 | Schneemann | Enterhaken | **Heranziehen**: Kugel für Kugel zu sich holen und zerschlagen, bevor sie zurückrollt. Er selbst hat bald nur noch einen Kopf. | im Spiel |
@@ -24,7 +24,7 @@ Alle außer der Truhenkrabbe erfüllen den Maßstab. Sie öffnet das Item bloß,
 
 ## Was sich noch gleicht
 
-- **Takt**: Nur die Truhenkrabbe folgt noch dem üblichen: abprallen, öffnen, zuschlagen, von vorn.
+- **Takt**: Die zweite Hälfte von Brummbaum, Glutlok und Schneemann endet noch gleich: Er ist hilflos, das Schwert schlägt zu.
 - **Atem**: Nur die Glutlok verlässt den Raum kurz und kommt angekündigt wieder.
 - **Fortschritt**: Innerhalb einer Phase sieht man nur dem Schneemann an, wie weit man ist.
 - **Auftritt**: Alle außer der Glutlok stehen da und warten.
@@ -34,7 +34,7 @@ Wer einen Boss ändert, hält Tabelle und Liste aktuell.
 
 ## Umsetzen
 
-Alles steht als Daten in `phases` in `balancing.ts` (Typ `BossPhase`), Regeln in `core/bosses.ts`, Fahrten auf Schienen und Bomben davor in `core/train.ts`, Sandhaufen in `core/heaps.ts` und `core/glass.ts`, lose Kugeln in `core/balls.ts`. Mit `wakeSeconds` weckt jeder Treffer den Boss früher, damit ein Kampf mehrere Runden hat. Nach einer Verwandlung oder dem Aufwachen tut er eine Sekunde lang nicht weh. Dort stehen auch Funkels Tipps (`tips`), Regel in `core/tips.ts`. Er gibt den Tipp der Phase, in der das Kind verloren hat, und der Boss wartet, bis es weiterdrückt. Die Phasen teilen die Lebenspunkte genau, Schaden wird an der Grenze gekappt. Bilder in `bosses.png`: je Zeile ein Boss, je Phase zwei Schritte, Ausholen, hilflos. Gezeichnet wird der Entwurf in `scripts/art/drafts/`, siehe `game-design/references/grafik-erzeugen.md`. Was er wirft, in `shots.png`. Neuer Kniff mit einem Item: `TRICKS` in `solver.ts` ergänzen, damit der Löser das Item verlangt.
+Alles steht als Daten in `phases` in `balancing.ts` (Typ `BossPhase`), Regeln in `core/bosses.ts`, Fahrten auf Schienen und Bomben davor in `core/train.ts`, Sandhaufen in `core/heaps.ts` und `core/glass.ts`, lose Kugeln in `core/balls.ts`, das Hütchenspiel in `core/cups.ts`. Mit `wakeSeconds` weckt jeder Treffer den Boss früher, damit ein Kampf mehrere Runden hat. Nach einer Verwandlung oder dem Aufwachen tut er eine Sekunde lang nicht weh. Dort stehen auch Funkels Tipps (`tips`), Regel in `core/tips.ts`. Er gibt den Tipp der Phase, in der das Kind verloren hat, und der Boss wartet, bis es weiterdrückt. Die Phasen teilen die Lebenspunkte genau, Schaden wird an der Grenze gekappt. Bilder in `bosses.png`: je Zeile ein Boss, je Phase zwei Schritte, Ausholen, hilflos. Gezeichnet wird der Entwurf in `scripts/art/drafts/`, siehe `game-design/references/grafik-erzeugen.md`. Was er wirft, in `shots.png`. Neuer Kniff mit einem Item: `TRICKS` in `solver.ts` ergänzen, damit der Löser das Item verlangt.
 
 Ein neuer Takt, ein Auftritt oder ein eigenes Ende passt oft nicht in diese Daten. Dann die Regeln um eine allgemeine Eigenschaft erweitern, statt die Idee zu kürzen oder einen Sonderfall für einen Boss einzubauen.
 
