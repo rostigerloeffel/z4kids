@@ -124,6 +124,21 @@ describe('Dungeons', () => {
     expect(wet.map(({ landing }) => landing)).toEqual([]);
   });
 
+  it.each(places.filter(({ place }) => place.posts.length > 0))('$id: there is room to land and walk on in front of a post', ({ place }) => {
+    const isFirm = ([column, row]: readonly [number, number]): boolean =>
+      place.solid[row]?.[column] === false && place.low[row]?.[column] !== true;
+    const isGap = ([column, row]: readonly [number, number]): boolean => place.low[row]?.[column] === true;
+    const cramped = hopsOf(place)
+      .filter(({ landing, way }) => isFirm(landing) && way.some(isGap) && way.slice(way.findIndex(isGap)).some(isFirm))
+      // One of the four squares of two by two tiles around the landing has to be free.
+      .filter(({ landing: [column, row] }) =>
+        ![[-1, -1], [-1, 0], [0, -1], [0, 0]].some(([left = 0, top = 0]) =>
+          [[0, 0], [1, 0], [0, 1], [1, 1]].every(([x = 0, y = 0]) => isFirm([column + left + x, row + top + y])),
+        ),
+      );
+    expect(cramped.map(({ landing }) => landing)).toEqual([]);
+  });
+
   it('have rooms that all differ in shape', () => {
     const shapes = scenes
       .filter(({ map }) => isCave(map.sheet))

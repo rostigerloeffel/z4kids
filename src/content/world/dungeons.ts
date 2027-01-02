@@ -565,7 +565,8 @@ export const DUNGEONS = {
         ],
         chests: [{ at: [9, 3], content: coins(20) }],
       },
-      // Posts on both sides of the gap: the hook leads over and back again. A second gap hides a heart.
+      // Posts on both sides of the gap: the hook leads over and back again. The post in the east also
+      // leads back from a ledge behind a second gap, where a heart waits.
       'crevasse-posts': {
         cell: [1, 0],
         plan: `
@@ -573,26 +574,26 @@ export const DUNGEONS = {
           ##wwwwwwwwwwwww#
           ##wwwwwwwwwwwww#
           ##...xxxxx.....#
-          ##...xxxxxx....#
+          ##...xxxxx.....#
+          ##....xxxx.....#
           ##....xxxxxxxxx#
-          ##....xxxxxxxxx#
-          ......xxxx.....#
-          ......xxxx.....#
+          ......xxxxxxxxx#
+          .......xxx.....#
+          ###....xxx.....#
+          ###....xxx.....#
           ###...xxxx.....#
-          ###..xxxxx....##
           ####xxxxxx...###
-          ################
           ################`,
         props: [
-          ...at(PROPS.crystalBlue, [14, 9]),
-          ...at(PROPS.crystalBlueSmall, [5, 6], [10, 10], [14, 4]),
+          ...at(PROPS.crystalBlue, [14, 11]),
+          ...at(PROPS.crystalBlueSmall, [5, 6], [10, 12], [10, 3]),
           ...at(PROPS.candle, [4, 1], [12, 1]),
           ...at(PROPS.cavePebbles, [3, 7]),
         ],
-        posts: [[11, 8], [4, 9], [12, 3], [12, 10]],
+        posts: [[12, 10], [4, 10], [12, 3]],
         chests: [
           { at: [2, 3], content: coins(25) },
-          { at: [13, 7], content: gear('ice') },
+          { at: [13, 9], content: gear('ice') },
           { at: [14, 3], content: HEART },
         ],
       },
@@ -1174,8 +1175,8 @@ export const DUNGEONS = {
           #...~~~~..##..##
           #...~~~~..ww..w#
           #...~~~~..ww..w#
-          #....~~~.......#
-          #....~~~.......#
+          #.....~~.......#
+          #.....~~.......#
           #...~~~~~......#
           #..~~~~~.......#
           #...~~~~.......#
@@ -1188,7 +1189,7 @@ export const DUNGEONS = {
           ...at(PROPS.crystalBlueSmall, [1, 3], [13, 12], [2, 11]),
           ...at(PROPS.caveWaterStone, [5, 4], [6, 10]),
         ],
-        posts: [[9, 8], [3, 7]],
+        posts: [[10, 8], [3, 7]],
         monsters: [{ kind: 'yeti', tiles: [[12, 10]], deed: 'yeti' }],
         gates: [{ tiles: [[12, 6], [13, 6]], lock: { deed: 'yeti' } }],
         goods: [{ kind: 'springdrop', tiles: [[13, 4]] }],
@@ -1398,13 +1399,13 @@ export const DUNGEONS = {
           ...at(PROPS.candle, [5, 1], [10, 1]),
           ...at(PROPS.relief, [12, 3]),
           ...at(PROPS.bannerRed, [3, 1]),
-          ...at(PROPS.caveIdol, [3, 8]),
+          ...at(PROPS.caveIdol, [3, 7]),
         ],
         plates: { 'sand-hall': [12, 10] },
         blocks: [[5, 6]],
         // The hook leads to the island with the idol and back again.
         posts: [[2, 11], [8, 11]],
-        chests: [{ at: [4, 10], content: coins(25) }],
+        chests: [{ at: [4, 9], content: coins(25) }],
         monsters: [{ kind: 'scorpion', tiles: [[9, 4], [12, 6]] }],
       },
       // The room winds like a snail. The key lies at its heart.

@@ -92,7 +92,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
     monsters: [{ kind: 'slime', tiles: [[38, 23], [40, 23], [41, 24]] }],
     plates: { 'castle-bed': [31, 13] },
     gates: [{ tiles: [[30, 9], [31, 9], [32, 9]], lock: ['castle-bed'] }],
-    posts: [[15, 15], [15, 21]],
+    posts: [[15, 14], [15, 22]],
     chests: [{ at: [31, 8], content: { kind: 'costume', piece: 'knight-top' } }],
   },
   {
@@ -130,7 +130,7 @@ export const MOUNTAINS: readonly SceneContent[] = [
     figures: [{ person: 'gerda', facing: 'right', column: 23, row: 17 }],
     monsters: [{ kind: 'stoneling', tiles: [[3, 13], [9, 13], [10, 14]] }, { kind: 'slime', tiles: [[11, 22], [13, 24], [6, 24]] }],
     // An island below the waterfall, the hook leads there and back.
-    posts: [[12, 13], [19, 13]],
-    chests: [{ at: [20, 14], content: { kind: 'coins', amount: 25 } }],
+    posts: [[11, 13], [19, 13]],
+    chests: [{ at: [21, 14], content: { kind: 'coins', amount: 25 } }],
   },
 ];

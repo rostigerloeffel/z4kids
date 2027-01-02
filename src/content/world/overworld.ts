@@ -118,8 +118,8 @@ function layRiver(terrain: Terrain): void {
   // Basin below the waterfall
   terrain.ellipse([95, 13], 5.5, 3.6, '~');
   // Island below the waterfall, only hook or ice lead there.
-  terrain.fill({ column: 94, row: 12, columns: 3, rows: 3 }, '.');
-  terrain.fill({ column: 95, row: 13, columns: 3, rows: 3 }, '.');
+  terrain.fill({ column: 93, row: 12, columns: 4, rows: 3 }, '.');
+  terrain.fill({ column: 95, row: 12, columns: 3, rows: 4 }, '.');
   // Moat
   terrain.band('~', 3, [44, 17], [50, 17], [54, 18], [58, 17], [62, 18]);
   // River mouth, wider towards the south
