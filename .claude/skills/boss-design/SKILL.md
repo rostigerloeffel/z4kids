@@ -12,12 +12,24 @@ Ein Boss ist kein großes Monster, sondern ein Rätsel mit Gesicht. Ein Kind sol
 ## Vorgehen
 
 1. **Bestand**: [references/bestand.md](references/bestand.md) lesen. Welche Fragen, Auftritte und Enden gibt es schon?
-2. **Frage** wählen, die noch kein Boss stellt (Tabelle unten).
+2. **Tätigkeit und Frage** wählen, die noch kein Boss hat (Abschnitt 1). Ausgangspunkt ist das Item, das kurz vorher in der Truhe lag.
 3. **Drei Entwürfe** in je drei Sätzen: Wer ist er und was will er? Was tut das Kind? Was verändert sich? Die erste Idee ist meist die übliche, deshalb drei. Den wählen, den ein Kind nachspielen würde.
 4. **Ablauf** als Tabelle: Auftritt, Phase 1, Verwandlung, Phase 2, Ende. Je Zeile, was man sieht, hört und tut, dazu die Tipps von Funkel.
 5. Abschnitt "Prüfen" durchgehen, erst dann zeichnen und bauen.
 
-## 1. Die Frage
+## 1. Jeder Boss spielt sich anders
+
+Das ist der wichtigste Maßstab, wichtiger als Aussehen, Auftritt und Witz: Bei jedem Boss **tun die Hände etwas anderes**. Apfelbaum statt Krabbe ist keine Abwechslung, wenn beide Male gewartet, geöffnet und zugeschlagen wird.
+
+### Die Tätigkeit
+
+- **Das Item führt den Kampf, es schließt ihn nicht nur auf.** Öffnet es den Boss bloß, damit danach das Schwert die Arbeit macht, ist es ein Schlüssel. Es soll die meiste Zeit in der Hand sein.
+- **Aus der Eigenart des Items**: Was kann nur dieses? Eine Bombe wartet, also legt man Fallen. Der Haken zieht, also holt man sich etwas heran. Der Bogen reicht weit, also zielt man aus sicherer Entfernung. Der Spiegel schlägt nie zu, also gewinnt man durch Stehenbleiben.
+- **Neu gegenüber dem Dungeon**: Der Boss verlangt von dem Item einen Griff mehr als die Rätsel davor.
+- **Auch die Bewegung wechselt**: hinterherlaufen, Abstand halten, stehen bleiben, im Kreis führen, sich anschleichen. Zwei Bosse hintereinander verlangen nie dieselbe.
+- **Probe**: Spielte man alle Kämpfe mit grauen Klötzen, müsste man sie am Tun erkennen.
+
+### Die Frage
 
 Jeder Kampf stellt eine Frage, die man nur durch Hinsehen beantwortet. Sie entscheidet, wie er sich anfühlt. Ein neues Item bei gleicher Frage ist derselbe Kampf in anderer Farbe.
 
@@ -35,7 +47,7 @@ Jeder Kampf stellt eine Frage, die man nur durch Hinsehen beantwortet. Sie entsc
 
 - Phase 2 stellt dieselbe Frage schwerer oder verbindet sie mit einer zweiten, die das Kind schon kennt. Nie zwei neue auf einmal.
 - Zwei Bosse hintereinander stellen nie dieselbe Frage. Der letzte darf alle zitieren.
-- **Auch der Takt wechselt**: Abprallen, öffnen, dreimal schlagen, von vorn ist nur eine Form. Andere sind: jeder Erfolg nimmt ihm ein Teil weg, aus einem werden mehrere, aus mehreren wird einer, er wird mit jedem Treffer kleiner.
+- **Auch der Takt wechselt**: Abprallen, öffnen, dreimal schlagen, von vorn kommt höchstens in einer Phase vor. Andere Formen sind: jeder Erfolg nimmt ihm ein Teil weg, aus einem werden mehrere, aus mehreren wird einer, er wird mit jedem Treffer kleiner.
 
 ## 2. Die Figur
 
@@ -55,7 +67,7 @@ Zwei, drei Sekunden, in denen er noch nichts tut. Das Kind darf staunen und erke
 
 ## 4. Kniff und Verwandlung
 
-- **Genau ein Kniff**: Normale Treffer prallen hörbar ab. Eine Idee hilft, am besten mit dem Item, das kurz vorher in der Truhe lag, sonst mit etwas aus dem Raum. Danach zählt jede Waffe.
+- **Genau ein Kniff**: Normale Treffer prallen hörbar ab. Eine Idee hilft, am besten mit dem Item, das kurz vorher in der Truhe lag, sonst mit etwas aus dem Raum. Der Kniff darf ihn selbst treffen, das Schwert ist nicht nötig.
 - **Hinweis im Bild**: Man sieht, wo der Kniff ansetzt. Hilflos heißt Kreuzaugen und Sterne, bei allen gleich.
 - **Auch falsch antwortet er**: Auf jede Waffe und jedes Item reagiert er sichtbar, gern komisch. So lernt das Kind aus dem Versuch, statt zu glauben, es habe schlecht gezielt.
 - **Verwandlung zur Hälfte**: Sein Bild, seine Bewegung und seine Stimmung ändern sich zugleich. Der Auslöser ist das, was das Kind getan hat: Die Krabbe verliert ihre Truhe und muss ohne sie weitermachen.
@@ -88,6 +100,7 @@ Jeder Boss bekommt einen Raum nur für sich. Darin gibt es genau eine Aufgabe: i
 
 ## Prüfen
 
+- Graue Klötze statt Bilder: Was tun die Hände hier, was sie bei keinem anderen Boss tun?
 - Erzähl den Kampf in einem Satz mit "ich habe". Klingt er wie der eines anderen Bosses?
 - Nimm das Item weg: Bleibt eine Idee übrig, oder war es nur ein Schloss mit Schlüssel?
 - Sieht man ohne Text in fünf Sekunden, wo er empfindlich ist, und an seinem Körper, wie weit man ist?
