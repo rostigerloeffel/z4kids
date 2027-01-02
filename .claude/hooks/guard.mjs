@@ -11,6 +11,7 @@ const REQUIRED = [
   { skill: 'game-audio', path: /^(content|game)\/audio\//i },
   { skill: 'world-building', path: /^content\/world\//i },
   { skill: 'dungeon-design', path: /^content\/world\/(dungeons|castle|floor-plan|rooms)\.ts$/i },
+  { skill: 'boss-design', path: /(^|\/)bosses(\.test)?\.ts$/i },
   { skill: 'story-design', path: /^content\/(story|people)\.ts$/i },
 ];
 
