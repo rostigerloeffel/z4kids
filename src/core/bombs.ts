@@ -2,9 +2,10 @@ import { blastPlants } from './breakables';
 import { traitsOf } from './bosses';
 import { hitMonsters } from './combat';
 import { DIRECTIONS, isSameTile, sceneAt, type Area, type Place, type Point } from './place';
+import { partsOf } from './parts';
 import { clearObstacles } from './obstacles';
 import { currentSolid } from './puzzle';
-import { catchBomb, tearOff } from './train';
+import { meetBomb } from './train';
 import type { GameEvent, GameState, SimulationConfig, StepResult } from './state';
 
 /** Puts a bomb in front of the player, or at the feet if there is no room. Only one lies around at a time. */
@@ -30,10 +31,10 @@ export function placeBomb(state: GameState, config: SimulationConfig, place: Pla
 /** When the time is up the bomb takes everything brittle around it along. The player is only pushed away. */
 export function burnFuse(before: GameState, config: SimulationConfig, place: Place, stepSeconds: number): StepResult {
   if (!before.bomb) return { state: before, events: [] };
-  const { state, bomb, isNew } = catchBomb(before, before.bomb, config);
+  const { state, bomb, isSwallowed } = meetBomb(before, before.bomb, config);
   const remaining = bomb.remaining - stepSeconds;
   if (remaining > 0) {
-    return { state: { ...state, bomb: { ...bomb, remaining } }, events: isNew ? [{ type: 'bomb-eaten', at: { x: bomb.x, y: bomb.y } }] : [] };
+    return { state: { ...state, bomb: { ...bomb, remaining } }, events: isSwallowed ? [{ type: 'bomb-eaten', at: { x: bomb.x, y: bomb.y } }] : [] };
   }
 
   const { bombRadius, bombDamage } = config.items;
@@ -46,14 +47,9 @@ export function burnFuse(before: GameState, config: SimulationConfig, place: Pla
     events.push(...more);
   };
   for (const monster of state.monsters) {
-    const last = monster.carts?.at(-1);
-    if (last && distance(last, at) <= bombRadius) {
-      apply(tearOff(next, monster, config));
-      continue;
-    }
-    if (![monster, ...(monster.carts ?? [])].some((part) => distance(part, at) <= bombRadius)) continue;
-    // Whoever swallows bombs feels nothing of one beside it.
-    const isFelt = bomb.inside === 'boss' || !traitsOf(monster, config).eatsBombs;
+    if (!partsOf(monster, config).some((part) => distance(part, at) <= bombRadius)) continue;
+    // Whoever swallows bombs feels nothing of one beside it, and nobody feels one below another cart.
+    const isFelt = bomb.isEaten === true || (!traitsOf(monster, config).eatsBombs && distance(monster, at) <= bombRadius);
     apply(hitMonsters(next, [monster], awayFrom(at, monster), config, { damage: bombDamage, ...(isFelt && { by: 'bomb' }) }));
   }
   apply(clearObstacles(['boulder', 'boards'], next, area, place));

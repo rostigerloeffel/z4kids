@@ -1,6 +1,8 @@
 import { burnPlants } from './breakables';
 import { isBoss, isUnder } from './bosses';
 import { hitMonsters } from './combat';
+import { glazeHeaps } from './glass';
+import { partsOf } from './parts';
 import { contains, DIRECTIONS, isSameTile, sceneAt, touches, type Area, type Place, type Point, type StaffKind } from './place';
 import { currentSolid, isBlockedInAir, lightTorches } from './puzzle';
 import type { BondKind, GameEvent, GameState, MonsterState, SimulationConfig, Spell, StepResult } from './state';
@@ -73,14 +75,16 @@ function burn(state: GameState, spell: Spell, config: SimulationConfig, place: P
   const beside = besideSpell(grass.state, spell, config, place);
   const struck = grass.state.monsters.filter(
     (monster) =>
+      !monster.heaps &&
       (Math.hypot(monster.x - spell.x, monster.y - spell.y) <= blastRadius || beside.includes(monster)) &&
       !config.combat.monsters[monster.kind].isHot,
   );
-  const hit = hitMonsters(grass.state, struck, DIRECTIONS[spell.direction], config, { damage: fireDamage, by: 'fire' });
+  const glazed = glazeHeaps(grass.state, spell, blastRadius, config);
+  const hit = hitMonsters(glazed.state, struck, DIRECTIONS[spell.direction], config, { damage: fireDamage, by: 'fire' });
   const plants = burnPlants(hit.state, square(spell, 2 * blastRadius), 'all', config, place);
   return {
     state: plants.state,
-    events: [...events, { type: 'spell-ended', staff: 'fire', at: pointOf(spell) }, ...spread(state, spell), ...hit.events, ...plants.events],
+    events: [...events, { type: 'spell-ended', staff: 'fire', at: pointOf(spell) }, ...spread(state, spell), ...glazed.events, ...hit.events, ...plants.events],
   };
 }
 
@@ -206,7 +210,7 @@ function spread(state: GameState, spell: Spell): readonly GameEvent[] {
 function touched(state: GameState, spell: Spell, config: SimulationConfig): MonsterState[] {
   const { monsters } = config.combat;
   return state.monsters.filter((monster) =>
-    !isUnder(monster, config) && touches(monster, monsters[monster.kind].size, spell, config.magic.spellSize),
+    !isUnder(monster, config) && partsOf(monster, config).some((part) => touches(part, monsters[monster.kind].size, spell, config.magic.spellSize)),
   );
 }
 

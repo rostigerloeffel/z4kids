@@ -404,8 +404,11 @@ export class GameScene extends Phaser.Scene {
       case 'monster-mastered':
         this.worldView.showSign(event.at, 'haunts', BESTIARY_FRAMES.star);
         break;
-      case 'cart-lost':
-        this.worldView.showPieces(event.at, 'crate');
+      case 'glass-burst':
+        this.worldView.showPieces(event.at, 'icicle');
+        break;
+      case 'heap-glazed':
+        this.worldView.showFlash(event.at, 24);
         break;
       case 'boss-changed':
       case 'bomb-eaten':

@@ -1,24 +1,26 @@
 import { describe, expect, it } from 'vitest';
+import { wound } from './bosses';
 import { createConfig, createPlace } from './fixtures';
 import { createInitialState, step, type GameState, type PlayerCommand, type SimulationConfig } from './simulation';
 import type { BossPhase, MonsterState, MonsterTraits } from './state';
 
 const STEP = 1 / 60;
 const idle = { moveX: 0, moveY: 0 };
-const TRAIN: BossPhase = { movement: 'train', train: { carts: 3, gap: 15 }, chaseSpeed: 60, opensBy: 'bomb' };
+const TUNNELS = [{ x: -60, y: -20 }, { x: 0, y: -40 }, { x: 60, y: -20 }];
+const TRAIN: BossPhase = { train: { cartsAhead: 1, cartsBehind: 1, gap: 20, tunnels: TUNNELS, awaySeconds: 1 }, chaseSpeed: 90, opensBy: 'bomb', openSeconds: 2, wakeSeconds: 0.5 };
 const HUNGRY: BossPhase = { eatsBombs: true, chaseSpeed: 60, opensBy: 'bomb', openSeconds: 2 };
 const TRAITS: MonsterTraits = {
   size: 12, health: 6, speed: 0, chaseSpeed: 0, sight: 300,
   restSeconds: 0.5, windupSeconds: 0.5, walkSeconds: 3, movement: 'any', sleeps: false, phases: [TRAIN, HUNGRY],
 };
 
-/** The boss looks down, its carts stand above it. The player is out of the way. */
+/** Three tunnels above a lane, and the player out of the way. */
 function setup() {
   const field = createPlace({ monsters: [{ kind: 'engine', position: { x: 100, y: 80 }, deed: 'engine' }] });
   const base = createConfig({ field });
   const config: SimulationConfig = { ...base, combat: { ...base.combat, monsters: { ...base.combat.monsters, engine: TRAITS } } };
   const initial = createInitialState(config);
-  const start: GameState = { ...initial, player: { ...initial.player, x: 30, y: 100 } };
+  const start: GameState = { ...initial, player: { ...initial.player, x: 30, y: 130 } };
   const run = (state: GameState, seconds: number, command: PlayerCommand = idle) => {
     let current = state;
     const events: string[] = [];
@@ -31,7 +33,7 @@ function setup() {
     }
     return { state: current, events, states };
   };
-  return { start, run };
+  return { start, run, config };
 }
 
 const bossOf = (state: GameState): MonsterState => {
@@ -40,64 +42,95 @@ const bossOf = (state: GameState): MonsterState => {
   return boss;
 };
 const change = (state: GameState, changes: Partial<MonsterState>): GameState => ({ ...state, monsters: [{ ...bossOf(state), ...changes }] });
-const hungry = (state: GameState, changes: Partial<MonsterState>): GameState => change(state, { phase: 1, health: 3, carts: [], ...changes });
+const hungry = (state: GameState, changes: Partial<MonsterState>): GameState => change(state, { phase: 1, health: 3, ...changes });
+
+const isRiding = (state: GameState): boolean => bossOf(state).ride !== undefined;
+const distance = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.hypot(a.x - b.x, a.y - b.y);
+/** From the left tunnel to the right one, with the boss on the lane. */
+const onLane = (state: GameState, changes: Partial<MonsterState> = {}): GameState =>
+  change(state, { mood: 'walk', chasing: true, ride: { from: 0, to: 2, at: 190 }, ...changes });
 
 describe('Train', () => {
-  it('follows the engine cart by cart and never gets longer', () => {
+  it('comes out of one tunnel, leaves through another one and stays away for a while', () => {
     const { start, run } = setup();
-    const { states } = run({ ...start, player: { ...start.player, invulnerable: 99 } }, 6);
-    for (const state of states) {
-      const boss = bossOf(state);
-      [boss, ...(boss.carts ?? [])].reduce((front, cart) => {
-        expect(Math.hypot(front.x - cart.x, front.y - cart.y)).toBeLessThan(15.01);
-        return cart;
-      });
+    const { states, events } = run(start, 30);
+    const rides = states.flatMap((state) => bossOf(state).ride ?? []);
+    expect(rides.every(({ from, to }) => from !== to)).toBe(true);
+    expect(new Set(rides.map(({ from }) => from)).size).toBe(3);
+    expect(states.filter((state) => !isRiding(state)).length * STEP).toBeGreaterThan(3);
+    expect(events.filter((type) => type === 'monster-alerted').length).toBeGreaterThan(3);
+  });
+
+  it('warns at the tunnel before anything leaves it', () => {
+    const { start, run } = setup();
+    const { states } = run(start, 30);
+    const waiting = states.filter((state) => bossOf(state).mood === 'windup');
+    expect(waiting.length).toBeGreaterThan(0);
+    for (const state of waiting) {
+      const { home, ride, carts = [] } = bossOf(state);
+      const exit = home.y + (TUNNELS[ride?.from ?? 0]?.y ?? 0);
+      expect(Math.max(bossOf(state).y, ...carts.map(({ y }) => y))).toBeLessThan(exit);
     }
-    expect(bossOf(states.at(-1) ?? start).carts?.[2]).not.toEqual(bossOf(start).carts?.[2]);
   });
 
-  it('turns in front of a wall instead of stopping', () => {
+  it('keeps its carts together, in curves too', () => {
     const { start, run } = setup();
-    const driving = change(start, { mood: 'walk', chasing: true, remaining: 9, heading: { x: 0, y: 1 } });
-    const { states } = run({ ...driving, player: { ...driving.player, invulnerable: 99 } }, 4);
-    const ways = new Set(states.map((state) => `${String(bossOf(state).heading.x)} ${String(bossOf(state).heading.y)}`));
-    expect(ways.size).toBeGreaterThan(1);
-    expect(states.every((state) => bossOf(state).mood === 'walk')).toBe(true);
+    for (const state of run(start, 12).states.filter(isRiding)) {
+      const boss = bossOf(state);
+      for (const cart of boss.carts ?? []) {
+        expect(distance(boss, cart)).toBeLessThan(20.01);
+        expect(distance(boss, cart)).toBeGreaterThan(13);
+      }
+    }
   });
 
-  it('takes a bomb along in the last cart and loses it', () => {
+  it('sets off a bomb on the rails right below the boss, which is helpless then', () => {
     const { start, run } = setup();
-    const last = bossOf(start).carts?.at(-1) ?? { x: 0, y: 0 };
-    const { state, events } = run({ ...start, bomb: { x: last.x + 10, y: last.y, remaining: 0.3 } }, 0.4);
-    expect(events).toContain('cart-lost');
-    expect(bossOf(state)).toMatchObject({ health: 5 });
-    expect(bossOf(state).carts).toHaveLength(2);
+    const { state, events } = run({ ...onLane(start), bomb: { x: 130, y: 82, remaining: 0.1 } }, 1);
+    expect(events).toContain('boss-opened');
+    expect(bossOf(state).mood).toBe('open');
+    expect(Math.abs(bossOf(state).x - 130)).toBeLessThan(15);
   });
 
-  it('does not care about a bomb at the engine or a full cart', () => {
+  it('does not care about a bomb beside the rails', () => {
     const { start, run } = setup();
-    const { state, events } = run({ ...start, bomb: { x: 100, y: 84, remaining: 0.1 } }, 0.2);
-    expect(events).toContain('blow-blocked');
+    const { events } = run({ ...onLane(start), bomb: { x: 100, y: 120, remaining: 0.1 } }, 0.5);
+    expect(events).toContain('bomb-burst');
     expect(events).not.toContain('boss-opened');
-    expect(bossOf(state).carts).toHaveLength(3);
   });
 
-  it('changes with the last cart', () => {
+  it('whistles when it wakes up, and drives on', () => {
     const { start, run } = setup();
-    const short = change(start, { health: 4, carts: [{ x: 100, y: 65 }] });
-    const { state, events } = run({ ...short, bomb: { x: 100, y: 60, remaining: 0.1 } }, 0.2);
-    expect(events).toContain('boss-changed');
-    expect(bossOf(state)).toMatchObject({ health: 3, phase: 1, carts: [] });
+    const lying = onLane(start, { mood: 'open', remaining: 0.5 });
+    expect(bossOf(run(lying, 0.7).state).mood).toBe('windup');
+    const { state } = run(lying, 1.6);
+    expect(bossOf(state)).toMatchObject({ mood: 'walk', ride: { from: 0, to: 2 } });
   });
 
-  it('only burns while it moves, and never at the empty cart', () => {
+  it('wakes up earlier with every blow', () => {
+    const { start, config } = setup();
+    const wounded = wound(bossOf(onLane(start, { mood: 'open', remaining: 2 })), 1, config);
+    expect(wounded).toMatchObject({ health: 5, remaining: 1.5 });
+  });
+
+  it('falls out of its cart at half of its health', () => {
+    const { start, config } = setup();
+    const hurt = wound(bossOf(onLane(start, { mood: 'open', health: 4 })), 2, config);
+    expect(hurt).toMatchObject({ health: 3, phase: 1, ride: undefined, carts: undefined });
+  });
+
+  it('burns whoever stands on the rails, but not while it stands still or is away', () => {
     const { start, run } = setup();
-    const [full, , empty] = bossOf(start).carts ?? [];
-    const walking = change(start, { mood: 'walk', remaining: 9 });
-    const at = (state: GameState, spot = { x: 0, y: 0 }) => run({ ...state, player: { ...state.player, x: spot.x + 7, y: spot.y } }, STEP).events;
-    expect(at(walking, full)).toContain('player-hurt');
-    expect(at(change(start, { mood: 'rest', remaining: 9 }), full && { x: full.x + 3, y: full.y - 2 })).not.toContain('player-hurt');
-    expect(at(walking, empty && { x: empty.x, y: empty.y - 6 })).not.toContain('player-hurt');
+    const on = (state: GameState) => {
+      const driven = run(state, STEP).state;
+      const [cart = { x: 0, y: 0 }] = bossOf(driven).carts ?? [];
+      return run({ ...driven, player: { ...driven.player, x: cart.x, y: cart.y } }, STEP).events;
+    };
+    expect(on(onLane(start))).toContain('player-hurt');
+    const halted = { ...onLane(start, { mood: 'open', remaining: 9 }) };
+    expect(on(halted)).not.toContain('player-hurt');
+    const away = change(start, { ride: undefined, mood: 'rest', remaining: 9 });
+    expect(run({ ...away, player: { ...away.player, x: 100, y: 80 } }, 0.5).events).not.toContain('player-hurt');
   });
 });
 

@@ -1,5 +1,6 @@
 import { isBoss, isUnder } from './bosses';
 import { bind } from './magic';
+import { partsOf } from './parts';
 import { contains, DIRECTIONS, touches, type Place } from './place';
 import { isBlockedInAir } from './puzzle';
 import type { Boomerang, GameEvent, GameState, SimulationConfig, StepResult } from './state';
@@ -56,7 +57,7 @@ export function flyBoomerang(
     return { state: { ...state, boomerang: { ...boomerang, range: 0 } }, events: [{ type: 'boomerang-bounced', at: { x: boomerang.x, y: boomerang.y } }] };
   }
   const struck = state.monsters.filter((monster) =>
-    !isUnder(monster, config) && touches(monster, config.combat.monsters[monster.kind].size, moved, boomerangSize),
+    !isUnder(monster, config) && partsOf(monster, config).some((part) => touches(part, config.combat.monsters[monster.kind].size, moved, boomerangSize)),
   );
   if (struck.length === 0) return { state: { ...state, boomerang: moved }, events: [] };
   // Whoever is frozen or tied down already stays so.

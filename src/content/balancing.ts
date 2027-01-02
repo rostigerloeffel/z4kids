@@ -116,22 +116,23 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
           },
         ],
       },
-      // A castle of sand. Blows run through it, until fire turns it into glass. Later it dives.
+      // A castle of sand. Blows run through it, until fire turns it into glass. Then it falls into heaps, and all
+      // of them have to be glass at the same time.
       golem: {
-        ...BOSS, size: 24, health: 10,
+        ...BOSS, size: 24, health: 12,
         phases: [
           {
-            chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3,
+            chaseSpeed: 34, walkSeconds: 1.2, opensBy: 'fire', openSeconds: 3, wakeSeconds: 0.9,
             tips: [
               'Das Schwert geht durch den Sand durch. Was macht Sand wohl hart?',
               'Nimm {fire} Feuer macht Glas aus ihr. Dann schlag zu!',
             ],
           },
           {
-            chaseSpeed: 70, walkSeconds: 1.8, restSeconds: 0.9, throws: true, shots: 3, dives: true, opensBy: 'fire', openSeconds: 2.6,
+            opensBy: 'fire', heaps: { count: 3, reach: { x: 66, y: 17 }, size: 20, speed: 92, slideSeconds: 1.1, restSeconds: 0.8, glassSeconds: 4.5 },
             tips: [
-              'Sie taucht durch den Sand, genau zu dir. Bleib nicht stehen!',
-              'Lauf, bis sie auftaucht. Dann schnell {fire} und schlag zu!',
+              'Drei Haufen! Nur einer aus Glas reicht wohl nicht.',
+              'Mach mit {fire} alle drei zu Glas. Schnell, bevor einer taut!',
             ],
           },
         ],
@@ -176,17 +177,20 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
           },
         ],
       },
-      // Pulls carts around the room. A bomb fits into the last one, it is the only one without coal. Without coal
-      // it gets hungry and swallows whatever lies in front of it.
+      // Sits in a cart between glowing coal and rushes from tunnel to tunnel. A bomb on the rails stops it. Later it
+      // has fallen out of its cart, is hungry for coal and swallows whatever lies in front of it.
       engine: {
-        ...BOSS, size: 24, health: 24, isHot: true,
+        ...BOSS, size: 24, health: 14, isHot: true,
         phases: [
           {
-            movement: 'train', chaseSpeed: 64, walkSeconds: 4, restSeconds: 1.8, opensBy: 'bomb',
-            train: { carts: 3, gap: 29 },
+            chaseSpeed: 130, windupSeconds: 1.4, opensBy: 'bomb', openSeconds: 3.4, wakeSeconds: 0.9,
+            train: {
+              cartsAhead: 1, cartsBehind: 1, gap: 31, awaySeconds: 1.6,
+              tunnels: [{ x: -80, y: -20 }, { x: 0, y: -84 }, { x: 96, y: -20 }],
+            },
             tips: [
-              'Schau, die letzte Lore ist leer! Da passt doch etwas hinein.',
-              'Lauf nach hinten und leg {bombs} in die leere Lore!',
+              'Hörst du es pfeifen? Schau, aus welchem Tunnel sie kommt!',
+              'Leg {bombs} auf die Schienen und geh weg! Dann schlag zu.',
             ],
           },
           {

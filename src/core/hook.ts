@@ -1,5 +1,6 @@
 import { isBoss, isUnder } from './bosses';
 import { hitMonsters } from './combat';
+import { partsOf } from './parts';
 import { contains, DIRECTIONS, isSameTile, touches, type Place, type Point } from './place';
 import { isBlockedInAir, monsterSolid } from './puzzle';
 import type { GameEvent, GameState, Hook, SimulationConfig, StepResult } from './state';
@@ -93,7 +94,7 @@ function flyOut(
     (monster) =>
       monster.mood !== 'heap' &&
       !isUnder(monster, config) &&
-      touches(monster, config.combat.monsters[monster.kind].size, moved, hookSize),
+      partsOf(monster, config).some((part) => touches(part, config.combat.monsters[monster.kind].size, moved, hookSize)),
   );
   if (caught && isBoss(caught, config)) {
     // Helpless already, there is nothing left to tear at.

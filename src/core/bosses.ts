@@ -21,7 +21,7 @@ export function isUnder(monster: MonsterState, config: Pick<SimulationConfig, 'c
 
 /** Its trick: the right thing at the right moment makes it helpless for a while. */
 export function opensTo(monster: MonsterState, by: Blade | undefined, config: Pick<SimulationConfig, 'combat'>): boolean {
-  if (monster.carts?.length) return false;
+  if (monster.heaps) return false;
   const { opensBy, opensWhile } = traitsOf(monster, config);
   return by !== undefined && opensBy === by && (opensWhile === undefined || opensWhile === monster.mood);
 }
@@ -39,8 +39,10 @@ export function open(monster: MonsterState, config: Pick<SimulationConfig, 'comb
 export function wound(monster: MonsterState, loss: number, config: Pick<SimulationConfig, 'combat'>): MonsterState {
   const { health, phases, restSeconds } = config.combat.monsters[monster.kind];
   const left = monster.health - loss;
-  if (!phases || monster.phase === 1 || left > health / 2) return { ...monster, health: left };
-  return { ...monster, health: health / 2, phase: 1, mood: 'rest', chasing: false, remaining: restSeconds };
+  const remaining = monster.remaining - (traitsOf(monster, config).wakeSeconds ?? 0);
+  if (!phases || monster.phase === 1 || left > health / 2) return { ...monster, health: left, remaining };
+  // It falls out of its cart.
+  return { ...monster, ride: undefined, carts: undefined, health: health / 2, phase: 1, mood: 'rest', chasing: false, remaining: restSeconds };
 }
 
 /** Where its mirror images stand, and itself among them. */

@@ -65,11 +65,31 @@ export interface WeaponTraits {
   readonly knock: number;
 }
 
-/** Distances in pixels. All carts but the last are full of glowing coal. */
+export interface HeapTraits {
+  /** Further from the middle of the room they do not slide, in pixels to each side. */
+  readonly reach: Point;
+  readonly count: number;
+  readonly size: number;
+  readonly speed: number;
+  readonly slideSeconds: number;
+  readonly restSeconds: number;
+  /** So long a heap stays glass. */
+  readonly glassSeconds: number;
+}
+
+/**
+ * It sits in a cart between others full of glowing coal. The train comes out of one tunnel and leaves through
+ * another one. Distances in pixels.
+ */
 export interface TrainTraits {
-  readonly carts: number;
+  readonly cartsAhead: number;
+  readonly cartsBehind: number;
   /** From the middle of one cart to the next. */
   readonly gap: number;
+  /** Where the rails come out of the wall, seen from its home. All of them lead down to the height of its home. */
+  readonly tunnels: readonly Point[];
+  /** Nobody is there. The player can take a breath. */
+  readonly awaySeconds: number;
 }
 
 /** Character and strength of a monster kind. All follow the same cycle: rest, wind up, walk. */
@@ -81,10 +101,14 @@ export interface BossPhase
   /** The trick only works in this mood. */
   readonly opensWhile?: MonsterState['mood'];
   readonly openSeconds?: number;
+  /** Every blow wakes it up so much earlier. */
+  readonly wakeSeconds?: number;
   /** So many shots at once, spread out. */
   readonly shots?: number;
-  /** Pulls a train. Nothing hurts it, only a bomb at the last cart tears that one off. The phase ends with the last. */
+  /** Rides through the room in a train. A bomb on the rails goes off below it. */
   readonly train?: TrainTraits;
+  /** Falls into heaps of sand that fire turns into glass. Only all of them at the same time burst. */
+  readonly heaps?: HeapTraits;
   /** Swallows bombs on the way to the player. Beside it they do nothing. */
   readonly eatsBombs?: boolean;
   /** Chases the player below the ground. */
@@ -108,8 +132,8 @@ export interface MonsterTraits {
   /** Visible announcement before every attack. */
   readonly windupSeconds: number;
   readonly walkSeconds: number;
-  /** `straight` only walks straight, `sideways` almost only sideways, `roll` bounces off the walls, `train` turns in front of them. */
-  readonly movement: 'any' | 'straight' | 'sideways' | 'roll' | 'train';
+  /** `straight` only walks straight, `sideways` almost only sideways, `roll` bounces off the walls. */
+  readonly movement: 'any' | 'straight' | 'sideways' | 'roll';
   /** How far it throws, if not as far as the others. */
   readonly shotRange?: number;
   /** Makes it a boss. It stands alone and never comes back. */
@@ -507,8 +531,12 @@ export interface MonsterState extends Point {
   readonly mood: 'sleep' | 'rest' | 'windup' | 'walk' | 'flee' | 'heap' | 'open';
   /** Only bosses get into the second phase. */
   readonly phase?: 1;
-  /** What it pulls, from the front to the back. */
+  /** What is left of it. The monster itself is nowhere then. */
+  readonly heaps?: readonly Heap[];
+  /** The other carts of its train, from the front to the back. */
   readonly carts?: readonly Point[];
+  /** On the rails. Without it a train is away. */
+  readonly ride?: Ride;
   /** Time left in the current mood. */
   readonly remaining: number;
   readonly heading: Point;
@@ -523,10 +551,26 @@ export interface MonsterState extends Point {
   readonly bound?: { readonly by: BondKind; readonly remaining: number };
 }
 
+/** From one tunnel to another one. `at` counts the pixels since the start deep in the first tunnel. */
+export interface Ride {
+  readonly from: number;
+  readonly to: number;
+  readonly at: number;
+}
+
+/** Times left in seconds. It slides first and rests afterwards. */
+export interface Heap extends Point {
+  readonly heading: Point;
+  readonly sliding: number;
+  readonly resting: number;
+  /** As long as it is glass. */
+  readonly glass?: number;
+}
+
 export interface Bomb extends Point {
   readonly remaining: number;
-  /** Rides along in an empty cart or sits in the belly of a boss. */
-  readonly inside?: 'cart' | 'boss';
+  /** In the belly of a boss. */
+  readonly isEaten?: boolean;
 }
 
 export interface Arrow extends Point {
@@ -890,7 +934,8 @@ export type GameEvent =
   | { readonly type: 'bomb-placed'; readonly at: Point }
   | { readonly type: 'bomb-burst'; readonly at: Point }
   | { readonly type: 'bomb-eaten'; readonly at: Point }
-  | { readonly type: 'cart-lost'; readonly at: Point }
+  | { readonly type: 'heap-glazed'; readonly at: Point }
+  | { readonly type: 'glass-burst'; readonly at: Point }
   | { readonly type: 'pot-lifted'; readonly at: Point }
   | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }

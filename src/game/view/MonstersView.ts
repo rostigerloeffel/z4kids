@@ -6,9 +6,11 @@ import {
   LOG_WALK_FRAMES,
   OBJECT_FRAMES,
 } from '../../content/tilesets/armm1998';
-import { bossFrame, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES } from '../../content/tilesets/z4kids';
+import { bossFrame, BOSS_EXTRAS, CART_FRAMES, hasBossLook, HEAP_FRAME, MAGIC_FRAMES, MONSTER_FRAMES, RIDER_FRAMES } from '../../content/tilesets/z4kids';
 import { isUnder, spotsOf } from '../../core/bosses';
-import type { MonsterState } from '../../core/state';
+import { isInTunnel } from '../../core/train';
+import type { Point } from '../../core/place';
+import type { Heap, MonsterState, TrainTraits } from '../../core/state';
 import { monsterDepth } from './depth';
 import type { Fire } from './GlowView';
 import { syncSprites } from './sprites';
@@ -25,17 +27,31 @@ const LOG_ORIGIN_Y = 0.75;
 const BOSS_ORIGIN_Y = 34 / 48;
 const ALERT_OFFSET = 22;
 const BOSS_ALERT_OFFSET = 42;
+const RIDER_ALERT_OFFSET = 54;
 /** Mirror images of the witch. */
 const IMAGE_ALPHA = 0.55;
 /** The wheels stand as low as those of the engine. */
 const CART_ORIGIN_Y = 20 / 32;
+const RIDER_ORIGIN_Y = 48 / 60;
+/** From the middle of a cart to the lower edge of its wheels. */
+const WHEELS = 10;
+/** Measured from where a tunnel lets out a train: the foot of the wall, the upper edge of the opening, the sign above it. */
+const TUNNEL = { foot: -12, lintel: -39, sign: -48 };
+/** On this way out of the tunnel the boss straightens up. */
+const STRETCH = 16;
+/** Further in it is darker. */
+const DUSK = { length: 26, darkest: 70 };
+/** A heap is flat, it lies at the lower edge of its picture. */
+const HEAP_ORIGIN_Y = 39 / 48;
 const GLOW_MS = 260;
 const HURT_ALPHA = 0.5;
 const SHIVER_SECONDS = 0.6;
 const SHIVER_MS = 80;
 
 /** Light of a monster with flames on its head, of the fire in a chimney and of a boss that glows all over. `rise` is the distance to its middle. */
-const HEAT = { small: { radius: 30, rise: 6 }, chimney: { radius: 22, rise: 30 }, boss: { radius: 46, rise: 10 }, cart: { radius: 26, rise: 8 } } as const;
+const HEAT = { small: { radius: 30, rise: 6 }, chimney: { radius: 22, rise: 30 }, boss: { radius: 46, rise: 10 }, cart: { radius: 26, rise: 8 }, rider: { radius: 22, rise: 42 } } as const;
+
+type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 
 interface MonsterSprite {
   readonly body: Phaser.GameObjects.Sprite;
@@ -45,8 +61,9 @@ interface MonsterSprite {
   readonly bond: Phaser.GameObjects.Image;
   /** Mirror images at the other spots. */
   readonly images: readonly Phaser.GameObjects.Image[];
-  /** Behind the engine, from the front to the back. */
+  /** The other carts of its train, from the front to the back. */
   readonly carts: readonly Phaser.GameObjects.Image[];
+  readonly heaps: readonly Phaser.GameObjects.Image[];
   destroy(): void;
 }
 
@@ -64,7 +81,7 @@ export class MonstersView {
       this.sprites,
       current,
       (monster) => this.create(monster),
-      ({ body, alert, bond, images, carts }, monster) => {
+      ({ body, alert, bond, images, carts, heaps }, monster) => {
         const from = before.get(monster.id) ?? monster;
         const depth = monsterDepth(monster.kind, monster.y);
         // Whoever jumps somewhere else does not slide there.
@@ -82,25 +99,28 @@ export class MonstersView {
           .setPosition(x, y - (hasBossLook(monster.kind) ? BOSS_ALERT_OFFSET : ALERT_OFFSET))
           .setDepth(depth + 1)
           .setVisible(monster.mood === 'windup' && monster.chasing && !monster.bound);
+        body.setVisible(!monster.heaps);
+        this.renderTrain(from, monster, share, { body, carts, alert });
         const spots = spotsOf(monster, BALANCING).filter((spot) => Math.hypot(spot.x - monster.x, spot.y - monster.y) > 1);
         images.forEach((image, index) => {
           const spot = spots[index];
           image.setVisible(spot !== undefined && !monster.hurt);
           if (spot) image.setPosition(Math.round(spot.x), Math.round(spot.y)).setDepth(monsterDepth(monster.kind, spot.y)).setFrame(body.frame.name);
         });
-        carts.forEach((cart, index) => {
-          const now = monster.carts?.[index];
-          cart.setVisible(now !== undefined);
+        heaps.forEach((image, index) => {
+          const now = monster.heaps?.[index];
+          image.setVisible(now !== undefined);
           if (!now) return;
-          const then = from.carts?.[index] ?? now;
-          const isLast = index === monster.carts.length - 1;
-          const ahead = monster.carts[index - 1] ?? monster;
-          const isUpright = Math.abs(ahead.y - now.y) > Math.abs(ahead.x - now.x);
-          const isBright = (Math.floor(this.scene.time.now / GLOW_MS) + index) % 2 === 1;
-          cart
-            .setPosition(Math.round(Phaser.Math.Linear(then.x, now.x, share)), Math.round(Phaser.Math.Linear(then.y, now.y, share)))
+          const then = from.heaps?.[index] ?? now;
+          // Sand gets restless before it slides, glass before it turns to sand again.
+          const isRestless = now.glass === undefined ? now.sliding <= 0 && now.resting < SHIVER_SECONDS : now.glass < 2 * SHIVER_SECONDS;
+          image
+            .setPosition(
+              Math.round(Phaser.Math.Linear(then.x, now.x, alpha)) + (isRestless ? this.shiver() : 0),
+              Math.round(Phaser.Math.Linear(then.y, now.y, alpha)),
+            )
             .setDepth(monsterDepth(monster.kind, now.y))
-            .setFrame((isLast ? CART_FRAMES.empty : CART_FRAMES.full[isBright ? 1 : 0]) + (isUpright ? CART_FRAMES.upright : 0));
+            .setFrame(this.heapFrame(now, index));
         });
         bond.setVisible(monster.bound !== undefined);
         if (monster.bound) {
@@ -110,16 +130,51 @@ export class MonstersView {
     );
   }
 
+  /** The boss in its cart and the coal before and behind it. Away in the tunnels nobody is to be seen. */
+  private renderTrain(from: MonsterState, monster: MonsterState, share: number, { body, carts, alert }: Pick<MonsterSprite, 'body' | 'carts' | 'alert'>): void {
+    const { kind, home, heading, hurt, mood, ride } = monster;
+    const train = trainOf(monster);
+    carts.forEach((cart, index) => {
+      const now = monster.carts?.[index];
+      cart.setVisible(train !== undefined && ride !== undefined && now !== undefined);
+      if (!train || !now) return;
+      const then = from.carts?.[index] ?? now;
+      const isBright = (Math.floor(this.scene.time.now / GLOW_MS) + index) % 2 === 1;
+      cart
+        .setPosition(Math.round(Phaser.Math.Linear(then.x, now.x, share)), Math.round(Phaser.Math.Linear(then.y, now.y, share)))
+        .setDepth(monsterDepth(kind, now.y))
+        .setFrame(CART_FRAMES.full[isBright ? 1 : 0] + (isUpright(now, home) ? CART_FRAMES.upright : 0));
+      hideInTunnel(cart, home, train);
+    });
+    if (!train) {
+      if (body.texture.key === SHEETS.riders.key) body.setTexture(SHEETS.bosses.key, this.frameOf(monster)).setOrigin(0.5, BOSS_ORIGIN_Y).setFlipX(false).clearTint().setCrop();
+      return;
+    }
+    const isStunned = mood === 'open' || (hurt !== undefined && !hurt.isUnharmed);
+    const frame = !isUpright(monster, home)
+      ? RIDER_FRAMES[isStunned ? 'sideOpen' : 'side']
+      : isStunned ? RIDER_FRAMES.frontOpen
+        : heading.y < 0 ? RIDER_FRAMES.back : RIDER_FRAMES.front[Math.floor(this.scene.time.now / WALK_MS) % 2 === 0 ? 0 : 1];
+    body.setTexture(SHEETS.riders.key, frame).setOrigin(0.5, RIDER_ORIGIN_Y).setFlipX(!isUpright(monster, home) && heading.x < 0).setVisible(ride !== undefined);
+    hideInTunnel(body, home, train);
+    const entrance = ride && train.tunnels[ride.from];
+    // Halted on the way it whistles where it stands.
+    if (entrance && !isInTunnel(monster, monster, train)) alert.setPosition(body.x, body.y - RIDER_ALERT_OFFSET);
+    else if (entrance) alert.setPosition(home.x + entrance.x, home.y + entrance.y + TUNNEL.sign);
+  }
+
   /** Whoever is hot shines, except for a boss that has just cooled down. */
   fires(monsters: readonly MonsterState[]): Fire[] {
-    return monsters.flatMap(({ id, kind, mood, phase, carts = [] }) => {
-      const { body, carts: images = [] } = this.sprites.get(id) ?? {};
-      if (!body || mood === 'open' || !BALANCING.combat.monsters[kind].isHot) return [];
-      const { radius, rise } = HEAT[!hasBossLook(kind) ? 'small' : phase === 1 ? 'boss' : 'chimney'];
-      const coal = images.slice(0, Math.max(0, carts.length - 1));
+    return monsters.flatMap((monster) => {
+      const { id, kind, mood, phase } = monster;
+      const { body, carts = [] } = this.sprites.get(id) ?? {};
+      if (!body || !BALANCING.combat.monsters[kind].isHot) return [];
+      const train = trainOf(monster);
+      const { radius, rise } = HEAT[!hasBossLook(kind) ? 'small' : train ? 'rider' : phase === 1 ? 'boss' : 'chimney'];
+      const isOut = (image: Picture): boolean => image.visible && (!train || !isDeepInside(image, monster.home, train));
       return [
-        { id: `monster-${String(id)}`, x: body.x, y: body.y - rise, radius },
-        ...coal.map(({ x, y }, index) => ({ id: `monster-${String(id)}-${String(index)}`, x, y: y - HEAT.cart.rise, radius: HEAT.cart.radius })),
+        ...(mood !== 'open' && isOut(body) ? [{ id: `monster-${String(id)}`, x: body.x, y: body.y - rise, radius }] : []),
+        ...carts.flatMap((cart, index) => (isOut(cart) ? [{ id: `monster-${String(id)}-${String(index)}`, x: cart.x, y: cart.y - HEAT.cart.rise, radius: HEAT.cart.radius }] : [])),
       ];
     });
   }
@@ -141,23 +196,32 @@ export class MonstersView {
     const images = Array.from({ length: spots }, () =>
       this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, originY).setAlpha(IMAGE_ALPHA).setVisible(false),
     );
-    const length = BALANCING.combat.monsters[kind].phases?.[0].train?.carts ?? 0;
-    const carts = Array.from({ length }, () => this.scene.add.image(0, 0, SHEETS.carts.key).setOrigin(0.5, CART_ORIGIN_Y));
+    const { cartsAhead = 0, cartsBehind = 0 } = BALANCING.combat.monsters[kind].phases?.[0].train ?? {};
+    const carts = Array.from({ length: cartsAhead + cartsBehind }, () => this.scene.add.image(0, 0, SHEETS.carts.key).setOrigin(0.5, CART_ORIGIN_Y));
+    const pieces = BALANCING.combat.monsters[kind].phases?.[1].heaps?.count ?? 0;
+    const heaps = Array.from({ length: pieces }, () => this.scene.add.image(0, 0, sheet.key).setOrigin(0.5, HEAP_ORIGIN_Y));
     return {
       body,
       alert,
       bond,
       images,
       carts,
+      heaps,
       destroy: () => {
         body.destroy();
         alert.destroy();
         bond.destroy();
-        [...images, ...carts].forEach((image) => {
+        [...images, ...carts, ...heaps].forEach((image) => {
           image.destroy();
         });
       },
     };
+  }
+
+  private heapFrame({ glass, sliding }: Heap, index: number): number {
+    if (glass !== undefined) return glass < SHIVER_SECONDS * 2 && this.shiver() ? BOSS_EXTRAS.melting : BOSS_EXTRAS.glassHeap;
+    const beat = Math.floor(this.scene.time.now / (sliding > 0 ? WALK_MS : BREATH_MS)) + index;
+    return bossFrame('golem', 1, 'step', beat % 2);
   }
 
   private shiver(): number {
@@ -188,4 +252,38 @@ export class MonstersView {
 
 function isDiver(kind: MonsterState['kind'], phase: 0 | 1): boolean {
   return BALANCING.combat.monsters[kind].phases?.[phase].dives === true;
+}
+
+function trainOf({ kind, phase }: MonsterState): TrainTraits | undefined {
+  return BALANCING.combat.monsters[kind].phases?.[phase ?? 0].train;
+}
+
+/** All rails above the lane lead up into a tunnel. */
+function isUpright({ y }: Point, home: Point): boolean {
+  return y < home.y - 4;
+}
+
+function exitAbove({ x, y }: Point, home: Point, { tunnels }: TrainTraits): number | undefined {
+  const tunnel = isUpright({ x, y }, home) ? tunnels.find((one) => Math.abs(home.x + one.x - x) <= 1) : undefined;
+  return tunnel && home.y + tunnel.y;
+}
+
+function isDeepInside(image: Picture, home: Point, train: TrainTraits): boolean {
+  const exit = exitAbove(image, home, train);
+  return exit !== undefined && image.y + WHEELS < exit + TUNNEL.lintel;
+}
+
+/** Cuts off what is behind the wall above the opening. */
+function hideInTunnel(image: Picture, home: Point, train: TrainTraits): void {
+  const exit = exitAbove(image, home, train);
+  const inside = exit === undefined ? -STRETCH : exit + TUNNEL.foot - image.y - WHEELS;
+  if (exit === undefined || inside <= -STRETCH) {
+    image.setCrop().clearTint();
+    return;
+  }
+  const top = image.y - image.height * image.originY;
+  const hidden = Math.max(0, exit + TUNNEL.lintel - top);
+  const cut = Math.min(image.height, Math.round(hidden * Math.min(1, (inside + STRETCH) / STRETCH)));
+  const light = Math.round(255 - (255 - DUSK.darkest) * Phaser.Math.Clamp(inside / DUSK.length, 0, 1));
+  image.setCrop(0, cut, image.width, image.height - cut).setTint(Phaser.Display.Color.GetColor(light, light, light));
 }

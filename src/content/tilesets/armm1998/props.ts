@@ -337,6 +337,13 @@ export const PROPS = {
 
   rail: block('cavern', 0, 1, 1),
   railDown: block('cavern', 1, 1, 1),
+  /** From above to the right, from above to the left, both at once. Drawn by `scripts/draw-rails.mjs`. */
+  railTopRightJoin: block('cavern', 16, 1, 1),
+  railTopLeftJoin: block('cavern', 17, 1, 1),
+  railJunction: block('cavern', 18, 1, 1),
+  /** Dark way into the mountain in front of a wall, the posts stand before whoever comes out. */
+  tunnelDark: { ...block('cavern', 99, 3, 2), flat: true },
+  tunnel: block('cavern', 96, 3, 2),
   cart: block('cavern', 4, 2, 2, 1),
   timber: block('cavern', 6, 4, 2),
   goldOre: block('cavern', 10, 1, 1),

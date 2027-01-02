@@ -43,6 +43,7 @@ import monstersUrl from './monsters.png';
 import padUrl from './pad.png';
 import natureUrl from './nature.png';
 import obstaclesUrl from './obstacles.png';
+import ridersUrl from './riders.png';
 import rootsUrl from './roots.png';
 import sandstoneUrl from './sandstone.png';
 import shotsUrl from './shots.png';
@@ -124,8 +125,9 @@ export const SHEETS = {
   bestiary: { key: 'bestiary', url: bestiaryUrl, frameWidth: 24, frameHeight: 24 },
   /** The same file on a 16 pixel grid for the symbols in its last row, see `BESTIARY_FRAMES` and `HAUNT_FRAMES`. */
   haunts: { key: 'haunts', url: bestiaryUrl, frameWidth: 16, frameHeight: 16 },
-  /** What the engine pulls, drawn by `scripts/draw-carts.mjs`. */
+  /** The train, drawn by `scripts/draw-carts.mjs`. */
   carts: { key: 'carts', url: cartsUrl, frameWidth: 32, frameHeight: 32 },
+  riders: { key: 'riders', url: ridersUrl, frameWidth: 48, frameHeight: 60 },
   /** What the bosses throw. */
   shots: { key: 'shots', url: shotsUrl, frameWidth: 16, frameHeight: 16 },
   /** More people, in the layout of `villagers`: Lina, witch, knight, dog, kettle. */
@@ -397,8 +399,14 @@ export function bossFrame(kind: BossKind, phase: number, pose: keyof typeof BOSS
   return 8 * BOSS_ROWS[kind] + 4 * phase + BOSS_POSES[pose] + (pose === 'step' ? step : 0);
 }
 
-/** Carts with glowing coal, two pictures, and the empty one at the end. Add `upright` for a cart that is pulled up or down. */
-export const CART_FRAMES = { full: [0, 1], empty: 2, upright: 3 } as const;
+/** Last row of `bosses`: what they fall into. `melting` is glass that turns to sand again. */
+export const BOSS_EXTRAS = { glassHeap: 48, melting: 49 } as const;
+
+/** Carts with glowing coal, two pictures. Add `upright` for a cart that drives up or down. */
+export const CART_FRAMES = { full: [0, 1], upright: 3 } as const;
+
+/** The engine in its cart. */
+export const RIDER_FRAMES = { front: [0, 1], frontOpen: 2, side: 3, sideOpen: 4, back: 5 } as const;
 
 /** Frame from `shots`, `undefined` for everybody who is not a boss. */
 export function bossShotFrame(kind: MonsterKind): number | undefined {

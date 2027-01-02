@@ -1,5 +1,5 @@
 import { isArmored } from './armor';
-import { isBoss, isClosed, isUnder, open, opensTo, wound } from './bosses';
+import { isBoss, isClosed, isUnder, open, opensTo, traitsOf, wound } from './bosses';
 import { countKill, isGenerous, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
@@ -18,9 +18,11 @@ import { clearObstacles } from './obstacles';
 import { teaseHens } from './hens';
 import { currentSolid, pullLevers, spinVanes } from './puzzle';
 import { nextRandom } from './random';
+import { fallApart, slidingHeaps } from './heaps';
+import { partsOf } from './parts';
 import { dropsShield, holdOff, isGuarded } from './shield';
 import { isWithin } from './reach';
-import { burningCarts } from './train';
+import { hurtfulParts } from './train';
 import type {
   Arrow,
   Blade,
@@ -31,6 +33,9 @@ import type {
   SimulationConfig,
   StepResult,
 } from './state';
+
+/** A boss that has just changed or woken up is no danger for so long, whoever stands beside it can step back. */
+const RETREAT_SECONDS = 1;
 
 /** What the weapons do to the ways that are blocked. */
 const CLEARS: Readonly<Partial<Record<WeaponKind, readonly ObstacleKind[]>>> = {
@@ -94,7 +99,7 @@ export function swingWeapon(state: GameState, config: SimulationConfig, place: P
   const targets = state.monsters.filter(
     (monster) =>
       !struck.includes(monster.id) &&
-      [monster, ...(monster.carts ?? [])].some((part) => overlapsSquare(area, part, monsters[monster.kind].size)),
+      partsOf(monster, config).some((part) => overlapsSquare(area, part, monsters[monster.kind].size)),
   );
   const hit = hitMonsters(state, targets, DIRECTIONS[player.facing], config, { damage, knock, by: weapon });
   // A slow swing lasts longer than a monster is invulnerable, and not every monster is pushed out of reach.
@@ -140,7 +145,7 @@ export function flyArrows(
       (monster) =>
         monster.mood !== 'heap' &&
         !isUnder(monster, config) &&
-        [monster, ...(monster.carts ?? [])].some((part) => touches(part, traits[monster.kind].size, moved, arrowSize)),
+        partsOf(monster, config).some((part) => touches(part, traits[monster.kind].size, moved, arrowSize)),
     );
     if (target) {
       const hit = hitMonsters(next, [target], direction, config, { damage: 1, by: 'arrow' });
@@ -204,7 +209,8 @@ export function hitMonsters(
       const wounded = wound(monster, loss, config);
       const hasChanged = wounded.phase !== monster.phase;
       events.push(hasChanged ? { type: 'boss-changed', at, kind: monster.kind } : { type: 'monster-hit', at });
-      return [{ ...wounded, hurt: { direction: { x: 0, y: 0 }, remaining: monsterHurtSeconds } }];
+      const { heaps } = traitsOf(wounded, config);
+      return [{ ...wounded, hurt: { direction: { x: 0, y: 0 }, remaining: hasChanged || wounded.remaining <= 0 ? RETREAT_SECONDS : monsterHurtSeconds }, ...(hasChanged && heaps && { heaps: fallApart(at, heaps) }) }];
     }
     // Whoever knows this kind well has done it with the blow before the last one.
     const reach = isMastered(state, monster.kind, config) ? 2 * loss : loss;
@@ -272,7 +278,7 @@ export function hurtPlayer(state: GameState, config: SimulationConfig): StepResu
   const { playerHitSize, monsters } = config.combat;
   if (player.invulnerable > 0) return { state, events: [] };
   const touching = (monster: MonsterState): Point | undefined =>
-    [monster, ...burningCarts(monster)].find((part) => touches(part, monsters[monster.kind].size, player, playerHitSize));
+    (monster.heaps ? slidingHeaps(monster) : hurtfulParts(monster, partsOf(monster, config))).find((part) => touches(part, monsters[monster.kind].size, player, playerHitSize));
   const attacker = state.monsters.find(
     (monster) =>
       monster.mood !== 'sleep' &&

@@ -45,7 +45,7 @@ export const BESTIARY = [
   { id: 'hermit', name: 'Truhenkrabbe', haunts: ['sea-cave'], story: 'Ihr Haus war zu klein. Da zog sie in eine Truhe.' },
   { id: 'golem', name: 'Sandburg', haunts: ['sand-temple'], story: 'Kinder haben sie gebaut. Dann ist sie aufgewacht.' },
   { id: 'yeti', name: 'Schneemann', haunts: ['ice-temple'], story: 'Er wollte nie schmelzen. Darum wohnt er im Eis.' },
-  { id: 'engine', name: 'Glutlok', haunts: ['mine'], story: 'Ihre Schienen sind weg. Nun fährt sie, wohin sie will.' },
+  { id: 'engine', name: 'Glutlok', haunts: ['mine'], story: 'Sie fährt am liebsten Lore. Im Tunnel pfeift sie.' },
   { id: 'witch', name: 'Hexe Esmeralda', haunts: ['castle'], story: 'Niemand lud sie zum Fest ein. Das machte sie traurig.' },
 ] as const satisfies readonly MonsterCard[];
 
