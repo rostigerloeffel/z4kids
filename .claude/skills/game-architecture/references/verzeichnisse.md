@@ -7,7 +7,9 @@
   - `simulation.ts`: `step()`, ruft die Mechaniken der Reihe nach auf
   - `combat.ts`, `monsters.ts`: Waffen, Treffer, Verhalten der Monster
   - `bosses.ts`: Kniff, hilfloser Zustand und zweite Phase der Bosse
-  - `train.ts`: Loren der Glutlok, Bomben darin und in ihrem Bauch
+  - `train.ts`: Fahrten der Glutlok zwischen den Tunneln, Bomben auf den Schienen und in ihrem Bauch
+  - `heaps.ts`, `glass.ts`: Haufen, in die die Sandburg zerfällt, und was Feuer aus ihnen macht
+  - `parts.ts`: woraus ein Boss gerade besteht, also was man treffen kann
   - `puzzle.ts`: Schalter, Tore, Blöcke, Schlüssel, Truhen
   - `magic.ts`: Zauberstäbe, was sie an Monstern und Gelände bewirken
   - `villagers.ts`: Gespräche, Aufgaben, Mitbringsel
