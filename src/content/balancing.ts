@@ -96,19 +96,21 @@ export const BALANCING: Omit<SimulationConfig, 'places' | 'start'> = {
       },
       // Bosses. Each has a trick, the better part of it is the item found right before. Half of the health is a phase.
       // The tips belong to the trick: whoever changes one changes the other.
-      // Rooted to the spot: an arrow belongs into its open mouth. Then it tears its roots out and runs into walls.
+      // Rooted to the spot: arrows belong into its open mouth, and they shoot its acorns out of the air. Then it tears
+      // its roots out and runs into walls.
       treant: {
-        ...BOSS, size: 24, health: 8,
+        ...BOSS, size: 24, health: 12,
         phases: [
           {
-            speed: 0, chaseSpeed: 0, throws: true, windupSeconds: 1.5, opensBy: 'arrow', opensWhile: 'windup', openSeconds: 3,
+            speed: 0, chaseSpeed: 0, throws: true, shots: 3, windupSeconds: 1.7, restSeconds: 1, walkSeconds: 0.3, wakeSeconds: 0.7,
+            onlyBy: 'arrow', onlyWhile: 'windup', onlyTowards: 'up',
             tips: [
               'Macht nichts! Schau mal: Beim Ausholen reißt er den Mund weit auf.',
-              'Nimm {bow} Schieß genau dann, wenn sein Mund offen ist!',
+              'Nimm {bow} Stell dich vor ihn und schieß ihm in den Mund!',
             ],
           },
           {
-            movement: 'straight', chaseSpeed: 100, windupSeconds: 1, walkSeconds: 4, opensBy: 'crash', openSeconds: 2.6,
+            movement: 'straight', chaseSpeed: 100, windupSeconds: 1, walkSeconds: 4, opensBy: 'crash', openSeconds: 2.6, wakeSeconds: 0.8,
             tips: [
               'Jetzt rennt er immer geradeaus. Bremsen kann er nicht!',
               'Stell dich vor eine Wand und lauf weg! Rumms, dann schlag zu.',

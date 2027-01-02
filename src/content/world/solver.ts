@@ -434,7 +434,7 @@ export const TRICKS: Readonly<Partial<Record<Blade | 'crash', GearKind>>> = { ar
 
 export function trickOf(kind: MonsterKind): GearKind[] {
   const { onlyBy, phases = [] } = BALANCING.combat.monsters[kind];
-  return [onlyBy, ...phases.map(({ opensBy }) => opensBy)].flatMap((by) => (by && TRICKS[by]) ?? []);
+  return [onlyBy, ...phases.flatMap((phase) => [phase.onlyBy, phase.opensBy])].flatMap((by) => (by && TRICKS[by]) ?? []);
 }
 
 export interface Limits {

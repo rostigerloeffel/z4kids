@@ -67,6 +67,7 @@ export function soundsFor(event: GameEvent): readonly SoundName[] {
     case 'heap-glazed':
       return ['solved'];
     case 'ball-burst':
+    case 'shot-downed':
       return ['rustle'];
     case 'glass-burst':
       return ['shatter'];

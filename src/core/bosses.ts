@@ -1,4 +1,4 @@
-import type { Point } from './place';
+import { DIRECTIONS, type Point } from './place';
 import type { Blade, BossPhase, MonsterState, MonsterTraits, SimulationConfig } from './state';
 
 /** What a boss can do right now: its second phase changes some of its traits. */
@@ -22,8 +22,15 @@ export function isUnder(monster: MonsterState, config: Pick<SimulationConfig, 'c
 /** Its trick: the right thing at the right moment makes it helpless for a while. */
 export function opensTo(monster: MonsterState, by: Blade | undefined, config: Pick<SimulationConfig, 'combat'>): boolean {
   if (monster.heaps) return false;
-  const { opensBy, opensWhile } = traitsOf(monster, config);
-  return by !== undefined && opensBy === by && (opensWhile === undefined || opensWhile === monster.mood);
+  return by !== undefined && traitsOf(monster, config).opensBy === by;
+}
+
+/** Nothing but the right thing at the right moment from the right side hurts it. */
+export function isProof(monster: MonsterState, by: Blade | undefined, way: Point, config: Pick<SimulationConfig, 'combat'>): boolean {
+  const { onlyBy, onlyWhile, onlyTowards } = traitsOf(monster, config);
+  if (onlyBy !== undefined && onlyBy !== by) return true;
+  if (onlyWhile !== undefined && onlyWhile !== monster.mood) return true;
+  return onlyTowards !== undefined && way.x * DIRECTIONS[onlyTowards].x + way.y * DIRECTIONS[onlyTowards].y <= 0;
 }
 
 /** Only a helpless boss can be hurt, unless it has no trick of that kind. */

@@ -1,6 +1,6 @@
 import { isArmored } from './armor';
 import { ballsOf, joined } from './balls';
-import { isBoss, isClosed, isUnder, open, opensTo, traitsOf, wound } from './bosses';
+import { isBoss, isClosed, isProof, isUnder, open, opensTo, traitsOf, wound } from './bosses';
 import { countKill, isGenerous, isMastered } from './bestiary';
 import { cutPlants, shatter, smashPots } from './breakables';
 import {
@@ -35,6 +35,8 @@ import type {
   StepResult,
 } from './state';
 
+/** An arrow does not have to hit a flying thing exactly. */
+const CATCH_MARGIN = 6;
 /** A boss that has just changed or woken up is no danger for so long, whoever stands beside it can step back. */
 const RETREAT_SECONDS = 1;
 
@@ -154,6 +156,13 @@ export function flyArrows(
       events.push(...hit.events);
       continue;
     }
+    // Whatever somebody has thrown can be shot out of the air, except for fire and spells.
+    const thrown = next.shots.find((shot) => !shot.isHot && traits[shot.from].onlyBy !== 'shot' && touches(shot, config.combat.shotSize, moved, arrowSize + CATCH_MARGIN));
+    if (thrown) {
+      next = { ...next, shots: next.shots.filter((shot) => shot !== thrown) };
+      events.push({ type: 'shot-downed', at: { x: thrown.x, y: thrown.y }, from: thrown.from });
+      continue;
+    }
     const levers = pullLevers(next, square(moved, arrowSize), place);
     next = levers.state;
     events.push(...levers.events);
@@ -180,13 +189,12 @@ export function hitMonsters(
   const { state, struck, events: tricks } = tryTricks(before, targets, by, config);
   const { monsters: traits } = config.combat;
   const isFeared = ({ kind }: MonsterState): boolean => by !== undefined && traits[kind].weakness?.to === by;
-  const isProof = ({ kind }: MonsterState): boolean => (traits[kind].onlyBy ?? by) !== by;
   // Whoever was just hit is invulnerable for a moment.
   const hit = struck.filter(
-    (monster) => !isProof(monster) && (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
+    (monster) => !isProof(monster, by, direction, config) && (!monster.hurt || monster.hurt.isUnharmed) && (monster.mood !== 'heap' || isFeared(monster)),
   );
   if (hit.length === 0) {
-    return { state, events: [...tricks, ...struck.filter(isProof).map(({ x, y }): GameEvent => ({ type: 'blow-blocked', at: { x, y } }))] };
+    return { state, events: [...tricks, ...struck.filter((monster) => isProof(monster, by, direction, config)).map(({ x, y }): GameEvent => ({ type: 'blow-blocked', at: { x, y } }))] };
   }
   const { monsterHurtSeconds, heartChance, coinChance, heartSeconds } = config.combat;
   let { seed, nextId, shieldDue } = state;

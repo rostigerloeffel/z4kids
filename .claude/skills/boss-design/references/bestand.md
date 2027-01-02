@@ -2,7 +2,7 @@
 
 | Boss | Raum | Frage | Kniff | Phase 2 |
 | --- | --- | --- | --- | --- |
-| `treant` Brummbaum | `root-garden` | Wann? Dann: Wohin locken? | Pfeil in den offenen Mund, nur beim Ausholen | reißt sich los, rennt gegen die Wand |
+| `treant` Brummbaum | `root-garden` | Wann? Dann: Wohin locken? | jeder Pfeil in den offenen Mund zählt, nur beim Ausholen und nur von vorn | reißt sich los, rennt gegen die Wand |
 | `hermit` Krabbe in der Schatztruhe | `crab-nest` | Woraus? (Raum hilft) | Vase über die Augen | ohne Truhe, spuckt Blasen |
 | `golem` Sandburg | `sand-vault` | Woraus? Dann: Wer zuerst? | Feuer macht Glas aus ihr | zerfällt in drei Haufen, die zugleich Glas sein müssen |
 | `yeti` Schneemann | `ice-arena` | Was ist davor? Dann: Wann? | Haken zieht ihm Kugel für Kugel heraus, zerschlagen wird sie beim Kind | rollt, bis ihm schwindlig ist |
@@ -11,11 +11,11 @@
 
 ## Tätigkeit je Boss
 
-Glutlok, Sandburg, Schneemann und Hexe erfüllen den Maßstab schon. Die anderen öffnet das Item bloß, danach arbeitet das Schwert. Die Entwürfe sind Vorschläge und noch nicht gebaut.
+Alle außer der Truhenkrabbe erfüllen den Maßstab. Sie öffnet das Item bloß, danach arbeitet das Schwert.
 
 | Boss | Item davor | Tätigkeit | Stand |
 | --- | --- | --- | --- |
-| Brummbaum | Bogen | **Zielen auf Abstand**: Äpfel, die er wirft, in der Luft abschießen, dann den offenen Mund treffen. Jeder Pfeil zählt selbst. | Entwurf |
+| Brummbaum | Bogen | **Zielen auf Abstand**: Eicheln, die er spuckt, in der Luft abschießen, dann den offenen Mund treffen. Jeder Pfeil zählt selbst. | im Spiel |
 | Truhenkrabbe | Bogen, Vasen im Raum | **Aufpassen und aufdecken**: Sie verschwindet unter einer von mehreren Vasen und mischt sie. Die richtige hochheben und werfen. | Entwurf |
 | Glutlok | Bomben | **Fallen legen und ausweichen**: auf den Pfiff achten, die Bombe auf die Schienen legen, weg von den Gleisen. Später stehen bleiben und füttern. | im Spiel |
 | Sandburg | Feuerstab | **Alles zugleich erwischen**: Sie zerfällt in drei Haufen. Feuer macht jeden für kurze Zeit zu Glas, erst wenn alle drei Glas sind, zerspringt sie. | im Spiel |
@@ -24,7 +24,7 @@ Glutlok, Sandburg, Schneemann und Hexe erfüllen den Maßstab schon. Die anderen
 
 ## Was sich noch gleicht
 
-- **Takt**: Brummbaum und Truhenkrabbe folgen demselben: abprallen, öffnen, zuschlagen, von vorn.
+- **Takt**: Nur die Truhenkrabbe folgt noch dem üblichen: abprallen, öffnen, zuschlagen, von vorn.
 - **Atem**: Nur die Glutlok verlässt den Raum kurz und kommt angekündigt wieder.
 - **Fortschritt**: Innerhalb einer Phase sieht man nur dem Schneemann an, wie weit man ist.
 - **Auftritt**: Alle außer der Glutlok stehen da und warten.

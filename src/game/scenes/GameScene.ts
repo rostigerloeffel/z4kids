@@ -416,6 +416,7 @@ export class GameScene extends Phaser.Scene {
       case 'boss-opened':
       case 'gate-opened':
       case 'shot-stopped':
+      case 'shot-downed':
         showEffect(this, event.at, 'items', ITEM_FRAMES.poof);
         break;
       case 'shield-burned':

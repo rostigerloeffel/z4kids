@@ -61,11 +61,24 @@ describe('Boss', () => {
     expect(run(shot.state, idle, 2.1).state.monsters[0]?.mood).not.toBe('open');
   });
 
-  it('may only fall for it at the right moment', () => {
-    const { start, run } = setup([{ ...ARROW, opensWhile: 'windup' }, ARROW]);
+  it('may only feel a blow at the right moment from the right side', () => {
+    const mouth: BossPhase = { onlyBy: 'arrow', onlyWhile: 'windup', onlyTowards: 'down' };
+    const { start, run } = setup([mouth, ARROW]);
     expect(run(start, useItem, 0.2).events).toContain('blow-blocked');
     const winding = { ...start, monsters: start.monsters.map((monster) => ({ ...monster, mood: 'windup' as const, remaining: 1 })) };
-    expect(run(winding, useItem, 0.2).events).toContain('boss-opened');
+    expect(run(winding, useItem, 0.2).events).toContain('monster-hit');
+    expect(run(winding, strike, 0.2).events).toContain('blow-blocked');
+    const behind = setup([{ ...mouth, onlyTowards: 'up' }, ARROW]);
+    expect(behind.run(winding, useItem, 0.2).events).toContain('blow-blocked');
+  });
+
+  it('loses what it has thrown to an arrow, but no fire', () => {
+    const { start, run } = setup([ARROW, ARROW]);
+        const shot = { id: 90, from: 'treant' as const, x: start.player.x, y: start.player.y + 30, heading: { x: 0, y: -1 }, isHot: false, range: 90 };
+    const shoot = (isHot: boolean) => run({ ...start, monsters: [], shots: [{ ...shot, isHot }] }, useItem, 0.15);
+    expect(shoot(false).events).toContain('shot-downed');
+    expect(shoot(false).state.shots).toEqual([]);
+    expect(shoot(true).events).not.toContain('shot-downed');
   });
 
   it('changes at half of its health, even when a blow is worth more', () => {

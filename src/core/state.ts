@@ -103,11 +103,13 @@ export interface BallTraits {
 
 /** A boss fights in two phases. Whatever is missing stays as in its traits. */
 export interface BossPhase
-  extends Partial<Pick<MonsterTraits, 'speed' | 'chaseSpeed' | 'restSeconds' | 'windupSeconds' | 'walkSeconds' | 'throws' | 'movement'>> {
+  extends Partial<Pick<MonsterTraits, 'speed' | 'chaseSpeed' | 'restSeconds' | 'windupSeconds' | 'walkSeconds' | 'throws' | 'movement' | 'onlyBy'>> {
   /** Makes it helpless. Everything else bounces off. `crash` is a wall it runs into. */
   readonly opensBy?: Blade | 'crash';
-  /** The trick only works in this mood. */
-  readonly opensWhile?: MonsterState['mood'];
+  /** It only feels blows in this mood, for example while its mouth is open. */
+  readonly onlyWhile?: MonsterState['mood'];
+  /** It only feels blows that fly this way, because its weak spot is in front. */
+  readonly onlyTowards?: Direction;
   readonly openSeconds?: number;
   /** Every blow wakes it up so much earlier. */
   readonly wakeSeconds?: number;
@@ -949,6 +951,8 @@ export type GameEvent =
   | { readonly type: 'heap-glazed'; readonly at: Point }
   | { readonly type: 'glass-burst'; readonly at: Point }
   | { readonly type: 'ball-burst'; readonly at: Point }
+  /** Shot out of the air by an arrow. */
+  | { readonly type: 'shot-downed'; readonly at: Point; readonly from: MonsterKind }
   | { readonly type: 'pot-lifted'; readonly at: Point }
   | { readonly type: 'pot-thrown' }
   | { readonly type: 'arrow-stopped'; readonly at: Point }

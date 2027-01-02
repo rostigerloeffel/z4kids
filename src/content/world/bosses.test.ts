@@ -32,10 +32,10 @@ function beside(place: Place, state: GameState, boss: Point, distance: number): 
 
 /** Somebody who never misses and never gets hurt, but has to use the trick like everybody else. */
 function act(state: GameState, boss: MonsterState, place: Place, config: SimulationConfig): { state: GameState; command: PlayerCommand } {
-  const { opensBy, opensWhile, eatsBombs, train } = traitsOf(boss, config);
+  const { opensBy, onlyBy, onlyWhile, eatsBombs, train } = traitsOf(boss, config);
   const isOpen = boss.mood === 'open';
   const item = trickOf(boss.kind).find((gear) => gear !== 'mirror');
-  const isReady = opensBy !== undefined && opensBy !== 'crash' && (opensWhile === undefined || opensWhile === boss.mood) && (!eatsBombs || boss.mood === 'windup');
+  const isReady = opensBy !== undefined && opensBy !== 'crash' && (!eatsBombs || boss.mood === 'windup');
   const spot = beside(place, state, boss, isOpen ? 20 : 34);
   const safe = { ...state, player: { ...state.player, invulnerable: 9 } };
   // Away in a tunnel or still whistling there is nobody to fight, but the lane is known.
@@ -54,6 +54,11 @@ function act(state: GameState, boss: MonsterState, place: Place, config: Simulat
     const aim = sand && beside(place, state, sand, 34);
     if (!aim || state.player.action) return { state: safe, command: idle };
     return { state: { ...safe, player: { ...safe.player, ...aim.at, facing: aim.facing }, gear: { ...safe.gear, item: 'fire' } }, command: { ...idle, use: 'item' } };
+  }
+  if (onlyBy === 'arrow') {
+    if (boss.mood !== onlyWhile || state.player.action) return { state: safe, command: idle };
+    const player = { ...safe.player, x: boss.x, y: boss.y + 34, facing: 'up' as const };
+    return { state: { ...safe, player, gear: { ...safe.gear, item: 'bow' } }, command: { ...idle, use: 'item' } };
   }
   if (!spot || state.player.action || state.thrown || !(isOpen || isReady || opensBy === undefined)) return { state: safe, command: idle };
   const player = { ...safe.player, ...spot.at, facing: spot.facing };
@@ -96,7 +101,7 @@ describe('Bosses', () => {
 
   it.each(fights)('$kind has tips for both phases that show what its trick takes', ({ kind }) => {
     const { onlyBy, phases } = BALANCING.combat.monsters[kind];
-    for (const { opensBy = onlyBy, getsDizzy, tips } of phases ?? []) {
+    for (const { onlyBy: blow = onlyBy, opensBy = blow, getsDizzy, tips } of phases ?? []) {
       expect(new Set(tips).size).toBe(2);
       // For a crash nothing is needed but a wall, and whoever gets dizzy only has to be dodged.
       if (opensBy === 'crash' || getsDizzy) continue;
